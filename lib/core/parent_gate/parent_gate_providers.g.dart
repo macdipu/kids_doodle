@@ -9,13 +9,13 @@ part of 'parent_gate_providers.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// One service for the whole app so the lockout and fresh window survive
-/// navigation.
+/// navigation; the lockout also survives a restart (ADR-014).
 
 @ProviderFor(parentGateService)
 final parentGateServiceProvider = ParentGateServiceProvider._();
 
 /// One service for the whole app so the lockout and fresh window survive
-/// navigation.
+/// navigation; the lockout also survives a restart (ADR-014).
 
 final class ParentGateServiceProvider
     extends
@@ -26,7 +26,7 @@ final class ParentGateServiceProvider
         >
     with $Provider<ParentGateService> {
   /// One service for the whole app so the lockout and fresh window survive
-  /// navigation.
+  /// navigation; the lockout also survives a restart (ADR-014).
   ParentGateServiceProvider._()
     : super(
         from: null,
@@ -61,4 +61,4 @@ final class ParentGateServiceProvider
   }
 }
 
-String _$parentGateServiceHash() => r'8e7334da97dc51d1695c783af6b9625748d1101f';
+String _$parentGateServiceHash() => r'0b73fead3a433fefd11a3a30930ec7d1351479b8';

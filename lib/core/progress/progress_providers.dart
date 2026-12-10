@@ -21,6 +21,16 @@ ProgressService progressService(Ref ref) =>
 Stream<List<ChildProfile>> profiles(Ref ref) =>
     ref.watch(profileRepositoryProvider).watchAll();
 
+/// Id of the child who played last, or null (nobody yet, or unreadable).
+@riverpod
+Future<String?> lastUsedProfileId(Ref ref) async {
+  try {
+    return (await ref.watch(profileRepositoryProvider).lastUsed())?.id;
+  } on Object {
+    return null; // a child never sees an error
+  }
+}
+
 /// The parent's progress report for one child; reloads when reopened.
 @riverpod
 Future<ProgressReport> progressReport(Ref ref, String profileId) =>

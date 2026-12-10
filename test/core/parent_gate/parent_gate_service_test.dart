@@ -84,4 +84,86 @@ void main() {
     gate.verify('abc');
     expect(identical(gate.challenge, before), isFalse);
   });
+
+  group('lockout survives a restart', () {
+    late MemoryStore store;
+
+    setUp(() => store = MemoryStore());
+
+    ParentGateService make() =>
+        ParentGateService(random: Random(1), clock: () => now, store: store);
+
+    Future<void> lockOut(ParentGateService g) async {
+      for (var i = 0; i < 3; i++) {
+        g.verify('${g.challenge.answer + 1}');
+      }
+      await Future<void>.delayed(Duration.zero); // let the save finish
+    }
+
+    test('a new service still sees the lockout', () async {
+      final first = make();
+      await lockOut(first);
+      expect(first.isLockedOut, isTrue);
+
+      final restarted = make();
+      expect(restarted.isLockedOut, isFalse); // nothing loaded yet
+      await restarted.restore();
+      expect(restarted.isLockedOut, isTrue);
+      expect(
+        restarted.verify('${restarted.challenge.answer}').status,
+        GateStatus.lockedOut,
+      );
+    });
+
+    test('an expired lockout is forgotten', () async {
+      await lockOut(make());
+      now = now.add(const Duration(seconds: 61));
+      final restarted = make();
+      await restarted.restore();
+      expect(restarted.isLockedOut, isFalse);
+    });
+
+    test('passing clears the saved lockout', () async {
+      final first = make();
+      await lockOut(first);
+      now = now.add(const Duration(seconds: 61));
+      expect(
+        first.verify('${first.challenge.answer}').status,
+        GateStatus.passed,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(store.value, isNull);
+    });
+
+    test('a store that fails does not break the gate', () async {
+      final g = ParentGateService(
+        random: Random(1),
+        clock: () => now,
+        store: BrokenStore(),
+      );
+      await g.restore();
+      for (var i = 0; i < 3; i++) {
+        g.verify('${g.challenge.answer + 1}');
+      }
+      expect(g.isLockedOut, isTrue);
+    });
+  });
+}
+
+class MemoryStore implements GateLockoutStore {
+  DateTime? value;
+
+  @override
+  Future<DateTime?> load() async => value;
+
+  @override
+  Future<void> save(DateTime? lockedUntil) async => value = lockedUntil;
+}
+
+class BrokenStore implements GateLockoutStore {
+  @override
+  Future<DateTime?> load() => throw StateError('no disk');
+
+  @override
+  Future<void> save(DateTime? lockedUntil) => throw StateError('no disk');
 }

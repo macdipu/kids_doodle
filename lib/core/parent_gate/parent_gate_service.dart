@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 /// "Type twenty-four": a challenge a child who cannot read cannot pass.
@@ -61,10 +62,17 @@ String numberToWords(int n) {
   return n % 10 == 0 ? t : '$t-${_ones[n % 10]}';
 }
 
+/// Where the lockout is kept so restarting the app does not clear it.
+abstract class GateLockoutStore {
+  Future<DateTime?> load();
+
+  Future<void> save(DateTime? lockedUntil);
+}
+
 /// FR-PAR-01: gate for every grown-up area. Three wrong answers lock it for
 /// 60 s. A pass stays fresh for 5 min so `/parent/*` can be browsed.
 class ParentGateService {
-  ParentGateService({Random? random, DateTime Function()? clock})
+  ParentGateService({Random? random, DateTime Function()? clock, this._store})
     : _random = random ?? Random.secure(),
       _clock = clock ?? DateTime.now {
     newChallenge();
@@ -76,6 +84,7 @@ class ParentGateService {
 
   final Random _random;
   final DateTime Function() _clock;
+  final GateLockoutStore? _store;
 
   late GateChallenge _challenge;
   int _fails = 0;
@@ -83,6 +92,27 @@ class ParentGateService {
   DateTime? _passedAt;
 
   GateChallenge get challenge => _challenge;
+
+  /// Loads a saved lockout (call before showing the gate). A lockout that
+  /// has already run out is forgotten.
+  Future<void> restore() async {
+    try {
+      final saved = await _store?.load();
+      if (saved != null && saved.isAfter(_clock())) _lockedUntil = saved;
+    } on Object {
+      // Not being able to read it only means no lockout carries over.
+    }
+  }
+
+  void _persist(DateTime? until) {
+    final store = _store;
+    if (store == null) return;
+    try {
+      unawaited(store.save(until).catchError((Object _) {}));
+    } on Object {
+      // A lockout that cannot be saved still applies until the app closes.
+    }
+  }
 
   /// New challenge between 10 and 99.
   GateChallenge newChallenge() =>
@@ -110,6 +140,7 @@ class ParentGateService {
     if (isLockedOut) return const GateResult(GateStatus.lockedOut);
     if (int.tryParse(input) == _challenge.answer) {
       _fails = 0;
+      if (_lockedUntil != null) _persist(null);
       _lockedUntil = null;
       _passedAt = _clock();
       newChallenge();
@@ -120,6 +151,7 @@ class ParentGateService {
     if (_fails >= maxFails) {
       _fails = 0;
       _lockedUntil = _clock().add(lockout);
+      _persist(_lockedUntil);
       return const GateResult(GateStatus.lockedOut);
     }
     return GateResult(GateStatus.wrong, attemptsLeft: maxFails - _fails);

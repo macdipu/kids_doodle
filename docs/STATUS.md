@@ -14,9 +14,9 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | --- | --- | --- |
 | FR-ONB-01 | Partial | Single large play button; no audio unlock or preload yet |
 | FR-ONB-02 | Done | Up to 4 profiles, created in Parent Zone behind the gate |
-| FR-ONB-03 | Partial | Avatars only; the nickname is not spoken aloud yet |
+| FR-ONB-03 | Done | Avatars only; tapping one speaks the nickname (text-to-speech) |
 | FR-ONB-04 | Partial | First run opens gate → Parent Zone; "within 3 parent taps" not tested |
-| FR-ONB-05 | Not started | Last used profile is stored but not pre-selected |
+| FR-ONB-05 | Done | The child who played last has a gold ring on profile select; splash → avatar → home is 2 taps |
 | FR-HOME-01 | Partial | Islands (only worlds with content), sticker book, gallery, drawing pad, grown-ups, switch child. No buddy or wardrobe |
 | FR-HOME-02 | Not started | |
 | FR-HOME-03 | Done | No ABC/abc toggle yet (only uppercase exists) |
@@ -58,7 +58,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-RWD-03 | Not started | Wardrobe |
 | FR-RWD-04 | Not started | Daily gift |
 | FR-RWD-05 | Done | Gallery shows saved coloring pages and drawings (newest first); tap continues. Delete and export are parent-side (FR-PAR-05) |
-| FR-PAR-01 | Done | Lockout is held in memory, so it resets if the app restarts |
+| FR-PAR-01 | Done | 3 wrong answers lock for 60 s; the lockout is saved (`app_meta`) so restarting the app does not clear it (ADR-014). The 5-minute pass window is still in memory |
 | FR-PAR-02 | Done | Parent Zone → child → Progress report: stars, stickers, cards tried, minutes per day (7 days), steps finished, cards needing practice (1-star trace/play), recent activity. Time comes from the activity log (the `screen_time` table is not written yet) |
 | FR-PAR-03 | Partial | Per-child screen (Parent Zone → tune icon): age band, voice on/off, unlock every step; saved at once and applied to the active child. Music/sfx volume, left-handed, brush, daily limit and reduce motion are in the model but not wired, so not shown |
 | FR-PAR-04 | Done | Per-child daily limit (Off/15/30/60 min) in child settings. Foreground time is counted every 5 s into `screen_time`; at the limit child screens redirect to a calm rest screen (moon, switch child, grown-ups lock). Raising the limit ends it at once. Time is only counted while a limit is set, and Parent Zone time counts while that child is still active. Not tried on a device |

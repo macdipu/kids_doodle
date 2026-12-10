@@ -72,8 +72,8 @@ Record each significant decision. Newest at the bottom. Format: context → deci
 
 ## ADR-014 — Parent gate state is in memory (2026-12-10)
 
-- **Decision:** `ParentGateService` keeps the lockout and the 5-minute fresh window in memory, as a single app-wide instance.
-- **Consequences:** Restarting the app clears a lockout. Persist it if that is judged too weak.
+- **Decision:** `ParentGateService` is a single app-wide instance that keeps the 5-minute fresh window in memory. *Update:* the 60 s lockout is now also saved in `app_meta` (key `gate_locked_until`) through `GateLockoutStore` and restored when the gate screen opens.
+- **Consequences:** Restarting the app no longer clears a lockout; the pass window still resets, which is the safe direction. A failed save or load is ignored and the lockout then lasts until the app closes.
 
 ## ADR-015 — Hub navigation uses push; refresh is by invalidation (2026-12-10)
 

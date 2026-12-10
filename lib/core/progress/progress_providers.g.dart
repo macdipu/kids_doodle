@@ -139,6 +139,44 @@ final class ProfilesProvider
 
 String _$profilesHash() => r'1638472076c785474dd95edd3d13c87e3e3b52a7';
 
+/// Id of the child who played last, or null (nobody yet, or unreadable).
+
+@ProviderFor(lastUsedProfileId)
+final lastUsedProfileIdProvider = LastUsedProfileIdProvider._();
+
+/// Id of the child who played last, or null (nobody yet, or unreadable).
+
+final class LastUsedProfileIdProvider
+    extends $FunctionalProvider<AsyncValue<String?>, String?, FutureOr<String?>>
+    with $FutureModifier<String?>, $FutureProvider<String?> {
+  /// Id of the child who played last, or null (nobody yet, or unreadable).
+  LastUsedProfileIdProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'lastUsedProfileIdProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$lastUsedProfileIdHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<String?> create(Ref ref) {
+    return lastUsedProfileId(ref);
+  }
+}
+
+String _$lastUsedProfileIdHash() => r'04d4119d7e8b8731f328806eab471efd0e08e0c5';
+
 /// The parent's progress report for one child; reloads when reopened.
 
 @ProviderFor(progressReport)

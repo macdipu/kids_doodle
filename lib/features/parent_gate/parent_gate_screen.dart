@@ -30,6 +30,12 @@ class _ParentGateScreenState extends ConsumerState<ParentGateScreen> {
   void initState() {
     super.initState();
     if (_gate.isLockedOut) _startTicker();
+    // A lockout saved before the app was closed still applies.
+    unawaited(
+      _gate.restore().then((_) {
+        if (mounted && _gate.isLockedOut) setState(_startTicker);
+      }),
+    );
   }
 
   @override
