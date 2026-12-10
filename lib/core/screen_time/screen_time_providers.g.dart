@@ -119,4 +119,4 @@ final class ScreenTimeTrackerProvider
   }
 }
 
-String _$screenTimeTrackerHash() => r'797ffb259e5a1eb5200d1e6b974483e0da648bcd';
+String _$screenTimeTrackerHash() => r'fe1f7b57d3c207929e6203245edb6bdd796bb0a2';

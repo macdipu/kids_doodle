@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/backup/backup_providers.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/parent_gate/parent_gate_providers.dart';
 import 'package:smart_kids_doodle/core/progress/profile_repository.dart';
@@ -24,6 +26,24 @@ class ParentZoneScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Only the web build reminds, so other builds never read it.
+          if (kIsWeb &&
+              needsBackupReminder(
+                ref.watch(lastBackupAtProvider).value,
+                DateTime.now(),
+              ))
+            Card(
+              key: const Key('backup_reminder'),
+              color: Theme.of(context).colorScheme.tertiaryContainer,
+              child: ListTile(
+                leading: const Icon(Icons.warning_amber_rounded),
+                title: const Text("Back up your child's progress"),
+                subtitle: const Text(
+                  'Browsers can clear saved data. Save a backup file now.',
+                ),
+                onTap: () => context.go('/parent/backup'),
+              ),
+            ),
           Text('Children', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           for (final p in profiles)
@@ -55,6 +75,13 @@ class ParentZoneScreen extends ConsumerWidget {
             onPressed: full ? null : () => _add(context, ref),
             icon: const Icon(Icons.add_rounded),
             label: Text(full ? 'Up to 4 children' : 'Add a child'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('open_backup'),
+            onPressed: () => context.go('/parent/backup'),
+            icon: const Icon(Icons.backup_rounded),
+            label: const Text('Backup'),
           ),
           const SizedBox(height: 32),
           OutlinedButton(

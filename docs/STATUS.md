@@ -58,7 +58,9 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-PAR-03 | Partial | Per-child screen (Parent Zone → tune icon): age band, voice on/off, unlock every step; saved at once and applied to the active child. Music/sfx volume, left-handed, brush, daily limit and reduce motion are in the model but not wired, so not shown |
 | FR-PAR-04 | Done | Per-child daily limit (Off/15/30/60 min) in child settings. Foreground time is counted every 5 s into `screen_time`; at the limit child screens redirect to a calm rest screen (moon, switch child, grown-ups lock). Raising the limit ends it at once. Time is only counted while a limit is set, and Parent Zone time counts while that child is still active. Not tried on a device |
 | FR-PAR-05, 06 | Not started | Export artwork, print PDF |
-| FR-BAK-01 to 03 | Not started | Backup |
+| FR-BAK-01 | Done | Parent Zone → Backup → Save: one .zip (profiles, progress, rewards, game levels, screen time, artwork with previews) through the share sheet / web download. Not tried on a device |
+| FR-BAK-02 | Done | Restore replaces all data after a confirm; a newer schema, a foreign file or a damaged row is rejected with a parent notice and changes nothing |
+| FR-BAK-03 | Done | Web build only: a reminder card on Parent Zone when never backed up or 14+ days since. "Last backup" is only recorded after the file was really handed over |
 | FR-AUD-01 | Partial | Text-to-speech only, no clips |
 | FR-AUD-02 | Not started | Music and ducking |
 | FR-AUD-03 | Partial | Content model supports locales; only `en` exists |
@@ -73,7 +75,7 @@ Suggested order for the next sessions. Keep this list current: remove items when
 2. ~~Play step and the first drag game~~ — done (ADR-017). Left over: the other 7 drag games (Shadow match and Color sort need no images; Letter to picture needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
 3. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 4. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
-5. **Backup** (FR-BAK-01/02/03) and artwork export (FR-PAR-05).
+5. **Artwork export** (FR-PAR-05): export saved pictures as PNG from the Parent Zone (render from the vector data, ADR-016), and delete a picture.
 6. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
 
 Smaller loose ends: Shape sorter has no shape cards behind it, so it is attached to the letters' Play step as a stand-in (a letter-based game should replace it); sorter art and sounds are placeholders (shape names via text-to-speech); speak the nickname on profile select (FR-ONB-03), pre-select the last used child (FR-ONB-05), render and voice the wrong-stroke and off-path cues, and persist the parent-gate lockout (ADR-014).
