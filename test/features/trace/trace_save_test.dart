@@ -1,0 +1,82 @@
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/content/content_repository.dart';
+import 'package:smart_kids_doodle/core/db/app_database.dart';
+import 'package:smart_kids_doodle/core/db/db_providers.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/features/trace/trace_controller.dart';
+import 'package:smart_kids_doodle/features/trace/trace_screen.dart';
+
+import '../../core/content/content_repository_test.dart' show DiskPackAssets;
+import '../../core/tracing/trace_helpers.dart';
+
+void main() {
+  testWidgets('finishing a trace saves progress for the active child', (
+    tester,
+  ) async {
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+
+    final child = await tester.runAsync(
+      () => container.read(profileRepositoryProvider).ensureDefault(),
+    );
+    await tester.runAsync(
+      () => container.read(activeProfileProvider.notifier).select(child!),
+    );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          home: TraceScreen(cardId: 'latin_A', mode: TraceMode.dotGuide),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final ctrl = container.read(
+      traceControllerProvider('latin_A', TraceMode.dotGuide).notifier,
+    );
+    final origin = tester.getTopLeft(find.byKey(traceCanvasKey));
+    for (final g in ctrl.session!.strokes) {
+      final gesture = await tester.startGesture(origin + g.start);
+      for (final p in walk(g)) {
+        await gesture.moveTo(origin + p);
+      }
+      await gesture.up();
+      await tester.pump();
+    }
+
+    final rows = (await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      return await db.select(db.cardProgress).get();
+    }))!;
+    expect(rows, hasLength(1));
+    expect(rows.single.profileId, child!.id);
+    expect(rows.single.cardId, 'latin_A');
+    expect(rows.single.step, StepType.dotTrace.name);
+    expect(rows.single.bestStars, 3);
+    expect(
+      (await tester.runAsync(() => db.select(db.rewards).get()))!
+          .single
+          .totalStars,
+      3,
+    );
+  });
+}

@@ -23,3 +23,5 @@ linter:
     cascade_invocations: false
     prefer_foreach: false
     unnecessary_lambdas: false
+    flutter_style_todos: false
+    avoid_redundant_argument_values: false

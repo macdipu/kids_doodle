@@ -1,0 +1,297 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'trace_state.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$TraceViewState {
+
+ bool get ready; TraceStatus get status; int get activeStroke; TraceCue get cue; int get cueSeq; int get stars; int get accuracy;
+/// Create a copy of TraceViewState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TraceViewStateCopyWith<TraceViewState> get copyWith => _$TraceViewStateCopyWithImpl<TraceViewState>(this as TraceViewState, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TraceViewState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TraceViewState&&(identical(other.ready, _this.ready) || other.ready == _this.ready)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.activeStroke, _this.activeStroke) || other.activeStroke == _this.activeStroke)&&(identical(other.cue, _this.cue) || other.cue == _this.cue)&&(identical(other.cueSeq, _this.cueSeq) || other.cueSeq == _this.cueSeq)&&(identical(other.stars, _this.stars) || other.stars == _this.stars)&&(identical(other.accuracy, _this.accuracy) || other.accuracy == _this.accuracy));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as TraceViewState;
+  return Object.hash(runtimeType,_this.ready,_this.status,_this.activeStroke,_this.cue,_this.cueSeq,_this.stars,_this.accuracy);
+}
+
+@override
+String toString() {
+  final _this = this as TraceViewState;
+  return 'TraceViewState(ready: ${_this.ready}, status: ${_this.status}, activeStroke: ${_this.activeStroke}, cue: ${_this.cue}, cueSeq: ${_this.cueSeq}, stars: ${_this.stars}, accuracy: ${_this.accuracy})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TraceViewStateCopyWith<$Res>  {
+  factory $TraceViewStateCopyWith(TraceViewState value, $Res Function(TraceViewState) _then) = _$TraceViewStateCopyWithImpl;
+@useResult
+$Res call({
+ bool ready, TraceStatus status, int activeStroke, TraceCue cue, int cueSeq, int stars, int accuracy
+});
+
+
+
+
+}
+/// @nodoc
+class _$TraceViewStateCopyWithImpl<$Res>
+    implements $TraceViewStateCopyWith<$Res> {
+  _$TraceViewStateCopyWithImpl(this._self, this._then);
+
+  final TraceViewState _self;
+  final $Res Function(TraceViewState) _then;
+
+/// Create a copy of TraceViewState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? ready = null,Object? status = null,Object? activeStroke = null,Object? cue = null,Object? cueSeq = null,Object? stars = null,Object? accuracy = null,}) {
+  return _then(TraceViewState(
+ready: null == ready ? _self.ready : ready // ignore: cast_nullable_to_non_nullable
+as bool,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as TraceStatus,activeStroke: null == activeStroke ? _self.activeStroke : activeStroke // ignore: cast_nullable_to_non_nullable
+as int,cue: null == cue ? _self.cue : cue // ignore: cast_nullable_to_non_nullable
+as TraceCue,cueSeq: null == cueSeq ? _self.cueSeq : cueSeq // ignore: cast_nullable_to_non_nullable
+as int,stars: null == stars ? _self.stars : stars // ignore: cast_nullable_to_non_nullable
+as int,accuracy: null == accuracy ? _self.accuracy : accuracy // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TraceViewState].
+extension TraceViewStatePatterns on TraceViewState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TraceViewState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TraceViewState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TraceViewState value)  $default,){
+final _that = this;
+switch (_that) {
+case _TraceViewState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TraceViewState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TraceViewState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool ready,  TraceStatus status,  int activeStroke,  TraceCue cue,  int cueSeq,  int stars,  int accuracy)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TraceViewState() when $default != null:
+return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueSeq,_that.stars,_that.accuracy);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool ready,  TraceStatus status,  int activeStroke,  TraceCue cue,  int cueSeq,  int stars,  int accuracy)  $default,) {final _that = this;
+switch (_that) {
+case _TraceViewState():
+return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueSeq,_that.stars,_that.accuracy);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool ready,  TraceStatus status,  int activeStroke,  TraceCue cue,  int cueSeq,  int stars,  int accuracy)?  $default,) {final _that = this;
+switch (_that) {
+case _TraceViewState() when $default != null:
+return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueSeq,_that.stars,_that.accuracy);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _TraceViewState implements TraceViewState {
+  const _TraceViewState({this.ready = false, this.status = TraceStatus.idle, this.activeStroke = 0, this.cue = TraceCue.none, this.cueSeq = 0, this.stars = 0, this.accuracy = 0});
+  
+
+@override@JsonKey() final  bool ready;
+@override@JsonKey() final  TraceStatus status;
+@override@JsonKey() final  int activeStroke;
+@override@JsonKey() final  TraceCue cue;
+@override@JsonKey() final  int cueSeq;
+@override@JsonKey() final  int stars;
+@override@JsonKey() final  int accuracy;
+
+/// Create a copy of TraceViewState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TraceViewStateCopyWith<_TraceViewState> get copyWith => __$TraceViewStateCopyWithImpl<_TraceViewState>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TraceViewState&&(identical(other.ready, ready) || other.ready == ready)&&(identical(other.status, status) || other.status == status)&&(identical(other.activeStroke, activeStroke) || other.activeStroke == activeStroke)&&(identical(other.cue, cue) || other.cue == cue)&&(identical(other.cueSeq, cueSeq) || other.cueSeq == cueSeq)&&(identical(other.stars, stars) || other.stars == stars)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,ready,status,activeStroke,cue,cueSeq,stars,accuracy);
+}
+
+@override
+String toString() {
+    return 'TraceViewState(ready: $ready, status: $status, activeStroke: $activeStroke, cue: $cue, cueSeq: $cueSeq, stars: $stars, accuracy: $accuracy)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TraceViewStateCopyWith<$Res> implements $TraceViewStateCopyWith<$Res> {
+  factory _$TraceViewStateCopyWith(_TraceViewState value, $Res Function(_TraceViewState) _then) = __$TraceViewStateCopyWithImpl;
+@override @useResult
+$Res call({
+ bool ready, TraceStatus status, int activeStroke, TraceCue cue, int cueSeq, int stars, int accuracy
+});
+
+
+
+
+}
+/// @nodoc
+class __$TraceViewStateCopyWithImpl<$Res>
+    implements _$TraceViewStateCopyWith<$Res> {
+  __$TraceViewStateCopyWithImpl(this._self, this._then);
+
+  final _TraceViewState _self;
+  final $Res Function(_TraceViewState) _then;
+
+/// Create a copy of TraceViewState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? ready = null,Object? status = null,Object? activeStroke = null,Object? cue = null,Object? cueSeq = null,Object? stars = null,Object? accuracy = null,}) {
+  return _then(_TraceViewState(
+ready: null == ready ? _self.ready : ready // ignore: cast_nullable_to_non_nullable
+as bool,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as TraceStatus,activeStroke: null == activeStroke ? _self.activeStroke : activeStroke // ignore: cast_nullable_to_non_nullable
+as int,cue: null == cue ? _self.cue : cue // ignore: cast_nullable_to_non_nullable
+as TraceCue,cueSeq: null == cueSeq ? _self.cueSeq : cueSeq // ignore: cast_nullable_to_non_nullable
+as int,stars: null == stars ? _self.stars : stars // ignore: cast_nullable_to_non_nullable
+as int,accuracy: null == accuracy ? _self.accuracy : accuracy // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+// dart format on

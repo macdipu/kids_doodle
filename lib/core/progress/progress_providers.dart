@@ -1,0 +1,35 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:smart_kids_doodle/core/db/db_providers.dart';
+import 'package:smart_kids_doodle/core/db/profile_dao.dart';
+import 'package:smart_kids_doodle/core/db/progress_dao.dart';
+import 'package:smart_kids_doodle/core/domain/profile_models.dart';
+import 'package:smart_kids_doodle/core/progress/profile_repository.dart';
+import 'package:smart_kids_doodle/core/progress/progress_service.dart';
+
+part 'progress_providers.g.dart';
+
+@Riverpod(keepAlive: true)
+ProfileRepository profileRepository(Ref ref) =>
+    ProfileRepository(ProfileDao(ref.watch(appDatabaseProvider)));
+
+@Riverpod(keepAlive: true)
+ProgressService progressService(Ref ref) =>
+    ProgressService(ProgressDao(ref.watch(appDatabaseProvider)));
+
+@Riverpod(keepAlive: true)
+Stream<List<ChildProfile>> profiles(Ref ref) =>
+    ref.watch(profileRepositoryProvider).watchAll();
+
+/// The child currently playing; null until one is picked on profile select.
+@Riverpod(keepAlive: true)
+class ActiveProfile extends _$ActiveProfile {
+  @override
+  Future<ChildProfile?> build() => Future.value();
+
+  Future<void> select(ChildProfile profile) async {
+    await ref.read(profileRepositoryProvider).markUsed(profile.id);
+    state = AsyncData(profile);
+  }
+
+  void clear() => state = const AsyncData(null);
+}

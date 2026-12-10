@@ -1,0 +1,19 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'profile_dao.dart';
+
+// ignore_for_file: type=lint
+mixin _$ProfileDaoMixin on DatabaseAccessor<AppDatabase> {
+  $ProfilesTable get profiles => attachedDatabase.profiles;
+  $AppMetaTable get appMeta => attachedDatabase.appMeta;
+  ProfileDaoManager get managers => ProfileDaoManager(this);
+}
+
+class ProfileDaoManager {
+  final _$ProfileDaoMixin _db;
+  ProfileDaoManager(this._db);
+  $$ProfilesTableTableManager get profiles =>
+      $$ProfilesTableTableManager(_db.attachedDatabase, _db.profiles);
+  $$AppMetaTableTableManager get appMeta =>
+      $$AppMetaTableTableManager(_db.attachedDatabase, _db.appMeta);
+}
