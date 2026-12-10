@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_repository.dart';
@@ -42,12 +43,23 @@ void main() {
       () => container.read(activeProfileProvider.notifier).select(child!),
     );
 
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) =>
+              const TraceScreen(cardId: 'latin_A', mode: TraceMode.dotGuide),
+        ),
+        GoRoute(
+          path: '/reward',
+          builder: (_, _) => const SizedBox(key: Key('reward_stub')),
+        ),
+      ],
+    );
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(
-          home: TraceScreen(cardId: 'latin_A', mode: TraceMode.dotGuide),
-        ),
+        child: MaterialApp.router(routerConfig: router),
       ),
     );
     await tester.pumpAndSettle();
@@ -64,6 +76,15 @@ void main() {
       await gesture.up();
       await tester.pump();
     }
+
+    // Give the save a moment, then the screen moves on to the reward.
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const Key('reward_stub')), findsOneWidget);
 
     final rows = (await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 50));

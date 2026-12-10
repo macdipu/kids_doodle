@@ -12,12 +12,12 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/profile_repository.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/avatar_badge.dart';
-import 'package:smart_kids_doodle/features/trace/trace_screen.dart';
+import 'package:smart_kids_doodle/features/home_map/home_map_screen.dart';
 
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 
 void main() {
-  testWidgets('play -> avatars only -> tap avatar opens the trace screen', (
+  testWidgets('play -> avatars only -> tap avatar opens the home map', (
     tester,
   ) async {
     late ContentRepository repo;
@@ -59,6 +59,6 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();
-    expect(find.byKey(traceCanvasKey), findsOneWidget);
+    expect(find.byType(HomeMapScreen), findsOneWidget);
   });
 }

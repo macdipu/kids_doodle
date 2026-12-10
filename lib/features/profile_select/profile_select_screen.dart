@@ -38,8 +38,7 @@ class ProfileSelectScreen extends ConsumerWidget {
                                 .read(activeProfileProvider.notifier)
                                 .select(p);
                             if (context.mounted) {
-                              // Placeholder target until the home map exists.
-                              context.go('/card/latin_A/trace?mode=dotGuide');
+                              context.go('/home');
                             }
                           },
                           child: AvatarBadge(avatar: p.avatar, size: 120),

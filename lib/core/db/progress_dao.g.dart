@@ -8,6 +8,7 @@ mixin _$ProgressDaoMixin on DatabaseAccessor<AppDatabase> {
   $CardProgressTable get cardProgress => attachedDatabase.cardProgress;
   $ActivityLogTable get activityLog => attachedDatabase.activityLog;
   $RewardsTable get rewards => attachedDatabase.rewards;
+  $OwnedItemsTable get ownedItems => attachedDatabase.ownedItems;
   ProgressDaoManager get managers => ProgressDaoManager(this);
 }
 
@@ -22,4 +23,6 @@ class ProgressDaoManager {
       $$ActivityLogTableTableManager(_db.attachedDatabase, _db.activityLog);
   $$RewardsTableTableManager get rewards =>
       $$RewardsTableTableManager(_db.attachedDatabase, _db.rewards);
+  $$OwnedItemsTableTableManager get ownedItems =>
+      $$OwnedItemsTableTableManager(_db.attachedDatabase, _db.ownedItems);
 }

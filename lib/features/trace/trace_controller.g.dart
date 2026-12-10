@@ -70,7 +70,7 @@ final class TraceControllerProvider
   }
 }
 
-String _$traceControllerHash() => r'514237dca20504f0b5cc0b9370c3503012e20d61';
+String _$traceControllerHash() => r'4ce7285dc7bc0db050f5e6fd33da276e3786a6c6';
 
 /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
 ///

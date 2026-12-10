@@ -4,6 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
+import 'package:smart_kids_doodle/core/widgets/home_button.dart';
+import 'package:smart_kids_doodle/core/widgets/next_button.dart';
+import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
+import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
 import 'package:smart_kids_doodle/features/trace/trace_controller.dart';
 import 'package:smart_kids_doodle/features/trace/widgets/trace_painter.dart';
 
@@ -22,6 +27,12 @@ class TraceScreen extends ConsumerWidget {
     final provider = traceControllerProvider(cardId, mode);
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);
+
+    // Once the result is saved, celebrate (FR-TRC-10). If saving failed the
+    // next arrow still returns to the hub.
+    ref.listen(lastCompletionProvider, (_, next) {
+      if (next != null && next.cardId == cardId) context.go('/reward');
+    });
 
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8E1),
@@ -73,38 +84,19 @@ class TraceScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            Positioned(
-              top: 16,
-              left: 16,
-              child: SizedBox(
-                width: 72,
-                height: 72,
-                child: IconButton.filled(
-                  key: const Key('home_button'),
-                  iconSize: 40,
-                  onPressed: () => context.go('/'),
-                  icon: const Icon(Icons.home_rounded),
-                ),
-              ),
-            ),
+            const Positioned(top: 16, left: 16, child: HomeButton()),
             Positioned(
               top: 24,
               left: 0,
               right: 0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 1; i <= 3; i++)
-                    Icon(
-                      i <= state.stars
-                          ? Icons.star_rounded
-                          : Icons.star_border_rounded,
-                      size: 56,
-                      color: const Color(0xFFFFB300),
-                    ),
-                ],
-              ),
+              child: Center(child: StarMeter(stars: state.stars)),
             ),
+            if (state.status == TraceStatus.letterDone)
+              Positioned(
+                right: 16,
+                bottom: 16,
+                child: NextButton(onPressed: () => context.go('/card/$cardId')),
+              ),
           ],
         ),
       ),

@@ -4,7 +4,7 @@ import 'package:smart_kids_doodle/core/db/tables.dart';
 
 part 'progress_dao.g.dart';
 
-@DriftAccessor(tables: [CardProgress, ActivityLog, Rewards])
+@DriftAccessor(tables: [CardProgress, ActivityLog, Rewards, OwnedItems])
 class ProgressDao extends DatabaseAccessor<AppDatabase>
     with _$ProgressDaoMixin {
   ProgressDao(super.db);
@@ -93,4 +93,53 @@ class ProgressDao extends DatabaseAccessor<AppDatabase>
           .getSingle();
     });
   }
+
+  Future<List<CardProgressData>> progressForCard(
+    String profileId,
+    String cardId,
+  ) =>
+      (select(cardProgress)..where(
+            (t) => t.profileId.equals(profileId) & t.cardId.equals(cardId),
+          ))
+          .get();
+
+  Future<List<CardProgressData>> progressForProfile(String profileId) =>
+      (select(cardProgress)..where((t) => t.profileId.equals(profileId))).get();
+
+  /// Gives [profileId] an item once. Returns true only the first time.
+  Future<bool> grantItem({
+    required String profileId,
+    required String itemId,
+    required String kind,
+    required int at,
+  }) {
+    // Check first: with insert-or-ignore drift still returns a row id, so it
+    // cannot tell a new row from an ignored one.
+    return transaction(() async {
+      final existing =
+          await (select(ownedItems)..where(
+                (t) => t.profileId.equals(profileId) & t.itemId.equals(itemId),
+              ))
+              .getSingleOrNull();
+      if (existing != null) return false;
+      await into(ownedItems).insert(
+        OwnedItemsCompanion.insert(
+          profileId: profileId,
+          itemId: itemId,
+          kind: kind,
+          acquiredAt: at,
+        ),
+      );
+      return true;
+    });
+  }
+
+  Future<List<OwnedItem>> ownedItemsOfKind(String profileId, String kind) =>
+      (select(ownedItems)
+            ..where((t) => t.profileId.equals(profileId) & t.kind.equals(kind)))
+          .get();
+
+  Future<Reward?> rewardsFor(String profileId) => (select(
+    rewards,
+  )..where((t) => t.profileId.equals(profileId))).getSingleOrNull();
 }

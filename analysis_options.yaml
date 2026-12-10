@@ -25,3 +25,5 @@ linter:
     unnecessary_lambdas: false
     flutter_style_todos: false
     avoid_redundant_argument_values: false
+    use_setters_to_change_properties: false
+    avoid_equals_and_hash_code_on_mutable_classes: false

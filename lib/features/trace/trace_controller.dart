@@ -5,11 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
-import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/tracing/stroke_geometry.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_config.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
+import 'package:smart_kids_doodle/features/reward/save_completion.dart';
 import 'package:smart_kids_doodle/features/trace/trace_state.dart';
 
 part 'trace_controller.g.dart';
@@ -118,32 +118,15 @@ class TraceController extends _$TraceController {
     }
   }
 
-  /// Saves once; retries once on failure (docs/TESTING.md). A child never
-  /// sees a save error.
-  Future<void> _save(int stars, int accuracy) async {
-    final profile = ref.read(activeProfileProvider).value;
-    if (profile == null) return;
-    final now = DateTime.now().toUtc();
-    final result = ActivityResult(
-      id: 'r${now.microsecondsSinceEpoch}',
-      profileId: profile.id,
-      cardId: cardId,
-      step: mode == TraceMode.free || mode == TraceMode.memory
-          ? StepType.freeTrace
-          : StepType.dotTrace,
-      activity: ActivityType.trace,
-      stars: stars,
-      accuracy: accuracy.toDouble(),
-      durationSec: _clock.elapsed.inSeconds,
-      playedAt: now,
-    );
-    for (var attempt = 0; attempt < 2; attempt++) {
-      try {
-        await ref.read(progressServiceProvider).recordResult(result);
-        return;
-      } on Object catch (e) {
-        debugPrint('Saving trace result failed (attempt ${attempt + 1}): $e');
-      }
-    }
-  }
+  Future<void> _save(int stars, int accuracy) => saveCompletion(
+    ref,
+    cardId: cardId,
+    step: mode == TraceMode.free || mode == TraceMode.memory
+        ? StepType.freeTrace
+        : StepType.dotTrace,
+    activity: ActivityType.trace,
+    stars: stars,
+    accuracy: accuracy.toDouble(),
+    durationSec: _clock.elapsed.inSeconds,
+  );
 }

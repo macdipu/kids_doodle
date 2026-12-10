@@ -88,6 +88,70 @@ void main() {
       expect(o.attempts, 2);
     });
 
+    test(
+      'finishing free trace grants the sticker once, in the same commit',
+      () async {
+        final p = await make('A');
+        final svc = ProgressService(ProgressDao(db));
+        ActivityResult free(String id, String card, StepType step) =>
+            ActivityResult(
+              id: id,
+              profileId: p.id,
+              cardId: card,
+              step: step,
+              activity: ActivityType.trace,
+              stars: 2,
+              durationSec: 1,
+              playedAt: DateTime.utc(2026),
+            );
+
+        final dot = await svc.recordResult(
+          free('1', 'latin_A', StepType.dotTrace),
+        );
+        expect(dot.stickerId, isNull);
+        expect(await svc.stickers(p.id), isEmpty);
+
+        final first = await svc.recordResult(
+          free('2', 'latin_A', StepType.freeTrace),
+        );
+        expect(first.stickerId, 'sticker_latin_A');
+        expect(first.newSticker, isTrue);
+        final again = await svc.recordResult(
+          free('3', 'latin_A', StepType.freeTrace),
+        );
+        expect(again.newSticker, isFalse);
+        expect(await svc.stickers(p.id), {'latin_A'});
+        expect(await svc.totalStars(p.id), 6);
+      },
+    );
+
+    test('stepStars and starsByCard summarise completed steps', () async {
+      final p = await make('A');
+      final svc = ProgressService(ProgressDao(db));
+      Future<void> rec(String id, String card, StepType step, int stars) =>
+          svc.recordResult(
+            ActivityResult(
+              id: id,
+              profileId: p.id,
+              cardId: card,
+              step: step,
+              activity: ActivityType.trace,
+              stars: stars,
+              durationSec: 1,
+              playedAt: DateTime.utc(2026),
+            ),
+          );
+      await rec('1', 'latin_A', StepType.meet, 1);
+      await rec('2', 'latin_A', StepType.freeTrace, 3);
+      await rec('3', 'latin_B', StepType.meet, 1);
+      expect(await svc.stepStars(p.id, 'latin_A'), {
+        StepType.meet: 1,
+        StepType.freeTrace: 3,
+      });
+      expect(await svc.starsByCard(p.id), {'latin_A': 3, 'latin_B': 1});
+      expect(await svc.stepStars(p.id, 'latin_Z'), isEmpty);
+    });
+
     test('deleting a profile removes its progress', () async {
       final p = await make('A');
       await ProgressService(ProgressDao(db)).recordResult(result('1', 2, p.id));

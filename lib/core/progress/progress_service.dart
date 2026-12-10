@@ -1,4 +1,5 @@
 import 'package:smart_kids_doodle/core/db/progress_dao.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 
 class CompletionOutcome {
@@ -6,6 +7,8 @@ class CompletionOutcome {
     required this.stars,
     required this.bestStars,
     required this.attempts,
+    this.stickerId,
+    this.newSticker = false,
   });
 
   /// Stars earned by this attempt.
@@ -15,7 +18,11 @@ class CompletionOutcome {
   final int bestStars;
   final int attempts;
 
-  bool get isNewBest => stars >= bestStars && attempts > 0;
+  /// Sticker tied to this completion, if any (see [ProgressService.stickerFor]).
+  final String? stickerId;
+
+  /// True when [stickerId] was won just now (first time).
+  final bool newSticker;
 }
 
 /// Records finished activities. One transaction updates progress, the
@@ -25,23 +32,77 @@ class ProgressService {
 
   final ProgressDao _dao;
 
-  Future<CompletionOutcome> recordResult(ActivityResult r) async {
-    final row = await _dao.recordResult(
-      id: r.id,
-      profileId: r.profileId,
-      activity: r.activity.name,
-      stars: r.stars,
-      durationSec: r.durationSec,
-      playedAt: r.playedAt.toUtc().millisecondsSinceEpoch,
-      cardId: r.cardId,
-      step: r.step?.name,
-      gameId: r.gameId,
-      accuracy: r.accuracy,
-    );
-    return CompletionOutcome(
-      stars: r.stars,
-      bestStars: row.bestStars,
-      attempts: row.attempts,
-    );
+  static const stickerKind = 'sticker';
+
+  /// Sticker id for a card. Cards earn it by finishing free trace (the last
+  /// step available today; it moves to Play when games exist, FR-RWD-02).
+  static String stickerFor(String cardId) => 'sticker_$cardId';
+
+  static String? cardOfSticker(String stickerId) =>
+      stickerId.startsWith('sticker_') ? stickerId.substring(8) : null;
+
+  Future<CompletionOutcome> recordResult(ActivityResult r) {
+    final stickerId = r.step == StepType.freeTrace && r.cardId != null
+        ? stickerFor(r.cardId!)
+        : null;
+    final at = r.playedAt.toUtc().millisecondsSinceEpoch;
+    // Progress, log, stars and sticker commit together or not at all.
+    return _dao.attachedDatabase.transaction(() async {
+      final row = await _dao.recordResult(
+        id: r.id,
+        profileId: r.profileId,
+        activity: r.activity.name,
+        stars: r.stars,
+        durationSec: r.durationSec,
+        playedAt: at,
+        cardId: r.cardId,
+        step: r.step?.name,
+        gameId: r.gameId,
+        accuracy: r.accuracy,
+      );
+      final isNew =
+          stickerId != null &&
+          await _dao.grantItem(
+            profileId: r.profileId,
+            itemId: stickerId,
+            kind: stickerKind,
+            at: at,
+          );
+      return CompletionOutcome(
+        stars: r.stars,
+        bestStars: row.bestStars,
+        attempts: row.attempts,
+        stickerId: stickerId,
+        newSticker: isNew,
+      );
+    });
+  }
+
+  /// Card ids the child has stickers for.
+  Future<Set<String>> stickers(String profileId) async => {
+    for (final i in await _dao.ownedItemsOfKind(profileId, stickerKind))
+      if (cardOfSticker(i.itemId) != null) cardOfSticker(i.itemId)!,
+  };
+
+  Future<int> totalStars(String profileId) async =>
+      (await _dao.rewardsFor(profileId))?.totalStars ?? 0;
+
+  /// Best stars for each step the child has completed on [cardId].
+  Future<Map<StepType, int>> stepStars(String profileId, String cardId) async {
+    final byName = StepType.values.asNameMap();
+    return {
+      for (final r in await _dao.progressForCard(profileId, cardId))
+        if (byName[r.step] != null) byName[r.step]!: r.bestStars,
+    };
+  }
+
+  /// 0-3 stars per card for the picker: the best stars across its steps.
+  Future<Map<String, int>> starsByCard(String profileId) async {
+    final out = <String, int>{};
+    for (final r in await _dao.progressForProfile(profileId)) {
+      final best = out[r.cardId] ?? 0;
+      out[r.cardId] = r.bestStars > best ? r.bestStars : best;
+    }
+    return out;
   }
 }

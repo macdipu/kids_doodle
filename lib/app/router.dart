@@ -4,11 +4,19 @@ import 'package:go_router/go_router.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/parent_gate/parent_gate_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/features/coloring/coloring_screen.dart';
+import 'package:smart_kids_doodle/features/home_map/home_map_screen.dart';
+import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
+import 'package:smart_kids_doodle/features/item_picker/item_picker_screen.dart';
+import 'package:smart_kids_doodle/features/meet/meet_screen.dart';
 import 'package:smart_kids_doodle/features/parent_gate/parent_gate_screen.dart';
 import 'package:smart_kids_doodle/features/parent_zone/parent_zone_screen.dart';
 import 'package:smart_kids_doodle/features/profile_select/profile_select_screen.dart';
+import 'package:smart_kids_doodle/features/reward/reward_screen.dart';
 import 'package:smart_kids_doodle/features/splash/splash_screen.dart';
+import 'package:smart_kids_doodle/features/sticker_book/sticker_book_screen.dart';
 import 'package:smart_kids_doodle/features/trace/trace_screen.dart';
+import 'package:smart_kids_doodle/features/watch/watch_screen.dart';
 
 const _openRoutes = {'/', '/profiles', '/gate'};
 
@@ -49,6 +57,48 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profiles',
         builder: (context, state) => const ProfileSelectScreen(),
+      ),
+      GoRoute(
+        path: '/home',
+        builder: (context, state) => const HomeMapScreen(),
+      ),
+      GoRoute(
+        path: '/coloring/:pageId',
+        builder: (context, state) => ColoringScreen(
+          pageId: state.pathParameters['pageId']!,
+          cardId: state.uri.queryParameters['card'],
+        ),
+      ),
+      GoRoute(
+        path: '/reward',
+        builder: (context, state) => const RewardScreen(),
+      ),
+      GoRoute(
+        path: '/stickers',
+        builder: (context, state) => const StickerBookScreen(),
+      ),
+      GoRoute(
+        path: '/world/:worldId/items',
+        builder: (context, state) => ItemPickerScreen(
+          world:
+              WorldId.values.asNameMap()[state.pathParameters['worldId']] ??
+              WorldId.abcForest,
+        ),
+      ),
+      GoRoute(
+        path: '/card/:cardId',
+        builder: (context, state) =>
+            ItemHubScreen(cardId: state.pathParameters['cardId']!),
+      ),
+      GoRoute(
+        path: '/card/:cardId/meet',
+        builder: (context, state) =>
+            MeetScreen(cardId: state.pathParameters['cardId']!),
+      ),
+      GoRoute(
+        path: '/card/:cardId/watch',
+        builder: (context, state) =>
+            WatchScreen(cardId: state.pathParameters['cardId']!),
       ),
       GoRoute(
         path: '/card/:cardId/trace',

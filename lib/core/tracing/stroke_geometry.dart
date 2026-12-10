@@ -75,6 +75,18 @@ class StrokeGeometry {
     return Offset.lerp(points[lo], points[hi], (t - cumulative[lo]) / span)!;
   }
 
+  /// The path from the start up to arc length [s] (for partial drawing).
+  List<Offset> pointsUpTo(double s) {
+    if (points.length == 1) return [points.first];
+    final t = s.clamp(0, length).toDouble();
+    final out = <Offset>[];
+    for (var i = 0; i < points.length && cumulative[i] <= t; i++) {
+      out.add(points[i]);
+    }
+    if (out.isEmpty || cumulative[out.length - 1] < t) out.add(pointAt(t));
+    return out;
+  }
+
   /// Total path length, for tests and animation timing.
   static double polylineLength(List<Offset> pts) {
     var sum = 0.0;
