@@ -34,7 +34,9 @@ void main() {
     await container.read(contentRepositoryProvider.future);
 
     final child = await tester.runAsync(
-      () => container.read(profileRepositoryProvider).ensureDefault(),
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Buddy', avatar: 'fox', ageBand: AgeBand.preK),
     );
     await tester.runAsync(
       () => container.read(activeProfileProvider.notifier).select(child!),

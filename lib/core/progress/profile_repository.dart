@@ -55,18 +55,6 @@ class ProfileRepository {
     return (await byId(id))!;
   }
 
-  /// Until the parent gate exists (FR-PAR-01), the first launch gets one
-  /// default profile so the app is playable.
-  Future<ChildProfile> ensureDefault() async {
-    final existing = await all();
-    if (existing.isNotEmpty) return existing.first;
-    return await create(
-      nickname: 'Buddy',
-      avatar: 'fox',
-      ageBand: AgeBand.preK,
-    );
-  }
-
   Future<void> delete(String id) => _dao.deleteById(id);
 
   Future<void> updateSettings(String id, ProfileSettings s) =>

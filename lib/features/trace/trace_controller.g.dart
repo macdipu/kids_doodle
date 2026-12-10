@@ -10,7 +10,7 @@ part of 'trace_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
 ///
-/// On completion the result is saved through [ProgressService]. Audio cues
+/// On completion the result is saved through ProgressService. Audio cues
 /// are not wired yet.
 
 @ProviderFor(TraceController)
@@ -18,13 +18,13 @@ final traceControllerProvider = TraceControllerFamily._();
 
 /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
 ///
-/// On completion the result is saved through [ProgressService]. Audio cues
+/// On completion the result is saved through ProgressService. Audio cues
 /// are not wired yet.
 final class TraceControllerProvider
     extends $NotifierProvider<TraceController, TraceViewState> {
   /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
   ///
-  /// On completion the result is saved through [ProgressService]. Audio cues
+  /// On completion the result is saved through ProgressService. Audio cues
   /// are not wired yet.
   TraceControllerProvider._({
     required TraceControllerFamily super.from,
@@ -74,7 +74,7 @@ String _$traceControllerHash() => r'514237dca20504f0b5cc0b9370c3503012e20d61';
 
 /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
 ///
-/// On completion the result is saved through [ProgressService]. Audio cues
+/// On completion the result is saved through ProgressService. Audio cues
 /// are not wired yet.
 
 final class TraceControllerFamily extends $Family
@@ -97,7 +97,7 @@ final class TraceControllerFamily extends $Family
 
   /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
   ///
-  /// On completion the result is saved through [ProgressService]. Audio cues
+  /// On completion the result is saved through ProgressService. Audio cues
   /// are not wired yet.
 
   TraceControllerProvider call(String cardId, TraceMode mode) =>
@@ -109,7 +109,7 @@ final class TraceControllerFamily extends $Family
 
 /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
 ///
-/// On completion the result is saved through [ProgressService]. Audio cues
+/// On completion the result is saved through ProgressService. Audio cues
 /// are not wired yet.
 
 abstract class _$TraceController extends $Notifier<TraceViewState> {

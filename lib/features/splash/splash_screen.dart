@@ -18,10 +18,12 @@ class SplashScreen extends ConsumerWidget {
             key: const Key('splash_play'),
             iconSize: 96,
             onPressed: () async {
-              // TODO: first run should go through the parent gate (FR-ONB-04);
-              // until it exists, make sure one default profile is present.
-              await ref.read(profileRepositoryProvider).ensureDefault();
-              if (context.mounted) context.go('/profiles');
+              // First run: no child yet, so a grown-up sets one up (FR-ONB-04).
+              final hasChild =
+                  (await ref.read(profileRepositoryProvider).all()).isNotEmpty;
+              if (context.mounted) {
+                context.go(hasChild ? '/profiles' : '/gate?next=%2Fparent');
+              }
             },
             icon: const Icon(Icons.play_arrow_rounded),
           ),

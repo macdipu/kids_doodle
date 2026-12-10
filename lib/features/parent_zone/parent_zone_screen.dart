@@ -1,0 +1,113 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/domain/profile_models.dart';
+import 'package:smart_kids_doodle/core/parent_gate/parent_gate_providers.dart';
+import 'package:smart_kids_doodle/core/progress/profile_repository.dart';
+import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/avatar_badge.dart';
+import 'package:smart_kids_doodle/features/parent_zone/widgets/add_profile_dialog.dart';
+
+/// Parent Zone (text is allowed here). Only the Profiles section for now.
+class ParentZoneScreen extends ConsumerWidget {
+  const ParentZoneScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profiles = ref.watch(profilesProvider).value ?? const [];
+    final full = profiles.length >= ProfileRepository.maxProfiles;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Grown-ups'),
+        automaticallyImplyLeading: false,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text('Children', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          for (final p in profiles)
+            ListTile(
+              key: Key('child_${p.id}'),
+              leading: AvatarBadge(avatar: p.avatar, size: 48),
+              title: Text(p.nickname),
+              trailing: IconButton(
+                key: Key('delete_${p.id}'),
+                tooltip: 'Delete',
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: () => _confirmDelete(context, ref, p),
+              ),
+            ),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            key: const Key('add_child'),
+            onPressed: full ? null : () => _add(context, ref),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(full ? 'Up to 4 children' : 'Add a child'),
+          ),
+          const SizedBox(height: 32),
+          OutlinedButton(
+            key: const Key('parent_done'),
+            onPressed: () {
+              ref.read(parentGateServiceProvider).revoke();
+              context.go(profiles.isEmpty ? '/' : '/profiles');
+            },
+            child: const Text('Done'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
+    final result = await showDialog<NewProfile>(
+      context: context,
+      builder: (_) => const AddProfileDialog(),
+    );
+    if (result == null) return;
+    try {
+      await ref
+          .read(profileRepositoryProvider)
+          .create(
+            nickname: result.nickname,
+            avatar: result.avatar,
+            ageBand: result.ageBand,
+          );
+    } on ProfileLimitReached {
+      // The button is disabled at 4; a race is ignored.
+    }
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    ChildProfile p,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Delete ${p.nickname}?'),
+        content: const Text(
+          'This removes their progress, stars and drawings. '
+          'It cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const Key('confirm_delete'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok ?? false) {
+      await ref.read(profileRepositoryProvider).delete(p.id);
+      final active = ref.read(activeProfileProvider).value;
+      if (active?.id == p.id) ref.read(activeProfileProvider.notifier).clear();
+    }
+  }
+}

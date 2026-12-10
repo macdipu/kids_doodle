@@ -8,6 +8,7 @@ import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/db/app_database.dart';
 import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/db/profile_dao.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/profile_repository.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/avatar_badge.dart';
@@ -28,7 +29,9 @@ void main() {
     // A live drift stream needs the fake clock to advance before the next
     // write can run, so the list is fixed here; selecting still writes to DB.
     final child = (await tester.runAsync(
-      () => ProfileRepository(ProfileDao(db)).ensureDefault(),
+      () =>
+          ProfileRepository(ProfileDao(db))
+              .create(nickname: 'Buddy', avatar: 'fox', ageBand: AgeBand.preK),
     ))!;
 
     await tester.pumpWidget(

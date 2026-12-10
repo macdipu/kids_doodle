@@ -1,0 +1,130 @@
+import 'dart:math';
+
+/// "Type twenty-four": a challenge a child who cannot read cannot pass.
+class GateChallenge {
+  const GateChallenge(this.answer);
+
+  final int answer;
+
+  String get prompt => 'Type ${numberToWords(answer)}';
+}
+
+enum GateStatus { passed, wrong, lockedOut }
+
+class GateResult {
+  const GateResult(this.status, {this.attemptsLeft = 0});
+
+  final GateStatus status;
+  final int attemptsLeft;
+}
+
+const _ones = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+];
+const _tens = [
+  '',
+  '',
+  'twenty',
+  'thirty',
+  'forty',
+  'fifty',
+  'sixty',
+  'seventy',
+  'eighty',
+  'ninety',
+];
+
+/// English words for 0..99 (hyphenated, e.g. `twenty-four`).
+String numberToWords(int n) {
+  assert(n >= 0 && n < 100, 'only 0..99 supported');
+  if (n < 20) return _ones[n];
+  final t = _tens[n ~/ 10];
+  return n % 10 == 0 ? t : '$t-${_ones[n % 10]}';
+}
+
+/// FR-PAR-01: gate for every grown-up area. Three wrong answers lock it for
+/// 60 s. A pass stays fresh for 5 min so `/parent/*` can be browsed.
+class ParentGateService {
+  ParentGateService({Random? random, DateTime Function()? clock})
+    : _random = random ?? Random.secure(),
+      _clock = clock ?? DateTime.now {
+    newChallenge();
+  }
+
+  static const maxFails = 3;
+  static const lockout = Duration(seconds: 60);
+  static const freshFor = Duration(minutes: 5);
+
+  final Random _random;
+  final DateTime Function() _clock;
+
+  late GateChallenge _challenge;
+  int _fails = 0;
+  DateTime? _lockedUntil;
+  DateTime? _passedAt;
+
+  GateChallenge get challenge => _challenge;
+
+  /// New challenge between 10 and 99.
+  GateChallenge newChallenge() =>
+      _challenge = GateChallenge(10 + _random.nextInt(90));
+
+  bool get isLockedOut {
+    final until = _lockedUntil;
+    return until != null && _clock().isBefore(until);
+  }
+
+  Duration get lockoutRemaining {
+    final until = _lockedUntil;
+    if (until == null) return Duration.zero;
+    final left = until.difference(_clock());
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  /// True within [freshFor] of the last successful pass.
+  bool get isFresh {
+    final at = _passedAt;
+    return at != null && _clock().difference(at) < freshFor;
+  }
+
+  GateResult verify(String input) {
+    if (isLockedOut) return const GateResult(GateStatus.lockedOut);
+    if (int.tryParse(input) == _challenge.answer) {
+      _fails = 0;
+      _lockedUntil = null;
+      _passedAt = _clock();
+      newChallenge();
+      return const GateResult(GateStatus.passed);
+    }
+    _fails++;
+    newChallenge();
+    if (_fails >= maxFails) {
+      _fails = 0;
+      _lockedUntil = _clock().add(lockout);
+      return const GateResult(GateStatus.lockedOut);
+    }
+    return GateResult(GateStatus.wrong, attemptsLeft: maxFails - _fails);
+  }
+
+  /// Ends the fresh window (e.g. leaving the Parent Zone).
+  void revoke() => _passedAt = null;
+}

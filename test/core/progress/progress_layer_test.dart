@@ -44,13 +44,6 @@ void main() {
       expect(a.settings.alphabetPacks, [ScriptId.latin]);
     });
 
-    test('ensureDefault is idempotent', () async {
-      final first = await repo.ensureDefault();
-      final second = await repo.ensureDefault();
-      expect(second.id, first.id);
-      expect(await repo.all(), hasLength(1));
-    });
-
     test('settings round-trip through JSON', () async {
       final p = await make('A');
       await repo.updateSettings(
