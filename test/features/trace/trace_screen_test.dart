@@ -85,4 +85,36 @@ void main() {
     await first.up();
     await second.up();
   });
+
+  testWidgets('idle for 5 s shows the hint hand; touching hides it', (
+    tester,
+  ) async {
+    final container = await pump(tester, 'latin_A');
+    final ctrl = container.read(
+      traceControllerProvider('latin_A', TraceMode.dotGuide).notifier,
+    );
+    expect(ctrl.hintHand, isNull);
+    await tester.pump(const Duration(seconds: 4));
+    expect(ctrl.hintHand, isNull);
+    await tester.pump(const Duration(seconds: 2));
+    expect(ctrl.hintHand, isNotNull);
+    expect(
+      container
+          .read(traceControllerProvider('latin_A', TraceMode.dotGuide))
+          .hintActive,
+      isTrue,
+    );
+
+    final origin = tester.getTopLeft(find.byKey(traceCanvasKey));
+    final g = ctrl.session!.strokes.first;
+    final gesture = await tester.startGesture(origin + g.start);
+    await tester.pump();
+    expect(ctrl.hintHand, isNull);
+    await gesture.up();
+    await tester.pump(const Duration(seconds: 6)); // back again after a pause
+    expect(ctrl.hintHand, isNotNull);
+    // Leave no timers behind.
+    await tester.pumpWidget(const SizedBox());
+    container.dispose();
+  });
 }

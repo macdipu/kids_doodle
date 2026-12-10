@@ -47,6 +47,9 @@ class TraceSession {
     return _done[stroke] ? 1 : (len == 0 ? 0 : _progress[stroke] / len);
   }
 
+  /// Arc length already done on the active stroke.
+  double get activeArc => _progress[activeStroke];
+
   /// Where the next touch must begin: the active stroke's progress point.
   Offset get startTarget =>
       strokes[activeStroke].pointAt(_progress[activeStroke]);

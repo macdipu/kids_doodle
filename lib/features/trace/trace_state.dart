@@ -15,6 +15,8 @@ abstract class TraceViewState with _$TraceViewState {
     @Default(TraceCue.none) TraceCue cue,
     // Bumped on every cue so listeners can react to repeats.
     @Default(0) int cueSeq,
+    // True while the idle hint hand is showing.
+    @Default(false) bool hintActive,
     // 0 until the letter is finished.
     @Default(0) int stars,
     @Default(0) int accuracy,

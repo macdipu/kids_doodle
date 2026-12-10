@@ -25,10 +25,10 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-TRC-01 | Partial | Letter and words spoken; picture-word images are grey placeholders |
 | FR-TRC-02 | Done | Replay works |
 | FR-TRC-03 | Done | Numbered start markers, arrows, snap |
-| FR-TRC-04 | Not started | Arrow mode and idle hint |
+| FR-TRC-04 | Done | Arrow guide (chevrons, no snapping) is used for kinder; dot guide for younger children. After 5 s idle a hand walks the rest of the stroke and repeats until the child touches again |
 | FR-TRC-05 | Done | Accuracy and 1–3 stars |
 | FR-TRC-06 | Not started | Memory mode |
-| FR-TRC-07 | Done | Wrong stroke ignored with a cue (cue not yet rendered or voiced) |
+| FR-TRC-07 | Done | Wrong stroke ignored; a ring pulses on the right starting point with a light haptic tap. The off-path guide band turns warm while the finger is off the path. No sound yet |
 | FR-TRC-08 | Done | Tolerance from the profile's age band; mouse and curved-script adjustments in `TraceConfig` |
 | FR-TRC-09 | Not started | One ink style only |
 | FR-TRC-10 | Done | Reward screen after the result is saved; timing not measured |
@@ -84,7 +84,7 @@ Suggested order for the next sessions. Keep this list current: remove items when
 5. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (FR-COL-02 to 08: brush inside lines, free paint, color by number, magic reveal, patterns, mixing pot), a real-device check of brush frame rate, and a real-stylus check.
 6. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
 
-Smaller loose ends: Shape sorter has no shape cards behind it, so it is attached to the letters' Play step as a stand-in (a letter-based game should replace it); sorter art and sounds are placeholders (shape names via text-to-speech); render and voice the wrong-stroke and off-path cues (FR-TRC-04/07).
+Smaller loose ends: Shape sorter has no shape cards behind it, so it is attached to the letters' Play step as a stand-in (a letter-based game should replace it); sorter art and sounds are placeholders (shape names via text-to-speech); the wrong-stroke and off-path cues have no sound yet; memory mode (FR-TRC-06) and trace brushes (FR-TRC-09) are not built.
 
 ## Known gaps worth knowing before you build on this
 

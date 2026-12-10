@@ -37,6 +37,11 @@ class TraceConfig {
   }
 
   final TraceMode mode;
+
+  /// Guided modes show the way and give an idle hint (FR-TRC-04); free and
+  /// memory trace leave the child to remember.
+  bool get guided => mode == TraceMode.dotGuide || mode == TraceMode.arrowGuide;
+
   final double tolerancePx;
 
   /// Draw the matched path point instead of the raw finger point.

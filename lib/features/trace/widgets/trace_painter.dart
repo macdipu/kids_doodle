@@ -7,10 +7,20 @@ import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
 /// Paints paper, the guide for the current mode, and the child's ink.
 /// Repaints from its repaint listenable (per pointer event), not from widget rebuilds.
 class TracePainter extends CustomPainter {
-  TracePainter({required this.session, required Listenable repaint})
-    : super(repaint: repaint);
+  TracePainter({
+    required this.session,
+    required Listenable repaint,
+    this.hintHand,
+    this.cueProgress,
+  }) : super(repaint: repaint);
 
   final TraceSession? session;
+
+  /// Where the idle-hint hand is, or null (read on every repaint).
+  final Offset? Function()? hintHand;
+
+  /// 0..1 through the wrong-stroke pulse, or null (read on every repaint).
+  final double? Function()? cueProgress;
 
   static const _guide = Color(0xFFE3E0D5);
   static const _ink = Color(0xFF43A047);
@@ -22,10 +32,12 @@ class TracePainter extends CustomPainter {
     if (s == null) return;
     final tol = s.config.tolerancePx;
     final dotted = s.config.mode == TraceMode.dotGuide;
+    final arrows = s.config.mode == TraceMode.arrowGuide;
 
     // Guide band under the glyph, wide enough to show where ink is accepted.
     final band = Paint()
-      ..color = _guide
+      // The band warms while the finger is off the path: a soft "not there".
+      ..color = s.offPath ? const Color(0xFFFFE0B2) : _guide
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
@@ -46,6 +58,18 @@ class TracePainter extends CustomPainter {
           canvas.drawCircle(g.pointAt(d), 3.5, dot);
         }
         _arrow(canvas, g.pointAt(g.length - 14), g.end, dot);
+      }
+    }
+
+    if (arrows) {
+      // Arrow mode: chevrons along the way instead of dots.
+      final chevron = Paint()..color = const Color(0xFF9E9A8C);
+      for (final g in s.strokes) {
+        if (g.isDot) continue;
+        for (var d = 36.0; d < g.length - 10; d += 64) {
+          _arrow(canvas, g.pointAt(d - 10), g.pointAt(d), chevron);
+        }
+        _arrow(canvas, g.pointAt(g.length - 14), g.end, chevron);
       }
     }
 
@@ -94,6 +118,36 @@ class TracePainter extends CustomPainter {
         )..layout();
         tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
       }
+    }
+    _paintHintAndCue(canvas, s);
+  }
+
+  void _paintHintAndCue(Canvas canvas, TraceSession s) {
+    final pulse = cueProgress?.call();
+    if (pulse != null && !s.isComplete) {
+      // Wrong stroke: a ring grows from the right starting point and fades.
+      canvas.drawCircle(
+        s.startTarget,
+        24 + 40 * pulse,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6
+          ..color = _marker.withValues(alpha: 1 - pulse),
+      );
+    }
+    final hand = hintHand?.call();
+    if (hand != null && !s.isComplete) {
+      canvas
+        ..drawCircle(hand, 26, Paint()..color = _marker.withValues(alpha: .35))
+        ..drawCircle(hand, 15, Paint()..color = _marker)
+        ..drawCircle(
+          hand,
+          15,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..color = const Color(0xFFFFFFFF),
+        );
     }
   }
 

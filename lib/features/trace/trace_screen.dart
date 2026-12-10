@@ -73,6 +73,8 @@ class TraceScreen extends ConsumerWidget {
                                 painter: TracePainter(
                                   session: controller.session,
                                   repaint: controller.repaint,
+                                  hintHand: () => controller.hintHand,
+                                  cueProgress: () => controller.cueProgress,
                                 ),
                               ),
                             ),
