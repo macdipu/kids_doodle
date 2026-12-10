@@ -42,7 +42,8 @@ abstract class GameEvents {
 | DragBoard | Layout; single active pointer |
 | DragPhysics | Lift 1.1× + shadow; piece 24 dp above finger; snap < 1.5× size; spring back 250 ms |
 | DropResolver | Nearest target in radius; emits correct/wrong |
-| RoundSpec.looks | How each piece and target is drawn without images (shape, colour; hole, silhouette or bucket) |
+| RoundSpec.looks | How each piece and target is drawn without images (shape, colour, drawn scale, numeral; hole, silhouette or bucket) |
+| RoundSpec.decorations | Board items that are not dragged or dropped on (the train engine, filled-in cars) |
 
 Pieces ≥ 72 dp. Wrong drop: float home, target shakes, no penalty. Right drop: snap, sound, item reacts, praise.
 

@@ -32,6 +32,8 @@
   "shape_sorter",
   "shadow_match",
   "color_sort",
+  "size_order",
+  "number_train",
   "balloon_pop",
   "feed_monster"
  ]

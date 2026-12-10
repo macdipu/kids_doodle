@@ -210,6 +210,42 @@ void validateGame(File f, Map<String, dynamic> j) {
       if (total > 9) err('${f.path}: more than 9 items do not fit a phone');
     }
   }
+  if (id == 'size_order') {
+    for (final l in levels) {
+      final level = l as Map;
+      final count = level['count'];
+      if (count is! int || count < 2 || count > 5)
+        err('${f.path}: count must be 2 to 5');
+      final shapes = (level['shapes'] as List?)?.cast<String>() ?? [];
+      if (shapes.isEmpty) err('${f.path}: a level needs shapes');
+      for (final s in shapes) {
+        if (!known.contains(s)) err('${f.path}: unknown shape "$s"');
+      }
+      final minScale = level['minScale'];
+      if (minScale != null &&
+          (minScale is! num || minScale < 0.3 || minScale >= 1))
+        err('${f.path}: minScale must be at least 0.3 and below 1');
+    }
+  }
+  if (id == 'number_train') {
+    for (final l in levels) {
+      final level = l as Map;
+      final from = level['from'];
+      final to = level['to'];
+      final cars = level['cars'];
+      final missing = level['missing'] ?? cars;
+      if (from is! int || to is! int || cars is! int || missing is! int) {
+        err('${f.path}: from, to and cars must be integers');
+        continue;
+      }
+      if (from < 0 || to > 20) err('${f.path}: numbers must be 0 to 20');
+      if (cars < 2 || cars > 6) err('${f.path}: cars must be 2 to 6');
+      if (to - from + 1 < cars)
+        err('${f.path}: from..to has fewer numbers than cars');
+      if (missing < 1 || missing > cars)
+        err('${f.path}: missing must be 1 to cars');
+    }
+  }
 }
 
 void main(List<String> args) {

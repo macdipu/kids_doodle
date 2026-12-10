@@ -10,5 +10,5 @@
     ]
   },
   "strokeSetId": "latin_T", "coloringPageId": "page_latin_T",
-  "gameIds": ["shadow_match", "color_sort", "shape_sorter", "balloon_pop", "feed_monster"]
+  "gameIds": ["number_train", "shape_sorter", "shadow_match", "color_sort", "size_order", "balloon_pop", "feed_monster"]
 }

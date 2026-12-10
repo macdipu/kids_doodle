@@ -22,7 +22,13 @@ enum LookStyle {
 /// What a piece or target looks like. Games without images describe their
 /// items this way and `features/game_host` paints them.
 class ItemLook {
-  const ItemLook({required this.shape, this.color, this.style});
+  const ItemLook({
+    required this.shape,
+    this.color,
+    this.style,
+    this.scale = 1,
+    this.label,
+  });
 
   /// A name `shapePath` knows (circle, star, bucket, ...).
   final String shape;
@@ -33,6 +39,28 @@ class ItemLook {
   /// Null means [LookStyle.piece] for pieces and [LookStyle.hole] for
   /// targets.
   final LookStyle? style;
+
+  /// Drawn size as a fraction of the item's size. A piece keeps its full
+  /// touch area (size order draws small pieces inside large ones).
+  final double scale;
+
+  /// A numeral drawn on the item (number train). Children's screens show
+  /// no words; numerals are content, like letters.
+  final String? label;
+}
+
+/// Something drawn on the board that cannot be dragged or dropped on: the
+/// engine and the cars already filled in on the number train.
+class BoardDecoration {
+  const BoardDecoration({
+    required this.center,
+    required this.size,
+    required this.look,
+  });
+
+  final Offset center;
+  final double size;
+  final ItemLook look;
 }
 
 /// One round of a drag game, laid out for a board of a given size.
@@ -41,7 +69,11 @@ class RoundSpec {
     required this.spec,
     this.targetRotations = const {},
     this.looks = const {},
+    this.decorations = const [],
   });
+
+  /// Drawn above the targets and below the pieces.
+  final List<BoardDecoration> decorations;
 
   final DragGameSpec spec;
 

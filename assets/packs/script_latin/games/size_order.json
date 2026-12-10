@@ -1,0 +1,10 @@
+{
+  "id": "size_order",
+  "skill": "comparison",
+  "roundsPerSession": 3,
+  "levels": [
+    {"level": 1, "count": 3, "shapes": ["circle", "square", "star", "heart"], "minScale": 0.4},
+    {"level": 2, "count": 4, "shapes": ["circle", "square", "star", "heart", "triangle"], "minScale": 0.4},
+    {"level": 3, "count": 5, "shapes": ["circle", "square", "star", "heart", "triangle", "diamond"], "minScale": 0.45}
+  ]
+}

@@ -73,6 +73,24 @@ Path shapePath(String name, Rect r, {double rotation = 0}) {
         ..lineTo(c.dx + h * 0.65, c.dy + h * 0.9)
         ..lineTo(c.dx - h * 0.65, c.dy + h * 0.9)
         ..close(),
+    // Train engine facing right: boiler, cab at the back, chimney.
+    'engine' =>
+      Path()
+        ..addRRect(
+          RRect.fromLTRBR(
+            c.dx - h * 0.95,
+            c.dy - h * 0.1,
+            c.dx + h * 0.95,
+            c.dy + h * 0.6,
+            Radius.circular(h * 0.12),
+          ),
+        )
+        ..addRect(
+          Rect.fromLTRB(c.dx - h * 0.95, c.dy - h * 0.8, c.dx - h * 0.2, c.dy),
+        )
+        ..addRect(
+          Rect.fromLTRB(c.dx + h * 0.45, c.dy - h * 0.55, c.dx + h * 0.7, c.dy),
+        ),
     _ => Path()..addOval(Rect.fromCircle(center: c, radius: h * 0.92)),
   };
   if (rotation == 0) return path;

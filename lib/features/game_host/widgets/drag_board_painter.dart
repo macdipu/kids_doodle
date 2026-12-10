@@ -57,12 +57,9 @@ class DragBoardPainter extends CustomPainter {
           anim.value < 1) {
         center += Offset(sin(anim.value * pi * 6) * 10 * (1 - anim.value), 0);
       }
-      final rect = Rect.fromCenter(
-        center: center,
-        width: tg.size,
-        height: tg.size,
-      );
       final look = r.looks[tg.id];
+      final drawn = tg.size * (look?.scale ?? 1);
+      final rect = Rect.fromCenter(center: center, width: drawn, height: drawn);
       final style = look?.style ?? LookStyle.hole;
       final path = shapePath(
         look?.shape ?? tg.payload as String? ?? '',
@@ -92,32 +89,42 @@ class DragBoardPainter extends CustomPainter {
       }
     }
 
+    for (final d in r.decorations) {
+      _paintItem(canvas, d.look.shape, d.look, d.center, d.size * d.look.scale);
+    }
+
     // Placed first, then resting, then the held piece on top.
     final ordered = [...b.spec.pieces]
       ..sort((a, c) => _rank(b, a).compareTo(_rank(b, c)));
     for (final p in ordered) {
+      final look = r.looks[p.id];
       var center = b.centerOf(p);
-      var scale = 1.0;
+      var size = p.size * (look?.scale ?? 1);
       final held = identical(b.held, p);
       final on = b.placedOn(p);
       if (on != null && r.looks[on.id]?.style == LookStyle.bucket) {
-        // A bucket holds several items: show them small, side by side.
+        // A bucket holds several items: show them small, side by side,
+        // sticking out above the rim (they are the bucket's own colour).
         final ids = b.placedIdsOn(on.id);
         final i = ids.indexOf(p.id);
-        scale = 0.5;
+        size *= 0.5;
         center =
             on.center +
-            Offset((i - (ids.length - 1) / 2) * p.size * 0.42, -on.size * 0.1);
-      } else if (!held && on == null && drop != null && drop.pieceId == p.id) {
+            Offset((i - (ids.length - 1) / 2) * p.size * 0.42, -on.size * 0.36);
+      } else if (on != null) {
+        // Never spill over a target smaller than the piece (a train car).
+        size = min(size, on.size);
+      } else if (!held && drop != null && drop.pieceId == p.id) {
         // Float home from where it was released.
         center = Offset.lerp(drop.from, p.home, t)!;
       }
-      _paintPiece(
+      if (held) size *= DragBoard.liftScale;
+      _paintItem(
         canvas,
-        p,
-        r.looks[p.id],
+        look?.shape ?? p.payload as String? ?? '',
+        look,
         center,
-        scale: scale,
+        size,
         held: held,
         glow: p.id == hint,
       );
@@ -130,18 +137,17 @@ class DragBoardPainter extends CustomPainter {
       ? 2
       : 1;
 
-  void _paintPiece(
+  /// A coloured shape of [size] dp: a piece, or a board decoration.
+  void _paintItem(
     Canvas canvas,
-    Piece p,
+    String shape,
     ItemLook? look,
-    Offset center, {
-    required double scale,
-    required bool held,
-    required bool glow,
+    Offset center,
+    double size, {
+    bool held = false,
+    bool glow = false,
   }) {
-    final size = p.size * scale * (held ? DragBoard.liftScale : 1);
     final rect = Rect.fromCenter(center: center, width: size, height: size);
-    final shape = look?.shape ?? p.payload as String? ?? '';
     final path = shapePath(shape, rect);
     if (held) {
       canvas.drawPath(
@@ -173,6 +179,22 @@ class DragBoardPainter extends CustomPainter {
         ..strokeWidth = 3
         ..color = const Color(0x66000000),
     );
+    final label = look?.label;
+    if (label != null) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: TextStyle(
+            fontSize: size * 0.5,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF263238),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+      tp.dispose();
+    }
   }
 
   @override

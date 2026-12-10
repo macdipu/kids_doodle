@@ -166,4 +166,79 @@ void main() {
       expect(ColorSortGame.parseRgb('#E53935'), const Color(0xFFE53935));
     });
   });
+
+  group('SizeOrderGame', () {
+    final data = shipped('size_order');
+    final game = GameRegistry.of('size_order')!;
+
+    test('3, then 4, then 5 sizes; outlines grow left to right', () {
+      for (var level = 1; level <= 3; level++) {
+        final r = game.buildRound(data, level, Random(level), boards[0]);
+        expect(r.spec.targets, hasLength(level + 2));
+        final slots = [...r.spec.targets]
+          ..sort((a, b) => a.center.dx.compareTo(b.center.dx));
+        final drawn = [for (final t in slots) t.size * r.looks[t.id]!.scale];
+        for (var i = 1; i < drawn.length; i++) {
+          expect(drawn[i], greaterThan(drawn[i - 1]));
+        }
+      }
+    });
+
+    test('a piece is drawn at the size of its outline', () {
+      final r = game.buildRound(data, 3, Random(4), boards[0]);
+      for (final p in r.spec.pieces) {
+        final t = r.spec.targets.firstWhere((t) => r.spec.matches(p, t));
+        expect(
+          p.size * r.looks[p.id]!.scale,
+          closeTo(t.size * r.looks[t.id]!.scale, 1e-9),
+        );
+      }
+    });
+  });
+
+  group('NumberTrainGame', () {
+    final data = shipped('number_train');
+    final game = GameRegistry.of('number_train')!;
+
+    List<int> carNumbers(RoundSpec r) {
+      final cars = <(double, int)>[
+        for (final t in r.spec.targets)
+          (t.center.dx, int.parse(t.payload! as String)),
+        for (final d in r.decorations)
+          if (d.look.label != null) (d.center.dx, int.parse(d.look.label!)),
+      ]..sort((a, b) => a.$1.compareTo(b.$1));
+      return [for (final c in cars) c.$2];
+    }
+
+    test('level 1 is 1 to 5 with every car empty', () {
+      final r = game.buildRound(data, 1, Random(1), boards[1]);
+      expect(carNumbers(r), [1, 2, 3, 4, 5]);
+      expect(r.spec.pieces, hasLength(5));
+    });
+
+    test('level 2 is a counting run inside 1 to 10', () {
+      for (var seed = 0; seed < 30; seed++) {
+        final nums = carNumbers(
+          game.buildRound(data, 2, Random(seed), boards[1]),
+        );
+        expect(nums, hasLength(5));
+        expect(nums.first, inInclusiveRange(1, 6));
+        for (var i = 1; i < nums.length; i++) {
+          expect(nums[i], nums[i - 1] + 1);
+        }
+      }
+    });
+
+    test('level 3 fills in all but 2 cars; blocks match their numbers', () {
+      final r = game.buildRound(data, 3, Random(9), boards[1]);
+      expect(r.spec.targets, hasLength(2));
+      expect(r.spec.pieces, hasLength(2));
+      expect(carNumbers(r), hasLength(5));
+      for (final p in r.spec.pieces) {
+        expect(r.looks[p.id]!.label, p.payload);
+      }
+      // The engine leads the train.
+      expect(r.decorations.first.look.shape, 'engine');
+    });
+  });
 }

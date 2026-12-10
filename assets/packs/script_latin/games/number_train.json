@@ -1,0 +1,10 @@
+{
+  "id": "number_train",
+  "skill": "order",
+  "roundsPerSession": 3,
+  "levels": [
+    {"level": 1, "from": 1, "to": 5, "cars": 5, "missing": 5},
+    {"level": 2, "from": 1, "to": 10, "cars": 5, "missing": 5},
+    {"level": 3, "from": 1, "to": 10, "cars": 5, "missing": 2}
+  ]
+}

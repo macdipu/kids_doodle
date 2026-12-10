@@ -19,12 +19,14 @@ import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
 
 void main() {
-  // Each letter's Play step opens the first registered game it lists; A, B and
-  // C start with the three drag games.
+  // Each letter's Play step opens the first registered game it lists; A to E
+  // start with the five drag games.
   for (final (card, game) in const [
     ('latin_A', 'shape_sorter'),
     ('latin_B', 'shadow_match'),
     ('latin_C', 'color_sort'),
+    ('latin_D', 'size_order'),
+    ('latin_E', 'number_train'),
   ]) {
     testWidgets(
       'play step ($game): wrong drop is harmless, 3 rounds reach the reward',
