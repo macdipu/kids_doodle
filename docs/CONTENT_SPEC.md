@@ -1,0 +1,114 @@
+# Content spec
+
+All learning content is data. A build-time validator (`tool/validate_content.dart`) fails CI on any error.
+
+## Layout
+
+```
+assets/
+  packs/
+    voice_en/  script_latin/  (later: voice_bn/ script_bengali/ ...)
+      pack.json
+      cards/*.json  strokes/*.json  pages/*.json  games/*.json
+      audio/**.m4a  images/**.webp  fonts/*.ttf
+  audio/common/{sfx,music}/*.m4a
+  rive/*.riv  lottie/*.json
+```
+
+## pack.json
+
+```json
+{
+  "id": "script_latin",
+  "type": "script",
+  "version": 1,
+  "minAppVersion": "1.0.0",
+  "fonts": ["fonts/school_latin.ttf"],
+  "worlds": ["abcForest", "beach123", "shapeMountain", "colorLake"]
+}
+```
+
+## Card
+
+```json
+{
+  "id": "latin_A", "type": "letterUpper", "script": "latin",
+  "world": "abcForest", "order": 1, "display": "A", "buddyAnimal": "ant",
+  "names":  {"en": "audio/letters/a_name.m4a"},
+  "sounds": {"en": "audio/letters/a_sound.m4a"},
+  "pictureWordsByLocale": {
+    "en": [
+      {"word": "Apple", "image": "images/words/apple.webp", "audio": "audio/words/apple.m4a"},
+      {"word": "Ant",   "image": "images/words/ant.webp",   "audio": "audio/words/ant.m4a"}
+    ]
+  },
+  "strokeSetId": "latin_A", "coloringPageId": "page_latin_A",
+  "gameIds": ["balloon_pop", "feed_monster"]
+}
+```
+
+## Stroke set
+
+Points normalised to 0–1, listed in the direction the child must draw. 12–40 points per stroke; resampled at runtime.
+
+```json
+{
+  "id": "latin_A", "width": 1000, "height": 1000, "baseline": 0.85,
+  "strokes": [
+    {"order": 1, "points": [[0.50,0.10],[0.42,0.30],[0.34,0.50],[0.26,0.70],[0.18,0.88]]},
+    {"order": 2, "points": [[0.50,0.10],[0.58,0.30],[0.66,0.50],[0.74,0.70],[0.82,0.88]]},
+    {"order": 3, "points": [[0.30,0.60],[0.50,0.60],[0.70,0.60]]}
+  ]
+}
+```
+
+## Coloring page
+
+Produced from an artist SVG by `tool/svg_to_page.dart`.
+
+```json
+{
+  "id": "page_latin_A", "theme": "letters", "width": 1024, "height": 1024,
+  "outlinePath": "M120 900 L512 120 ...",
+  "regions": [
+    {"id": "r1", "path": "M300 600 L512 200 ...", "targetColor": 1, "label": "letter"},
+    {"id": "r2", "path": "M700 750 C ...",        "targetColor": 2, "label": "apple"}
+  ],
+  "palette": ["#E53935", "#43A047", "#1E88E5", "#FDD835", "#8E24AA"],
+  "revealImage": "images/reveal/latin_A.webp"
+}
+```
+
+## Game round data
+
+```json
+{"id":"balloon_pop","levels":[
+  {"level":1,"targets":1,"distractors":2,"speed":40,"balloons":8},
+  {"level":2,"targets":1,"distractors":4,"speed":60,"balloons":12},
+  {"level":3,"targets":2,"distractors":5,"speed":80,"balloons":16}]}
+```
+
+## Artist checklist for coloring pages
+
+- One big bold-outlined item in the centre, simple related objects around it
+- Outline 4–6 px at 1080p; every region closed
+- No region smaller than a fingertip (≥ 44 × 44 px at 1024 base)
+- One SVG path per region; outline as its own layer
+- No text on the page
+
+## Validator checks
+
+- Every referenced file exists; ids unique; every card listed in a pack
+- Strokes: ≥ 2 points, inside 0–1, orders contiguous from 1
+- Pages: regions closed; area ≥ 44² px; `targetColor` exists in palette
+- Audio: name clip required per locale; missing phonic clip = warning
+- Card ids identical across locales so progress carries over
+- `numericValue` consistent across scripts
+
+## Tools
+
+| Tool | Purpose |
+| --- | --- |
+| `tool/validate_content.dart` | CI validator |
+| `tool/svg_to_page.dart` | Artist SVG → page JSON |
+| `tool/stroke_editor/` | Small Flutter app: draw strokes over a font glyph, set order/direction, export JSON |

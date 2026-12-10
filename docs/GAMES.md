@@ -1,0 +1,80 @@
+# Games
+
+All games plug into one `GameHost` screen through a common contract, so rounds, hints, difficulty, rewards and audio are written once.
+
+## Contract
+
+```dart
+abstract class GameDefinition {
+  String get id;
+  Set<WorldId> get worlds;
+  int get roundsPerSession => 3;
+  RoundSpec buildRound(GameContext ctx, int level, Random rng);
+  Widget buildBoard(RoundSpec round, GameEvents events);
+}
+
+class GameContext {
+  final ChildProfile profile;
+  final ContentCard? focusCard;
+  final ContentRepository content;
+  final AudioService audio;
+}
+
+abstract class GameEvents {
+  void correct(String itemId);
+  void wrong(String itemId);
+  void roundComplete();
+}
+```
+
+- `GameRegistry`: id → definition. New game = one class + registration + JSON.
+- `GameHostController`: loads level, builds rounds, counts, hints on 2nd miss, reward after last round.
+- `DifficultyPolicy`: levels 1–3; 3 correct in a row → +1; 2 misses in a round → −1.
+- Stars: misses ≤ 1 → 3; ≤ 4 → 2; else 1.
+- No fail state or timer below kinder age band.
+
+## Drag engine (`lib/core/drag_game/`)
+
+| Class | Responsibility |
+| --- | --- |
+| DragGameSpec | pieces, targets, `matches(piece, target)` |
+| Piece / Target | id, image, home, size, payload |
+| DragBoard | Layout; single active pointer |
+| DragPhysics | Lift 1.1× + shadow; piece 24 dp above finger; snap < 1.5× size; spring back 250 ms |
+| DropResolver | Nearest target in radius; emits correct/wrong |
+
+Pieces ≥ 72 dp. Wrong drop: float home, target shakes, no penalty. Right drop: snap, sound, item reacts, praise.
+
+## Drag games
+
+| Game | Match rule | Skill | Levels |
+| --- | --- | --- | --- |
+| Shape sorter | shape == hole | Shapes | 3 → 6 shapes → rotated holes |
+| Shadow match | id == silhouette | Visual matching | 3 → 6 → similar |
+| Build a picture | shape fits slot | Composition | guided → free |
+| Letter to picture | letter == word initial | Letter sounds | 2 → 4 choices → lowercase |
+| Count and drop | count reached | Counting | 1–5 → 1–10 → add/take |
+| Number train | slot == number | Order | 1–5 → 1–10 → missing |
+| Color sort | color == bucket | Colors | 2 → 4 → shades |
+| Size order | rank == slot | Comparison | 3 → 5 items |
+
+## Mini-games
+
+| Game | Action | Learns | Tech |
+| --- | --- | --- | --- |
+| Balloon pop | Pop balloons with the called letter/number | Recognition | Flame |
+| Bubble count | Pop, then tap how many | Counting | Widgets |
+| Feed the monster | Drag food with right letter to mouth | Letter sounds | Widgets |
+| Memory cards | Flip pairs | Memory | Widgets |
+| Fishing | Tap fish with called shape/color | Shapes, colors | Flame |
+| Missing letter | A-_-C | Sequence | Widgets |
+| Dot-to-dot | Connect 1–20 | Number order | Widgets |
+| Puzzle pieces | 4–9 jigsaw | Spatial | Widgets |
+| Odd one out | Tap the one that doesn't belong | Classification | Widgets |
+| Car race | Steer through right number | Numbers | Flame |
+| Sound safari | Hear phonic, tap animal | Phonics | Widgets |
+| Rhythm clap | Tap drum n times | Counting | Widgets |
+
+v1.0 ships 8: balloon pop, bubble count, feed the monster, memory cards, missing letter, dot-to-dot, odd one out, sound safari.
+
+Flame games pause on app background.
