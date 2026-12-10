@@ -1,0 +1,40 @@
+{
+ "id": "page_latin_L",
+ "theme": "letters",
+ "width": 1024,
+ "height": 1024,
+ "outlinePath": "M300 160 L410 160 L410 770 L724 770 L724 880 L300 880 Z",
+ "regions": [
+  {
+   "id": "r1",
+   "path": "M300 160 L410 160 L410 770 L724 770 L724 880 L300 880 Z",
+   "targetColor": 0,
+   "label": "letter"
+  },
+  {
+   "id": "r2",
+   "path": "M100 300 L180 200 L250 300 L180 420 Z",
+   "targetColor": 1,
+   "label": "leaf"
+  },
+  {
+   "id": "r3",
+   "path": "M920 300 L915 327 L899 349 L877 365 L850 370 L823 365 L801 349 L785 327 L780 300 L785 273 L801 251 L823 235 L850 230 L877 235 L899 251 L915 273 Z",
+   "targetColor": 2,
+   "label": "lollipop"
+  },
+  {
+   "id": "r4",
+   "path": "M100 940 L924 940 L924 1000 L100 1000 Z",
+   "targetColor": 1,
+   "label": "ground"
+  }
+ ],
+ "palette": [
+  "#E53935",
+  "#43A047",
+  "#FDD835",
+  "#FB8C00",
+  "#1E88E5"
+ ]
+}

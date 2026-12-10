@@ -1,0 +1,14 @@
+{
+  "id": "latin_U", "type": "letterUpper", "script": "latin",
+  "world": "abcForest", "order": 21, "display": "U", "buddyAnimal": "unicorn",
+  "names": {"en": "audio/letters/u_name.m4a"},
+  "sounds": {"en": "audio/letters/u_sound.m4a"},
+  "pictureWordsByLocale": {
+    "en": [
+      {"word": "Umbrella", "image": "images/words/umbrella.webp", "audio": "audio/words/umbrella.m4a"},
+      {"word": "Up", "image": "images/words/up.webp", "audio": "audio/words/up.m4a"}
+    ]
+  },
+  "strokeSetId": "latin_U", "coloringPageId": "page_latin_U",
+  "gameIds": ["balloon_pop", "feed_monster"]
+}

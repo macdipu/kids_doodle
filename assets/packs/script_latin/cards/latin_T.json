@@ -1,0 +1,14 @@
+{
+  "id": "latin_T", "type": "letterUpper", "script": "latin",
+  "world": "abcForest", "order": 20, "display": "T", "buddyAnimal": "tiger",
+  "names": {"en": "audio/letters/t_name.m4a"},
+  "sounds": {"en": "audio/letters/t_sound.m4a"},
+  "pictureWordsByLocale": {
+    "en": [
+      {"word": "Tree", "image": "images/words/tree.webp", "audio": "audio/words/tree.m4a"},
+      {"word": "Turtle", "image": "images/words/turtle.webp", "audio": "audio/words/turtle.m4a"}
+    ]
+  },
+  "strokeSetId": "latin_T", "coloringPageId": "page_latin_T",
+  "gameIds": ["balloon_pop", "feed_monster"]
+}

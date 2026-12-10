@@ -1,0 +1,52 @@
+{
+ "id": "page_latin_I",
+ "theme": "letters",
+ "width": 1024,
+ "height": 1024,
+ "outlinePath": "M330 160 L694 160 L694 260 L572 260 L572 700 L694 700 L694 800 L330 800 L330 700 L452 700 L452 260 L330 260 Z",
+ "regions": [
+  {
+   "id": "r1",
+   "path": "M330 160 L694 160 L694 260 L572 260 L572 700 L694 700 L694 800 L330 800 L330 700 L452 700 L452 260 L330 260 Z",
+   "targetColor": 0,
+   "label": "letter"
+  },
+  {
+   "id": "r2",
+   "path": "M60 540 L160 540 L110 710 Z",
+   "targetColor": 1,
+   "label": "cone"
+  },
+  {
+   "id": "r3",
+   "path": "M165 490 C165 520 140 545 110 545 C80 545 55 520 55 490 C55 460 80 435 110 435 C140 435 165 460 165 490 Z",
+   "targetColor": 2,
+   "label": "scoop"
+  },
+  {
+   "id": "r4",
+   "path": "M830 740 C830 560 990 560 990 740 Z",
+   "targetColor": 3,
+   "label": "igloo"
+  },
+  {
+   "id": "r5",
+   "path": "M880 690 L940 690 L940 740 L880 740 Z",
+   "targetColor": 0,
+   "label": "door"
+  },
+  {
+   "id": "r6",
+   "path": "M120 940 L904 940 L904 1000 L120 1000 Z",
+   "targetColor": 4,
+   "label": "ground"
+  }
+ ],
+ "palette": [
+  "#00ACC1",
+  "#FF8A65",
+  "#F48FB1",
+  "#FFFFFF",
+  "#7E57C2"
+ ]
+}

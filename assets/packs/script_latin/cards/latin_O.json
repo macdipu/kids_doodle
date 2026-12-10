@@ -1,0 +1,35 @@
+{
+ "id": "latin_O",
+ "type": "letterUpper",
+ "script": "latin",
+ "world": "abcForest",
+ "order": 15,
+ "display": "O",
+ "buddyAnimal": "owl",
+ "names": {
+  "en": "audio/letters/o_name.m4a"
+ },
+ "sounds": {
+  "en": "audio/letters/o_sound.m4a"
+ },
+ "pictureWordsByLocale": {
+  "en": [
+   {
+    "word": "Orange",
+    "image": "images/words/orange.webp",
+    "audio": "audio/words/orange.m4a"
+   },
+   {
+    "word": "Owl",
+    "image": "images/words/owl.webp",
+    "audio": "audio/words/owl.m4a"
+   }
+  ]
+ },
+ "strokeSetId": "latin_O",
+ "coloringPageId": "page_latin_O",
+ "gameIds": [
+  "balloon_pop",
+  "feed_monster"
+ ]
+}

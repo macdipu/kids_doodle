@@ -1,0 +1,35 @@
+{
+ "id": "latin_L",
+ "type": "letterUpper",
+ "script": "latin",
+ "world": "abcForest",
+ "order": 12,
+ "display": "L",
+ "buddyAnimal": "lion",
+ "names": {
+  "en": "audio/letters/l_name.m4a"
+ },
+ "sounds": {
+  "en": "audio/letters/l_sound.m4a"
+ },
+ "pictureWordsByLocale": {
+  "en": [
+   {
+    "word": "Lion",
+    "image": "images/words/lion.webp",
+    "audio": "audio/words/lion.m4a"
+   },
+   {
+    "word": "Lemon",
+    "image": "images/words/lemon.webp",
+    "audio": "audio/words/lemon.m4a"
+   }
+  ]
+ },
+ "strokeSetId": "latin_L",
+ "coloringPageId": "page_latin_L",
+ "gameIds": [
+  "balloon_pop",
+  "feed_monster"
+ ]
+}

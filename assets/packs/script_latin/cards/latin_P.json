@@ -1,0 +1,35 @@
+{
+ "id": "latin_P",
+ "type": "letterUpper",
+ "script": "latin",
+ "world": "abcForest",
+ "order": 16,
+ "display": "P",
+ "buddyAnimal": "panda",
+ "names": {
+  "en": "audio/letters/p_name.m4a"
+ },
+ "sounds": {
+  "en": "audio/letters/p_sound.m4a"
+ },
+ "pictureWordsByLocale": {
+  "en": [
+   {
+    "word": "Pig",
+    "image": "images/words/pig.webp",
+    "audio": "audio/words/pig.m4a"
+   },
+   {
+    "word": "Panda",
+    "image": "images/words/panda.webp",
+    "audio": "audio/words/panda.m4a"
+   }
+  ]
+ },
+ "strokeSetId": "latin_P",
+ "coloringPageId": "page_latin_P",
+ "gameIds": [
+  "balloon_pop",
+  "feed_monster"
+ ]
+}

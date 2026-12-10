@@ -1,0 +1,35 @@
+{
+ "id": "latin_M",
+ "type": "letterUpper",
+ "script": "latin",
+ "world": "abcForest",
+ "order": 13,
+ "display": "M",
+ "buddyAnimal": "monkey",
+ "names": {
+  "en": "audio/letters/m_name.m4a"
+ },
+ "sounds": {
+  "en": "audio/letters/m_sound.m4a"
+ },
+ "pictureWordsByLocale": {
+  "en": [
+   {
+    "word": "Moon",
+    "image": "images/words/moon.webp",
+    "audio": "audio/words/moon.m4a"
+   },
+   {
+    "word": "Monkey",
+    "image": "images/words/monkey.webp",
+    "audio": "audio/words/monkey.m4a"
+   }
+  ]
+ },
+ "strokeSetId": "latin_M",
+ "coloringPageId": "page_latin_M",
+ "gameIds": [
+  "balloon_pop",
+  "feed_monster"
+ ]
+}

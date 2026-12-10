@@ -1,0 +1,35 @@
+{
+  "id": "latin_X",
+  "type": "letterUpper",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 24,
+  "display": "X",
+  "buddyAnimal": "fox",
+  "names": {
+    "en": "audio/letters/x_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/x_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Xylophone",
+        "image": "images/words/xylophone.webp",
+        "audio": "audio/words/xylophone.m4a"
+      },
+      {
+        "word": "Box",
+        "image": "images/words/box.webp",
+        "audio": "audio/words/box.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_X",
+  "coloringPageId": "page_latin_X",
+  "gameIds": [
+    "balloon_pop",
+    "feed_monster"
+  ]
+}

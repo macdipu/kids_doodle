@@ -1,0 +1,58 @@
+{
+ "id": "page_latin_H",
+ "theme": "letters",
+ "width": 1024,
+ "height": 1024,
+ "outlinePath": "M250 160 L370 160 L370 420 L654 420 L654 160 L774 160 L774 800 L654 800 L654 540 L370 540 L370 800 L250 800 Z",
+ "regions": [
+  {
+   "id": "r1",
+   "path": "M250 160 L370 160 L370 420 L654 420 L654 160 L774 160 L774 800 L654 800 L654 540 L370 540 L370 800 L250 800 Z",
+   "targetColor": 0,
+   "label": "letter"
+  },
+  {
+   "id": "r2",
+   "path": "M40 600 L180 600 L180 710 L40 710 Z",
+   "targetColor": 3,
+   "label": "house"
+  },
+  {
+   "id": "r3",
+   "path": "M30 600 L110 520 L190 600 Z",
+   "targetColor": 1,
+   "label": "roof"
+  },
+  {
+   "id": "r4",
+   "path": "M830 680 L990 680 L990 730 L830 730 Z",
+   "targetColor": 0,
+   "label": "brim"
+  },
+  {
+   "id": "r5",
+   "path": "M865 620 L955 620 L955 700 L865 700 Z",
+   "targetColor": 0,
+   "label": "crown"
+  },
+  {
+   "id": "r6",
+   "path": "M160 300 C160 328 138 350 110 350 C82 350 60 328 60 300 C60 272 82 250 110 250 C138 250 160 272 160 300 Z",
+   "targetColor": 2,
+   "label": "sun"
+  },
+  {
+   "id": "r7",
+   "path": "M120 940 L904 940 L904 1000 L120 1000 Z",
+   "targetColor": 4,
+   "label": "ground"
+  }
+ ],
+ "palette": [
+  "#1E88E5",
+  "#E53935",
+  "#FDD835",
+  "#8D6E63",
+  "#43A047"
+ ]
+}

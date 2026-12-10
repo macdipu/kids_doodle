@@ -1,0 +1,35 @@
+{
+  "id": "latin_Z",
+  "type": "letterUpper",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 26,
+  "display": "Z",
+  "buddyAnimal": "zebra",
+  "names": {
+    "en": "audio/letters/z_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/z_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Zebra",
+        "image": "images/words/zebra.webp",
+        "audio": "audio/words/zebra.m4a"
+      },
+      {
+        "word": "Zip",
+        "image": "images/words/zip.webp",
+        "audio": "audio/words/zip.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_Z",
+  "coloringPageId": "page_latin_Z",
+  "gameIds": [
+    "balloon_pop",
+    "feed_monster"
+  ]
+}

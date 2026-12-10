@@ -1,0 +1,14 @@
+{
+  "id": "latin_D", "type": "letterUpper", "script": "latin",
+  "world": "abcForest", "order": 4, "display": "D", "buddyAnimal": "dog",
+  "names": {"en": "audio/letters/d_name.m4a"},
+  "sounds": {"en": "audio/letters/d_sound.m4a"},
+  "pictureWordsByLocale": {
+    "en": [
+      {"word": "Dog", "image": "images/words/dog.webp", "audio": "audio/words/dog.m4a"},
+      {"word": "Duck", "image": "images/words/duck.webp", "audio": "audio/words/duck.m4a"}
+    ]
+  },
+  "strokeSetId": "latin_D", "coloringPageId": "page_latin_D",
+  "gameIds": ["balloon_pop", "feed_monster"]
+}

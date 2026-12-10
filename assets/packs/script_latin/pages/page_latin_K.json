@@ -1,0 +1,46 @@
+{
+ "id": "page_latin_K",
+ "theme": "letters",
+ "width": 1024,
+ "height": 1024,
+ "outlinePath": "M260 160 L380 160 L380 430 L640 160 L790 160 L510 480 L800 800 L650 800 L430 550 L380 600 L380 800 L260 800 Z",
+ "regions": [
+  {
+   "id": "r1",
+   "path": "M260 160 L380 160 L380 430 L640 160 L790 160 L510 480 L800 800 L650 800 L430 550 L380 600 L380 800 L260 800 Z",
+   "targetColor": 0,
+   "label": "letter"
+  },
+  {
+   "id": "r2",
+   "path": "M110 300 L185 400 L110 520 L35 400 Z",
+   "targetColor": 1,
+   "label": "kite"
+  },
+  {
+   "id": "r3",
+   "path": "M950 300 C950 328 928 350 900 350 C872 350 850 328 850 300 C850 272 872 250 900 250 C928 250 950 272 950 300 Z",
+   "targetColor": 1,
+   "label": "keyhead"
+  },
+  {
+   "id": "r4",
+   "path": "M870 350 L930 350 L930 510 L870 510 Z",
+   "targetColor": 1,
+   "label": "keystem"
+  },
+  {
+   "id": "r5",
+   "path": "M120 940 L904 940 L904 1000 L120 1000 Z",
+   "targetColor": 4,
+   "label": "ground"
+  }
+ ],
+ "palette": [
+  "#E53935",
+  "#FDD835",
+  "#1E88E5",
+  "#43A047",
+  "#FB8C00"
+ ]
+}

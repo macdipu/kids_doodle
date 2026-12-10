@@ -1,0 +1,9 @@
+{
+  "id": "page_latin_A", "theme": "letters", "width": 1024, "height": 1024,
+  "outlinePath": "M300 880 L512 160 L724 880 L610 880 L512 520 L414 880 Z",
+  "regions": [
+    {"id": "r1", "path": "M300 880 L512 160 L724 880 L610 880 L512 520 L414 880 Z", "targetColor": 0, "label": "letter"},
+    {"id": "r2", "path": "M120 940 L904 940 L904 1000 L120 1000 Z", "targetColor": 1, "label": "ground"}
+  ],
+  "palette": ["#E53935", "#43A047"]
+}

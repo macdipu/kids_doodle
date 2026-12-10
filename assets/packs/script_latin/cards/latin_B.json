@@ -1,0 +1,14 @@
+{
+  "id": "latin_B", "type": "letterUpper", "script": "latin",
+  "world": "abcForest", "order": 2, "display": "B", "buddyAnimal": "bear",
+  "names": {"en": "audio/letters/b_name.m4a"},
+  "sounds": {"en": "audio/letters/b_sound.m4a"},
+  "pictureWordsByLocale": {
+    "en": [
+      {"word": "Ball", "image": "images/words/ball.webp", "audio": "audio/words/ball.m4a"},
+      {"word": "Bear", "image": "images/words/bear.webp", "audio": "audio/words/bear.m4a"}
+    ]
+  },
+  "strokeSetId": "latin_B", "coloringPageId": "page_latin_B",
+  "gameIds": ["balloon_pop", "feed_monster"]
+}

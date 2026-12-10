@@ -1,0 +1,35 @@
+{
+  "id": "latin_W",
+  "type": "letterUpper",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 23,
+  "display": "W",
+  "buddyAnimal": "whale",
+  "names": {
+    "en": "audio/letters/w_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/w_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Watch",
+        "image": "images/words/watch.webp",
+        "audio": "audio/words/watch.m4a"
+      },
+      {
+        "word": "Whale",
+        "image": "images/words/whale.webp",
+        "audio": "audio/words/whale.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_W",
+  "coloringPageId": "page_latin_W",
+  "gameIds": [
+    "balloon_pop",
+    "feed_monster"
+  ]
+}

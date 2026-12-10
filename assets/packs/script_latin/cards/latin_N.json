@@ -1,0 +1,35 @@
+{
+ "id": "latin_N",
+ "type": "letterUpper",
+ "script": "latin",
+ "world": "abcForest",
+ "order": 14,
+ "display": "N",
+ "buddyAnimal": "newt",
+ "names": {
+  "en": "audio/letters/n_name.m4a"
+ },
+ "sounds": {
+  "en": "audio/letters/n_sound.m4a"
+ },
+ "pictureWordsByLocale": {
+  "en": [
+   {
+    "word": "Nest",
+    "image": "images/words/nest.webp",
+    "audio": "audio/words/nest.m4a"
+   },
+   {
+    "word": "Nose",
+    "image": "images/words/nose.webp",
+    "audio": "audio/words/nose.m4a"
+   }
+  ]
+ },
+ "strokeSetId": "latin_N",
+ "coloringPageId": "page_latin_N",
+ "gameIds": [
+  "balloon_pop",
+  "feed_monster"
+ ]
+}

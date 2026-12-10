@@ -1,0 +1,46 @@
+{
+ "id": "page_latin_M",
+ "theme": "letters",
+ "width": 1024,
+ "height": 1024,
+ "outlinePath": "M200 880 L200 160 L310 160 L512 560 L714 160 L824 160 L824 880 L714 880 L714 400 L560 700 L464 700 L310 400 L310 880 Z",
+ "regions": [
+  {
+   "id": "r1",
+   "path": "M200 880 L200 160 L310 160 L512 560 L714 160 L824 160 L824 880 L714 880 L714 400 L560 700 L464 700 L310 400 L310 880 Z",
+   "targetColor": 0,
+   "label": "letter"
+  },
+  {
+   "id": "r2",
+   "path": "M800 150 L900 150 L930 250 L890 340 L820 380 L870 300 L870 220 Z",
+   "targetColor": 2,
+   "label": "moon"
+  },
+  {
+   "id": "r3",
+   "path": "M60 700 L130 540 L200 700 Z",
+   "targetColor": 1,
+   "label": "mountain"
+  },
+  {
+   "id": "r4",
+   "path": "M150 140 L165 180 L207 181 L174 208 L185 249 L150 225 L115 249 L126 208 L93 181 L135 180 Z",
+   "targetColor": 3,
+   "label": "star"
+  },
+  {
+   "id": "r5",
+   "path": "M100 940 L924 940 L924 1000 L100 1000 Z",
+   "targetColor": 1,
+   "label": "ground"
+  }
+ ],
+ "palette": [
+  "#E53935",
+  "#43A047",
+  "#FDD835",
+  "#FB8C00",
+  "#1E88E5"
+ ]
+}

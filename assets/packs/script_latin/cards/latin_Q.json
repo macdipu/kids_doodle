@@ -1,0 +1,14 @@
+{
+  "id": "latin_Q", "type": "letterUpper", "script": "latin",
+  "world": "abcForest", "order": 17, "display": "Q", "buddyAnimal": "quail",
+  "names": {"en": "audio/letters/q_name.m4a"},
+  "sounds": {"en": "audio/letters/q_sound.m4a"},
+  "pictureWordsByLocale": {
+    "en": [
+      {"word": "Queen", "image": "images/words/queen.webp", "audio": "audio/words/queen.m4a"},
+      {"word": "Quilt", "image": "images/words/quilt.webp", "audio": "audio/words/quilt.m4a"}
+    ]
+  },
+  "strokeSetId": "latin_Q", "coloringPageId": "page_latin_Q",
+  "gameIds": ["balloon_pop", "feed_monster"]
+}

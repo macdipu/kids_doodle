@@ -1,0 +1,14 @@
+{
+  "id": "latin_S", "type": "letterUpper", "script": "latin",
+  "world": "abcForest", "order": 19, "display": "S", "buddyAnimal": "snake",
+  "names": {"en": "audio/letters/s_name.m4a"},
+  "sounds": {"en": "audio/letters/s_sound.m4a"},
+  "pictureWordsByLocale": {
+    "en": [
+      {"word": "Sun", "image": "images/words/sun.webp", "audio": "audio/words/sun.m4a"},
+      {"word": "Star", "image": "images/words/star.webp", "audio": "audio/words/star.m4a"}
+    ]
+  },
+  "strokeSetId": "latin_S", "coloringPageId": "page_latin_S",
+  "gameIds": ["balloon_pop", "feed_monster"]
+}

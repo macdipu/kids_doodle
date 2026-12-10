@@ -1,0 +1,35 @@
+{
+ "id": "latin_K",
+ "type": "letterUpper",
+ "script": "latin",
+ "world": "abcForest",
+ "order": 11,
+ "display": "K",
+ "buddyAnimal": "kangaroo",
+ "names": {
+  "en": "audio/letters/k_name.m4a"
+ },
+ "sounds": {
+  "en": "audio/letters/k_sound.m4a"
+ },
+ "pictureWordsByLocale": {
+  "en": [
+   {
+    "word": "Kite",
+    "image": "images/words/kite.webp",
+    "audio": "audio/words/kite.m4a"
+   },
+   {
+    "word": "Key",
+    "image": "images/words/key.webp",
+    "audio": "audio/words/key.m4a"
+   }
+  ]
+ },
+ "strokeSetId": "latin_K",
+ "coloringPageId": "page_latin_K",
+ "gameIds": [
+  "balloon_pop",
+  "feed_monster"
+ ]
+}

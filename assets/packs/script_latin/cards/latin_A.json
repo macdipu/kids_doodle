@@ -1,0 +1,14 @@
+{
+  "id": "latin_A", "type": "letterUpper", "script": "latin",
+  "world": "abcForest", "order": 1, "display": "A", "buddyAnimal": "ant",
+  "names": {"en": "audio/letters/a_name.m4a"},
+  "sounds": {"en": "audio/letters/a_sound.m4a"},
+  "pictureWordsByLocale": {
+    "en": [
+      {"word": "Apple", "image": "images/words/apple.webp", "audio": "audio/words/apple.m4a"},
+      {"word": "Ant", "image": "images/words/ant.webp", "audio": "audio/words/ant.m4a"}
+    ]
+  },
+  "strokeSetId": "latin_A", "coloringPageId": "page_latin_A",
+  "gameIds": ["balloon_pop", "feed_monster"]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "page_latin_F", "theme": "letters", "width": 1024, "height": 1024,
+  "outlinePath": "M300 160 L700 160 L700 270 L410 270 L410 470 L660 470 L660 570 L410 570 L410 880 L300 880 Z",
+  "regions": [
+    {"id": "r1", "path": "M300 160 L700 160 L700 270 L410 270 L410 470 L660 470 L660 570 L410 570 L410 880 L300 880 Z", "targetColor": 0, "label": "letter"},
+    {"id": "r2", "path": "M220 400 C220 430 180 455 130 455 C80 455 40 430 40 400 C40 370 80 345 130 345 C180 345 220 370 220 400 Z", "targetColor": 3, "label": "fish_body"},
+    {"id": "r3", "path": "M220 400 L290 350 L290 450 Z", "targetColor": 4, "label": "fish_tail"},
+    {"id": "r4", "path": "M800 260 L850 260 L850 590 L800 590 Z", "targetColor": 5, "label": "flag_pole"},
+    {"id": "r5", "path": "M850 260 L970 310 L850 360 Z", "targetColor": 0, "label": "flag"},
+    {"id": "r6", "path": "M120 940 L904 940 L904 1000 L120 1000 Z", "targetColor": 1, "label": "ground"}
+  ],
+  "palette": ["#FB8C00", "#43A047", "#FFFFFF", "#1E88E5", "#8E24AA", "#E53935"]
+}

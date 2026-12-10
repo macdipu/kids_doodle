@@ -1,0 +1,14 @@
+{
+  "id": "latin_R", "type": "letterUpper", "script": "latin",
+  "world": "abcForest", "order": 18, "display": "R", "buddyAnimal": "rabbit",
+  "names": {"en": "audio/letters/r_name.m4a"},
+  "sounds": {"en": "audio/letters/r_sound.m4a"},
+  "pictureWordsByLocale": {
+    "en": [
+      {"word": "Rainbow", "image": "images/words/rainbow.webp", "audio": "audio/words/rainbow.m4a"},
+      {"word": "Robot", "image": "images/words/robot.webp", "audio": "audio/words/robot.m4a"}
+    ]
+  },
+  "strokeSetId": "latin_R", "coloringPageId": "page_latin_R",
+  "gameIds": ["balloon_pop", "feed_monster"]
+}
