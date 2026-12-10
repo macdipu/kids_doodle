@@ -11,12 +11,15 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 
 import '../content/content_repository_test.dart' show DiskPackAssets;
 
-ColoringPage page(List<Region> regions) => ColoringPage(
+ColoringPage page(
+  List<Region> regions, {
+  String outline = 'M0 0 L10 0 L10 10 Z',
+}) => ColoringPage(
   id: 'p',
   theme: 't',
   width: 1000,
   height: 500,
-  outlinePath: 'M0 0 L10 0 L10 10 Z',
+  outlinePath: outline,
   regions: regions,
   palette: const ['#E53935'],
 );
@@ -247,6 +250,61 @@ void main() {
       expect(at(const Offset(700, 250)), const Color(0xFFFFFFFF));
       // Off the stroke inside a: still white.
       expect(at(const Offset(300, 100)), const Color(0xFFFFFFFF));
+    });
+
+    test('free paint has no region: kept by fills, saved without one', () {
+      const free = PaintStroke(
+        regionId: null,
+        color: Color(0xFF43A047),
+        width: 20,
+        points: [Offset(1, 2), Offset(3, 4)],
+      );
+      final s = ColoringSession(regionIds: ['a'])..addStroke(free);
+      expect(s.document.strokes, hasLength(1));
+      s.fill('a', const SolidFill(Color(0xFFE53935)));
+      // The bucket covers brush strokes in a region, not free paint.
+      expect(s.document.strokes, hasLength(1));
+      final json = free.toJson();
+      expect(json.containsKey('region'), isFalse);
+      expect(PaintStroke.fromJson(json)!.regionId, isNull);
+      expect(s.document.onlyRegions(['zzz']).strokes, hasLength(1));
+    });
+
+    test('free paint crosses regions; the outline stays on top', () async {
+      final geo = PageGeometry.fromPage(
+        page(const [
+          Region(id: 'a', path: 'M0 0 L500 0 L500 500 L0 500 Z'),
+          Region(id: 'b', path: 'M500 0 L1000 0 L1000 500 L500 500 Z'),
+        ], outline: 'M100 150 L900 150'),
+      );
+      final doc = const ColoringDocument().withStroke(
+        const PaintStroke(
+          regionId: null,
+          color: Color(0xFF1E88E5),
+          width: 400,
+          points: [Offset(100, 250), Offset(900, 250)],
+        ),
+      );
+      const size = Size(400, 400);
+      final recorder = PictureRecorder();
+      paintColoringPage(Canvas(recorder), size, geo, doc);
+      final image = await recorder.endRecording().toImage(400, 400);
+      final bytes = (await image.toByteData())!;
+      Color at(Offset pagePoint) {
+        final c = geo.fit(size).toCanvas(pagePoint);
+        final i = (c.dy.round() * 400 + c.dx.round()) * 4;
+        return Color.fromARGB(
+          bytes.getUint8(i + 3),
+          bytes.getUint8(i),
+          bytes.getUint8(i + 1),
+          bytes.getUint8(i + 2),
+        );
+      }
+
+      expect(at(const Offset(300, 250)), const Color(0xFF1E88E5));
+      expect(at(const Offset(700, 250)), const Color(0xFF1E88E5));
+      // The outline line runs through the paint and is still drawn over it.
+      expect(at(const Offset(400, 150)), const Color(0xFF212121));
     });
   });
 

@@ -125,8 +125,9 @@ class ColoringController extends _$ColoringController {
   }
 
   /// A finger goes down on the page: fills in fill mode; in brush mode
-  /// starts a stroke clipped to the region under it. A second finger is
-  /// ignored while one is drawing.
+  /// starts a stroke clipped to the region under it; in free paint starts a
+  /// stroke anywhere on the page. A second finger is ignored while one is
+  /// drawing.
   void pointerDown(int pointer, Offset canvasPoint) {
     if (state.tool == ColoringTool.fill) {
       tap(canvasPoint);
@@ -136,8 +137,13 @@ class ColoringController extends _$ColoringController {
     final size = _size;
     if (g == null || size == null || _livePointer != null) return;
     final p = g.fit(size).toPage(canvasPoint);
-    final id = g.hit(p);
-    if (id == null) return;
+    String? id;
+    if (state.tool == ColoringTool.brush) {
+      id = g.hit(p);
+      if (id == null) return;
+    } else if (!(Offset.zero & g.pageSize).contains(p)) {
+      return;
+    }
     if (!_clock.isRunning) _clock.start();
     _livePointer = pointer;
     _live = PaintStroke(

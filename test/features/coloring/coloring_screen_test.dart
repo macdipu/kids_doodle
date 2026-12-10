@@ -109,7 +109,7 @@ void main() {
     expect(stroke.points.length, greaterThan(5));
     expect(session.document.fills, isEmpty);
 
-    // A stroke that starts off the page draws nothing.
+    // A brush stroke that starts off every region draws nothing.
     final outside =
         tester.getTopLeft(find.byKey(coloringCanvasKey)) + const Offset(2, 2);
     expect(
@@ -133,6 +133,14 @@ void main() {
     await tester.pump();
     expect(session.document.strokes.single.regionId, 'r2');
     expect(session.isComplete, isFalse);
+
+    // Free paint starts anywhere on the page, even off every region.
+    await tester.tap(find.byKey(const Key('tool_paint')));
+    await tester.pump();
+    await tester.dragFrom(outside, const Offset(40, 40));
+    await tester.pump();
+    expect(session.document.strokes, hasLength(2));
+    expect(session.document.strokes.last.regionId, isNull);
 
     await tester.tap(find.byKey(const Key('done_button')));
     await settle(tester, rounds: 8);

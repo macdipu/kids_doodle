@@ -4,10 +4,10 @@ import 'dart:ui';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 
-/// Draws a coloring page: fills, brush strokes clipped to their regions,
-/// region edges, then the outline on top. Shared by the on-screen painter
-/// and the thumbnail renderer so a saved preview always matches what the
-/// child saw. [live] is a stroke still being drawn.
+/// Draws a coloring page: fills, brush strokes (clipped to their regions,
+/// free paint to the page), region edges, then the outline on top. Shared by
+/// the on-screen painter and the thumbnail renderer so a saved preview
+/// always matches what the child saw. [live] is a stroke still being drawn.
 void paintColoringPage(
   Canvas canvas,
   Size size,
@@ -29,21 +29,31 @@ void paintColoringPage(
     canvas.drawPath(r.path, Paint()..color = color);
   }
 
-  // One clip per region, however many strokes it has.
+  // Strokes in the order they were drawn, so free paint and brush strokes
+  // layer as the child made them. A run of strokes sharing a clip (a region,
+  // or the page edge for free paint) shares one save and clip.
   final strokes = [...document.strokes, ?live];
-  for (final r in geometry.regions) {
-    final inside = [
-      for (final s in strokes)
-        if (s.regionId == r.id) s,
-    ];
-    if (inside.isEmpty) continue;
-    canvas
-      ..save()
-      ..clipPath(r.path);
-    for (final s in inside) {
+  final shapes = {for (final r in geometry.regions) r.id: r.path};
+  final page = Offset.zero & geometry.pageSize;
+  var i = 0;
+  while (i < strokes.length) {
+    final region = strokes[i].regionId;
+    var end = i + 1;
+    while (end < strokes.length && strokes[end].regionId == region) {
+      end++;
+    }
+    final shape = region == null ? null : shapes[region];
+    canvas.save();
+    if (shape != null) {
+      canvas.clipPath(shape);
+    } else {
+      canvas.clipRect(page);
+    }
+    for (final s in strokes.sublist(i, end)) {
       _paintStroke(canvas, s);
     }
     canvas.restore();
+    i = end;
   }
 
   final edge = Paint()

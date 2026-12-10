@@ -30,8 +30,8 @@ class SolidFill extends Fill {
   int get hashCode => color.hashCode;
 }
 
-/// A brush stroke that stays inside one region (FR-COL-02). Points and
-/// width are in page units.
+/// A brush stroke (FR-COL-02, FR-COL-03). Points and width are in page
+/// units.
 class PaintStroke {
   const PaintStroke({
     required this.regionId,
@@ -47,7 +47,10 @@ class PaintStroke {
     final color = json['color'];
     final width = json['width'];
     final raw = json['points'];
-    if (region is! String || color is! int || width is! num || raw is! List) {
+    if ((region != null && region is! String) ||
+        color is! int ||
+        width is! num ||
+        raw is! List) {
       return null;
     }
     if (raw.length < 2 || raw.length.isOdd || raw.any((v) => v is! num)) {
@@ -55,7 +58,7 @@ class PaintStroke {
     }
     final values = raw.cast<num>();
     return PaintStroke(
-      regionId: region,
+      regionId: region as String?,
       color: Color(color),
       width: width.toDouble(),
       points: [
@@ -65,14 +68,15 @@ class PaintStroke {
     );
   }
 
-  /// The region the stroke started in; paint is clipped to it.
-  final String regionId;
+  /// The region the stroke started in, which clips it (brush inside the
+  /// lines); null for free paint, which only the page edge clips.
+  final String? regionId;
   final Color color;
   final double width;
   final List<Offset> points;
 
   Map<String, dynamic> toJson() => {
-    'region': regionId,
+    'region': ?regionId,
     'color': color.toARGB32(),
     'width': width,
     // Flat x, y list rounded to 0.1 page units keeps saves small.
@@ -128,7 +132,7 @@ class ColoringDocument {
     },
     [
       for (final s in strokes)
-        if (regionIds.contains(s.regionId)) s,
+        if (s.regionId == null || regionIds.contains(s.regionId)) s,
     ],
   );
 
@@ -177,10 +181,12 @@ class ColoringSession {
     return true;
   }
 
-  /// Adds a brush stroke. Returns false for an unknown region or a stroke
-  /// with no points.
+  /// Adds a brush stroke (free paint has no region). Returns false for an
+  /// unknown region or a stroke with no points.
   bool addStroke(PaintStroke stroke) {
-    if (!regionIds.contains(stroke.regionId) || stroke.points.isEmpty) {
+    final region = stroke.regionId;
+    if ((region != null && !regionIds.contains(region)) ||
+        stroke.points.isEmpty) {
       return false;
     }
     _push();

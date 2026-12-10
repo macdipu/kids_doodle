@@ -75,6 +75,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
       for (final (tool, icon) in [
         (ColoringTool.fill, Icons.format_color_fill_rounded),
         (ColoringTool.brush, Icons.brush_rounded),
+        (ColoringTool.paint, Icons.gesture_rounded),
       ])
         _ToolButton(
           key: Key('tool_${tool.name}'),

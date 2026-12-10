@@ -3,8 +3,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'coloring_state.freezed.dart';
 
 /// Tap a region to fill it, or paint with a brush that stays inside the
-/// region the stroke started in (FR-COL-01, FR-COL-02).
-enum ColoringTool { fill, brush }
+/// region the stroke started in (FR-COL-01, FR-COL-02), or paint freely
+/// with the outline staying on top (FR-COL-03).
+enum ColoringTool { fill, brush, paint }
 
 /// Coarse UI state; fills and strokes live in the session and the painter
 /// repaints from the controller's listenable.
