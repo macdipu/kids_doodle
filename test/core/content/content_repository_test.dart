@@ -15,7 +15,8 @@ class DiskPackAssets implements PackAssets {
       Directory(prefix)
           .listSync(recursive: true)
           .whereType<File>()
-          .map((f) => f.path)
+          // Asset paths always use '/', also on Windows.
+          .map((f) => f.path.replaceAll(r'\', '/'))
           .where((p) => p.startsWith(prefix))
           .toList()
         ..sort();
