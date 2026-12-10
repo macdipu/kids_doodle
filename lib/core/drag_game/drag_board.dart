@@ -36,6 +36,13 @@ class DragBoard {
   bool isPlaced(Piece p) => _placed.containsKey(p.id);
   Target? placedOn(Piece p) => _placed[p.id];
 
+  /// Ids of the pieces placed on [targetId], in the order they were dropped
+  /// (a color sort bucket takes several).
+  List<String> placedIdsOn(String targetId) => [
+    for (final e in _placed.entries)
+      if (e.value.id == targetId) e.key,
+  ];
+
   /// Where to paint [p] right now: snapped, held, or at home.
   Offset centerOf(Piece p) {
     final t = _placed[p.id];

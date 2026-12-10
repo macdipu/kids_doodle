@@ -1,0 +1,37 @@
+{
+  "id": "color_sort",
+  "skill": "colors",
+  "roundsPerSession": 3,
+  "levels": [
+    {
+      "level": 1,
+      "colors": [
+        {"name": "red", "rgb": "#E53935"},
+        {"name": "blue", "rgb": "#1E88E5"}
+      ],
+      "items": ["circle", "star", "heart"],
+      "itemsPerColor": 2
+    },
+    {
+      "level": 2,
+      "colors": [
+        {"name": "red", "rgb": "#E53935"},
+        {"name": "blue", "rgb": "#1E88E5"},
+        {"name": "yellow", "rgb": "#FDD835"},
+        {"name": "green", "rgb": "#43A047"}
+      ],
+      "items": ["circle", "star", "heart"],
+      "itemsPerColor": 2
+    },
+    {
+      "level": 3,
+      "colors": [
+        {"name": "light blue", "rgb": "#90CAF9"},
+        {"name": "blue", "rgb": "#1E88E5"},
+        {"name": "dark blue", "rgb": "#0D47A1"}
+      ],
+      "items": ["circle", "star", "heart"],
+      "itemsPerColor": 2
+    }
+  ]
+}

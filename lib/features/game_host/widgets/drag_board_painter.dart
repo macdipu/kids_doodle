@@ -8,8 +8,10 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 
-/// Paints a shape-sorter round: holes, pieces, the held piece lifted with a
-/// shadow, a wrong-drop shake on the hole and the hint glow.
+/// Paints a drag-game round: targets (holes, silhouettes or buckets), pieces,
+/// the held piece lifted with a shadow, a wrong-drop shake on the target and
+/// the hint glow. Items without an [ItemLook] are drawn as shape sorter
+/// shapes.
 class DragBoardPainter extends CustomPainter {
   DragBoardPainter({
     required this.board,
@@ -60,21 +62,34 @@ class DragBoardPainter extends CustomPainter {
         width: tg.size,
         height: tg.size,
       );
+      final look = r.looks[tg.id];
+      final style = look?.style ?? LookStyle.hole;
       final path = shapePath(
-        tg.payload as String? ?? '',
+        look?.shape ?? tg.payload as String? ?? '',
         rect,
         rotation: r.targetRotations[tg.id] ?? 0,
       );
-      canvas.drawPath(path, Paint()..color = const Color(0xFFCFD8DC));
+      final hinted = tg.id == hintTarget;
       canvas.drawPath(
         path,
         Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = tg.id == hintTarget ? 8 : 3
-          ..color = tg.id == hintTarget
-              ? const Color(0xFFFFB300)
-              : const Color(0xFF90A4AE),
+          ..color = style == LookStyle.hole
+              ? const Color(0xFFCFD8DC)
+              : look?.color ?? const Color(0xFF37474F),
       );
+      if (hinted || style != LookStyle.silhouette) {
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = hinted ? 8 : 3
+            ..color = hinted
+                ? const Color(0xFFFFB300)
+                : style == LookStyle.hole
+                ? const Color(0xFF90A4AE)
+                : const Color(0x66000000),
+        );
+      }
     }
 
     // Placed first, then resting, then the held piece on top.
@@ -82,12 +97,30 @@ class DragBoardPainter extends CustomPainter {
       ..sort((a, c) => _rank(b, a).compareTo(_rank(b, c)));
     for (final p in ordered) {
       var center = b.centerOf(p);
+      var scale = 1.0;
       final held = identical(b.held, p);
-      if (!held && !b.isPlaced(p) && drop != null && drop.pieceId == p.id) {
+      final on = b.placedOn(p);
+      if (on != null && r.looks[on.id]?.style == LookStyle.bucket) {
+        // A bucket holds several items: show them small, side by side.
+        final ids = b.placedIdsOn(on.id);
+        final i = ids.indexOf(p.id);
+        scale = 0.5;
+        center =
+            on.center +
+            Offset((i - (ids.length - 1) / 2) * p.size * 0.42, -on.size * 0.1);
+      } else if (!held && on == null && drop != null && drop.pieceId == p.id) {
         // Float home from where it was released.
         center = Offset.lerp(drop.from, p.home, t)!;
       }
-      _paintPiece(canvas, p, center, held: held, glow: p.id == hint);
+      _paintPiece(
+        canvas,
+        p,
+        r.looks[p.id],
+        center,
+        scale: scale,
+        held: held,
+        glow: p.id == hint,
+      );
     }
   }
 
@@ -100,13 +133,16 @@ class DragBoardPainter extends CustomPainter {
   void _paintPiece(
     Canvas canvas,
     Piece p,
+    ItemLook? look,
     Offset center, {
+    required double scale,
     required bool held,
     required bool glow,
   }) {
-    final size = p.size * (held ? DragBoard.liftScale : 1);
+    final size = p.size * scale * (held ? DragBoard.liftScale : 1);
     final rect = Rect.fromCenter(center: center, width: size, height: size);
-    final path = shapePath(p.payload as String? ?? '', rect);
+    final shape = look?.shape ?? p.payload as String? ?? '';
+    final path = shapePath(shape, rect);
     if (held) {
       canvas.drawPath(
         path.shift(const Offset(0, 10)),
@@ -127,7 +163,8 @@ class DragBoardPainter extends CustomPainter {
     }
     canvas.drawPath(
       path,
-      Paint()..color = shapeColors[p.payload] ?? const Color(0xFFE53935),
+      Paint()
+        ..color = look?.color ?? shapeColors[shape] ?? const Color(0xFFE53935),
     );
     canvas.drawPath(
       path,

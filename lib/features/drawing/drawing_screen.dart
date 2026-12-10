@@ -320,7 +320,7 @@ class _ToolPanel extends StatelessWidget {
               if (state.brush == BrushType.stamp)
                 _Row(
                   children: [
-                    for (final name in shapeColors.keys)
+                    for (final name in stampShapes)
                       _Tool(
                         key: Key('shape_$name'),
                         icon: _shapeIcons[name]!,

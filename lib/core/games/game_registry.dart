@@ -1,4 +1,6 @@
+import 'package:smart_kids_doodle/core/games/color_sort.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
+import 'package:smart_kids_doodle/core/games/shadow_match.dart';
 import 'package:smart_kids_doodle/core/games/shape_sorter.dart';
 
 /// Game id → definition. A new game is one class, one entry here and one
@@ -8,6 +10,8 @@ class GameRegistry {
 
   static const Map<String, GameDefinition> games = {
     'shape_sorter': ShapeSorterGame(),
+    'shadow_match': ShadowMatchGame(),
+    'color_sort': ColorSortGame(),
   };
 
   static GameDefinition? of(String id) => games[id];

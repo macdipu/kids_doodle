@@ -29,6 +29,8 @@
  "strokeSetId": "latin_N",
  "coloringPageId": "page_latin_N",
  "gameIds": [
+  "shadow_match",
+  "color_sort",
   "shape_sorter",
   "balloon_pop",
   "feed_monster"

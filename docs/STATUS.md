@@ -1,10 +1,10 @@
 # Implementation status
 
-As of 2026-12-10 (commit `cab0c0b`). Status of each requirement in `REQUIREMENTS.md`: **Done**, **Partial** (what is missing is noted), or **Not started**. Nothing has been measured on a device yet, so every performance and size target (NFR-01 to NFR-05) is unverified.
+As of 2026-12-10 (commit `09c3c46` plus the Shadow match and Color sort work). Status of each requirement in `REQUIREMENTS.md`: **Done**, **Partial** (what is missing is noted), or **Not started**. Nothing has been measured on a device yet, so every performance and size target (NFR-01 to NFR-05) is unverified.
 
 ## What works end to end
 
-Splash → (first run) parent gate → Parent Zone: add a child → profile select → home map → ABC Forest → pick a letter → hub → Meet → Watch → Dot trace → Free trace → reward with stars and sticker → Color (tap fill) → reward → Play (Shape sorter) → reward → sticker book or gallery (saved coloring and drawings, resumable). From the home map the child can also open the drawing pad.
+Splash → (first run) parent gate → Parent Zone: add a child → profile select → home map → ABC Forest → pick a letter → hub → Meet → Watch → Dot trace → Free trace → reward with stars and sticker → Color (tap fill) → reward → Play (Shape sorter, Shadow match or Color sort, by letter) → reward → sticker book or gallery (saved coloring and drawings, resumable). From the home map the child can also open the drawing pad.
 
 Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring pages. Voice is on-device text-to-speech; there are no recorded clips and no picture-word images.
 
@@ -46,7 +46,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-DRW-05 | Done | Undo (50), redo, clear (picture confirm), autosave (3 s, on leaving, on pause), reopen from the gallery, replay at 2× in the original order with long pauses shortened |
 | FR-DRW-06 | Partial | Stylus pressure widens or thins the line; only tested with simulated values, not a real stylus |
 | FR-DRG-01 | Done | `lib/core/drag_game`: snap 1.5× piece size, lift, float home |
-| FR-DRG-02 | Partial | 1 of 8 drag games (Shape sorter, 3 levels) |
+| FR-DRG-02 | Partial | 3 of 8 drag games, 3 levels each: Shape sorter, Shadow match (silhouettes; level 3 uses look-alike shapes), Color sort (buckets take several items; level 3 is shades of blue). Letters take turns opening them (ADR-020) |
 | FR-DRG-03 | Done | Wrong drop floats home, shakes the hole, no penalty |
 | FR-DRG-04 | Done | Single pointer; second finger ignored |
 | FR-GAM-01 | Not started | Mini-games (Flame and widget games) |
@@ -78,13 +78,13 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 Suggested order for the next sessions. Keep this list current: remove items when done, and add the requirement IDs you touch to the commit message.
 
 1. ~~Artwork saving and the gallery~~ — done for coloring pages and drawings (ADR-016) with parent-side export and delete.
-2. ~~Play step and the first drag game~~ — done (ADR-017). Left over: the other 7 drag games (Shadow match and Color sort need no images; Letter to picture needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
+2. ~~Play step and the first drag game~~ — done (ADR-017). Shadow match and Color sort added (ADR-020). Left over: the other 5 drag games (Build a picture, Count and drop, Number train and Size order need no new art; Letter to picture needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
 3. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 4. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
 5. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (FR-COL-02 to 08: brush inside lines, free paint, color by number, magic reveal, patterns, mixing pot), a real-device check of brush frame rate, and a real-stylus check.
 6. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
 
-Smaller loose ends: Shape sorter has no shape cards behind it, so it is attached to the letters' Play step as a stand-in (a letter-based game should replace it); sorter art and sounds are placeholders (shape names via text-to-speech); the wrong-stroke and off-path cues have no sound yet; memory mode (FR-TRC-06) and trace brushes (FR-TRC-09) are not built.
+Smaller loose ends: the three drag games have no shape or colour cards behind them, so they are attached to the letters' Play step as stand-ins, taking turns by letter (a letter-based game should replace them); their art and sounds are placeholders (shape and colour names via text-to-speech); the wrong-stroke and off-path cues have no sound yet; memory mode (FR-TRC-06) and trace brushes (FR-TRC-09) are not built.
 
 ## Known gaps worth knowing before you build on this
 

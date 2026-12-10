@@ -166,8 +166,12 @@ void validateGame(File f, Map<String, dynamic> j) {
   final rounds = j['roundsPerSession'];
   if (rounds != null && (rounds is! int || rounds < 1))
     err('${f.path}: roundsPerSession must be a positive integer');
-  if (id == 'shape_sorter') {
-    const known = {'circle', 'square', 'triangle', 'star', 'heart', 'diamond'};
+  // Shapes `shapePath` draws (lib/core/shapes/shape_paths.dart).
+  const known = {
+    'circle', 'square', 'triangle', 'star', 'heart', 'diamond', //
+    'oval', 'rectangle', 'pentagon', 'hexagon',
+  };
+  if (id == 'shape_sorter' || id == 'shadow_match') {
     for (final l in levels) {
       final shapes = ((l as Map)['shapes'] as List?)?.cast<String>() ?? [];
       if (shapes.length < 2) err('${f.path}: a level needs at least 2 shapes');
@@ -176,6 +180,34 @@ void validateGame(File f, Map<String, dynamic> j) {
       for (final s in shapes) {
         if (!known.contains(s)) err('${f.path}: unknown shape "$s"');
       }
+    }
+  }
+  if (id == 'color_sort') {
+    final rgb = RegExp(r'^#[0-9A-Fa-f]{6}$');
+    for (final l in levels) {
+      final level = l as Map;
+      final colors =
+          (level['colors'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      if (colors.length < 2) err('${f.path}: a level needs at least 2 colors');
+      final names = colors.map((c) => c['name']).toList();
+      if (names.toSet().length != names.length)
+        err('${f.path}: duplicate color name in a level');
+      for (final c in colors) {
+        if (c['name'] is! String || (c['name'] as String).isEmpty)
+          err('${f.path}: a color needs a spoken name');
+        if (c['rgb'] is! String || !rgb.hasMatch(c['rgb'] as String))
+          err('${f.path}: color "${c['name']}" needs rgb as #RRGGBB');
+      }
+      final items = (level['items'] as List?)?.cast<String>() ?? [];
+      if (items.isEmpty) err('${f.path}: a level needs items');
+      for (final s in items) {
+        if (!known.contains(s)) err('${f.path}: unknown shape "$s"');
+      }
+      final per = level['itemsPerColor'];
+      if (per != null && (per is! int || per < 1 || per > 3))
+        err('${f.path}: itemsPerColor must be 1 to 3');
+      final total = colors.length * ((per as int?) ?? 2);
+      if (total > 9) err('${f.path}: more than 9 items do not fit a phone');
     }
   }
 }

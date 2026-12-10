@@ -1,0 +1,10 @@
+{
+  "id": "shadow_match",
+  "skill": "visualMatching",
+  "roundsPerSession": 3,
+  "levels": [
+    {"level": 1, "shapes": ["circle", "star", "heart"]},
+    {"level": 2, "shapes": ["circle", "square", "triangle", "star", "heart", "diamond"]},
+    {"level": 3, "shapes": ["circle", "oval", "square", "rectangle", "pentagon", "hexagon"]}
+  ]
+}

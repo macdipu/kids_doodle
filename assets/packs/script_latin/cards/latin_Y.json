@@ -30,6 +30,8 @@
   "coloringPageId": "page_latin_Y",
   "gameIds": [
     "shape_sorter",
+    "shadow_match",
+    "color_sort",
     "balloon_pop",
     "feed_monster"
   ]
