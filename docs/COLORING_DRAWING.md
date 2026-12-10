@@ -44,7 +44,11 @@ Completion: tap fill and by-number when all regions filled; others when child ta
 
 ### Implementation status
 
-Built in `lib/core/coloring/`: `parseSvgPath`, `PageGeometry` (parse once, fit, hit-test), `ColoringDocument`/`ColoringSession` (fills, 20-step undo, clear, completion), `kidPalette`. Only `SolidFill` exists in the sealed `Fill` type, and only **tap fill** is wired. Completion for tap fill is every region filled (counters and ground included). Not built: ripple, rainbow/glitter/pattern fills, brush modes, stickers, mixing, reveal, artwork saving and the gallery.
+Built in `lib/core/coloring/`: `parseSvgPath`, `PageGeometry` (parse once, fit, hit-test), `ColoringDocument`/`ColoringSession` (fills, brush strokes, 20-step undo, clear, completion), `kidPalette`, and `paintColoringPage` (fills → strokes clipped per region → region edges → outline), which also renders the gallery thumbnail. Only `SolidFill` exists in the sealed `Fill` type. Two modes are wired: **tap fill** and **brush inside lines**. Completion for tap fill is every region filled (counters and ground included).
+
+Brush inside lines (FR-COL-02), as built: the child picks the brush next to the palette (in a column at the side in landscape). The region under pointer-down is the stroke's clip region; a stroke that starts off every region draws nothing. A second finger is ignored while one draws. Points are kept in page units, at least 2 dp apart on screen; one width, 4.5% of the page's shorter side. Each stroke is one undo step. A bucket fill on a region removes that region's strokes (the bucket paints the whole region; undo restores them). Strokes are saved in the document as `strokes: [{region, color, width, points: [x, y, …]}]` (points rounded to 0.1), and malformed strokes are dropped on load. Strokes never complete a page on their own: a green done button appears once anything is painted and the step is not yet saved, and tapping it saves the Color step with 3 stars. Every stroke is redrawn each frame, with one clip per region; baking finished strokes (as the drawing pad does) is left for when a device shows the need.
+
+Not built: ripple, rainbow/glitter/pattern fills, free paint, color by number, stickers, mixing, reveal.
 
 ## Drawing pad (`lib/core/drawing/`)
 

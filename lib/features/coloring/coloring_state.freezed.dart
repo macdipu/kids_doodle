@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ColoringViewState {
 
- bool get ready; int get selectedColor; bool get canUndo; bool get complete;
+ bool get ready; int get selectedColor; ColoringTool get tool; bool get canUndo; bool get complete;/// Something is painted and the step is not saved yet: the done button
+/// shows, so a brushed page can finish without every region filled.
+ bool get canFinish;
 /// Create a copy of ColoringViewState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +29,20 @@ $ColoringViewStateCopyWith<ColoringViewState> get copyWith => _$ColoringViewStat
 @override
 bool operator ==(Object other) {
   final _this = this as ColoringViewState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ColoringViewState&&(identical(other.ready, _this.ready) || other.ready == _this.ready)&&(identical(other.selectedColor, _this.selectedColor) || other.selectedColor == _this.selectedColor)&&(identical(other.canUndo, _this.canUndo) || other.canUndo == _this.canUndo)&&(identical(other.complete, _this.complete) || other.complete == _this.complete));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ColoringViewState&&(identical(other.ready, _this.ready) || other.ready == _this.ready)&&(identical(other.selectedColor, _this.selectedColor) || other.selectedColor == _this.selectedColor)&&(identical(other.tool, _this.tool) || other.tool == _this.tool)&&(identical(other.canUndo, _this.canUndo) || other.canUndo == _this.canUndo)&&(identical(other.complete, _this.complete) || other.complete == _this.complete)&&(identical(other.canFinish, _this.canFinish) || other.canFinish == _this.canFinish));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ColoringViewState;
-  return Object.hash(runtimeType,_this.ready,_this.selectedColor,_this.canUndo,_this.complete);
+  return Object.hash(runtimeType,_this.ready,_this.selectedColor,_this.tool,_this.canUndo,_this.complete,_this.canFinish);
 }
 
 @override
 String toString() {
   final _this = this as ColoringViewState;
-  return 'ColoringViewState(ready: ${_this.ready}, selectedColor: ${_this.selectedColor}, canUndo: ${_this.canUndo}, complete: ${_this.complete})';
+  return 'ColoringViewState(ready: ${_this.ready}, selectedColor: ${_this.selectedColor}, tool: ${_this.tool}, canUndo: ${_this.canUndo}, complete: ${_this.complete}, canFinish: ${_this.canFinish})';
 }
 
 
@@ -51,7 +53,7 @@ abstract mixin class $ColoringViewStateCopyWith<$Res>  {
   factory $ColoringViewStateCopyWith(ColoringViewState value, $Res Function(ColoringViewState) _then) = _$ColoringViewStateCopyWithImpl;
 @useResult
 $Res call({
- bool ready, int selectedColor, bool canUndo, bool complete
+ bool ready, int selectedColor, ColoringTool tool, bool canUndo, bool complete, bool canFinish
 });
 
 
@@ -68,12 +70,14 @@ class _$ColoringViewStateCopyWithImpl<$Res>
 
 /// Create a copy of ColoringViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ready = null,Object? selectedColor = null,Object? canUndo = null,Object? complete = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ready = null,Object? selectedColor = null,Object? tool = null,Object? canUndo = null,Object? complete = null,Object? canFinish = null,}) {
   return _then(ColoringViewState(
 ready: null == ready ? _self.ready : ready // ignore: cast_nullable_to_non_nullable
 as bool,selectedColor: null == selectedColor ? _self.selectedColor : selectedColor // ignore: cast_nullable_to_non_nullable
-as int,canUndo: null == canUndo ? _self.canUndo : canUndo // ignore: cast_nullable_to_non_nullable
+as int,tool: null == tool ? _self.tool : tool // ignore: cast_nullable_to_non_nullable
+as ColoringTool,canUndo: null == canUndo ? _self.canUndo : canUndo // ignore: cast_nullable_to_non_nullable
 as bool,complete: null == complete ? _self.complete : complete // ignore: cast_nullable_to_non_nullable
+as bool,canFinish: null == canFinish ? _self.canFinish : canFinish // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -159,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool ready,  int selectedColor,  bool canUndo,  bool complete)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool ready,  int selectedColor,  ColoringTool tool,  bool canUndo,  bool complete,  bool canFinish)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ColoringViewState() when $default != null:
-return $default(_that.ready,_that.selectedColor,_that.canUndo,_that.complete);case _:
+return $default(_that.ready,_that.selectedColor,_that.tool,_that.canUndo,_that.complete,_that.canFinish);case _:
   return orElse();
 
 }
@@ -180,10 +184,10 @@ return $default(_that.ready,_that.selectedColor,_that.canUndo,_that.complete);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool ready,  int selectedColor,  bool canUndo,  bool complete)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool ready,  int selectedColor,  ColoringTool tool,  bool canUndo,  bool complete,  bool canFinish)  $default,) {final _that = this;
 switch (_that) {
 case _ColoringViewState():
-return $default(_that.ready,_that.selectedColor,_that.canUndo,_that.complete);case _:
+return $default(_that.ready,_that.selectedColor,_that.tool,_that.canUndo,_that.complete,_that.canFinish);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +204,10 @@ return $default(_that.ready,_that.selectedColor,_that.canUndo,_that.complete);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool ready,  int selectedColor,  bool canUndo,  bool complete)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool ready,  int selectedColor,  ColoringTool tool,  bool canUndo,  bool complete,  bool canFinish)?  $default,) {final _that = this;
 switch (_that) {
 case _ColoringViewState() when $default != null:
-return $default(_that.ready,_that.selectedColor,_that.canUndo,_that.complete);case _:
+return $default(_that.ready,_that.selectedColor,_that.tool,_that.canUndo,_that.complete,_that.canFinish);case _:
   return null;
 
 }
@@ -215,13 +219,17 @@ return $default(_that.ready,_that.selectedColor,_that.canUndo,_that.complete);ca
 
 
 class _ColoringViewState implements ColoringViewState {
-  const _ColoringViewState({this.ready = false, this.selectedColor = 0, this.canUndo = false, this.complete = false});
+  const _ColoringViewState({this.ready = false, this.selectedColor = 0, this.tool = ColoringTool.fill, this.canUndo = false, this.complete = false, this.canFinish = false});
   
 
 @override@JsonKey() final  bool ready;
 @override@JsonKey() final  int selectedColor;
+@override@JsonKey() final  ColoringTool tool;
 @override@JsonKey() final  bool canUndo;
 @override@JsonKey() final  bool complete;
+/// Something is painted and the step is not saved yet: the done button
+/// shows, so a brushed page can finish without every region filled.
+@override@JsonKey() final  bool canFinish;
 
 /// Create a copy of ColoringViewState
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +241,18 @@ _$ColoringViewStateCopyWith<_ColoringViewState> get copyWith => __$ColoringViewS
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ColoringViewState&&(identical(other.ready, ready) || other.ready == ready)&&(identical(other.selectedColor, selectedColor) || other.selectedColor == selectedColor)&&(identical(other.canUndo, canUndo) || other.canUndo == canUndo)&&(identical(other.complete, complete) || other.complete == complete));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ColoringViewState&&(identical(other.ready, ready) || other.ready == ready)&&(identical(other.selectedColor, selectedColor) || other.selectedColor == selectedColor)&&(identical(other.tool, tool) || other.tool == tool)&&(identical(other.canUndo, canUndo) || other.canUndo == canUndo)&&(identical(other.complete, complete) || other.complete == complete)&&(identical(other.canFinish, canFinish) || other.canFinish == canFinish));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,ready,selectedColor,canUndo,complete);
+    return Object.hash(runtimeType,ready,selectedColor,tool,canUndo,complete,canFinish);
 }
 
 @override
 String toString() {
-    return 'ColoringViewState(ready: $ready, selectedColor: $selectedColor, canUndo: $canUndo, complete: $complete)';
+    return 'ColoringViewState(ready: $ready, selectedColor: $selectedColor, tool: $tool, canUndo: $canUndo, complete: $complete, canFinish: $canFinish)';
 }
 
 
@@ -255,7 +263,7 @@ abstract mixin class _$ColoringViewStateCopyWith<$Res> implements $ColoringViewS
   factory _$ColoringViewStateCopyWith(_ColoringViewState value, $Res Function(_ColoringViewState) _then) = __$ColoringViewStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool ready, int selectedColor, bool canUndo, bool complete
+ bool ready, int selectedColor, ColoringTool tool, bool canUndo, bool complete, bool canFinish
 });
 
 
@@ -272,12 +280,14 @@ class __$ColoringViewStateCopyWithImpl<$Res>
 
 /// Create a copy of ColoringViewState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ready = null,Object? selectedColor = null,Object? canUndo = null,Object? complete = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ready = null,Object? selectedColor = null,Object? tool = null,Object? canUndo = null,Object? complete = null,Object? canFinish = null,}) {
   return _then(_ColoringViewState(
 ready: null == ready ? _self.ready : ready // ignore: cast_nullable_to_non_nullable
 as bool,selectedColor: null == selectedColor ? _self.selectedColor : selectedColor // ignore: cast_nullable_to_non_nullable
-as int,canUndo: null == canUndo ? _self.canUndo : canUndo // ignore: cast_nullable_to_non_nullable
+as int,tool: null == tool ? _self.tool : tool // ignore: cast_nullable_to_non_nullable
+as ColoringTool,canUndo: null == canUndo ? _self.canUndo : canUndo // ignore: cast_nullable_to_non_nullable
 as bool,complete: null == complete ? _self.complete : complete // ignore: cast_nullable_to_non_nullable
+as bool,canFinish: null == canFinish ? _self.canFinish : canFinish // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

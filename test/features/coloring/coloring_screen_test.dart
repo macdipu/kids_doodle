@@ -22,71 +22,8 @@ void main() {
   testWidgets('tap-fill A: colours, undo, clear, completion and reward', (
     tester,
   ) async {
-    late ContentRepository repo;
-    await tester.runAsync(() async {
-      repo = await ContentRepository.load(DiskPackAssets());
-    });
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
-    final audio = FakeAudio();
-    final container = ProviderContainer(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(db),
-        contentRepositoryProvider.overrideWith((ref) => repo),
-        audioServiceProvider.overrideWithValue(audio),
-      ],
-    );
-    addTearDown(container.dispose);
-    await container.read(contentRepositoryProvider.future);
-    final child = (await tester.runAsync(
-      () => container
-          .read(profileRepositoryProvider)
-          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
-    ))!;
-    await tester.runAsync(
-      () => container.read(activeProfileProvider.notifier).select(child),
-    );
-
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) =>
-              const ColoringScreen(pageId: 'page_latin_A', cardId: 'latin_A'),
-        ),
-        GoRoute(
-          path: '/reward',
-          builder: (_, _) => const SizedBox(key: Key('reward_stub')),
-        ),
-      ],
-    );
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp.router(routerConfig: router),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final ctrl = container.read(
-      coloringControllerProvider('page_latin_A', 'latin_A').notifier,
-    );
-    final geo = ctrl.geometry!;
+    final (:container, :db, :audio, :ctrl, :pointIn) = await _open(tester);
     final session = ctrl.session!;
-    final origin = tester.getTopLeft(find.byKey(coloringCanvasKey));
-    final fit = geo.fit(tester.getSize(find.byKey(coloringCanvasKey)));
-
-    // A tappable canvas point inside each region.
-    Offset pointIn(String id) {
-      final r = geo.regions.firstWhere((r) => r.id == id);
-      for (var y = r.bounds.top; y <= r.bounds.bottom; y += 6) {
-        for (var x = r.bounds.left; x <= r.bounds.right; x += 6) {
-          if (geo.hit(Offset(x, y)) == id)
-            return origin + fit.toCanvas(Offset(x, y));
-        }
-      }
-      throw StateError('no tappable point in $id');
-    }
 
     // Picking a colour speaks its name.
     await tester.tap(find.byKey(const Key('swatch_3')));
@@ -139,4 +76,155 @@ void main() {
     expect(rows.single.step, StepType.color.name);
     expect(rows.single.bestStars, 3);
   });
+
+  testWidgets('brush inside the lines, then done saves the step', (
+    tester,
+  ) async {
+    final (:db, :ctrl, :pointIn, container: _, audio: _) = await _open(tester);
+    final session = ctrl.session!;
+    final geo = ctrl.geometry!;
+
+    // No done button before anything is painted.
+    expect(find.byKey(const Key('done_button')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('tool_brush')));
+    await tester.tap(find.byKey(const Key('swatch_2')));
+    await tester.pump();
+
+    // A stroke that starts on the letter and runs off it stays the
+    // letter's: it is clipped there when painted.
+    final start = pointIn('r1');
+    final gesture = await tester.startGesture(start);
+    for (var i = 1; i <= 10; i++) {
+      await gesture.moveTo(start + Offset(i * 30, 0));
+      await tester.pump();
+    }
+    expect(ctrl.liveStroke, isNotNull);
+    await gesture.up();
+    await tester.pump();
+    expect(ctrl.liveStroke, isNull);
+    final stroke = session.document.strokes.single;
+    expect(stroke.regionId, 'r1');
+    expect(stroke.color, kidPalette[2].color);
+    expect(stroke.points.length, greaterThan(5));
+    expect(session.document.fills, isEmpty);
+
+    // A stroke that starts off the page draws nothing.
+    final outside =
+        tester.getTopLeft(find.byKey(coloringCanvasKey)) + const Offset(2, 2);
+    expect(
+      geo.hit(
+        geo
+            .fit(tester.getSize(find.byKey(coloringCanvasKey)))
+            .toPage(outside - tester.getTopLeft(find.byKey(coloringCanvasKey))),
+      ),
+      isNull,
+    );
+    await tester.dragFrom(outside, const Offset(40, 40));
+    await tester.pump();
+    expect(session.document.strokes, hasLength(1));
+
+    // Undo takes the stroke back; paint again and finish with done.
+    await tester.tap(find.byKey(const Key('undo_button')));
+    await tester.pump();
+    expect(session.document.strokes, isEmpty);
+    expect(find.byKey(const Key('done_button')), findsNothing);
+    await tester.dragFrom(pointIn('r2'), const Offset(60, 0));
+    await tester.pump();
+    expect(session.document.strokes.single.regionId, 'r2');
+    expect(session.isComplete, isFalse);
+
+    await tester.tap(find.byKey(const Key('done_button')));
+    await settle(tester, rounds: 8);
+    expect(find.byKey(const Key('reward_stub')), findsOneWidget);
+    final rows = (await tester.runAsync(
+      () => db.select(db.cardProgress).get(),
+    ))!;
+    expect(rows.single.step, StepType.color.name);
+  });
+}
+
+/// Opens page_latin_A for card latin_A with a fresh child and database.
+Future<
+  ({
+    ProviderContainer container,
+    AppDatabase db,
+    FakeAudio audio,
+    ColoringController ctrl,
+    Offset Function(String) pointIn,
+  })
+>
+_open(WidgetTester tester) async {
+  late ContentRepository repo;
+  await tester.runAsync(() async {
+    repo = await ContentRepository.load(DiskPackAssets());
+  });
+  final db = AppDatabase(NativeDatabase.memory());
+  addTearDown(db.close);
+  final audio = FakeAudio();
+  final container = ProviderContainer(
+    overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      contentRepositoryProvider.overrideWith((ref) => repo),
+      audioServiceProvider.overrideWithValue(audio),
+    ],
+  );
+  addTearDown(container.dispose);
+  await container.read(contentRepositoryProvider.future);
+  final child = (await tester.runAsync(
+    () => container
+        .read(profileRepositoryProvider)
+        .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+  ))!;
+  await tester.runAsync(
+    () => container.read(activeProfileProvider.notifier).select(child),
+  );
+
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) =>
+            const ColoringScreen(pageId: 'page_latin_A', cardId: 'latin_A'),
+      ),
+      GoRoute(
+        path: '/reward',
+        builder: (_, _) => const SizedBox(key: Key('reward_stub')),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  final ctrl = container.read(
+    coloringControllerProvider('page_latin_A', 'latin_A').notifier,
+  );
+  final geo = ctrl.geometry!;
+  final origin = tester.getTopLeft(find.byKey(coloringCanvasKey));
+  final fit = geo.fit(tester.getSize(find.byKey(coloringCanvasKey)));
+
+  // A tappable canvas point inside each region.
+  Offset pointIn(String id) {
+    final r = geo.regions.firstWhere((r) => r.id == id);
+    for (var y = r.bounds.top; y <= r.bounds.bottom; y += 6) {
+      for (var x = r.bounds.left; x <= r.bounds.right; x += 6) {
+        if (geo.hit(Offset(x, y)) == id)
+          return origin + fit.toCanvas(Offset(x, y));
+      }
+    }
+    throw StateError('no tappable point in $id');
+  }
+
+  return (
+    container: container,
+    db: db,
+    audio: audio,
+    ctrl: ctrl,
+    pointIn: pointIn,
+  );
 }

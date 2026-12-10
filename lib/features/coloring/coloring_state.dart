@@ -2,14 +2,23 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'coloring_state.freezed.dart';
 
-/// Coarse UI state; fills themselves live in the session and the painter
+/// Tap a region to fill it, or paint with a brush that stays inside the
+/// region the stroke started in (FR-COL-01, FR-COL-02).
+enum ColoringTool { fill, brush }
+
+/// Coarse UI state; fills and strokes live in the session and the painter
 /// repaints from the controller's listenable.
 @freezed
 abstract class ColoringViewState with _$ColoringViewState {
   const factory ColoringViewState({
     @Default(false) bool ready,
     @Default(0) int selectedColor,
+    @Default(ColoringTool.fill) ColoringTool tool,
     @Default(false) bool canUndo,
     @Default(false) bool complete,
+
+    /// Something is painted and the step is not saved yet: the done button
+    /// shows, so a brushed page can finish without every region filled.
+    @Default(false) bool canFinish,
   }) = _ColoringViewState;
 }

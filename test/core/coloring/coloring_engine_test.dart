@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
+import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/coloring/svg_path_parser.dart';
 import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
@@ -128,6 +129,124 @@ void main() {
         undone++;
       }
       expect(undone, ColoringSession.undoLimit);
+    });
+  });
+
+  group('brush strokes (FR-COL-02)', () {
+    const red = SolidFill(Color(0xFFE53935));
+    PaintStroke stroke(String region) => PaintStroke(
+      regionId: region,
+      color: const Color(0xFF1E88E5),
+      width: 40,
+      points: const [Offset(10.04, 20), Offset(30, 40.06)],
+    );
+
+    test('add, undo, clear; unknown regions and empty strokes refused', () {
+      final s = ColoringSession(regionIds: ['a', 'b']);
+      expect(s.addStroke(stroke('zzz')), isFalse);
+      expect(
+        s.addStroke(
+          const PaintStroke(
+            regionId: 'a',
+            color: Color(0xFF000000),
+            width: 4,
+            points: [],
+          ),
+        ),
+        isFalse,
+      );
+      expect(s.addStroke(stroke('a')), isTrue);
+      expect(s.document.strokes, hasLength(1));
+      // Strokes do not complete a page; only fills or the done button do.
+      expect(s.isComplete, isFalse);
+      expect(s.undo(), isTrue);
+      expect(s.document.isEmpty, isTrue);
+      s
+        ..addStroke(stroke('a'))
+        ..clear();
+      expect(s.document.isEmpty, isTrue);
+      s.undo();
+      expect(s.document.strokes, hasLength(1));
+    });
+
+    test('a bucket fill covers the strokes in its region; undo restores', () {
+      final s = ColoringSession(regionIds: ['a', 'b'])
+        ..addStroke(stroke('a'))
+        ..addStroke(stroke('b'));
+      expect(s.fill('a', red), isTrue);
+      expect(s.document.strokes.map((x) => x.regionId), ['b']);
+      // Same colour again over clean paint changes nothing.
+      expect(s.fill('a', red), isFalse);
+      s.undo();
+      expect(s.document.strokes, hasLength(2));
+    });
+
+    test('JSON round trip rounds points; bad strokes are dropped', () {
+      final doc = const ColoringDocument().withStroke(stroke('a'));
+      final json = doc.toJson();
+      expect((json['strokes'] as List).single, {
+        'region': 'a',
+        'color': 0xFF1E88E5,
+        'width': 40.0,
+        'points': [10.0, 20.0, 30.0, 40.1],
+      });
+      final back = ColoringDocument.fromJson({
+        ...json,
+        'strokes': [
+          ...json['strokes'] as List,
+          {
+            'region': 'a',
+            'color': 1,
+            'width': 4,
+            'points': [1, 2, 3],
+          },
+          {'region': 7},
+          'junk',
+        ],
+      });
+      expect(back.strokes, hasLength(1));
+      expect(back.strokes.single.points.last, const Offset(30, 40.1));
+      // A page without strokes saves as before.
+      expect(const ColoringDocument().toJson().containsKey('strokes'), isFalse);
+      expect(back.onlyRegions(['b']).isEmpty, isTrue);
+    });
+
+    test('paint never crosses the outline of its region', () async {
+      final geo = PageGeometry.fromPage(
+        page(const [
+          Region(id: 'a', path: 'M0 0 L500 0 L500 500 L0 500 Z'),
+          Region(id: 'b', path: 'M500 0 L1000 0 L1000 500 L500 500 Z'),
+        ]),
+      );
+      // A thick stroke from region a right across region b.
+      final doc = const ColoringDocument().withStroke(
+        const PaintStroke(
+          regionId: 'a',
+          color: Color(0xFF1E88E5),
+          width: 80,
+          points: [Offset(100, 250), Offset(900, 250)],
+        ),
+      );
+      const size = Size(400, 400);
+      final recorder = PictureRecorder();
+      paintColoringPage(Canvas(recorder), size, geo, doc);
+      final image = await recorder.endRecording().toImage(400, 400);
+      final bytes = (await image.toByteData())!;
+      Color at(Offset pagePoint) {
+        final c = geo.fit(size).toCanvas(pagePoint);
+        final i = (c.dy.round() * 400 + c.dx.round()) * 4;
+        return Color.fromARGB(
+          bytes.getUint8(i + 3),
+          bytes.getUint8(i),
+          bytes.getUint8(i + 1),
+          bytes.getUint8(i + 2),
+        );
+      }
+
+      expect(at(const Offset(300, 250)), const Color(0xFF1E88E5));
+      expect(at(const Offset(700, 250)), const Color(0xFFFFFFFF));
+      // Off the stroke inside a: still white.
+      expect(at(const Offset(300, 100)), const Color(0xFFFFFFFF));
     });
   });
 

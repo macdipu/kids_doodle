@@ -18,13 +18,27 @@ import 'package:smart_kids_doodle/features/reward/save_completion.dart';
 
 part 'coloring_controller.g.dart';
 
-/// Tap-to-fill coloring for one page (FR-COL-01/07/09). Work is autosaved
-/// (3 s after the last change, on leaving and on app pause) and resumed the
-/// next time the page opens. Completing every region saves the Color step
-/// and moves on to the reward.
+/// Coloring for one page: tap fill (FR-COL-01/07/09) and a brush that stays
+/// inside the region where the stroke started (FR-COL-02). Work is
+/// autosaved (3 s after the last change, on leaving and on app pause) and
+/// resumed the next time the page opens. Filling every region, or tapping
+/// done once something is painted, saves the Color step and moves on to the
+/// reward.
 @riverpod
 class ColoringController extends _$ColoringController {
   static const autosaveDelay = Duration(seconds: 3);
+
+  /// Brush width as a fraction of the page's shorter side.
+  static const brushWidthFraction = 0.045;
+
+  /// Pointer moves shorter than this (canvas dp) add no point.
+  static const minPointStep = 2.0;
+
+  int? _livePointer;
+  PaintStroke? _live;
+
+  /// The stroke the finger is drawing now, painted on top until it lifts.
+  PaintStroke? get liveStroke => _live;
 
   PageGeometry? _geometry;
   ColoringSession? _session;
@@ -73,14 +87,14 @@ class ColoringController extends _$ColoringController {
     // Skip if the child already started colouring or left the page.
     if (saved == null || !ref.mounted || _dirty) return;
     final s = _session!;
-    s.document = ColoringDocument({
-      for (final e in saved.fills.entries)
-        if (s.regionIds.contains(e.key)) e.key: e.value,
-    });
+    s.document = saved.onlyRegions(s.regionIds);
     _saved = s.isComplete; // a finished page does not reward again
     repaint.value++;
-    state = state.copyWith(complete: s.isComplete);
+    state = state.copyWith(complete: s.isComplete, canFinish: _canFinish);
   }
+
+  bool get _canFinish =>
+      cardId != null && !_saved && !(_session?.document.isEmpty ?? true);
 
   void layout(Size size) => _size = size;
 
@@ -104,11 +118,86 @@ class ColoringController extends _$ColoringController {
     }
   }
 
+  void selectTool(ColoringTool tool) {
+    if (tool == state.tool) return;
+    _endStroke();
+    state = state.copyWith(tool: tool);
+  }
+
+  /// A finger goes down on the page: fills in fill mode; in brush mode
+  /// starts a stroke clipped to the region under it. A second finger is
+  /// ignored while one is drawing.
+  void pointerDown(int pointer, Offset canvasPoint) {
+    if (state.tool == ColoringTool.fill) {
+      tap(canvasPoint);
+      return;
+    }
+    final g = _geometry;
+    final size = _size;
+    if (g == null || size == null || _livePointer != null) return;
+    final p = g.fit(size).toPage(canvasPoint);
+    final id = g.hit(p);
+    if (id == null) return;
+    if (!_clock.isRunning) _clock.start();
+    _livePointer = pointer;
+    _live = PaintStroke(
+      regionId: id,
+      color: kidPalette[state.selectedColor].color,
+      width: g.pageSize.shortestSide * brushWidthFraction,
+      points: [p],
+    );
+    repaint.value++;
+  }
+
+  void pointerMove(int pointer, Offset canvasPoint) {
+    final live = _live;
+    final g = _geometry;
+    final size = _size;
+    if (pointer != _livePointer || live == null || g == null || size == null) {
+      return;
+    }
+    final fit = g.fit(size);
+    final p = fit.toPage(canvasPoint);
+    if ((p - live.points.last).distance * fit.scale < minPointStep) return;
+    live.points.add(p);
+    repaint.value++;
+  }
+
+  /// Lifting (or a cancelled pointer) keeps what was drawn.
+  void pointerUp(int pointer) {
+    if (pointer == _livePointer) _endStroke();
+  }
+
+  void _endStroke() {
+    final live = _live;
+    _live = null;
+    _livePointer = null;
+    if (live == null) return;
+    if (_session?.addStroke(live) ?? false) {
+      _changed();
+    } else {
+      repaint.value++;
+    }
+  }
+
+  /// The done button: saves the Color step for a page that was painted
+  /// rather than filled region by region.
+  void finish() {
+    _endStroke();
+    if (!_canFinish) return;
+    _saved = true;
+    _clock.stop();
+    state = state.copyWith(canFinish: false);
+    unawaited(_finish());
+  }
+
   void undo() {
+    _endStroke();
     if (_session?.undo() ?? false) _changed();
   }
 
   void clear() {
+    _endStroke();
     _session?.clear();
     _changed();
   }
@@ -119,7 +208,6 @@ class ColoringController extends _$ColoringController {
   void _changed() {
     final s = _session!;
     repaint.value++;
-    state = state.copyWith(canUndo: s.canUndo, complete: s.isComplete);
     _dirty = true;
     _debounce?.cancel();
     _debounce = Timer(autosaveDelay, () => unawaited(_flush()));
@@ -128,6 +216,11 @@ class ColoringController extends _$ColoringController {
       _clock.stop();
       unawaited(_finish());
     }
+    state = state.copyWith(
+      canUndo: s.canUndo,
+      complete: s.isComplete,
+      canFinish: _canFinish,
+    );
   }
 
   Future<void> _finish() async {

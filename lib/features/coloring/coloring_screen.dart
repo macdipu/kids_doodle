@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_controller.dart';
+import 'package:smart_kids_doodle/features/coloring/coloring_state.dart';
 import 'package:smart_kids_doodle/features/coloring/widgets/coloring_painter.dart';
 import 'package:smart_kids_doodle/features/coloring/widgets/confirm_picture_dialog.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
@@ -66,6 +67,23 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     final geometry = controller.geometry;
     final session = controller.session;
 
+    // In landscape the palette fills one row, so the tools stand in a
+    // column at the side; in portrait they lead the palette.
+    final size = MediaQuery.sizeOf(context);
+    final landscape = size.width > size.height;
+    final tools = [
+      for (final (tool, icon) in [
+        (ColoringTool.fill, Icons.format_color_fill_rounded),
+        (ColoringTool.brush, Icons.brush_rounded),
+      ])
+        _ToolButton(
+          key: Key('tool_${tool.name}'),
+          icon: icon,
+          selected: state.tool == tool,
+          onTap: () => controller.selectTool(tool),
+        ),
+    ];
+
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8E1),
       body: SafeArea(
@@ -79,10 +97,15 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                   child: LayoutBuilder(
                     builder: (context, box) {
                       controller.layout(box.biggest);
-                      return GestureDetector(
+                      return Listener(
                         key: coloringCanvasKey,
                         behavior: HitTestBehavior.opaque,
-                        onTapDown: (d) => controller.tap(d.localPosition),
+                        onPointerDown: (e) =>
+                            controller.pointerDown(e.pointer, e.localPosition),
+                        onPointerMove: (e) =>
+                            controller.pointerMove(e.pointer, e.localPosition),
+                        onPointerUp: (e) => controller.pointerUp(e.pointer),
+                        onPointerCancel: (e) => controller.pointerUp(e.pointer),
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: Colors.white,
@@ -95,6 +118,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                                     painter: ColoringPainter(
                                       geometry: geometry,
                                       session: session,
+                                      liveStroke: () => controller.liveStroke,
                                       repaint: controller.repaint,
                                     ),
                                   ),
@@ -107,6 +131,17 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
               ),
             ),
             const Positioned(top: 16, left: 16, child: HomeButton()),
+            if (landscape)
+              Positioned(
+                left: 16,
+                top: 0,
+                bottom: 0,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 16,
+                  children: tools,
+                ),
+              ),
             Positioned(
               top: 16,
               right: 16,
@@ -141,6 +176,22 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                       icon: const Icon(Icons.delete_outline_rounded),
                     ),
                   ),
+                  if (state.canFinish) ...[
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 72,
+                      height: 72,
+                      child: IconButton.filled(
+                        key: const Key('done_button'),
+                        iconSize: 44,
+                        style: IconButton.styleFrom(
+                          backgroundColor: const Color(0xFF43A047),
+                        ),
+                        onPressed: controller.finish,
+                        icon: const Icon(Icons.check_rounded),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -153,6 +204,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                 spacing: 8,
                 runSpacing: 8,
                 children: [
+                  if (!landscape) ...tools,
                   for (var i = 0; i < kidPalette.length; i++)
                     InkResponse(
                       key: Key('swatch_$i'),
@@ -180,4 +232,36 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
       ),
     );
   }
+}
+
+/// Picks fill or brush; the chosen one is ringed like a chosen colour.
+class _ToolButton extends StatelessWidget {
+  const _ToolButton({
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkResponse(
+    onTap: onTap,
+    child: Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: selected ? const Color(0xFF212121) : const Color(0xFFBDBDBD),
+          width: selected ? 6 : 2,
+        ),
+      ),
+      child: Icon(icon, size: 38, color: const Color(0xFF5D4037)),
+    ),
+  );
 }
