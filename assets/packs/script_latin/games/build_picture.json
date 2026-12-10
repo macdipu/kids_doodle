@@ -1,0 +1,40 @@
+{
+  "id": "build_picture",
+  "skill": "composition",
+  "roundsPerSession": 3,
+  "pictures": {
+    "house": [
+      {"shape": "square", "x": 0.5, "y": 0.68, "size": 0.5, "rgb": "#FFCA28"},
+      {"shape": "triangle", "x": 0.5, "y": 0.26, "size": 0.56, "rgb": "#E53935"}
+    ],
+    "tree": [
+      {"shape": "triangle", "x": 0.5, "y": 0.33, "size": 0.6, "rgb": "#43A047"},
+      {"shape": "rectangle", "x": 0.5, "y": 0.78, "size": 0.34, "rotate": 90, "rgb": "#6D4C41"}
+    ],
+    "boat": [
+      {"shape": "triangle", "x": 0.5, "y": 0.33, "size": 0.5, "rgb": "#FDD835"},
+      {"shape": "rectangle", "x": 0.5, "y": 0.68, "size": 0.6, "rgb": "#8D6E63"}
+    ],
+    "car": [
+      {"shape": "rectangle", "x": 0.5, "y": 0.5, "size": 0.7, "rgb": "#1E88E5"},
+      {"shape": "circle", "x": 0.28, "y": 0.72, "size": 0.26, "rgb": "#37474F"},
+      {"shape": "circle", "x": 0.72, "y": 0.72, "size": 0.26, "rgb": "#37474F"}
+    ],
+    "snowman": [
+      {"shape": "circle", "x": 0.5, "y": 0.7, "size": 0.48, "rgb": "#FFFFFF"},
+      {"shape": "circle", "x": 0.5, "y": 0.33, "size": 0.34, "rgb": "#FFFFFF"},
+      {"shape": "rectangle", "x": 0.5, "y": 0.12, "size": 0.2, "rgb": "#263238"}
+    ],
+    "rocket": [
+      {"shape": "rectangle", "x": 0.5, "y": 0.56, "size": 0.5, "rotate": 90, "rgb": "#1E88E5"},
+      {"shape": "triangle", "x": 0.5, "y": 0.2, "size": 0.32, "rgb": "#E53935"},
+      {"shape": "triangle", "x": 0.24, "y": 0.78, "size": 0.24, "rgb": "#FB8C00"},
+      {"shape": "triangle", "x": 0.76, "y": 0.78, "size": 0.24, "rgb": "#FB8C00"}
+    ]
+  },
+  "levels": [
+    {"level": 1, "pictures": ["house", "tree", "boat"], "guided": true},
+    {"level": 2, "pictures": ["car", "snowman", "rocket"], "guided": true},
+    {"level": 3, "pictures": ["house", "tree", "boat", "car", "snowman", "rocket"], "guided": false}
+  ]
+}

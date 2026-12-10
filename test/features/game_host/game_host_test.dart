@@ -19,14 +19,16 @@ import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
 
 void main() {
-  // Each letter's Play step opens the first registered game it lists; A to E
-  // start with the five drag games.
+  // Each letter's Play step opens the first registered game it lists; A to G
+  // start with the seven drag games.
   for (final (card, game) in const [
     ('latin_A', 'shape_sorter'),
     ('latin_B', 'shadow_match'),
     ('latin_C', 'color_sort'),
     ('latin_D', 'size_order'),
     ('latin_E', 'number_train'),
+    ('latin_F', 'count_drop'),
+    ('latin_G', 'build_picture'),
   ]) {
     testWidgets(
       'play step ($game): wrong drop is harmless, 3 rounds reach the reward',
@@ -80,17 +82,28 @@ void main() {
         }
 
         // One deliberate wrong drop first: nothing is placed, no error shown.
+        // Count and drop has no wrong place to drop on.
         final first = controller.round!.spec;
-        final piece = first.pieces.first;
-        final wrong = first.targets.firstWhere((t) => !first.matches(piece, t));
-        await drag(piece.home, wrong.center);
-        expect(controller.board!.isPlaced(piece), isFalse);
-        expect(controller.session!.totalMisses, 1);
+        final piece = first.pieces.last;
+        final wrongs = first.targets.where((t) => !first.matches(piece, t));
+        if (wrongs.isNotEmpty) {
+          await drag(piece.home, wrongs.first.center);
+          expect(controller.board!.isPlaced(piece), isFalse);
+          expect(controller.session!.totalMisses, 1);
+        }
 
         for (var r = 0; r < 3; r++) {
           final spec = controller.round!.spec;
+          final board = controller.board!;
           for (final p in spec.pieces) {
-            final t = spec.targets.firstWhere((t) => spec.matches(p, t));
+            // Spares stay out; a slot that is full takes no more.
+            if (board.isComplete) break;
+            if (board.isPlaced(p)) continue;
+            final t = spec.targets.firstWhere(
+              (t) =>
+                  spec.matches(p, t) &&
+                  board.placedIdsOn(t.id).length < t.capacity,
+            );
             await drag(p.home, t.center);
           }
           await settle(tester, rounds: 2);
@@ -109,7 +122,9 @@ void main() {
           () =>
               container.read(progressServiceProvider).gameLevel(child.id, game),
         );
-        expect(level, 3);
+        // Count and drop can ask for 1 item a round, so 3 rounds may give only
+        // the 3 correct drops that reach level 2.
+        expect(level, game == 'count_drop' ? greaterThanOrEqualTo(2) : 3);
         expect(find.byKey(const Key('reward_star_on')), findsNWidgets(3));
         // First finished step of the card also wins its sticker.
         expect(find.byKey(const Key('reward_sticker')), findsOneWidget);

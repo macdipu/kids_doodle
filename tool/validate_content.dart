@@ -246,6 +246,66 @@ void validateGame(File f, Map<String, dynamic> j) {
         err('${f.path}: missing must be 1 to cars');
     }
   }
+  if (id == 'count_drop') {
+    for (final l in levels) {
+      final level = l as Map;
+      final lo = level['min'];
+      final hi = level['max'];
+      final spare = level['spare'] ?? 2;
+      final gMin = level['givenMin'] ?? 0;
+      final gMax = level['givenMax'] ?? 0;
+      if (lo is! int ||
+          hi is! int ||
+          spare is! int ||
+          gMin is! int ||
+          gMax is! int) {
+        err('${f.path}: min, max, spare, givenMin, givenMax must be integers');
+        continue;
+      }
+      if (lo < 1 || hi > 10 || lo > hi)
+        err('${f.path}: need 1 <= min <= max <= 10');
+      if (gMin < 0 || gMax < gMin)
+        err('${f.path}: need 0 <= givenMin <= givenMax');
+      if (gMax > 0 && gMin < 1) err('${f.path}: givenMin must be at least 1');
+      if (gMin >= hi) err('${f.path}: givenMin must be below max');
+      // Items left to drag: the number minus what is given, plus spares.
+      final most = hi - gMin + spare;
+      if (most > 9) err('${f.path}: up to $most items do not fit a phone');
+      final items = (level['items'] as List?)?.cast<String>() ?? [];
+      if (items.isEmpty) err('${f.path}: a level needs items');
+      for (final s in items) {
+        if (!known.contains(s)) err('${f.path}: unknown shape "$s"');
+      }
+    }
+  }
+  if (id == 'build_picture') {
+    final pictures = (j['pictures'] as Map?)?.cast<String, dynamic>() ?? {};
+    final rgb = RegExp(r'^#[0-9A-Fa-f]{6}$');
+    pictures.forEach((name, parts) {
+      final list = (parts as List?)?.cast<Map<String, dynamic>>() ?? [];
+      if (list.length < 2 || list.length > 6)
+        err('${f.path}: picture "$name" needs 2 to 6 parts');
+      for (final p in list) {
+        if (!known.contains(p['shape']))
+          err('${f.path}: picture "$name" has unknown shape "${p['shape']}"');
+        for (final k in ['x', 'y', 'size']) {
+          final v = p[k];
+          if (v is! num || v <= 0 || v >= 1)
+            err('${f.path}: picture "$name" $k must be between 0 and 1');
+        }
+        final c = p['rgb'];
+        if (c != null && (c is! String || !rgb.hasMatch(c)))
+          err('${f.path}: picture "$name" rgb must be #RRGGBB');
+      }
+    });
+    for (final l in levels) {
+      final names = ((l as Map)['pictures'] as List?)?.cast<String>() ?? [];
+      if (names.isEmpty) err('${f.path}: a level needs pictures');
+      for (final n in names) {
+        if (!pictures.containsKey(n)) err('${f.path}: unknown picture "$n"');
+      }
+    }
+  }
 }
 
 void main(List<String> args) {

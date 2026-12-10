@@ -29,11 +29,13 @@
  "strokeSetId": "latin_G",
  "coloringPageId": "page_latin_G",
  "gameIds": [
+  "build_picture",
+  "shape_sorter",
   "shadow_match",
   "color_sort",
   "size_order",
   "number_train",
-  "shape_sorter",
+  "count_drop",
   "balloon_pop",
   "feed_monster"
  ]

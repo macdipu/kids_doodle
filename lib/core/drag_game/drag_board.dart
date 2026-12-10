@@ -12,7 +12,13 @@ import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
 /// - A wrong or missed drop sends the piece home with no penalty
 ///   (FR-DRG-03); a correct drop snaps it onto the target and it stays.
 class DragBoard {
-  DragBoard(this.spec, {this._resolver = const DropResolver()});
+  DragBoard(this.spec, {this._resolver = const DropResolver()}) {
+    final byId = {for (final t in spec.targets) t.id: t};
+    for (final e in spec.initiallyPlaced.entries) {
+      final t = byId[e.value];
+      if (t != null) _placed[e.key] = t;
+    }
+  }
 
   static const liftOffset = 24.0;
   static const liftScale = 1.1;
@@ -32,7 +38,8 @@ class DragBoard {
 
   Piece? get held => _held;
   int? get activePointer => _pointer;
-  bool get isComplete => _placed.length == spec.pieces.length;
+  bool get isComplete =>
+      _placed.length >= (spec.completeAt ?? spec.pieces.length);
   bool isPlaced(Piece p) => _placed.containsKey(p.id);
   Target? placedOn(Piece p) => _placed[p.id];
 
@@ -78,7 +85,12 @@ class DragBoard {
     _pointer = null;
     _held = null;
     if (piece == null) return null;
-    final result = _resolver.resolve(spec, piece, _heldCenter);
+    final result = _resolver.resolve(
+      spec,
+      piece,
+      _heldCenter,
+      isFull: (t) => placedIdsOn(t.id).length >= t.capacity,
+    );
     switch (result.kind) {
       case DropKind.correct:
         _placed[piece.id] = result.target!;

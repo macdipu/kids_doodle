@@ -1,11 +1,13 @@
 /// Round data for one game, read from `games/<game_id>.json`
 /// (docs/CONTENT_SPEC.md). Only the fields shared by all games live here;
-/// each game reads its own keys from [levels].
+/// each game reads its own keys from [levels], and keys shared by every
+/// level (build a picture's `pictures`) from [extra].
 class GameData {
   const GameData({
     required this.id,
     required this.levels,
     this.roundsPerSession = 3,
+    this.extra = const {},
   });
 
   factory GameData.fromJson(Map<String, dynamic> json) {
@@ -18,6 +20,7 @@ class GameData {
       id: json['id'] as String,
       roundsPerSession: (json['roundsPerSession'] as int?) ?? 3,
       levels: levels,
+      extra: Map<String, dynamic>.unmodifiable(json),
     );
   }
 
@@ -26,6 +29,9 @@ class GameData {
 
   /// One map per level, index 0 = level 1.
   final List<Map<String, dynamic>> levels;
+
+  /// The whole file, for keys that are not per level.
+  final Map<String, dynamic> extra;
 
   int get maxLevel => levels.length;
 

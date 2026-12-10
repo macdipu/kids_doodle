@@ -37,13 +37,14 @@ abstract class GameEvents {
 
 | Class | Responsibility |
 | --- | --- |
-| DragGameSpec | pieces, targets, `matches(piece, target)` |
-| Piece / Target | id, image, home, size, payload |
+| DragGameSpec | pieces, targets, `matches(piece, target)`, `completeAt` (spares allowed), `initiallyPlaced` |
+| Piece / Target | id, image, home, size, payload; a target's `capacity` (default 1) — full targets are skipped on drop |
 | DragBoard | Layout; single active pointer |
 | DragPhysics | Lift 1.1× + shadow; piece 24 dp above finger; snap < 1.5× size; spring back 250 ms |
 | DropResolver | Nearest target in radius; emits correct/wrong |
 | RoundSpec.looks | How each piece and target is drawn without images (shape, colour, drawn scale, numeral; hole, silhouette or bucket) |
 | RoundSpec.decorations | Board items that are not dragged or dropped on (the train engine, filled-in cars) |
+| RoundSpec.prompt / sayOnCorrect | Spoken at round start; spoken after a correct drop (default: the piece's name) |
 
 Pieces ≥ 72 dp. Wrong drop: float home, target shakes, no penalty. Right drop: snap, sound, item reacts, praise.
 

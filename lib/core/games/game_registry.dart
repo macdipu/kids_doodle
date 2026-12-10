@@ -1,4 +1,6 @@
+import 'package:smart_kids_doodle/core/games/build_picture.dart';
 import 'package:smart_kids_doodle/core/games/color_sort.dart';
+import 'package:smart_kids_doodle/core/games/count_drop.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/number_train.dart';
 import 'package:smart_kids_doodle/core/games/shadow_match.dart';
@@ -16,6 +18,8 @@ class GameRegistry {
     'color_sort': ColorSortGame(),
     'size_order': SizeOrderGame(),
     'number_train': NumberTrainGame(),
+    'count_drop': CountDropGame(),
+    'build_picture': BuildPictureGame(),
   };
 
   static GameDefinition? of(String id) => games[id];

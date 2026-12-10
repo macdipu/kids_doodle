@@ -21,11 +21,19 @@ class DropResolver {
 
   final double snapFactor;
 
-  DropResult resolve(DragGameSpec spec, Piece piece, Offset dropCenter) {
+  /// [isFull] says which targets have no room left; they are skipped, so a
+  /// drop near a full slot goes to the next one or back home.
+  DropResult resolve(
+    DragGameSpec spec,
+    Piece piece,
+    Offset dropCenter, {
+    bool Function(Target target)? isFull,
+  }) {
     Target? best;
     var bestDistance = double.infinity;
     final radius = piece.size * snapFactor;
     for (final t in spec.targets) {
+      if (isFull?.call(t) ?? false) continue;
       final d = (t.center - dropCenter).distance;
       if (d <= radius && d < bestDistance) {
         best = t;

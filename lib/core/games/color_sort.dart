@@ -45,6 +45,7 @@ class ColorSortGame extends GameDefinition {
         center: bucketCentres[i],
         size: bucketSize,
         payload: c.name,
+        capacity: perColor,
       );
       targets.add(t);
       looks[t.id] = ItemLook(

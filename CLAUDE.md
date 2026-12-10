@@ -44,7 +44,7 @@ test/ mirrors lib/
 
 ## Current status
 
-Phase 0/1 is under way: the Flutter project exists and a child can go from profile select through the home map, hub, Meet, Watch, tracing, tap-fill coloring, five drag games (Shape sorter, Shadow match, Color sort, Size order, Number train) and rewards. There is also a gallery, a drawing pad (8 brushes, replay, autosave), a parent zone (progress report, per-child settings, screen-time limit, backup, picture export) and an idle hint while tracing. Uppercase A–Z content ships. `docs/STATUS.md` lists every requirement as done, partial or not started; read it before picking up work. Voice is on-device text-to-speech only, the app is English only, and nothing has been tried on a device yet.
+Phase 0/1 is under way: the Flutter project exists and a child can go from profile select through the home map, hub, Meet, Watch, tracing, tap-fill coloring, seven drag games and rewards. There is also a gallery, a drawing pad (8 brushes, replay, autosave), a parent zone (progress report, per-child settings, screen-time limit, backup, picture export) and an idle hint while tracing. Uppercase A–Z content ships. `docs/STATUS.md` lists every requirement as done, partial or not started; read it before picking up work. Voice is on-device text-to-speech only, the app is English only, and nothing has been tried on a device yet.
 
 Environment notes: Flutter 3.50 / Dart 3.14. The template uses `package:material_ui/material_ui.dart` (not `flutter/material.dart`). Generated `*.g.dart` / `*.freezed.dart` files are committed; rerun build_runner after changing a `@riverpod`, `@freezed` or drift file.
 

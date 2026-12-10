@@ -8,6 +8,7 @@ import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_models.dart';
 import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
 import 'package:smart_kids_doodle/core/games/color_sort.dart';
+import 'package:smart_kids_doodle/core/games/count_drop.dart';
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
@@ -31,54 +32,14 @@ void main() {
         final data = shipped(entry.key);
         for (final board in boards) {
           for (var level = 1; level <= data.maxLevel; level++) {
-            final r = entry.value.buildRound(data, level, Random(level), board);
-            final why = '${entry.key} level $level on $board';
-            final area = Offset.zero & board;
-            for (final p in r.spec.pieces) {
-              expect(p.size, greaterThanOrEqualTo(Piece.minPieceSize));
-              final rect = Rect.fromCenter(
-                center: p.home,
-                width: p.size,
-                height: p.size,
-              );
-              expect(area.contains(rect.topLeft), isTrue, reason: why);
-              expect(
-                area.contains(rect.bottomRight - const Offset(1, 1)),
-                isTrue,
-                reason: why,
-              );
-              expect(
-                r.spec.targets.where((t) => r.spec.matches(p, t)),
-                hasLength(1),
-                reason: why,
+            // Several seeds, so every picture and number range is built.
+            for (var seed = 0; seed < 8; seed++) {
+              checkRound(
+                entry.value.buildRound(data, level, Random(seed), board),
+                board,
+                '${entry.key} level $level seed $seed on $board',
               );
             }
-            // Pieces at rest never overlap, so a touch picks the one under
-            // the finger.
-            for (var i = 0; i < r.spec.pieces.length; i++) {
-              for (var k = i + 1; k < r.spec.pieces.length; k++) {
-                final a = r.spec.pieces[i];
-                final b = r.spec.pieces[k];
-                expect(
-                  (a.home - b.home).distance,
-                  greaterThanOrEqualTo(Piece.minPieceSize),
-                  reason: why,
-                );
-              }
-            }
-            // A clean run through the board completes the round.
-            final board0 = DragBoard(r.spec);
-            var pointer = 0;
-            for (final p in r.spec.pieces) {
-              final t = r.spec.targets.firstWhere((t) => r.spec.matches(p, t));
-              board0.pointerDown(++pointer, p.home);
-              board0.pointerMove(
-                pointer,
-                t.center + const Offset(0, DragBoard.liftOffset),
-              );
-              expect(board0.pointerUp(pointer)!.kind, DropKind.correct);
-            }
-            expect(board0.isComplete, isTrue, reason: why);
           }
         }
       });
@@ -241,4 +202,152 @@ void main() {
       expect(r.decorations.first.look.shape, 'engine');
     });
   });
+
+  group('CountDropGame', () {
+    final data = shipped('count_drop');
+    final game = GameRegistry.of('count_drop')!;
+
+    test('basket shows and says the number; spares are left over', () {
+      for (var seed = 0; seed < 20; seed++) {
+        final r = game.buildRound(data, 1, Random(seed), boards[1]);
+        final basket = r.spec.targets.single;
+        final n = basket.capacity;
+        expect(n, inInclusiveRange(1, 5));
+        expect(r.looks[basket.id]!.label, '$n');
+        expect(r.prompt, '$n');
+        expect(r.spec.completeAt, n);
+        expect(r.spec.pieces, hasLength(n + 2));
+      }
+    });
+
+    test('counts aloud on each drop and stops at the number', () {
+      final r = game.buildRound(data, 2, Random(4), boards[1]);
+      final b = DragBoard(r.spec);
+      final basket = r.spec.targets.single;
+      final said = <String>[];
+      var pointer = 0;
+      for (final p in r.spec.pieces) {
+        b
+          ..pointerDown(++pointer, p.home)
+          ..pointerMove(
+            pointer,
+            basket.center + const Offset(0, DragBoard.liftOffset),
+          );
+        final kind = b.pointerUp(pointer)!.kind;
+        if (kind == DropKind.correct) said.add(r.sayOnCorrect!(b, p)!);
+      }
+      final n = basket.capacity;
+      expect(said, [for (var i = 1; i <= n; i++) '$i']);
+      expect(b.isComplete, isTrue);
+      // The spares found the basket full and went home.
+      expect(b.placedIdsOn(basket.id), hasLength(n));
+    });
+
+    test('level 3 starts with some in the basket; the child adds the rest', () {
+      for (var seed = 0; seed < 20; seed++) {
+        final r = game.buildRound(data, 3, Random(seed), boards[0]);
+        final n = r.spec.targets.single.capacity;
+        final given = r.spec.initiallyPlaced.length;
+        expect(given, inInclusiveRange(1, min(4, n - 1)));
+        final b = DragBoard(r.spec);
+        expect(b.placedIdsOn(CountDropGame.basketId), hasLength(given));
+        expect(b.isComplete, isFalse);
+      }
+    });
+  });
+
+  group('BuildPictureGame', () {
+    final data = shipped('build_picture');
+    final game = GameRegistry.of('build_picture')!;
+
+    test('guided levels outline slots; the free level shows a shadow', () {
+      for (var level = 1; level <= 3; level++) {
+        final r = game.buildRound(data, level, Random(level), boards[1]);
+        for (final t in r.spec.targets) {
+          expect(
+            r.looks[t.id]!.style,
+            level < 3 ? isNull : LookStyle.silhouette,
+          );
+        }
+      }
+    });
+
+    test('two wheels never share one slot', () {
+      // Find a car round, then drop both wheels on the same slot.
+      for (var seed = 0; seed < 40; seed++) {
+        final r = game.buildRound(data, 2, Random(seed), boards[1]);
+        final wheels = r.spec.pieces.where((p) => p.payload == 'circle');
+        if (r.spec.targets.length != 3 || wheels.length != 2) continue;
+        final slot = r.spec.targets.firstWhere((t) => t.payload == 'circle');
+        final b = DragBoard(r.spec);
+        var pointer = 0;
+        final kinds = [
+          for (final w in wheels)
+            (b
+                  ..pointerDown(++pointer, w.home)
+                  ..pointerMove(
+                    pointer,
+                    slot.center + const Offset(0, DragBoard.liftOffset),
+                  ))
+                .pointerUp(pointer)!
+                .target
+                ?.id,
+        ];
+        expect(kinds.first, slot.id);
+        // The second goes to the other wheel slot (in range) or home.
+        expect(kinds.last, isNot(slot.id));
+        return;
+      }
+      fail('no car round built');
+    });
+  });
+}
+
+/// Pieces fit the board and do not overlap at rest, every piece has a
+/// target, and a clean run completes the round.
+void checkRound(RoundSpec r, Size board, String why) {
+  final area = Offset.zero & board;
+  final given = r.spec.initiallyPlaced.keys.toSet();
+  final loose = [
+    for (final p in r.spec.pieces)
+      if (!given.contains(p.id)) p,
+  ];
+  for (final p in r.spec.pieces) {
+    expect(p.size, greaterThanOrEqualTo(Piece.minPieceSize), reason: why);
+    final rect = Rect.fromCenter(center: p.home, width: p.size, height: p.size);
+    expect(area.contains(rect.topLeft), isTrue, reason: why);
+    expect(
+      area.contains(rect.bottomRight - const Offset(1, 1)),
+      isTrue,
+      reason: why,
+    );
+    expect(
+      r.spec.targets.where((t) => r.spec.matches(p, t)),
+      isNotEmpty,
+      reason: why,
+    );
+  }
+  // Pieces at rest never overlap, so a touch picks the one under the finger.
+  for (var i = 0; i < loose.length; i++) {
+    for (var k = i + 1; k < loose.length; k++) {
+      expect(
+        (loose[i].home - loose[k].home).distance,
+        greaterThanOrEqualTo(Piece.minPieceSize),
+        reason: why,
+      );
+    }
+  }
+  final b = DragBoard(r.spec);
+  var pointer = 0;
+  for (final p in loose) {
+    if (b.isComplete) break;
+    final t = r.spec.targets.firstWhere(
+      (t) => r.spec.matches(p, t) && b.placedIdsOn(t.id).length < t.capacity,
+    );
+    b
+      ..pointerDown(++pointer, p.home)
+      ..pointerMove(pointer, t.center + const Offset(0, DragBoard.liftOffset));
+    expect(b.pointerUp(pointer)!.kind, DropKind.correct, reason: why);
+  }
+  expect(b.isComplete, isTrue, reason: why);
 }

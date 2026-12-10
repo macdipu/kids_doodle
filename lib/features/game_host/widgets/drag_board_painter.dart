@@ -87,6 +87,13 @@ class DragBoardPainter extends CustomPainter {
                 : const Color(0x66000000),
         );
       }
+      // The count basket's number sits low on the bucket, under the items.
+      _paintLabel(
+        canvas,
+        look?.label,
+        center + Offset(0, drawn * 0.12),
+        drawn * 0.32,
+      );
     }
 
     for (final d in r.decorations) {
@@ -100,20 +107,29 @@ class DragBoardPainter extends CustomPainter {
       final look = r.looks[p.id];
       var center = b.centerOf(p);
       var size = p.size * (look?.scale ?? 1);
+      var rotation = 0.0;
       final held = identical(b.held, p);
       final on = b.placedOn(p);
       if (on != null && r.looks[on.id]?.style == LookStyle.bucket) {
-        // A bucket holds several items: show them small, side by side,
-        // sticking out above the rim (they are the bucket's own colour).
+        // A bucket holds several items: show them small, in rows of 5,
+        // sticking out above the rim (they can be the bucket's own colour).
         final ids = b.placedIdsOn(on.id);
         final i = ids.indexOf(p.id);
+        final row = i ~/ _perBucketRow;
+        final inRow = min(_perBucketRow, ids.length - row * _perBucketRow);
+        final col = i % _perBucketRow;
         size *= 0.5;
         center =
             on.center +
-            Offset((i - (ids.length - 1) / 2) * p.size * 0.42, -on.size * 0.36);
+            Offset(
+              (col - (inRow - 1) / 2) * p.size * 0.42,
+              -on.size * 0.36 - row * p.size * 0.34,
+            );
       } else if (on != null) {
-        // Never spill over a target smaller than the piece (a train car).
-        size = min(size, on.size);
+        // A placed piece takes its slot's size and turn (a car's body, a
+        // train car, a turned hole).
+        size = on.size * (r.looks[on.id]?.scale ?? 1);
+        rotation = r.targetRotations[on.id] ?? 0;
       } else if (!held && drop != null && drop.pieceId == p.id) {
         // Float home from where it was released.
         center = Offset.lerp(drop.from, p.home, t)!;
@@ -125,11 +141,14 @@ class DragBoardPainter extends CustomPainter {
         look,
         center,
         size,
+        rotation: rotation,
         held: held,
         glow: p.id == hint,
       );
     }
   }
+
+  static const _perBucketRow = 5;
 
   static int _rank(DragBoard b, Piece p) => b.isPlaced(p)
       ? 0
@@ -144,11 +163,12 @@ class DragBoardPainter extends CustomPainter {
     ItemLook? look,
     Offset center,
     double size, {
+    double rotation = 0,
     bool held = false,
     bool glow = false,
   }) {
     final rect = Rect.fromCenter(center: center, width: size, height: size);
-    final path = shapePath(shape, rect);
+    final path = shapePath(shape, rect, rotation: rotation);
     if (held) {
       canvas.drawPath(
         path.shift(const Offset(0, 10)),
@@ -179,22 +199,30 @@ class DragBoardPainter extends CustomPainter {
         ..strokeWidth = 3
         ..color = const Color(0x66000000),
     );
-    final label = look?.label;
-    if (label != null) {
-      final tp = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: TextStyle(
-            fontSize: size * 0.5,
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFF263238),
-          ),
+    _paintLabel(canvas, look?.label, center, size * 0.5);
+  }
+
+  /// A numeral centred on [center] (number train blocks, count basket).
+  static void _paintLabel(
+    Canvas canvas,
+    String? label,
+    Offset center,
+    double fontSize,
+  ) {
+    if (label == null) return;
+    final tp = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: TextStyle(
+          fontSize: fontSize,
+          fontWeight: FontWeight.w800,
+          color: const Color(0xFF263238),
         ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
-      tp.dispose();
-    }
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+    tp.dispose();
   }
 
   @override

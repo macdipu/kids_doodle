@@ -138,6 +138,17 @@ class GameHostController extends _$GameHostController {
     _board = DragBoard(_round!.spec);
     lastDrop.value = null;
     repaint.value++;
+    final prompt = _round!.prompt;
+    if (prompt != null) _say(prompt);
+  }
+
+  /// Speaks [text]; a failure stays silent for the child.
+  void _say(String text) {
+    unawaited(
+      ref.read(audioServiceProvider).speak(text).catchError((Object e) {
+        debugPrint('Speaking failed (ignored): $e');
+      }),
+    );
   }
 
   bool pointerDown(int pointer, Offset p) {
@@ -173,10 +184,11 @@ class GameHostController extends _$GameHostController {
     switch (result.kind) {
       case DropKind.correct:
         s.correct();
-        final shape = piece.payload;
-        if (shape is String) {
-          unawaited(ref.read(audioServiceProvider).speak(shape));
-        }
+        final payload = piece.payload;
+        final words =
+            _round?.sayOnCorrect?.call(b, piece) ??
+            (payload is String ? payload : null);
+        if (words != null) _say(words);
         if (b.isComplete) _roundDone();
       case DropKind.wrong:
         s.wrong(piece);

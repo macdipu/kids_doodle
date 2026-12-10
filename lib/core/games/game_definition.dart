@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui';
 
+import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_models.dart';
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 
@@ -70,7 +71,16 @@ class RoundSpec {
     this.targetRotations = const {},
     this.looks = const {},
     this.decorations = const [],
+    this.prompt,
+    this.sayOnCorrect,
   });
+
+  /// Spoken when the round starts (count and drop says the number to reach).
+  final String? prompt;
+
+  /// What to say after a correct drop, given the board after the drop. Null
+  /// says the piece's payload when it is a string (a shape or colour name).
+  final String? Function(DragBoard board, Piece piece)? sayOnCorrect;
 
   /// Drawn above the targets and below the pieces.
   final List<BoardDecoration> decorations;
