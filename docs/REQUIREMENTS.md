@@ -1,6 +1,6 @@
 # Requirements
 
-Priority: **Must** = v1.0 blocker, **Should** = v1.0 target, **Could** = v1.x.
+Priority: **Must** = v1.0 blocker, **Should** = v1.0 target, **Could** = v1.x. Current implementation status of each requirement is in [STATUS.md](STATUS.md).
 
 ## Scope
 

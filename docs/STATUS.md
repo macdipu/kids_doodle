@@ -1,0 +1,66 @@
+# Implementation status
+
+As of 2026-12-10 (commit `cab0c0b`). Status of each requirement in `REQUIREMENTS.md`: **Done**, **Partial** (what is missing is noted), or **Not started**. Nothing has been measured on a device yet, so every performance and size target (NFR-01 to NFR-05) is unverified.
+
+## What works end to end
+
+Splash → (first run) parent gate → Parent Zone: add a child → profile select → home map → ABC Forest → pick a letter → hub → Meet → Watch → Dot trace → Free trace → reward with stars and sticker → Color (tap fill) → reward → sticker book.
+
+Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring pages. Voice is on-device text-to-speech; there are no recorded clips and no picture-word images.
+
+## Requirements
+
+| ID | Status | Notes |
+| --- | --- | --- |
+| FR-ONB-01 | Partial | Single large play button; no audio unlock or preload yet |
+| FR-ONB-02 | Done | Up to 4 profiles, created in Parent Zone behind the gate |
+| FR-ONB-03 | Partial | Avatars only; the nickname is not spoken aloud yet |
+| FR-ONB-04 | Partial | First run opens gate → Parent Zone; "within 3 parent taps" not tested |
+| FR-ONB-05 | Not started | Last used profile is stored but not pre-selected |
+| FR-HOME-01 | Partial | Islands (only worlds with content), sticker book, grown-ups, switch child. No buddy, gallery or wardrobe |
+| FR-HOME-02 | Not started | |
+| FR-HOME-03 | Done | No ABC/abc toggle yet (only uppercase exists) |
+| FR-HOME-04 | Done | Play shows locked until games exist |
+| FR-HOME-05 | Done | Home button top-left on every child screen |
+| FR-TRC-01 | Partial | Letter and words spoken; picture-word images are grey placeholders |
+| FR-TRC-02 | Done | Replay works |
+| FR-TRC-03 | Done | Numbered start markers, arrows, snap |
+| FR-TRC-04 | Not started | Arrow mode and idle hint |
+| FR-TRC-05 | Done | Accuracy and 1–3 stars |
+| FR-TRC-06 | Not started | Memory mode |
+| FR-TRC-07 | Done | Wrong stroke ignored with a cue (cue not yet rendered or voiced) |
+| FR-TRC-08 | Done | Tolerance from the profile's age band; mouse and curved-script adjustments in `TraceConfig` |
+| FR-TRC-09 | Not started | One ink style only |
+| FR-TRC-10 | Done | Reward screen after the result is saved; timing not measured |
+| FR-TRC-11 | Partial | 26 of 85 stroke sets (uppercase only) |
+| FR-COL-01 | Partial | Tap fill works; no ripple, timing not measured |
+| FR-COL-02 to 06 | Not started | Brush inside lines, free paint, color by number, magic reveal, patterns and stickers |
+| FR-COL-07 | Partial | 12 colours with spoken names; no rainbow or glitter |
+| FR-COL-08 | Not started | Mixing pot |
+| FR-COL-09 | Partial | Undo (20) and clear with picture confirm; **no save** |
+| FR-COL-10 | Partial | 26 of 60 pages |
+| FR-DRW-01 to 06 | Not started | Drawing pad |
+| FR-DRG-01 to 04 | Not started | Drag engine and games |
+| FR-GAM-01 to 04 | Not started | Mini-games |
+| FR-RWD-01 | Done | Best stars kept per card and step |
+| FR-RWD-02 | Done | Sticker is granted on first free trace (see ADR-013) |
+| FR-RWD-03 | Not started | Wardrobe |
+| FR-RWD-04 | Not started | Daily gift |
+| FR-RWD-05 | Not started | Gallery |
+| FR-PAR-01 | Done | Lockout is held in memory, so it resets if the app restarts |
+| FR-PAR-02 | Not started | Progress report |
+| FR-PAR-03 | Not started | Settings UI (the settings model exists) |
+| FR-PAR-04 to 06 | Not started | Screen time, export artwork, print PDF |
+| FR-BAK-01 to 03 | Not started | Backup |
+| FR-AUD-01 | Partial | Text-to-speech only, no clips |
+| FR-AUD-02 | Not started | Music and ducking |
+| FR-AUD-03 | Partial | Content model supports locales; only `en` exists |
+| FR-LOC-01 | Partial | `voiceLocale` and `alphabetPacks` are in the model; nothing else uses them yet |
+| FR-LOC-02 to 05 | Not started | |
+
+## Known gaps worth knowing before you build on this
+
+- **Strokes vs glyphs:** the stroke sets were authored independently of the coloring-page glyphs and do not line up on A, B, C, D, E, F, M, O, P and R. They need refitting once the tracing font is chosen (see `TRACING_ENGINE.md`).
+- **Coloring art:** simple geometric shapes. Q and R have a faint hidden slit joining the hole to the outside.
+- **No visual or on-device check** of any screen has been done; widget tests and a web build only.
+- **Audio** has never been listened to.

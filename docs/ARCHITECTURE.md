@@ -58,19 +58,21 @@ test/  integration_test/
 
 | Service | Key methods |
 | --- | --- |
-| ContentRepository | load(locale), card(id), cardsFor(world), strokes(id), page(id), gameData(id) |
-| PackManager | available(), installed(), install(id), remove(id), verify(id) |
-| AudioService | preload(paths), playVoice, playSfx, playMusic, stopAll — voice queue, music ducking, TTS fallback |
-| ProgressService | recordResult, stepState, nextSuggestion, masterySummary |
-| RewardService | grantForResult, buyItem, openDailyGift, stickerFor |
-| UnlockPolicy | isUnlocked(profile, card, step) |
+| ContentRepository | **Built:** `load(PackAssets, locale:)`, card, cardsFor, strokes, page, nameAudio, pictureWords (corrupt files are skipped and listed). **Planned:** gameData |
+| PackManager | **Built:** available(), installed(), ensureBundledInstalled(). **Planned:** install/remove/verify for v1.x language packs |
+| AudioService | **Built:** `speak(text)`, `stop()` over on-device TTS; never throws. **Planned:** preload, playVoice/playSfx/playMusic, voice queue, music ducking, clip playback with TTS fallback |
+| ProgressService | **Built:** `recordResult` (progress, log, stars and sticker in one transaction), `stepStars`, `starsByCard`, `stickers`, `totalStars`, static `stickerFor`. **Planned:** nextSuggestion, masterySummary |
+| RewardService | Not a separate class yet: star and sticker grants live in `ProgressService`/`ProgressDao`. **Planned:** buyItem, openDailyGift |
+| UnlockPolicy | **Built:** `isUnlocked(step, completedSteps, unlockAll:)` |
 | ScreenTimeService | tick, remainingToday, limitReached stream |
-| ParentGateService | newChallenge, verify, isLockedOut |
+| ParentGateService | **Built:** newChallenge, verify, isLockedOut, lockoutRemaining, isFresh, revoke (in-memory state, ADR-014) |
 | BackupService | export, import, lastBackupAt |
 | ArtworkRepository | save, list, load, delete, exportToGallery |
 | SettingsService | profileSettings, update |
 
 ### Activity completion sequence
+
+(Implemented in `features/reward/save_completion.dart`; Meet and Watch record through `features/item_hub/step_recorder.dart` without a reward screen.)
 
 1. Controller calls `ProgressService.recordResult(result)`.
 2. One DB transaction: upsert `card_progress` (keep best), insert `activity_log`, `RewardService.grantForResult` updates `rewards` + `owned_items`.
@@ -103,20 +105,20 @@ test/  integration_test/
 | `/profiles` | ProfileSelect | — |
 | `/home` | HomeMap | profile |
 | `/world/:worldId` | World | profile |
-| `/world/:worldId/items` | ItemPicker | profile |
+| `/world/:worldId/items` | ItemPicker (no separate World screen yet) | profile |
 | `/card/:cardId` | ItemHub | profile |
 | `/card/:cardId/meet` | Meet | profile |
 | `/card/:cardId/watch` | Watch | profile |
 | `/card/:cardId/trace?mode=` | Trace | profile + unlocked |
-| `/coloring/:pageId?mode=` | Coloring | profile |
+| `/coloring/:pageId?card=` | Coloring (tap fill; `mode` not yet used) | profile |
 | `/draw`, `/draw/:artworkId` | DrawingPad | profile |
 | `/game/:gameId?card=` | GameHost | profile |
 | `/reward` | Reward | profile |
 | `/stickers` | StickerBook | profile |
 | `/gallery` | Gallery | profile |
 | `/wardrobe` | BuddyWardrobe | profile |
-| `/gate?next=` | ParentGate | — |
-| `/parent/*` | ParentZone tabs | gate within 5 min |
+| `/gate?next=` | ParentGate (only `/parent` targets are accepted) | — |
+| `/parent` (tabs under `/parent/*` later) | ParentZone | gate within 5 min; no child needed |
 | `/timeup` | TimeUp | redirect at limit |
 
 **Redirect order:** no profile → `/profiles`; `/parent/*` without fresh gate → `/gate`; limit reached → `/timeup`; locked step → item hub. Android back: activity → item hub; home map → no exit without gate.

@@ -42,6 +42,10 @@ Completion: tap fill and by-number when all regions filled; others when child ta
 | red + white | pink |
 | any + black | darker shade |
 
+### Implementation status
+
+Built in `lib/core/coloring/`: `parseSvgPath`, `PageGeometry` (parse once, fit, hit-test), `ColoringDocument`/`ColoringSession` (fills, 20-step undo, clear, completion), `kidPalette`. Only `SolidFill` exists in the sealed `Fill` type, and only **tap fill** is wired. Completion for tap fill is every region filled (counters and ground included). Not built: ripple, rainbow/glitter/pattern fills, brush modes, stickers, mixing, reveal, artwork saving and the gallery.
+
 ## Drawing pad (`lib/core/drawing/`)
 
 | Class | Responsibility |

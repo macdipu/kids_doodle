@@ -42,3 +42,41 @@ Record each significant decision. Newest at the bottom. Format: context → deci
 
 - **Decision:** Plain widgets for most games; Flame for physics/sprite games.
 - **Consequences:** Smaller complexity; one shared GameHost contract.
+
+## ADR-009 — Free for now (2026-12-10)
+
+- **Context:** The product plan left monetisation open.
+- **Decision:** v1.0 is free: no purchases, paywall or ads.
+- **Consequences:** No purchase flows to build or review. One-time unlock or parent-gated packs can be revisited later.
+
+## ADR-010 — English only for v1.0 (2026-12-10)
+
+- **Decision:** Ship English only. Bangla stays a v1.x content pack.
+- **Consequences:** ADR-007 still holds, so adding a language is assets only.
+
+## ADR-011 — On-device text-to-speech for voice (2026-12-10)
+
+- **Decision:** Use flutter_tts for all voice in v1. Recorded clips can be added later behind `AudioService`.
+- **Consequences:** The content validator treats missing audio files as warnings. The audio paths in card JSON are placeholders. Letter sounds ("phonics") will sound rough with TTS.
+
+## ADR-012 — Art is created in the repo (2026-12-10)
+
+- **Decision:** Coloring pages and stroke sets are generated as data (SVG path JSON) in the repo rather than commissioned or licensed.
+- **Consequences:** Art is simple and geometric. Pages use only absolute `M L C Q Z` paths so the engine and validator stay small. Stroke sets were not drawn over a font and need refitting.
+
+## ADR-013 — A card's sticker is granted on free trace (2026-12-10)
+
+- **Context:** FR-RWD-02 says a sticker per completed card, but Play (the last step) does not exist yet.
+- **Decision:** Finishing free trace grants `sticker_<cardId>`, once, in the same transaction as the progress write.
+- **Consequences:** Move the grant to the Play step (or the last built step) when games exist.
+
+## ADR-014 — Parent gate state is in memory (2026-12-10)
+
+- **Decision:** `ParentGateService` keeps the lockout and the 5-minute fresh window in memory, as a single app-wide instance.
+- **Consequences:** Restarting the app clears a lockout. Persist it if that is judged too weak.
+
+## ADR-015 — Hub navigation uses push; refresh is by invalidation (2026-12-10)
+
+- **Decision:** Forward navigation uses `context.push`; finishing a step uses `context.go` to the hub. Recording a result invalidates the hub, picker and sticker providers.
+- **Consequences:** A `go` replaces the stack, so a pending `push` future never completes. Never rely on code after `await context.push` to refresh state.
+

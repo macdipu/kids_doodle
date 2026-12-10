@@ -30,6 +30,11 @@ Local log: last 500 entries in `app_log.txt`, viewable/shareable from Parent Zon
 | Performance | 300-stroke drawing and coloring frame timing | flutter drive --profile |
 | Playtest | 3–5 children per milestone | Observation checklist |
 
+## Widget-test pitfalls
+
+- A live drift stream watched inside `testWidgets` blocks later database writes until the fake clock advances, which hangs the test. Override streams with fixed values or a fake repository, and run database calls through `tester.runAsync`, alternating with `pump` (see `settle` in `test/features/child_flow/child_flow_test.dart`).
+- `go_router` `go` replaces the stack, so a pending `push` future never completes; tests (and code) must not rely on it.
+
 ## Performance budgets
 
 | Item | Budget |

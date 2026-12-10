@@ -10,8 +10,10 @@ enum ScriptId { latin, bengali, devanagari, arabic, tamil, sinhala, thai, hangul
 enum WorldId { abcForest, beach123, shapeMountain, colorLake, artStudio }
 enum AgeBand { toddler, preK, kinder }
 enum StepType { meet, watch, dotTrace, freeTrace, color, play }
+// The dotTrace step uses dotGuide (arrowGuide later); the freeTrace step uses free (memory later).
 enum TraceMode { dotGuide, arrowGuide, free, memory }
 enum ColoringMode { tapFill, brushInside, freePaint, byNumber, magicReveal, patternSticker }
+// The drawing pad uses the first eight (FR-DRW-01); `sticker` is the coloring sticker layer.
 enum BrushType { crayon, marker, paint, chalk, rainbow, glitter, neon, stamp, sticker }
 enum ActivityType { trace, coloring, drawing, dragGame, miniGame, meet, watch }
 ```
@@ -154,6 +156,14 @@ class RewardState with _$RewardState {
 | screen_time | profile_id, day, seconds | PK (profile_id, day) |
 | installed_packs | pack_id, version, installed_at, size_bytes | PK pack_id |
 | app_meta | key, value | PK key |
+
+### Conventions
+
+- `card_progress.step` and `activity_log.step` store `StepType.name` (`meet`, `watch`, `dotTrace`, `freeTrace`, `color`, `play`); `activity` stores `ActivityType.name`.
+- Stickers are `owned_items` rows with `kind = 'sticker'` and `item_id = 'sticker_<cardId>'`.
+- The last used profile is stored in `app_meta` under `last_profile_id`.
+- `ChildProfile.settings` is the `settings_json` column; unknown or missing keys fall back to defaults.
+- Meet and Watch record 1 star; tap-fill coloring records 3 stars on completion.
 
 ### Rules
 

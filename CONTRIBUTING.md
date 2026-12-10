@@ -2,7 +2,7 @@
 
 ## Branches
 
-- `main` — always releasable
+- `master` — default branch, always releasable
 - `feat/<short-name>`, `fix/<short-name>`, `content/<pack-or-item>`
 
 ## Commits

@@ -69,7 +69,18 @@ Dot-guide mode always gives 3 stars on completion.
 | Hangul / Kana / Han | Strict stroke order and start point |
 | Tamil / Sinhala / Thai | Resample at 3 px; +1% tolerance |
 
+## Implementation notes
+
+Built in `lib/core/tracing/`: `StrokeGeometry`, `PathMatcher`, `TraceConfig`, `TraceScorer`, `TraceSession`, `StrokeAnimator`. `TraceState` is not a class: the controller exposes a small freezed `TraceViewState` (status, active stroke, cue, stars), while ink and progress are read from the session by the painter.
+
+- `TraceSession.cue` signals `offPath`, `wrongStroke`, `strokeDone` and `letterDone`. Nothing renders or voices these yet.
+- A touch must begin within tolerance of the *current progress point* of the active stroke, so after lifting the finger the child resumes where they stopped.
+- With `enforceOrder` off, any unfinished stroke whose progress point is under the finger can start.
+- `glyphHeightPx` is taken as 75% of the canvas height.
+- The idle hint, arrow mode, memory mode and per-profile brushes are not built.
+- **Stroke fit:** the shipped stroke sets are not fitted to any font and differ from the coloring-page glyphs for several letters. Refit them (ideally with the stroke editor) once the tracing font is chosen.
+
 ## Tests
 
-- Recorded pointer traces for every card: one good, one sloppy, one wrong order, one reversed direction
+- Simulated pointer traces for every card (generated from the stroke data, not recorded from a finger): one good, one sloppy, one wrong order, one reversed direction. See `test/core/tracing/trace_fixtures_test.dart`. Recorded real-finger traces are still to do
 - Expected stars per trace in fixtures

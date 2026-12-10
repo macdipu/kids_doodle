@@ -17,6 +17,10 @@ Offline Flutter learning app for children aged 2–6. Kids learn letters (A–Z,
 - Rewards: stars, sticker book, buddy wardrobe, gallery (fridge wall)
 - Parent Zone behind a parent gate: profiles, progress, settings, screen time, backup
 
+## Status
+
+Early development. A child can already trace A–Z, color with tap fill, collect stars and stickers; drawing, games, most of Parent Zone and backup are not built. See [docs/STATUS.md](docs/STATUS.md) for a requirement-by-requirement list. Voice is on-device text-to-speech, and v1.0 is English only.
+
 ## Getting started
 
 ```bash
@@ -48,6 +52,7 @@ docs/           # all specs (start with docs/REQUIREMENTS.md)
 | File | What it covers |
 | --- | --- |
 | [CLAUDE.md](CLAUDE.md) | Rules for AI coding assistants working in this repo |
+| [docs/STATUS.md](docs/STATUS.md) | What is built, partial or not started |
 | [docs/PRODUCT_PLAN.md](docs/PRODUCT_PLAN.md) | Vision, audience, features, screens |
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Functional and non-functional requirements |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, packages, providers, routing |

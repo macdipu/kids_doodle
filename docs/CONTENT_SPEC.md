@@ -88,6 +88,14 @@ Produced from an artist SVG by `tool/svg_to_page.dart`.
   {"level":3,"targets":2,"distractors":5,"speed":80,"balloons":16}]}
 ```
 
+## Current content
+
+`script_latin` ships 26 uppercase cards (`latin_A`–`latin_Z`, world `abcForest`), each with a stroke set and a coloring page. There is no `voice_en` pack, no audio and no picture-word images: voice is text-to-speech (ADR-011), so the `names`, `sounds` and picture-word `audio`/`image` paths are placeholders. Lowercase, numbers, shapes and colors are not authored yet.
+
+## Path data rules
+
+Coloring-page paths (`outlinePath` and every region `path`) use **absolute `M L C Q Z` commands only**: no `H`/`V`, lowercase, arcs or `S`/`T`. Extra number pairs after `M` or `L` are read as implicit line-tos. Holes (the counter of O, P, R) are a second subpath wound in the opposite direction. Later regions in the list are drawn and hit-tested on top of earlier ones, so a region that overlaps another (such as the white counters in B and D) must come after it. The parser is `lib/core/coloring/svg_path_parser.dart`.
+
 ## Artist checklist for coloring pages
 
 - One big bold-outlined item in the centre, simple related objects around it
@@ -101,14 +109,16 @@ Produced from an artist SVG by `tool/svg_to_page.dart`.
 - Every referenced file exists; ids unique; every card listed in a pack
 - Strokes: ≥ 2 points, inside 0–1, orders contiguous from 1
 - Pages: regions closed; area ≥ 44² px; `targetColor` exists in palette
-- Audio: name clip required per locale; missing phonic clip = warning
+- Audio: a card needs an `en` name entry; the file itself may be missing (warning only, since voice is TTS). A missing phonic clip is also a warning
 - Card ids identical across locales so progress carries over
 - `numericValue` consistent across scripts
+
+The validator checks structure only. It does not check that a stroke set matches its page or a font. The unit tests additionally parse every page and confirm each region has a tappable area, and replay traces over every stroke set.
 
 ## Tools
 
 | Tool | Purpose |
 | --- | --- |
 | `tool/validate_content.dart` | CI validator |
-| `tool/svg_to_page.dart` | Artist SVG → page JSON |
-| `tool/stroke_editor/` | Small Flutter app: draw strokes over a font glyph, set order/direction, export JSON |
+| `tool/svg_to_page.dart` | Artist SVG → page JSON (**not written yet**; pages are authored directly as JSON) |
+| `tool/stroke_editor/` | Small Flutter app: draw strokes over a font glyph, set order/direction, export JSON (**not written yet**) |
