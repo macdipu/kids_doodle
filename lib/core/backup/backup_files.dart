@@ -8,7 +8,11 @@ import 'package:share_plus/share_plus.dart';
 abstract class BackupFiles {
   /// Lets the parent save or send [bytes]. Returns true if the file was
   /// handed over (false when cancelled).
-  Future<bool> save(Uint8List bytes, String fileName);
+  Future<bool> save(
+    Uint8List bytes,
+    String fileName, {
+    String mimeType = 'application/zip',
+  });
 
   /// Lets the parent choose a backup file. Null when cancelled.
   Future<Uint8List?> pick();
@@ -18,13 +22,17 @@ class PlatformBackupFiles implements BackupFiles {
   const PlatformBackupFiles();
 
   @override
-  Future<bool> save(Uint8List bytes, String fileName) async {
+  Future<bool> save(
+    Uint8List bytes,
+    String fileName, {
+    String mimeType = 'application/zip',
+  }) async {
     try {
       final result = await SharePlus.instance.share(
         ShareParams(
-          files: [XFile.fromData(bytes, mimeType: 'application/zip')],
+          files: [XFile.fromData(bytes, mimeType: mimeType)],
           fileNameOverrides: [fileName],
-          subject: 'Smart Kids Doodle backup',
+          subject: 'Smart Kids Doodle',
         ),
       );
       return result.status != ShareResultStatus.dismissed;

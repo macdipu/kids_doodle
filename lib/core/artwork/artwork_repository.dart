@@ -67,6 +67,25 @@ class ArtworkRepository {
     }
   }
 
+  /// A saved coloring document and the page it belongs to, by artwork id.
+  Future<({String pageId, ColoringDocument document})?> loadColoringById(
+    String id,
+  ) async {
+    final row = await _dao.byId(id);
+    final pageId = row?.pageId;
+    if (row == null || pageId == null || row.kind != coloringKind) return null;
+    try {
+      return (
+        pageId: pageId,
+        document: ColoringDocument.fromJson(
+          jsonDecode(row.dataJson) as Map<String, dynamic>,
+        ),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
   Future<List<ArtworkSummary>> list(String profileId) async => [
     for (final r in await _dao.forProfile(profileId))
       ArtworkSummary(

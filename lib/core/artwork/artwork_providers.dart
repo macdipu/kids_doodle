@@ -17,3 +17,9 @@ Future<List<ArtworkSummary>> gallery(Ref ref) async {
   if (profile == null) return const [];
   return await ref.watch(artworkRepositoryProvider).list(profile.id);
 }
+
+/// A child's saved art for the Parent Zone (any child, not just the active
+/// one). Invalidate after a delete.
+@riverpod
+Future<List<ArtworkSummary>> childArtwork(Ref ref, String profileId) =>
+    ref.watch(artworkRepositoryProvider).list(profileId);

@@ -18,7 +18,11 @@ class FakeFiles implements BackupFiles {
   bool saveResult = true;
 
   @override
-  Future<bool> save(Uint8List bytes, String fileName) async {
+  Future<bool> save(
+    Uint8List bytes,
+    String fileName, {
+    String mimeType = 'application/zip',
+  }) async {
     if (saveResult) {
       saved = bytes;
       savedName = fileName;

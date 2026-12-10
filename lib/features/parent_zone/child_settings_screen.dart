@@ -66,6 +66,14 @@ class ChildSettingsScreen extends ConsumerWidget {
                   icon: const Icon(Icons.insights_rounded),
                   label: const Text('Progress report'),
                 ),
+                const SizedBox(height: 8),
+                FilledButton.tonalIcon(
+                  key: const Key('open_art'),
+                  onPressed: () =>
+                      context.go('/parent/child/${profile.id}/art'),
+                  icon: const Icon(Icons.photo_library_rounded),
+                  label: const Text('Pictures'),
+                ),
                 const Divider(),
                 const SizedBox(height: 8),
                 Text(

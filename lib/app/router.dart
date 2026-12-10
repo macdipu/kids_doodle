@@ -14,6 +14,7 @@ import 'package:smart_kids_doodle/features/item_picker/item_picker_screen.dart';
 import 'package:smart_kids_doodle/features/meet/meet_screen.dart';
 import 'package:smart_kids_doodle/features/parent_gate/parent_gate_screen.dart';
 import 'package:smart_kids_doodle/features/parent_zone/backup_screen.dart';
+import 'package:smart_kids_doodle/features/parent_zone/child_artwork_screen.dart';
 import 'package:smart_kids_doodle/features/parent_zone/child_settings_screen.dart';
 import 'package:smart_kids_doodle/features/parent_zone/parent_zone_screen.dart';
 import 'package:smart_kids_doodle/features/parent_zone/progress_report_screen.dart';
@@ -78,6 +79,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/parent/backup',
         builder: (context, state) => const BackupScreen(),
+      ),
+      GoRoute(
+        path: '/parent/child/:id/art',
+        builder: (context, state) =>
+            ChildArtworkScreen(profileId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/parent/child/:id/report',
