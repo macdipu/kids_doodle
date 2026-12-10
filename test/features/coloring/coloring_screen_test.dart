@@ -150,6 +150,56 @@ void main() {
     ))!;
     expect(rows.single.step, StepType.color.name);
   });
+
+  testWidgets('color by number: wrong colour wiggles and hints, right fills', (
+    tester,
+  ) async {
+    final (:db, :ctrl, :pointIn, :audio, container: _) = await _open(tester);
+    final session = ctrl.session!;
+    final provider = coloringControllerProvider('page_latin_A', 'latin_A');
+
+    await tester.tap(find.byKey(const Key('tool_numbers')));
+    await tester.pump();
+    // Page A's own palette: 1 red, 2 green; the 12 kid colours are hidden.
+    expect(find.byKey(const Key('number_swatch_0')), findsOneWidget);
+    expect(find.byKey(const Key('number_swatch_1')), findsOneWidget);
+    expect(find.byKey(const Key('number_swatch_2')), findsNothing);
+    expect(find.byKey(const Key('swatch_0')), findsNothing);
+    expect(ctrl.targets, {'r1': 0, 'r2': 1});
+
+    // Green on the letter (number 1, red): nothing fills, the right number
+    // glows and its colour is spoken.
+    await tester.tap(find.byKey(const Key('number_swatch_1')));
+    await tester.pump();
+    await tester.tapAt(pointIn('r1'));
+    await tester.pump();
+    expect(session.document.fills, isEmpty);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ColoringScreen)),
+    );
+    expect(container.read(provider).hintNumber, 0);
+    expect(container.read(provider).wrongRegion, 'r1');
+    expect(audio.spoken.last, 'Red');
+    await tester.pump(const Duration(milliseconds: 600)); // wiggle ends
+
+    // The right colours fill and finish the page.
+    await tester.tap(find.byKey(const Key('number_swatch_0')));
+    await tester.pump();
+    expect(container.read(provider).hintNumber, isNull);
+    await tester.tapAt(pointIn('r1'));
+    await tester.pump();
+    expect(ctrl.isNumberDone('r1'), isTrue);
+    expect(ctrl.isNumberDone('r2'), isFalse);
+    await tester.tap(find.byKey(const Key('number_swatch_1')));
+    await tester.tapAt(pointIn('r2'));
+    await settle(tester, rounds: 8);
+    expect(session.isComplete, isTrue);
+    expect(find.byKey(const Key('reward_stub')), findsOneWidget);
+    final rows = (await tester.runAsync(
+      () => db.select(db.cardProgress).get(),
+    ))!;
+    expect(rows.single.step, StepType.color.name);
+  });
 }
 
 /// Opens page_latin_A for card latin_A with a fresh child and database.

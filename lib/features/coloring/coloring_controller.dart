@@ -54,6 +54,19 @@ class ColoringController extends _$ColoringController {
   /// Painter repaint trigger; ticks on every change to the fills.
   final repaint = ValueNotifier<int>(0);
 
+  List<Color> _numberColors = const [];
+  Map<String, int> _targets = const {};
+  Map<String, LabelSpot> _labelSpots = const {};
+
+  /// Colour by number: the page palette, numbered from 1 on screen.
+  List<Color> get numberColors => _numberColors;
+
+  /// Region id → index into [numberColors].
+  Map<String, int> get targets => _targets;
+
+  /// Where each region shows its number.
+  Map<String, LabelSpot> get labelSpots => _labelSpots;
+
   PageGeometry? get geometry => _geometry;
   ColoringSession? get session => _session;
 
@@ -69,6 +82,17 @@ class ColoringController extends _$ColoringController {
     if (page != null) {
       try {
         _geometry = PageGeometry.fromPage(page);
+        _numberColors = [
+          for (final hex in page.palette)
+            parseHexColor(hex) ?? const Color(0xFF9E9E9E),
+        ];
+        _targets = {
+          for (final r in page.regions)
+            if (r.targetColor case final t?
+                when t >= 0 && t < _numberColors.length)
+              r.id: t,
+        };
+        _labelSpots = _geometry!.labelSpots();
         _session = ColoringSession(
           regionIds: [for (final r in _geometry!.regions) r.id],
         );
@@ -104,7 +128,19 @@ class ColoringController extends _$ColoringController {
     unawaited(ref.read(audioServiceProvider).speak(kidPalette[index].name));
   }
 
-  /// A tap at [canvasPoint] fills the region under it with the chosen colour.
+  /// Colour by number: picks a numbered colour of the page palette.
+  void selectNumber(int index) {
+    if (index < 0 || index >= _numberColors.length) return;
+    state = state.copyWith(selectedNumber: index, hintNumber: null);
+    unawaited(
+      ref.read(audioServiceProvider).speak(colorName(_numberColors[index])),
+    );
+  }
+
+  /// A tap at [canvasPoint] fills the region under it with the chosen
+  /// colour. In colour by number only the region's own number fills it; a
+  /// wrong one wiggles the region's number, glows the right swatch and says
+  /// its colour (never an error).
   void tap(Offset canvasPoint) {
     final g = _geometry;
     final s = _session;
@@ -113,9 +149,36 @@ class ColoringController extends _$ColoringController {
     final id = g.hit(g.fit(size).toPage(canvasPoint));
     if (id == null) return;
     if (!_clock.isRunning) _clock.start();
-    if (s.fill(id, SolidFill(kidPalette[state.selectedColor].color))) {
-      _changed();
+    if (state.tool != ColoringTool.numbers) {
+      if (s.fill(id, SolidFill(kidPalette[state.selectedColor].color))) {
+        _changed();
+      }
+      return;
     }
+    final target = _targets[id];
+    if (target == null || target == state.selectedNumber) {
+      final color = _numberColors[target ?? state.selectedNumber];
+      state = state.copyWith(hintNumber: null);
+      if (s.fill(id, SolidFill(color))) _changed();
+      return;
+    }
+    state = state.copyWith(
+      hintNumber: target,
+      wrongRegion: id,
+      wrongCount: state.wrongCount + 1,
+    );
+    unawaited(
+      ref.read(audioServiceProvider).speak(colorName(_numberColors[target])),
+    );
+  }
+
+  /// Whether [regionId] already has its colour-by-number colour (its number
+  /// is then hidden).
+  bool isNumberDone(String regionId) {
+    final target = _targets[regionId];
+    if (target == null) return true;
+    return _session?.document.fills[regionId] ==
+        SolidFill(_numberColors[target]);
   }
 
   void selectTool(ColoringTool tool) {
@@ -129,7 +192,7 @@ class ColoringController extends _$ColoringController {
   /// stroke anywhere on the page. A second finger is ignored while one is
   /// drawing.
   void pointerDown(int pointer, Offset canvasPoint) {
-    if (state.tool == ColoringTool.fill) {
+    if (state.tool == ColoringTool.fill || state.tool == ColoringTool.numbers) {
       tap(canvasPoint);
       return;
     }

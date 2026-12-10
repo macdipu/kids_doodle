@@ -26,7 +26,13 @@ class ColoringScreen extends ConsumerStatefulWidget {
 }
 
 class _ColoringScreenState extends ConsumerState<ColoringScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+  /// Colour by number: the wrong region's number wiggles once.
+  late final _wiggle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 500),
+  );
+
   String get pageId => widget.pageId;
   String? get cardId => widget.cardId;
 
@@ -39,7 +45,21 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _wiggle.dispose();
     super.dispose();
+  }
+
+  /// Numbers to show: colour by number only, regions not yet done.
+  Map<String, RegionNumber> _numbers(ColoringController c) {
+    if (ref.read(coloringControllerProvider(pageId, cardId)).tool !=
+        ColoringTool.numbers) {
+      return const {};
+    }
+    return {
+      for (final e in c.targets.entries)
+        if (!c.isNumberDone(e.key) && c.labelSpots[e.key] != null)
+          e.key: RegionNumber(c.labelSpots[e.key]!, e.value + 1),
+    };
   }
 
   /// Save when the app goes to the background (NFR-14).
@@ -63,6 +83,10 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     ref.listen(lastCompletionProvider, (_, next) {
       if (next != null && next.cardId == cardId) context.go('/reward');
     });
+    ref.listen(
+      provider.select((s) => s.wrongCount),
+      (_, _) => _wiggle.forward(from: 0),
+    );
 
     final geometry = controller.geometry;
     final session = controller.session;
@@ -76,6 +100,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
         (ColoringTool.fill, Icons.format_color_fill_rounded),
         (ColoringTool.brush, Icons.brush_rounded),
         (ColoringTool.paint, Icons.gesture_rounded),
+        (ColoringTool.numbers, Icons.onetwothree_rounded),
       ])
         _ToolButton(
           key: Key('tool_${tool.name}'),
@@ -120,6 +145,10 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                                       geometry: geometry,
                                       session: session,
                                       liveStroke: () => controller.liveStroke,
+                                      numbers: () => _numbers(controller),
+                                      wiggleRegion: () =>
+                                          ref.read(provider).wrongRegion,
+                                      wiggle: _wiggle,
                                       repaint: controller.repaint,
                                     ),
                                   ),
@@ -206,25 +235,36 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                 runSpacing: 8,
                 children: [
                   if (!landscape) ...tools,
-                  for (var i = 0; i < kidPalette.length; i++)
-                    InkResponse(
-                      key: Key('swatch_$i'),
-                      onTap: () => controller.selectColor(i),
-                      child: Container(
-                        width: 64,
-                        height: 64,
-                        decoration: BoxDecoration(
-                          color: kidPalette[i].color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: i == state.selectedColor
-                                ? const Color(0xFF212121)
-                                : const Color(0xFFBDBDBD),
-                            width: i == state.selectedColor ? 6 : 2,
+                  if (state.tool == ColoringTool.numbers)
+                    for (var i = 0; i < controller.numberColors.length; i++)
+                      _NumberSwatch(
+                        key: Key('number_swatch_$i'),
+                        number: i + 1,
+                        color: controller.numberColors[i],
+                        selected: i == state.selectedNumber,
+                        hinted: i == state.hintNumber,
+                        onTap: () => controller.selectNumber(i),
+                      )
+                  else
+                    for (var i = 0; i < kidPalette.length; i++)
+                      InkResponse(
+                        key: Key('swatch_$i'),
+                        onTap: () => controller.selectColor(i),
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: kidPalette[i].color,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: i == state.selectedColor
+                                  ? const Color(0xFF212121)
+                                  : const Color(0xFFBDBDBD),
+                              width: i == state.selectedColor ? 6 : 2,
+                            ),
                           ),
                         ),
                       ),
-                    ),
                 ],
               ),
             ),
@@ -263,6 +303,60 @@ class _ToolButton extends StatelessWidget {
         ),
       ),
       child: Icon(icon, size: 38, color: const Color(0xFF5D4037)),
+    ),
+  );
+}
+
+/// A numbered colour of the page palette (colour by number). The right one
+/// glows amber after a wrong tap.
+class _NumberSwatch extends StatelessWidget {
+  const _NumberSwatch({
+    required this.number,
+    required this.color,
+    required this.selected,
+    required this.hinted,
+    required this.onTap,
+    super.key,
+  });
+
+  final int number;
+  final Color color;
+  final bool selected;
+  final bool hinted;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkResponse(
+    onTap: onTap,
+    child: Container(
+      width: 64,
+      height: 64,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: hinted
+              ? const Color(0xFFFFB300)
+              : selected
+              ? const Color(0xFF212121)
+              : const Color(0xFFBDBDBD),
+          width: hinted || selected ? 6 : 2,
+        ),
+        boxShadow: hinted
+            ? const [BoxShadow(color: Color(0xAAFFB300), blurRadius: 16)]
+            : null,
+      ),
+      child: Text(
+        '$number',
+        style: TextStyle(
+          fontSize: 28,
+          fontWeight: FontWeight.w800,
+          color: color.computeLuminance() > 0.5
+              ? const Color(0xFF212121)
+              : const Color(0xFFFFFFFF),
+        ),
+      ),
     ),
   );
 }

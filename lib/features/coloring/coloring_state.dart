@@ -4,8 +4,9 @@ part 'coloring_state.freezed.dart';
 
 /// Tap a region to fill it, or paint with a brush that stays inside the
 /// region the stroke started in (FR-COL-01, FR-COL-02), or paint freely
-/// with the outline staying on top (FR-COL-03).
-enum ColoringTool { fill, brush, paint }
+/// with the outline staying on top (FR-COL-03), or color by number with the
+/// page's own palette (FR-COL-04).
+enum ColoringTool { fill, brush, paint, numbers }
 
 /// Coarse UI state; fills and strokes live in the session and the painter
 /// repaints from the controller's listenable.
@@ -14,6 +15,18 @@ abstract class ColoringViewState with _$ColoringViewState {
   const factory ColoringViewState({
     @Default(false) bool ready,
     @Default(0) int selectedColor,
+
+    /// Colour by number: the chosen index into the page palette.
+    @Default(0) int selectedNumber,
+
+    /// The right number to glow after a wrong tap; cleared by the next pick
+    /// or correct fill.
+    int? hintNumber,
+
+    /// The region that was tapped with the wrong colour; [wrongCount] ticks
+    /// so the screen replays the wiggle each time.
+    String? wrongRegion,
+    @Default(0) int wrongCount,
     @Default(ColoringTool.fill) ColoringTool tool,
     @Default(false) bool canUndo,
     @Default(false) bool complete,

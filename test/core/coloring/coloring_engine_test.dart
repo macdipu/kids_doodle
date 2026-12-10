@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
+import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/coloring/svg_path_parser.dart';
 import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
@@ -311,6 +312,38 @@ void main() {
   group('shipped pages', () {
     late ContentRepository repo;
     setUpAll(() async => repo = await ContentRepository.load(DiskPackAssets()));
+
+    test('every region has a number spot inside its visible part', () {
+      for (final c in repo.cardsFor(WorldId.abcForest)) {
+        final pg = repo.page(c.coloringPageId!)!;
+        final geo = PageGeometry.fromPage(pg);
+        final spots = geo.labelSpots();
+        for (final r in geo.regions) {
+          final spot = spots[r.id]!;
+          expect(geo.hit(spot.center), r.id, reason: '${pg.id} ${r.id}');
+          expect(spot.radius, greaterThan(5), reason: '${pg.id} ${r.id}');
+        }
+        // The ground is a long bar: its number sits near the middle.
+        final ground = pg.regions.firstWhere((r) => r.label == 'ground');
+        final bar = geo.regions.firstWhere((r) => r.id == ground.id).bounds;
+        expect(
+          (spots[ground.id]!.center.dx - bar.center.dx).abs(),
+          lessThan(bar.width * 0.1),
+          reason: pg.id,
+        );
+      }
+    });
+
+    test('every page palette colour has a spoken name', () {
+      expect(colorName(parseHexColor('#90CAF9')!), 'Sky blue');
+      expect(colorName(parseHexColor('#E53935')!), 'Red');
+      expect(parseHexColor('red'), isNull);
+      for (final c in repo.cardsFor(WorldId.abcForest)) {
+        for (final hex in repo.page(c.coloringPageId!)!.palette) {
+          expect(parseHexColor(hex), isNotNull, reason: hex);
+        }
+      }
+    });
 
     test('every page parses and every region can be tapped', () {
       final pages = [

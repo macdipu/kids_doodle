@@ -36,7 +36,8 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-COL-01 | Partial | Tap fill works; no ripple, timing not measured |
 | FR-COL-02 | Partial | Brush tool on every coloring page: a stroke is clipped to the region where it started, so it never crosses the outline. One brush width (4.5% of the page). A bucket fill covers that region's strokes (undo brings them back). A done button finishes a brushed page. Tested with simulated pointers only, not on a device |
 | FR-COL-03 | Partial | Free paint tool: strokes go anywhere on the page, and region edges and the outline are drawn over them. Strokes layer in the order they were made. Shares the brush's width, undo and done button. Not tried on a device |
-| FR-COL-04 to 06 | Not started | Color by number, magic reveal, patterns and stickers |
+| FR-COL-04 | Partial | "123" tool: the swatches become the page's own palette, numbered from 1, and each region not yet in its colour shows its number. The right colour fills; a wrong one fills nothing, wiggles the region's number, glows the right swatch and speaks its colour. Filling every region finishes the page. Uses the shipped `targetColor` and `palette`; no content change. Not tried on a device; the numerals use the default font |
+| FR-COL-05 to 06 | Not started | Magic reveal, patterns and stickers |
 | FR-COL-07 | Partial | 12 colours with spoken names; no rainbow or glitter |
 | FR-COL-08 | Not started | Mixing pot |
 | FR-COL-09 | Done | Undo (20), clear with picture confirm, autosave (3 s after the last change, on leaving, on app pause), resume on reopen |
@@ -83,7 +84,7 @@ Suggested order for the next sessions. Keep this list current: remove items when
 2. ~~Play step and the first drag game~~ — done (ADR-017). Left over: the other 7 drag games (Shadow match and Color sort need no images; Letter to picture needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
 3. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 4. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
-5. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (FR-COL-04 to 08: color by number, magic reveal, patterns, mixing pot), a real-device check of brush frame rate, and a real-stylus check.
+5. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (FR-COL-05 to 08: color by number, magic reveal, patterns, mixing pot), a real-device check of brush frame rate, and a real-stylus check.
 6. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
 
 Smaller loose ends: Shape sorter has no shape cards behind it, so it is attached to the letters' Play step as a stand-in (a letter-based game should replace it); sorter art and sounds are placeholders (shape names via text-to-speech); the wrong-stroke and off-path cues have no sound yet; memory mode (FR-TRC-06) and trace brushes (FR-TRC-09) are not built.
