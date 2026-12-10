@@ -246,12 +246,53 @@ void main() {
     test('level 3 starts with some in the basket; the child adds the rest', () {
       for (var seed = 0; seed < 20; seed++) {
         final r = game.buildRound(data, 3, Random(seed), boards[0]);
+        if (r.spec.targets.single.id != CountDropGame.basketId) continue;
         final n = r.spec.targets.single.capacity;
         final given = r.spec.initiallyPlaced.length;
         expect(given, inInclusiveRange(1, min(4, n - 1)));
         final b = DragBoard(r.spec);
         expect(b.placedIdsOn(CountDropGame.basketId), hasLength(given));
         expect(b.isComplete, isFalse);
+      }
+    });
+
+    test('level 3 also takes away, counting down to the number', () {
+      final rounds = [
+        for (var seed = 0; seed < 20; seed++)
+          game.buildRound(data, 3, Random(seed), boards[0]),
+      ];
+      final takes = rounds
+          .where((r) => r.spec.targets.single.id == CountDropGame.trayId)
+          .toList();
+      expect(takes, isNotEmpty);
+      expect(takes.length, lessThan(rounds.length));
+      for (final r in takes) {
+        final tray = r.spec.targets.single;
+        final remove = tray.capacity;
+        final start = r.spec.pieces.length;
+        final n = start - remove;
+        expect(n, inInclusiveRange(1, 5));
+        expect(remove, inInclusiveRange(1, 3));
+        expect(r.prompt, '$n');
+        expect(r.decorations.last.look.label, '$n');
+        final b = DragBoard(r.spec);
+        final said = <String>[];
+        var pointer = 0;
+        for (final p in r.spec.pieces) {
+          b
+            ..pointerDown(++pointer, p.home)
+            ..pointerMove(
+              pointer,
+              tray.center + const Offset(0, DragBoard.liftOffset),
+            );
+          if (b.pointerUp(pointer)!.kind == DropKind.correct) {
+            said.add(r.sayOnCorrect!(b, p)!);
+          }
+        }
+        expect(said, [for (var k = start - 1; k >= n; k--) '$k']);
+        expect(b.isComplete, isTrue);
+        // The tray takes only the extra ones.
+        expect(b.placedIdsOn(tray.id), hasLength(remove));
       }
     });
   });

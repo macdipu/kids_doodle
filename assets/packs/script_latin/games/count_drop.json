@@ -5,6 +5,7 @@
   "levels": [
     {"level": 1, "min": 1, "max": 5, "spare": 2, "items": ["circle", "star", "heart"]},
     {"level": 2, "min": 3, "max": 7, "spare": 2, "items": ["circle", "star", "heart"]},
-    {"level": 3, "min": 4, "max": 8, "spare": 2, "givenMin": 1, "givenMax": 4, "items": ["circle", "star", "heart"]}
+    {"level": 3, "min": 4, "max": 8, "spare": 2, "givenMin": 1, "givenMax": 4, "items": ["circle", "star", "heart"],
+     "take": {"min": 1, "max": 5, "removeMin": 1, "removeMax": 3}}
   ]
 }

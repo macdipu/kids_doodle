@@ -1,6 +1,6 @@
 # Implementation status
 
-As of 2026-12-10 (commit `09c3c46` plus the Shadow match and Color sort work). Status of each requirement in `REQUIREMENTS.md`: **Done**, **Partial** (what is missing is noted), or **Not started**. Nothing has been measured on a device yet, so every performance and size target (NFR-01 to NFR-05) is unverified.
+As of 2026-12-10 (branch `feat/drag-games`, seven drag games). Status of each requirement in `REQUIREMENTS.md`: **Done**, **Partial** (what is missing is noted), or **Not started**. Nothing has been measured on a device yet, so every performance and size target (NFR-01 to NFR-05) is unverified.
 
 ## What works end to end
 
@@ -46,7 +46,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-DRW-05 | Done | Undo (50), redo, clear (picture confirm), autosave (3 s, on leaving, on pause), reopen from the gallery, replay at 2× in the original order with long pauses shortened |
 | FR-DRW-06 | Partial | Stylus pressure widens or thins the line; only tested with simulated values, not a real stylus |
 | FR-DRG-01 | Done | `lib/core/drag_game`: snap 1.5× piece size, lift, float home |
-| FR-DRG-02 | Partial | 7 of 8 drag games, 3 levels each: Shape sorter, Shadow match (silhouettes; level 3 uses look-alike shapes), Color sort (buckets take several items; level 3 is shades of blue), Size order (3 → 4 → 5 sizes), Number train (1–5 → a run inside 1–10 → 2 missing cars), Count and drop (basket number spoken, counted aloud, 2 spares; 1–5 → 3–7 → some already in, up to 8), Build a picture (2 parts → 3–4 parts, slots outlined → only a grey shadow; 6 pictures). Letters take turns opening them (ADR-020). Not built: Letter to picture (needs picture-word art). Count and drop's "take away" is not built; level 3 is "add" only |
+| FR-DRG-02 | Partial | 7 of 8 drag games, 3 levels each: Shape sorter, Shadow match (silhouettes; level 3 uses look-alike shapes), Color sort (buckets take several items; level 3 is shades of blue), Size order (3 → 4 → 5 sizes), Number train (1–5 → a run inside 1–10 → 2 missing cars), Count and drop (basket number spoken, counted aloud, 2 spares; 1–5 → 3–7 → level 3 mixes "add" (some already in, up to 8) and "take away" (the basket starts with 2–8, the child drags the extra 1–3 to a tray and hears what is left)), Build a picture (2 parts → 3–4 parts, slots outlined → only a grey shadow; 6 pictures). Letters take turns opening them (ADR-020). Not built: Letter to picture (needs picture-word art). |
 | FR-DRG-03 | Done | Wrong drop floats home, shakes the hole, no penalty |
 | FR-DRG-04 | Done | Single pointer; second finger ignored |
 | FR-GAM-01 | Not started | Mini-games (Flame and widget games) |

@@ -276,6 +276,26 @@ void validateGame(File f, Map<String, dynamic> j) {
       for (final s in items) {
         if (!known.contains(s)) err('${f.path}: unknown shape "$s"');
       }
+      final take = level['take'];
+      if (take == null) continue;
+      if (take is! Map) {
+        err('${f.path}: take must be an object');
+        continue;
+      }
+      final tLo = take['min'];
+      final tHi = take['max'];
+      final rMin = take['removeMin'];
+      final rMax = take['removeMax'];
+      if (tLo is! int || tHi is! int || rMin is! int || rMax is! int) {
+        err('${f.path}: take needs integer min, max, removeMin, removeMax');
+        continue;
+      }
+      if (tLo < 1 || tLo > tHi) err('${f.path}: take needs 1 <= min <= max');
+      if (rMin < 1 || rMin > rMax)
+        err('${f.path}: take needs 1 <= removeMin <= removeMax');
+      // Everything starts in the basket.
+      if (tHi + rMax > 9)
+        err('${f.path}: take starts up to ${tHi + rMax} items; at most 9 fit');
     }
   }
   if (id == 'build_picture') {
