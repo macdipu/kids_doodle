@@ -31,11 +31,22 @@ class ParentZoneScreen extends ConsumerWidget {
               key: Key('child_${p.id}'),
               leading: AvatarBadge(avatar: p.avatar, size: 48),
               title: Text(p.nickname),
-              trailing: IconButton(
-                key: Key('delete_${p.id}'),
-                tooltip: 'Delete',
-                icon: const Icon(Icons.delete_outline_rounded),
-                onPressed: () => _confirmDelete(context, ref, p),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    key: Key('settings_${p.id}'),
+                    tooltip: 'Settings',
+                    icon: const Icon(Icons.tune_rounded),
+                    onPressed: () => context.go('/parent/child/${p.id}'),
+                  ),
+                  IconButton(
+                    key: Key('delete_${p.id}'),
+                    tooltip: 'Delete',
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    onPressed: () => _confirmDelete(context, ref, p),
+                  ),
+                ],
               ),
             ),
           const SizedBox(height: 8),

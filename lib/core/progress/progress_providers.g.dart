@@ -167,7 +167,7 @@ final class ActiveProfileProvider
   ActiveProfile create() => ActiveProfile();
 }
 
-String _$activeProfileHash() => r'1725a2007d51dabdfe568628fc5f4487f8a2e477';
+String _$activeProfileHash() => r'19b5491c9ccdbbe149c2c20d3947ea4ade6b920f';
 
 /// The child currently playing; null until one is picked on profile select.
 

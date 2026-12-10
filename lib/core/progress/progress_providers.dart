@@ -32,4 +32,10 @@ class ActiveProfile extends _$ActiveProfile {
   }
 
   void clear() => state = const AsyncData(null);
+
+  /// Replaces the active child's copy after a parent changed their settings,
+  /// so the change applies without a restart (FR-PAR-03).
+  void refresh(ChildProfile profile) {
+    if (state.value?.id == profile.id) state = AsyncData(profile);
+  }
 }

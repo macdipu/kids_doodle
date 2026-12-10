@@ -10,6 +10,22 @@ abstract class AudioService {
   Future<void> stop();
 }
 
+/// Speaks only while [isOn] says so (the active child's "voice" setting).
+class VoiceGate implements AudioService {
+  VoiceGate(this._inner, this.isOn);
+
+  final AudioService _inner;
+  final bool Function() isOn;
+
+  @override
+  Future<void> speak(String text) async {
+    if (isOn()) await _inner.speak(text);
+  }
+
+  @override
+  Future<void> stop() => _inner.stop();
+}
+
 class TtsAudioService implements AudioService {
   TtsAudioService([FlutterTts? tts]) : _tts = tts ?? FlutterTts();
 

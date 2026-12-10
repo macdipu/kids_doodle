@@ -39,6 +39,11 @@ class ProfileDao extends DatabaseAccessor<AppDatabase> with _$ProfileDaoMixin {
         ProfilesCompanion(settingsJson: Value(json)),
       );
 
+  Future<void> setAgeBand(String id, String ageBand) =>
+      (update(profiles)..where((t) => t.id.equals(id))).write(
+        ProfilesCompanion(ageBand: Value(ageBand)),
+      );
+
   Future<String?> meta(String key) async {
     final row = await (select(
       appMeta,

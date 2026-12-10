@@ -1,0 +1,100 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/domain/profile_models.dart';
+import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/avatar_badge.dart';
+
+/// Per-child settings (FR-PAR-03). Only settings that change something today
+/// are listed. Changes save at once and reach the active child immediately.
+class ChildSettingsScreen extends ConsumerWidget {
+  const ChildSettingsScreen({required this.profileId, super.key});
+
+  final String profileId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = (ref.watch(profilesProvider).value ?? const [])
+        .where((p) => p.id == profileId)
+        .firstOrNull;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(profile?.nickname ?? 'Settings'),
+        leading: IconButton(
+          key: const Key('settings_back'),
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => context.go('/parent'),
+        ),
+      ),
+      body: profile == null
+          ? const SizedBox.shrink()
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Center(child: AvatarBadge(avatar: profile.avatar, size: 72)),
+                const SizedBox(height: 16),
+                Text('Age', style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                SegmentedButton<AgeBand>(
+                  key: const Key('setting_age'),
+                  segments: const [
+                    ButtonSegment(value: AgeBand.toddler, label: Text('2-3')),
+                    ButtonSegment(value: AgeBand.preK, label: Text('3-4')),
+                    ButtonSegment(value: AgeBand.kinder, label: Text('4-6')),
+                  ],
+                  selected: {profile.ageBand},
+                  onSelectionChanged: (s) async {
+                    await ref
+                        .read(profileRepositoryProvider)
+                        .updateAgeBand(profile.id, s.first);
+                    ref
+                        .read(activeProfileProvider.notifier)
+                        .refresh(profile.copyWith(ageBand: s.first));
+                  },
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: 4, bottom: 8),
+                  child: Text(
+                    'Younger ages get more forgiving tracing and easier games.',
+                  ),
+                ),
+                const Divider(),
+                SwitchListTile(
+                  key: const Key('setting_voice'),
+                  title: const Text('Voice'),
+                  subtitle: const Text('Speak letters, words and praise'),
+                  value: profile.settings.voiceOn,
+                  onChanged: (v) => _save(
+                    ref,
+                    profile.copyWith(
+                      settings: profile.settings.copyWith(voiceOn: v),
+                    ),
+                  ),
+                ),
+                SwitchListTile(
+                  key: const Key('setting_unlock_all'),
+                  title: const Text('Unlock every step'),
+                  subtitle: const Text(
+                    'Skip the order: Meet, Watch, Trace, Color, Play',
+                  ),
+                  value: profile.settings.unlockAll,
+                  onChanged: (v) => _save(
+                    ref,
+                    profile.copyWith(
+                      settings: profile.settings.copyWith(unlockAll: v),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Future<void> _save(WidgetRef ref, ChildProfile updated) async {
+    await ref
+        .read(profileRepositoryProvider)
+        .updateSettings(updated.id, updated.settings);
+    ref.read(activeProfileProvider.notifier).refresh(updated);
+  }
+}

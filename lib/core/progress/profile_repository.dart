@@ -60,6 +60,9 @@ class ProfileRepository {
   Future<void> updateSettings(String id, ProfileSettings s) =>
       _dao.setSettings(id, jsonEncode(s.toJson()));
 
+  Future<void> updateAgeBand(String id, AgeBand band) =>
+      _dao.setAgeBand(id, band.name);
+
   Future<void> markUsed(String id, {DateTime? now}) async {
     final at = (now ?? DateTime.now()).toUtc().millisecondsSinceEpoch;
     await _dao.touch(id, at);
