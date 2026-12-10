@@ -20,3 +20,6 @@ linter:
     avoid_print: false
     curly_braces_in_flow_control_structures: false
     avoid_dynamic_calls: false
+    cascade_invocations: false
+    prefer_foreach: false
+    unnecessary_lambdas: false

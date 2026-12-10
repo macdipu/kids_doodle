@@ -1,0 +1,102 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_kids_doodle/core/content/content_repository.dart';
+import 'package:smart_kids_doodle/core/content/pack_assets.dart';
+import 'package:smart_kids_doodle/core/content/pack_manager.dart';
+import 'package:smart_kids_doodle/core/db/app_database.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
+
+/// Reads the real pack files from the repo so tests cover shipped content.
+class DiskPackAssets implements PackAssets {
+  @override
+  Future<List<String>> list(String prefix) async =>
+      Directory(prefix)
+          .listSync(recursive: true)
+          .whereType<File>()
+          .map((f) => f.path)
+          .where((p) => p.startsWith(prefix))
+          .toList()
+        ..sort();
+
+  @override
+  Future<String> loadString(String path) => File(path).readAsString();
+}
+
+class MapPackAssets implements PackAssets {
+  MapPackAssets(this.files);
+  final Map<String, String> files;
+
+  @override
+  Future<List<String>> list(String prefix) async =>
+      files.keys.where((k) => k.startsWith(prefix)).toList();
+
+  @override
+  Future<String> loadString(String path) async => files[path]!;
+}
+
+void main() {
+  late ContentRepository repo;
+
+  setUpAll(() async {
+    repo = await ContentRepository.load(DiskPackAssets());
+  });
+
+  test('loads all 26 shipped uppercase letters in order, nothing skipped', () {
+    expect(repo.skipped, isEmpty);
+    final cards = repo.cardsFor(WorldId.abcForest, type: CardType.letterUpper);
+    expect(cards, hasLength(26));
+    expect(cards.first.id, 'latin_A');
+    expect(cards.last.id, 'latin_Z');
+    expect(
+      cards.map((c) => c.order),
+      orderedEquals(List.generate(26, (i) => i + 1)),
+    );
+  });
+
+  test('every card resolves its stroke set and coloring page', () {
+    for (final c in repo.cardsFor(WorldId.abcForest)) {
+      final s = repo.strokes(c.id);
+      expect(s, isNotNull, reason: c.id);
+      expect(s!.strokes.first.points.length, greaterThan(1), reason: c.id);
+      expect(repo.page(c.coloringPageId!), isNotNull, reason: c.id);
+    }
+  });
+
+  test('stroke points are parsed as normalised offsets', () {
+    final a = repo.strokes('latin_A')!;
+    expect(a.strokes, hasLength(3));
+    expect(a.strokes.first.points.first.dx, closeTo(0.5, 1e-9));
+  });
+
+  test('name audio and picture words fall back to English', () async {
+    final fr = await ContentRepository.load(DiskPackAssets(), locale: 'fr');
+    expect(fr.nameAudio('latin_A'), 'audio/letters/a_name.m4a');
+    expect(fr.pictureWords('latin_A').map((w) => w.word), contains('Apple'));
+    expect(repo.card('nope'), isNull);
+    expect(repo.strokes('nope'), isNull);
+  });
+
+  test('a corrupt file is skipped, not fatal', () async {
+    final r = await ContentRepository.load(
+      MapPackAssets({
+        'assets/packs/p/pack.json': '{"id":"p","type":"script","version":1}',
+        'assets/packs/p/cards/bad.json': '{not json',
+      }),
+    );
+    expect(r.skipped, ['assets/packs/p/cards/bad.json']);
+    expect(r.packs.single.id, 'p');
+  });
+
+  test('PackManager records bundled packs and is idempotent', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final pm = PackManager(db, repo.packs);
+    await pm.ensureBundledInstalled();
+    await pm.ensureBundledInstalled();
+    final installed = await pm.installed();
+    expect(installed.map((p) => p.packId), ['script_latin']);
+    expect(pm.available(), hasLength(1));
+  });
+}
