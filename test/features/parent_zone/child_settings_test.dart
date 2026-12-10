@@ -44,6 +44,9 @@ void main() {
   );
 
   testWidgets('toggles and age save through the repository', (tester) async {
+    tester.view.physicalSize = const Size(900, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final repo = RecordingRepo();
     await tester.pumpWidget(
       ProviderScope(
@@ -65,6 +68,10 @@ void main() {
     await tester.tap(find.byKey(const Key('setting_unlock_all')));
     await tester.pump();
     expect(repo.settings.last.unlockAll, isTrue);
+
+    await tester.tap(find.text('30 min'));
+    await tester.pump();
+    expect(repo.settings.last.dailyLimitMin, 30);
 
     await tester.tap(find.text('4-6'));
     await tester.pump();

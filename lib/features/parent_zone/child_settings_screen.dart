@@ -67,6 +67,37 @@ class ChildSettingsScreen extends ConsumerWidget {
                   label: const Text('Progress report'),
                 ),
                 const Divider(),
+                const SizedBox(height: 8),
+                Text(
+                  'Daily play limit',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<int>(
+                  key: const Key('setting_limit'),
+                  segments: const [
+                    ButtonSegment(value: 0, label: Text('Off')),
+                    ButtonSegment(value: 15, label: Text('15 min')),
+                    ButtonSegment(value: 30, label: Text('30 min')),
+                    ButtonSegment(value: 60, label: Text('60 min')),
+                  ],
+                  selected: {profile.settings.dailyLimitMin},
+                  onSelectionChanged: (s) => _save(
+                    ref,
+                    profile.copyWith(
+                      settings: profile.settings.copyWith(
+                        dailyLimitMin: s.first,
+                      ),
+                    ),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: 4, bottom: 8),
+                  child: Text(
+                    'When time is up, a calm rest screen appears. '
+                    'Change the limit here to continue today.',
+                  ),
+                ),
                 SwitchListTile(
                   key: const Key('setting_voice'),
                   title: const Text('Voice'),

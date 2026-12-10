@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/parent_gate/parent_gate_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/screen_time/screen_time_providers.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_screen.dart';
 import 'package:smart_kids_doodle/features/gallery/gallery_screen.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_screen.dart';
@@ -19,16 +20,21 @@ import 'package:smart_kids_doodle/features/profile_select/profile_select_screen.
 import 'package:smart_kids_doodle/features/reward/reward_screen.dart';
 import 'package:smart_kids_doodle/features/splash/splash_screen.dart';
 import 'package:smart_kids_doodle/features/sticker_book/sticker_book_screen.dart';
+import 'package:smart_kids_doodle/features/times_up/times_up_screen.dart';
 import 'package:smart_kids_doodle/features/trace/trace_screen.dart';
 import 'package:smart_kids_doodle/features/watch/watch_screen.dart';
 
 const _openRoutes = {'/', '/profiles', '/gate'};
+
+/// Where a child can still go once today's time is up.
+const _timesUpRoutes = {'/', '/profiles', '/gate', '/timesup'};
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Re-run redirects whenever the active child changes.
   final refresh = ValueNotifier<int>(0);
   ref
     ..listen(activeProfileProvider, (_, _) => refresh.value++)
+    ..listen(timesUpProvider, (_, _) => refresh.value++)
     ..onDispose(refresh.dispose);
 
   return GoRouter(
@@ -42,6 +48,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         return fresh ? null : '/gate?next=${Uri.encodeComponent(path)}';
       }
       final hasProfile = ref.read(activeProfileProvider).value != null;
+      // Daily limit reached: only the rest screen, profile select and the
+      // gate stay reachable (FR-PAR-04).
+      if (hasProfile &&
+          ref.read(timesUpProvider) &&
+          !_timesUpRoutes.contains(path)) {
+        return '/timesup';
+      }
+      // Leaving the rest screen once time is no longer up (parent raised the
+      // limit, or a new day) goes back to the map.
+      if (path == '/timesup' && !ref.read(timesUpProvider)) return '/home';
       if (!hasProfile && !_openRoutes.contains(path)) {
         return '/profiles';
       }
@@ -71,6 +87,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profiles',
         builder: (context, state) => const ProfileSelectScreen(),
+      ),
+      GoRoute(
+        path: '/timesup',
+        builder: (context, state) => const TimesUpScreen(),
       ),
       GoRoute(
         path: '/home',
