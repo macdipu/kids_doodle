@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'coloring_state.freezed.dart';
@@ -30,6 +32,15 @@ abstract class ColoringViewState with _$ColoringViewState {
 
     /// Ticks on every fill so the screen plays the ripple (FR-COL-01).
     @Default(0) int rippleCount,
+
+    /// The mixing pot is open: the next two plain colours go into it.
+    @Default(false) bool mixing,
+
+    /// Colours in the open pot so far (0 or 1).
+    @Default(<Color>[]) List<Color> pot,
+
+    /// The last mix; selectable as `ColoringController.mixedIndex`.
+    Color? mixed,
     @Default(ColoringTool.fill) ColoringTool tool,
     @Default(false) bool canUndo,
     @Default(false) bool complete,

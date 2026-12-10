@@ -8,6 +8,7 @@ import 'package:smart_kids_doodle/core/artwork/artwork_providers.dart';
 import 'package:smart_kids_doodle/core/artwork/artwork_repository.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
+import 'package:smart_kids_doodle/core/coloring/mixing.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
@@ -39,6 +40,9 @@ class ColoringController extends _$ColoringController {
   static const rainbowIndex = 12;
   static const glitterIndex = 13;
   static const glitterColor = Color(0xFFFFC107);
+
+  /// The mixing pot's colour (FR-COL-08).
+  static const mixedIndex = 14;
 
   final _random = math.Random();
   int _lastPlain = 0;
@@ -131,22 +135,68 @@ class ColoringController extends _$ColoringController {
 
   void layout(Size size) => _size = size;
 
+  /// Picks a swatch. While the pot is open a plain colour goes into the pot
+  /// instead; the second one makes the mix (FR-COL-08).
   void selectColor(int index) {
-    if (index < 0 || index > glitterIndex) return;
-    if (index < kidPalette.length) _lastPlain = index;
-    state = state.copyWith(selectedColor: index);
+    if (index < 0 || index > mixedIndex) return;
+    if (index == mixedIndex && state.mixed == null) return;
+    if (state.mixing && index < kidPalette.length) {
+      _addToPot(kidPalette[index]);
+      return;
+    }
+    if (index < kidPalette.length || index == mixedIndex) _lastPlain = index;
+    state = state.copyWith(selectedColor: index, mixing: false, pot: const []);
     final name = switch (index) {
       rainbowIndex => 'Rainbow',
       glitterIndex => 'Glitter',
+      mixedIndex => _mixedName,
       _ => kidPalette[index].name,
     };
     unawaited(ref.read(audioServiceProvider).speak(name));
   }
 
+  /// The pot: opens it for a new mix, or (holding a mix that is not the
+  /// chosen colour) picks the mix.
+  void tapPot() {
+    if (!state.mixing &&
+        state.mixed != null &&
+        state.selectedColor != mixedIndex) {
+      selectColor(mixedIndex);
+      return;
+    }
+    state = state.copyWith(mixing: !state.mixing, pot: const []);
+  }
+
+  void _addToPot(PaletteColor c) {
+    final pot = [...state.pot, c.color];
+    if (pot.length < 2) {
+      state = state.copyWith(pot: pot);
+      unawaited(ref.read(audioServiceProvider).speak(c.name));
+      return;
+    }
+    final mix = mixColors(pot[0], pot[1]);
+    _mixedName = mix.name;
+    _lastPlain = mixedIndex;
+    state = state.copyWith(
+      mixing: false,
+      pot: const [],
+      mixed: mix.color,
+      selectedColor: mixedIndex,
+    );
+    unawaited(ref.read(audioServiceProvider).speak(mix.name));
+  }
+
+  String _mixedName = '';
+
+  /// A plain colour: one of the 12 or the pot's mix.
+  Color _plainColor(int index) => index == mixedIndex
+      ? state.mixed ?? kidPalette.first.color
+      : kidPalette[index].color;
+
   Fill _fillFor(int index) => switch (index) {
     rainbowIndex => const RainbowFill(),
     glitterIndex => GlitterFill(glitterColor, _random.nextInt(1 << 30)),
-    _ => SolidFill(kidPalette[index].color),
+    _ => SolidFill(_plainColor(index)),
   };
 
   /// Colour by number: picks a numbered colour of the page palette.
@@ -223,7 +273,12 @@ class ColoringController extends _$ColoringController {
     final plain = tool == ColoringTool.brush || tool == ColoringTool.paint;
     state = state.copyWith(
       tool: tool,
-      selectedColor: plain && state.selectedColor >= kidPalette.length
+      mixing: false,
+      pot: const [],
+      selectedColor:
+          plain &&
+              (state.selectedColor == rainbowIndex ||
+                  state.selectedColor == glitterIndex)
           ? _lastPlain
           : state.selectedColor,
     );
@@ -253,7 +308,7 @@ class ColoringController extends _$ColoringController {
     _livePointer = pointer;
     _live = PaintStroke(
       regionId: id,
-      color: kidPalette[state.selectedColor].color,
+      color: _plainColor(state.selectedColor),
       width: g.pageSize.shortestSide * brushWidthFraction,
       points: [p],
     );

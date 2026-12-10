@@ -238,6 +238,57 @@ void main() {
     expect(find.byKey(const Key('swatch_glitter')), findsNothing);
     expect(container.read(provider).selectedColor, 4);
   });
+
+  testWidgets('mixing pot: red and yellow make orange, used to fill', (
+    tester,
+  ) async {
+    final (:ctrl, :pointIn, :audio, container: _, db: _) = await _open(tester);
+    final session = ctrl.session!;
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ColoringScreen)),
+    );
+    final provider = coloringControllerProvider('page_latin_A', 'latin_A');
+    Color kid(String name) =>
+        kidPalette.firstWhere((k) => k.name == name).color;
+
+    await tester.tap(find.byKey(const Key('pot')));
+    await tester.pump();
+    expect(container.read(provider).mixing, isTrue);
+    await tester.tap(find.byKey(const Key('swatch_0'))); // red
+    await tester.pump();
+    expect(container.read(provider).pot, [kid('Red')]);
+    await tester.tap(find.byKey(const Key('swatch_2'))); // yellow
+    await tester.pump();
+    final s = container.read(provider);
+    expect(s.mixing, isFalse);
+    expect(s.mixed, kid('Orange'));
+    expect(s.selectedColor, ColoringController.mixedIndex);
+    expect(audio.spoken.last, 'Orange');
+
+    await tester.tapAt(pointIn('r1'));
+    await tester.pump();
+    expect(session.document.fills['r1'], SolidFill(kid('Orange')));
+
+    // Another colour, then the pot picks the mix again.
+    await tester.tap(find.byKey(const Key('swatch_4')));
+    await tester.tap(find.byKey(const Key('pot')));
+    await tester.pump();
+    expect(
+      container.read(provider).selectedColor,
+      ColoringController.mixedIndex,
+    );
+    expect(container.read(provider).mixing, isFalse);
+    // The mix paints with the brush too.
+    await tester.tap(find.byKey(const Key('tool_brush')));
+    await tester.pump();
+    expect(
+      container.read(provider).selectedColor,
+      ColoringController.mixedIndex,
+    );
+    await tester.dragFrom(pointIn('r2'), const Offset(60, 0));
+    await tester.pump();
+    expect(session.document.strokes.single.color, kid('Orange'));
+  });
 }
 
 /// Opens page_latin_A for card latin_A with a fresh child and database.

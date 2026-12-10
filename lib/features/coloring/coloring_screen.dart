@@ -104,8 +104,6 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     final geometry = controller.geometry;
     final session = controller.session;
 
-    // In landscape the palette fills one row, so the tools stand in a
-    // column at the side; in portrait they lead the palette.
     final size = MediaQuery.sizeOf(context);
     final landscape = size.width > size.height;
     final tools = [
@@ -132,16 +130,40 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
       1,
       ((size.width - 16 + gap) / (swatch + gap)).floor(),
     );
-    final fullest = (landscape ? 0 : tools.length) + kidPalette.length + 2;
-    final rows = (fullest / perRow).ceil();
-    final paletteHeight = rows * (swatch + gap) - gap;
+    double heightFor(int items) =>
+        (items / perRow).ceil() * (swatch + gap) - gap;
+    // Fill mode is the fullest: 12 colours, rainbow, glitter and the pot. In
+    // landscape the tools (and then the pot) stand in a side column when it
+    // has the room; otherwise they join the palette.
+    const colours = 12 + 2;
+    final sideHeight = size.height - 96 - 16;
+    bool sideFits(int items, int paletteItems) =>
+        landscape &&
+        sideHeight - heightFor(paletteItems) >= items * (swatch + 8) - 8;
+    final sideTools = sideFits(tools.length, colours + 1);
+    final potInColumn = sideTools && sideFits(tools.length + 1, colours);
+    final paletteHeight = heightFor(
+      (sideTools ? 0 : tools.length) + colours + (potInColumn ? 0 : 1),
+    );
+
+    // The mixing pot (FR-COL-08): not in colour by number, which uses the
+    // page's own colours.
+    final pot = _PotSwatch(
+      key: const Key('pot'),
+      mixing: state.mixing,
+      drop: state.pot.firstOrNull,
+      mixed: state.mixed,
+      selected:
+          !state.mixing && state.selectedColor == ColoringController.mixedIndex,
+      onTap: controller.tapPot,
+    );
 
     final palette = Wrap(
       alignment: WrapAlignment.center,
       spacing: gap,
       runSpacing: gap,
       children: [
-        if (!landscape) ...tools,
+        if (!sideTools) ...tools,
         if (state.tool == ColoringTool.numbers)
           for (var i = 0; i < controller.numberColors.length; i++)
             _NumberSwatch(
@@ -189,6 +211,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                 controller.selectColor(ColoringController.glitterIndex),
           ),
         ],
+        if (!potInColumn && state.tool != ColoringTool.numbers) pot,
       ],
     );
 
@@ -269,15 +292,18 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
               ],
             ),
             const Positioned(top: 16, left: 16, child: HomeButton()),
-            if (landscape)
+            if (sideTools)
               Positioned(
                 left: 16,
-                top: 0,
-                bottom: 0,
+                top: 96,
+                bottom: paletteHeight + 16,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 16,
-                  children: tools,
+                  spacing: 8,
+                  children: [
+                    ...tools,
+                    if (potInColumn && state.tool != ColoringTool.numbers) pot,
+                  ],
                 ),
               ),
             Positioned(
@@ -463,4 +489,75 @@ class _SpecialSwatch extends StatelessWidget {
           : Icon(icon, size: 34, color: const Color(0xFFFFFFFF)),
     ),
   );
+}
+
+/// The mixing pot. Empty: a pot. Open: ringed amber, showing the first
+/// colour dropped in. Holding a mix: filled with it.
+class _PotSwatch extends StatelessWidget {
+  const _PotSwatch({
+    required this.mixing,
+    required this.drop,
+    required this.mixed,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final bool mixing;
+  final Color? drop;
+  final Color? mixed;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = mixing
+        ? const Color(0xFFFFFFFF)
+        : mixed ?? const Color(0xFFECEFF1);
+    return InkResponse(
+      onTap: onTap,
+      child: Container(
+        width: 64,
+        height: 64,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: mixing
+                ? const Color(0xFFFFB300)
+                : selected
+                ? const Color(0xFF212121)
+                : const Color(0xFFBDBDBD),
+            width: mixing || selected ? 6 : 2,
+          ),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
+              Icons.soup_kitchen_rounded,
+              size: 36,
+              color: fill.computeLuminance() > 0.5
+                  ? const Color(0xFF5D4037)
+                  : const Color(0xFFFFFFFF),
+            ),
+            if (mixing && drop != null)
+              Positioned(
+                right: 4,
+                top: 4,
+                child: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: drop,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFF9E9E9E)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

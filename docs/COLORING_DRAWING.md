@@ -56,7 +56,9 @@ Screen layout: the canvas and the palette share a column, and the palette keeps 
 
 Ripple (FR-COL-01), as built: the fill is applied at once; `paintRipple` then draws the region's previous fill back outside a circle growing from the touch point (250 ms, reaching the farthest corner of the region at the end), with the region edge and outline redrawn on top.
 
-Not built: pattern fills, stickers, mixing, reveal.
+Mixing pot (FR-COL-08), as built: `mixColors` in `mixing.dart` (pure Dart) follows the table above in either order; black darkens by 40% and white (except with red) lightens by 45%, named "Dark …"/"Light …"; a colour with itself stays; any other pair is the RGB average named after the nearest kid colour. The pot is a swatch: tap to open (amber ring), tap two plain colours (the first shows as a drop on the pot), and the mix fills the pot, becomes the selected colour (index 14, usable by fill and both brushes) and is spoken. Tapping the pot when another colour is chosen picks the mix again; tapping it again opens a new mix. Changing tool closes an open pot. The tools stand in a side column only where it fits between the top bar and the palette, the pot below them when there is room; otherwise they join the palette, so nothing overlaps on short screens.
+
+Not built: pattern fills, stickers, reveal.
 
 ## Drawing pad (`lib/core/drawing/`)
 
