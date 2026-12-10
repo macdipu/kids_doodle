@@ -76,15 +76,30 @@ class HomeMapScreen extends ConsumerWidget {
             Positioned(
               left: 16,
               bottom: 16,
-              child: SizedBox(
-                width: 72,
-                height: 72,
-                child: IconButton.filledTonal(
-                  key: const Key('stickers_button'),
-                  iconSize: 40,
-                  onPressed: () => context.push('/stickers'),
-                  icon: const Icon(Icons.collections_bookmark_rounded),
-                ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: IconButton.filledTonal(
+                      key: const Key('stickers_button'),
+                      iconSize: 40,
+                      onPressed: () => context.push('/stickers'),
+                      icon: const Icon(Icons.collections_bookmark_rounded),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: IconButton.filledTonal(
+                      key: const Key('gallery_button'),
+                      iconSize: 40,
+                      onPressed: () => context.push('/gallery'),
+                      icon: const Icon(Icons.photo_library_rounded),
+                    ),
+                  ),
+                ],
               ),
             ),
             Positioned(

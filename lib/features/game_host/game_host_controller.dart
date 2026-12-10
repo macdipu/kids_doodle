@@ -1,0 +1,196 @@
+import 'dart:async';
+import 'dart:math';
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
+import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
+import 'package:smart_kids_doodle/core/games/game_definition.dart';
+import 'package:smart_kids_doodle/core/games/game_registry.dart';
+import 'package:smart_kids_doodle/core/games/game_session.dart';
+import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/features/game_host/game_state.dart';
+import 'package:smart_kids_doodle/features/reward/save_completion.dart';
+
+part 'game_host_controller.g.dart';
+
+/// What the board should animate after a drop.
+class DropEvent {
+  const DropEvent({
+    required this.seq,
+    required this.kind,
+    required this.pieceId,
+    required this.from,
+    this.targetId,
+  });
+
+  final int seq;
+  final DropKind kind;
+  final String pieceId;
+
+  /// Where the piece was released (it animates home from here).
+  final Offset from;
+  final String? targetId;
+}
+
+/// Runs one play session of a card's game: builds rounds, feeds pointer
+/// events to the [DragBoard], adapts difficulty and saves the result
+/// (FR-DRG-01..04, FR-GAM-02..04). Failures are silent for the child.
+@riverpod
+class GameHostController extends _$GameHostController {
+  static const nextRoundDelay = Duration(milliseconds: 900);
+
+  GameSession? _session;
+  RoundSpec? _round;
+  DragBoard? _board;
+  Size? _size;
+  Timer? _timer;
+  bool _saved = false;
+  final _clock = Stopwatch();
+  int _seq = 0;
+
+  /// Painter repaint trigger; ticks on every accepted pointer event.
+  final repaint = ValueNotifier<int>(0);
+
+  /// Last drop, for the return-home / shake animation.
+  final lastDrop = ValueNotifier<DropEvent?>(null);
+
+  RoundSpec? get round => _round;
+  DragBoard? get board => _board;
+  GameSession? get session => _session;
+  String? get gameId => _session?.definition.id;
+
+  @override
+  GameViewState build(String cardId) {
+    ref.onDispose(() {
+      _timer?.cancel();
+      repaint.dispose();
+      lastDrop.dispose();
+    });
+    return const GameViewState();
+  }
+
+  /// Builds the session on first layout; rebuilds the round if the board
+  /// size changes (rotation) and nothing has been placed yet.
+  void layout(Size size) {
+    if (size.isEmpty || _size == size && _round != null) return;
+    final repo = ref.read(contentRepositoryProvider).value;
+    final card = repo?.card(cardId);
+    final id = card == null ? null : GameRegistry.firstPlayable(card.gameIds);
+    final data = id == null ? null : repo?.game(id);
+    final definition = id == null ? null : GameRegistry.of(id);
+    if (data == null || definition == null) return; // hidden: fail silently
+    _size = size;
+    if (_session == null) {
+      final band =
+          ref.read(activeProfileProvider).value?.settings.difficultyOverride ??
+          ref.read(activeProfileProvider).value?.ageBand ??
+          AgeBand.preK;
+      _session = GameSession(
+        definition: definition,
+        data: data,
+        rng: Random(),
+        startLevel: band == AgeBand.kinder ? 2 : 1,
+      );
+      _clock.start();
+    }
+    _startRound();
+    state = GameViewState(
+      ready: true,
+      round: _session!.roundIndex,
+      rounds: _session!.rounds,
+    );
+  }
+
+  void _startRound() {
+    final s = _session!;
+    _round = s.startRound(_size!);
+    _board = DragBoard(_round!.spec);
+    lastDrop.value = null;
+    repaint.value++;
+  }
+
+  bool pointerDown(int pointer, Offset p) {
+    final b = _board;
+    if (b == null || state.done) return false;
+    final took = b.pointerDown(pointer, p);
+    if (took) repaint.value++;
+    return took;
+  }
+
+  void pointerMove(int pointer, Offset p) {
+    final b = _board;
+    if (b == null || b.activePointer != pointer) return;
+    b.pointerMove(pointer, p);
+    repaint.value++;
+  }
+
+  void pointerUp(int pointer) {
+    final b = _board;
+    final s = _session;
+    if (b == null || s == null) return;
+    final piece = b.held;
+    final from = piece == null ? Offset.zero : b.centerOf(piece);
+    final result = b.pointerUp(pointer);
+    if (result == null || piece == null) return;
+    lastDrop.value = DropEvent(
+      seq: ++_seq,
+      kind: result.kind,
+      pieceId: piece.id,
+      from: from,
+      targetId: result.target?.id,
+    );
+    switch (result.kind) {
+      case DropKind.correct:
+        s.correct();
+        final shape = piece.payload;
+        if (shape is String) {
+          unawaited(ref.read(audioServiceProvider).speak(shape));
+        }
+        if (b.isComplete) _roundDone();
+      case DropKind.wrong:
+        s.wrong(piece);
+      case DropKind.none:
+        break;
+    }
+    repaint.value++;
+  }
+
+  void pointerCancel(int pointer) {
+    _board?.pointerCancel(pointer);
+    repaint.value++;
+  }
+
+  void _roundDone() {
+    final s = _session!..roundComplete();
+    if (s.isFinished) {
+      _clock.stop();
+      state = state.copyWith(done: true, round: s.roundIndex, stars: s.stars);
+      if (!_saved) {
+        _saved = true;
+        unawaited(_save(s.stars));
+      }
+      return;
+    }
+    state = state.copyWith(round: s.roundIndex);
+    _timer?.cancel();
+    _timer = Timer(nextRoundDelay, () {
+      if (!ref.mounted) return;
+      _startRound();
+    });
+  }
+
+  Future<void> _save(int stars) => saveCompletion(
+    ref,
+    cardId: cardId,
+    step: StepType.play,
+    activity: ActivityType.dragGame,
+    stars: stars,
+    gameId: gameId,
+    durationSec: _clock.elapsed.inSeconds,
+  );
+}

@@ -1209,7 +1209,7 @@ as DateTime?,
 /// @nodoc
 mixin _$Artwork {
 
- String get id; String get profileId; String get imagePath; String get thumbPath; String get dataPath; DateTime get createdAt; DateTime get updatedAt; String? get pageId;
+ String get id; String get profileId; String get kind; String get dataJson; Uint8List get thumbPng; DateTime get createdAt; DateTime get updatedAt; String? get pageId;
 /// Create a copy of Artwork
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1221,20 +1221,20 @@ $ArtworkCopyWith<Artwork> get copyWith => _$ArtworkCopyWithImpl<Artwork>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Artwork;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Artwork&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.imagePath, _this.imagePath) || other.imagePath == _this.imagePath)&&(identical(other.thumbPath, _this.thumbPath) || other.thumbPath == _this.thumbPath)&&(identical(other.dataPath, _this.dataPath) || other.dataPath == _this.dataPath)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.pageId, _this.pageId) || other.pageId == _this.pageId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Artwork&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.dataJson, _this.dataJson) || other.dataJson == _this.dataJson)&&const DeepCollectionEquality().equals(other.thumbPng, _this.thumbPng)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.pageId, _this.pageId) || other.pageId == _this.pageId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Artwork;
-  return Object.hash(runtimeType,_this.id,_this.profileId,_this.imagePath,_this.thumbPath,_this.dataPath,_this.createdAt,_this.updatedAt,_this.pageId);
+  return Object.hash(runtimeType,_this.id,_this.profileId,_this.kind,_this.dataJson,const DeepCollectionEquality().hash(_this.thumbPng),_this.createdAt,_this.updatedAt,_this.pageId);
 }
 
 @override
 String toString() {
   final _this = this as Artwork;
-  return 'Artwork(id: ${_this.id}, profileId: ${_this.profileId}, imagePath: ${_this.imagePath}, thumbPath: ${_this.thumbPath}, dataPath: ${_this.dataPath}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, pageId: ${_this.pageId})';
+  return 'Artwork(id: ${_this.id}, profileId: ${_this.profileId}, kind: ${_this.kind}, dataJson: ${_this.dataJson}, thumbPng: ${_this.thumbPng}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, pageId: ${_this.pageId})';
 }
 
 
@@ -1245,7 +1245,7 @@ abstract mixin class $ArtworkCopyWith<$Res>  {
   factory $ArtworkCopyWith(Artwork value, $Res Function(Artwork) _then) = _$ArtworkCopyWithImpl;
 @useResult
 $Res call({
- String id, String profileId, String imagePath, String thumbPath, String dataPath, DateTime createdAt, DateTime updatedAt, String? pageId
+ String id, String profileId, String kind, String dataJson, Uint8List thumbPng, DateTime createdAt, DateTime updatedAt, String? pageId
 });
 
 
@@ -1262,14 +1262,14 @@ class _$ArtworkCopyWithImpl<$Res>
 
 /// Create a copy of Artwork
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? profileId = null,Object? imagePath = null,Object? thumbPath = null,Object? dataPath = null,Object? createdAt = null,Object? updatedAt = null,Object? pageId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? profileId = null,Object? kind = null,Object? dataJson = null,Object? thumbPng = null,Object? createdAt = null,Object? updatedAt = null,Object? pageId = freezed,}) {
   return _then(Artwork(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,profileId: null == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
-as String,imagePath: null == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
-as String,thumbPath: null == thumbPath ? _self.thumbPath : thumbPath // ignore: cast_nullable_to_non_nullable
-as String,dataPath: null == dataPath ? _self.dataPath : dataPath // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,dataJson: null == dataJson ? _self.dataJson : dataJson // ignore: cast_nullable_to_non_nullable
+as String,thumbPng: null == thumbPng ? _self.thumbPng : thumbPng // ignore: cast_nullable_to_non_nullable
+as Uint8List,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,pageId: freezed == pageId ? _self.pageId : pageId // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -1357,10 +1357,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String profileId,  String imagePath,  String thumbPath,  String dataPath,  DateTime createdAt,  DateTime updatedAt,  String? pageId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String profileId,  String kind,  String dataJson,  Uint8List thumbPng,  DateTime createdAt,  DateTime updatedAt,  String? pageId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Artwork() when $default != null:
-return $default(_that.id,_that.profileId,_that.imagePath,_that.thumbPath,_that.dataPath,_that.createdAt,_that.updatedAt,_that.pageId);case _:
+return $default(_that.id,_that.profileId,_that.kind,_that.dataJson,_that.thumbPng,_that.createdAt,_that.updatedAt,_that.pageId);case _:
   return orElse();
 
 }
@@ -1378,10 +1378,10 @@ return $default(_that.id,_that.profileId,_that.imagePath,_that.thumbPath,_that.d
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String profileId,  String imagePath,  String thumbPath,  String dataPath,  DateTime createdAt,  DateTime updatedAt,  String? pageId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String profileId,  String kind,  String dataJson,  Uint8List thumbPng,  DateTime createdAt,  DateTime updatedAt,  String? pageId)  $default,) {final _that = this;
 switch (_that) {
 case _Artwork():
-return $default(_that.id,_that.profileId,_that.imagePath,_that.thumbPath,_that.dataPath,_that.createdAt,_that.updatedAt,_that.pageId);case _:
+return $default(_that.id,_that.profileId,_that.kind,_that.dataJson,_that.thumbPng,_that.createdAt,_that.updatedAt,_that.pageId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1398,10 +1398,10 @@ return $default(_that.id,_that.profileId,_that.imagePath,_that.thumbPath,_that.d
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String profileId,  String imagePath,  String thumbPath,  String dataPath,  DateTime createdAt,  DateTime updatedAt,  String? pageId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String profileId,  String kind,  String dataJson,  Uint8List thumbPng,  DateTime createdAt,  DateTime updatedAt,  String? pageId)?  $default,) {final _that = this;
 switch (_that) {
 case _Artwork() when $default != null:
-return $default(_that.id,_that.profileId,_that.imagePath,_that.thumbPath,_that.dataPath,_that.createdAt,_that.updatedAt,_that.pageId);case _:
+return $default(_that.id,_that.profileId,_that.kind,_that.dataJson,_that.thumbPng,_that.createdAt,_that.updatedAt,_that.pageId);case _:
   return null;
 
 }
@@ -1413,14 +1413,14 @@ return $default(_that.id,_that.profileId,_that.imagePath,_that.thumbPath,_that.d
 
 
 class _Artwork implements Artwork {
-  const _Artwork({required this.id, required this.profileId, required this.imagePath, required this.thumbPath, required this.dataPath, required this.createdAt, required this.updatedAt, this.pageId});
+  const _Artwork({required this.id, required this.profileId, required this.kind, required this.dataJson, required this.thumbPng, required this.createdAt, required this.updatedAt, this.pageId});
   
 
 @override final  String id;
 @override final  String profileId;
-@override final  String imagePath;
-@override final  String thumbPath;
-@override final  String dataPath;
+@override final  String kind;
+@override final  String dataJson;
+@override final  Uint8List thumbPng;
 @override final  DateTime createdAt;
 @override final  DateTime updatedAt;
 @override final  String? pageId;
@@ -1435,18 +1435,18 @@ _$ArtworkCopyWith<_Artwork> get copyWith => __$ArtworkCopyWithImpl<_Artwork>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Artwork&&(identical(other.id, id) || other.id == id)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.imagePath, imagePath) || other.imagePath == imagePath)&&(identical(other.thumbPath, thumbPath) || other.thumbPath == thumbPath)&&(identical(other.dataPath, dataPath) || other.dataPath == dataPath)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.pageId, pageId) || other.pageId == pageId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Artwork&&(identical(other.id, id) || other.id == id)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.dataJson, dataJson) || other.dataJson == dataJson)&&const DeepCollectionEquality().equals(other.thumbPng, thumbPng)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.pageId, pageId) || other.pageId == pageId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,profileId,imagePath,thumbPath,dataPath,createdAt,updatedAt,pageId);
+    return Object.hash(runtimeType,id,profileId,kind,dataJson,const DeepCollectionEquality().hash(thumbPng),createdAt,updatedAt,pageId);
 }
 
 @override
 String toString() {
-    return 'Artwork(id: $id, profileId: $profileId, imagePath: $imagePath, thumbPath: $thumbPath, dataPath: $dataPath, createdAt: $createdAt, updatedAt: $updatedAt, pageId: $pageId)';
+    return 'Artwork(id: $id, profileId: $profileId, kind: $kind, dataJson: $dataJson, thumbPng: $thumbPng, createdAt: $createdAt, updatedAt: $updatedAt, pageId: $pageId)';
 }
 
 
@@ -1457,7 +1457,7 @@ abstract mixin class _$ArtworkCopyWith<$Res> implements $ArtworkCopyWith<$Res> {
   factory _$ArtworkCopyWith(_Artwork value, $Res Function(_Artwork) _then) = __$ArtworkCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String profileId, String imagePath, String thumbPath, String dataPath, DateTime createdAt, DateTime updatedAt, String? pageId
+ String id, String profileId, String kind, String dataJson, Uint8List thumbPng, DateTime createdAt, DateTime updatedAt, String? pageId
 });
 
 
@@ -1474,14 +1474,14 @@ class __$ArtworkCopyWithImpl<$Res>
 
 /// Create a copy of Artwork
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? profileId = null,Object? imagePath = null,Object? thumbPath = null,Object? dataPath = null,Object? createdAt = null,Object? updatedAt = null,Object? pageId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? profileId = null,Object? kind = null,Object? dataJson = null,Object? thumbPng = null,Object? createdAt = null,Object? updatedAt = null,Object? pageId = freezed,}) {
   return _then(_Artwork(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,profileId: null == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
-as String,imagePath: null == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
-as String,thumbPath: null == thumbPath ? _self.thumbPath : thumbPath // ignore: cast_nullable_to_non_nullable
-as String,dataPath: null == dataPath ? _self.dataPath : dataPath // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,dataJson: null == dataJson ? _self.dataJson : dataJson // ignore: cast_nullable_to_non_nullable
+as String,thumbPng: null == thumbPng ? _self.thumbPng : thumbPng // ignore: cast_nullable_to_non_nullable
+as Uint8List,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,pageId: freezed == pageId ? _self.pageId : pageId // ignore: cast_nullable_to_non_nullable
 as String?,

@@ -4,12 +4,24 @@ import 'dart:ui';
 /// fills (FR-COL-06/07) extend this sealed type.
 sealed class Fill {
   const Fill();
+
+  Map<String, dynamic> toJson();
+
+  /// Returns null for an unknown type, so a document saved by a newer app
+  /// still loads (that region is simply left unfilled).
+  static Fill? fromJson(Map<String, dynamic> json) => switch (json['type']) {
+    'solid' when json['color'] is int => SolidFill(Color(json['color'] as int)),
+    _ => null,
+  };
 }
 
 class SolidFill extends Fill {
   const SolidFill(this.color);
 
   final Color color;
+
+  @override
+  Map<String, dynamic> toJson() => {'type': 'solid', 'color': color.toARGB32()};
 
   @override
   bool operator ==(Object other) => other is SolidFill && other.color == color;
@@ -22,12 +34,33 @@ class SolidFill extends Fill {
 class ColoringDocument {
   const ColoringDocument([this.fills = const {}]);
 
+  /// Loads a saved document, dropping fills it does not understand.
+  factory ColoringDocument.fromJson(Map<String, dynamic> json) {
+    final raw = json['fills'];
+    final fills = <String, Fill>{};
+    if (raw is Map<String, dynamic>) {
+      for (final e in raw.entries) {
+        final value = e.value;
+        final fill = value is Map<String, dynamic>
+            ? Fill.fromJson(value)
+            : null;
+        if (fill != null) fills[e.key] = fill;
+      }
+    }
+    return ColoringDocument(fills);
+  }
+
   final Map<String, Fill> fills;
 
   ColoringDocument withFill(String regionId, Fill fill) =>
       ColoringDocument({...fills, regionId: fill});
 
   int get filledCount => fills.length;
+
+  Map<String, dynamic> toJson() => {
+    'version': 1,
+    'fills': {for (final e in fills.entries) e.key: e.value.toJson()},
+  };
 }
 
 /// Applies actions to a document and keeps the last 20 for undo.

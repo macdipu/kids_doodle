@@ -72,9 +72,10 @@ class Artworks extends Table {
       text().references(Profiles, #id, onDelete: KeyAction.cascade)();
   TextColumn get pageId => text().nullable()();
   TextColumn get kind => text()();
-  TextColumn get imagePath => text()();
-  TextColumn get thumbPath => text()();
-  TextColumn get dataPath => text()();
+  // Vector document (fills or strokes) and a small PNG preview. Stored in the
+  // database so native and web share one implementation (ADR-016).
+  TextColumn get dataJson => text()();
+  BlobColumn get thumbPng => blob()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

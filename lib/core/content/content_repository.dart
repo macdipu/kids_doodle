@@ -4,6 +4,7 @@ import 'package:smart_kids_doodle/core/content/pack_assets.dart';
 import 'package:smart_kids_doodle/core/content/pack_info.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/games/game_data.dart';
 
 const packsRoot = 'assets/packs/';
 
@@ -18,6 +19,7 @@ class ContentRepository {
     this._cards,
     this._strokes,
     this._pages,
+    this._games,
     this.skipped,
   );
 
@@ -26,6 +28,7 @@ class ContentRepository {
   final Map<String, ContentCard> _cards;
   final Map<String, StrokeSet> _strokes;
   final Map<String, ColoringPage> _pages;
+  final Map<String, GameData> _games;
 
   /// Paths that failed to parse; logged locally by the caller.
   final List<String> skipped;
@@ -39,6 +42,7 @@ class ContentRepository {
     final cards = <String, ContentCard>{};
     final strokes = <String, StrokeSet>{};
     final pages = <String, ColoringPage>{};
+    final games = <String, GameData>{};
     final skipped = <String>[];
 
     Future<T?> parse<T>(
@@ -71,10 +75,21 @@ class ContentRepository {
           case 'pages':
             final p = await parse(path, ColoringPage.fromJson);
             if (p != null) pages[p.id] = p;
+          case 'games':
+            final g = await parse(path, GameData.fromJson);
+            if (g != null) games[g.id] = g;
         }
       }
     }
-    return ContentRepository._(locale, packs, cards, strokes, pages, skipped);
+    return ContentRepository._(
+      locale,
+      packs,
+      cards,
+      strokes,
+      pages,
+      games,
+      skipped,
+    );
   }
 
   ContentCard? card(String id) => _cards[id];
@@ -96,6 +111,17 @@ class ContentRepository {
   }
 
   ColoringPage? page(String id) => _pages[id];
+
+  /// Round data for a game, or null if its file is missing or invalid.
+  GameData? game(String id) => _games[id];
+
+  /// The card whose coloring page is [pageId] (to resume from the gallery).
+  ContentCard? cardForPage(String pageId) {
+    for (final c in _cards.values) {
+      if (c.coloringPageId == pageId) return c;
+    }
+    return null;
+  }
 
   /// Audio path for a card name in the active locale, falling back to English.
   String? nameAudio(String cardId) {

@@ -1,0 +1,95 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/widgets/home_button.dart';
+import 'package:smart_kids_doodle/core/widgets/next_button.dart';
+import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
+import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
+import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
+import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
+
+/// Play step: hosts a card's drag game. Icons only (no text for children):
+/// home top-left, round dots top-centre, the board below.
+class GameHostScreen extends ConsumerWidget {
+  const GameHostScreen({required this.cardId, super.key});
+
+  final String cardId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = gameHostControllerProvider(cardId);
+    final state = ref.watch(provider);
+    final controller = ref.read(provider.notifier);
+
+    ref.listen(lastCompletionProvider, (_, next) {
+      if (next != null && next.cardId == cardId) context.go('/reward');
+    });
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFE3F2FD),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 96, 16, 16),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final size = box.biggest;
+                    scheduleMicrotask(() => controller.layout(size));
+                    return DragBoardView(controller: controller);
+                  },
+                ),
+              ),
+            ),
+            const Positioned(top: 16, left: 16, child: HomeButton()),
+            Positioned(
+              top: 32,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: state.done
+                    ? StarMeter(stars: state.stars)
+                    : _RoundDots(done: state.round, total: state.rounds),
+              ),
+            ),
+            if (state.done)
+              Positioned(
+                right: 16,
+                bottom: 16,
+                child: NextButton(onPressed: () => context.go('/card/$cardId')),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RoundDots extends StatelessWidget {
+  const _RoundDots({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      key: const Key('round_dots'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < total; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Icon(
+              i < done ? Icons.circle : Icons.circle_outlined,
+              size: 28,
+              color: const Color(0xFF1E88E5),
+            ),
+          ),
+      ],
+    );
+  }
+}

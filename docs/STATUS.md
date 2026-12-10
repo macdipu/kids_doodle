@@ -4,7 +4,7 @@ As of 2026-12-10 (commit `cab0c0b`). Status of each requirement in `REQUIREMENTS
 
 ## What works end to end
 
-Splash → (first run) parent gate → Parent Zone: add a child → profile select → home map → ABC Forest → pick a letter → hub → Meet → Watch → Dot trace → Free trace → reward with stars and sticker → Color (tap fill) → reward → sticker book.
+Splash → (first run) parent gate → Parent Zone: add a child → profile select → home map → ABC Forest → pick a letter → hub → Meet → Watch → Dot trace → Free trace → reward with stars and sticker → Color (tap fill) → reward → Play (Shape sorter) → reward → sticker book or gallery (saved coloring, resumable).
 
 Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring pages. Voice is on-device text-to-speech; there are no recorded clips and no picture-word images.
 
@@ -37,16 +37,22 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-COL-02 to 06 | Not started | Brush inside lines, free paint, color by number, magic reveal, patterns and stickers |
 | FR-COL-07 | Partial | 12 colours with spoken names; no rainbow or glitter |
 | FR-COL-08 | Not started | Mixing pot |
-| FR-COL-09 | Partial | Undo (20) and clear with picture confirm; **no save** |
+| FR-COL-09 | Done | Undo (20), clear with picture confirm, autosave (3 s after the last change, on leaving, on app pause), resume on reopen |
 | FR-COL-10 | Partial | 26 of 60 pages |
 | FR-DRW-01 to 06 | Not started | Drawing pad |
-| FR-DRG-01 to 04 | Not started | Drag engine and games |
-| FR-GAM-01 to 04 | Not started | Mini-games |
+| FR-DRG-01 | Done | `lib/core/drag_game`: snap 1.5× piece size, lift, float home |
+| FR-DRG-02 | Partial | 1 of 8 drag games (Shape sorter, 3 levels) |
+| FR-DRG-03 | Done | Wrong drop floats home, shakes the hole, no penalty |
+| FR-DRG-04 | Done | Single pointer; second finger ignored |
+| FR-GAM-01 | Not started | Mini-games (Flame and widget games) |
+| FR-GAM-02 | Partial | Adapts within a session; the level is not stored per profile yet |
+| FR-GAM-03 | Done | Matching piece and hole glow after the 2nd miss in a round |
+| FR-GAM-04 | Done | No fail state; no timers (kinder timers not built) |
 | FR-RWD-01 | Done | Best stars kept per card and step |
-| FR-RWD-02 | Done | Sticker is granted on first free trace (see ADR-013) |
+| FR-RWD-02 | Done | Sticker is granted on the first finished free trace or Play, whichever comes first (ADR-013) |
 | FR-RWD-03 | Not started | Wardrobe |
 | FR-RWD-04 | Not started | Daily gift |
-| FR-RWD-05 | Not started | Gallery |
+| FR-RWD-05 | Partial | Gallery shows saved coloring pages (newest first); tap continues. No drawings yet, no delete, no export (FR-PAR-05) |
 | FR-PAR-01 | Done | Lockout is held in memory, so it resets if the app restarts |
 | FR-PAR-02 | Not started | Progress report |
 | FR-PAR-03 | Not started | Settings UI (the settings model exists) |
@@ -62,14 +68,14 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 
 Suggested order for the next sessions. Keep this list current: remove items when done, and add the requirement IDs you touch to the commit message.
 
-1. **Artwork saving and the gallery** (FR-COL-09, FR-RWD-05): an `ArtworkRepository` that saves a coloring page's fills as JSON plus a PNG and thumbnail (see `COLORING_DRAWING.md` → Saving artwork), autosave every 10 s and on pause, a gallery screen, and resuming a saved page. Today leaving a coloring page loses the work.
-2. **Play step and the first drag game** (FR-DRG-01 to 04, FR-GAM-02/03): the shared drag engine in `lib/core/drag_game`, a `GameHost` screen and the `GameDefinition` contract (`GAMES.md`), then Shape sorter. Unlock the hub's Play step and move the sticker grant there (ADR-013).
+1. ~~Artwork saving and the gallery~~ — done for coloring pages (ADR-016). Left over: parent-side delete and export (FR-PAR-05), and drawings once the drawing pad exists.
+2. ~~Play step and the first drag game~~ — done (ADR-017). Left over: the other 7 drag games (Shadow match and Color sort need no images; Letter to picture needs picture-word art), a letter-specific game for the Play step, and storing each child's game level (FR-GAM-02, needs a drift table).
 3. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 4. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
 5. **Rest of Parent Zone** (FR-PAR-02/03/04, FR-BAK-01/02): settings UI, progress report, screen time with the time's-up screen, and backup export/import.
 6. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
 
-Smaller loose ends: speak the nickname on profile select (FR-ONB-03), pre-select the last used child (FR-ONB-05), render and voice the wrong-stroke and off-path cues, and persist the parent-gate lockout (ADR-014).
+Smaller loose ends: Shape sorter has no shape cards behind it, so it is attached to the letters' Play step as a stand-in (a letter-based game should replace it); sorter art and sounds are placeholders (shape names via text-to-speech); speak the nickname on profile select (FR-ONB-03), pre-select the last used child (FR-ONB-05), render and voice the wrong-stroke and off-path cues, and persist the parent-gate lockout (ADR-014).
 
 ## Known gaps worth knowing before you build on this
 

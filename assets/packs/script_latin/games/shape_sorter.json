@@ -1,0 +1,10 @@
+{
+  "id": "shape_sorter",
+  "skill": "shapes",
+  "roundsPerSession": 3,
+  "levels": [
+    {"level": 1, "shapes": ["circle", "square", "triangle"], "rotatedHoles": false},
+    {"level": 2, "shapes": ["circle", "square", "triangle", "star", "heart", "diamond"], "rotatedHoles": false},
+    {"level": 3, "shapes": ["circle", "square", "triangle", "star", "heart", "diamond"], "rotatedHoles": true}
+  ]
+}

@@ -34,15 +34,17 @@ class ProgressService {
 
   static const stickerKind = 'sticker';
 
-  /// Sticker id for a card. Cards earn it by finishing free trace (the last
-  /// step available today; it moves to Play when games exist, FR-RWD-02).
+  /// Sticker id for a card. A card's sticker is won by whichever comes first:
+  /// finishing free trace or finishing Play (FR-RWD-02, ADR-013).
   static String stickerFor(String cardId) => 'sticker_$cardId';
 
   static String? cardOfSticker(String stickerId) =>
       stickerId.startsWith('sticker_') ? stickerId.substring(8) : null;
 
   Future<CompletionOutcome> recordResult(ActivityResult r) {
-    final stickerId = r.step == StepType.freeTrace && r.cardId != null
+    final stickerId =
+        (r.step == StepType.freeTrace || r.step == StepType.play) &&
+            r.cardId != null
         ? stickerFor(r.cardId!)
         : null;
     final at = r.playedAt.toUtc().millisecondsSinceEpoch;

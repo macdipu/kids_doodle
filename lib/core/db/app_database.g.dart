@@ -2104,37 +2104,26 @@ class $ArtworksTable extends Artworks with TableInfo<$ArtworksTable, Artwork> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _imagePathMeta = const VerificationMeta(
-    'imagePath',
+  static const VerificationMeta _dataJsonMeta = const VerificationMeta(
+    'dataJson',
   );
   @override
-  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
-    'image_path',
+  late final GeneratedColumn<String> dataJson = GeneratedColumn<String>(
+    'data_json',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _thumbPathMeta = const VerificationMeta(
-    'thumbPath',
+  static const VerificationMeta _thumbPngMeta = const VerificationMeta(
+    'thumbPng',
   );
   @override
-  late final GeneratedColumn<String> thumbPath = GeneratedColumn<String>(
-    'thumb_path',
+  late final GeneratedColumn<Uint8List> thumbPng = GeneratedColumn<Uint8List>(
+    'thumb_png',
     aliasedName,
     false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _dataPathMeta = const VerificationMeta(
-    'dataPath',
-  );
-  @override
-  late final GeneratedColumn<String> dataPath = GeneratedColumn<String>(
-    'data_path',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
+    type: DriftSqlType.blob,
     requiredDuringInsert: true,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
@@ -2165,9 +2154,8 @@ class $ArtworksTable extends Artworks with TableInfo<$ArtworksTable, Artwork> {
     profileId,
     pageId,
     kind,
-    imagePath,
-    thumbPath,
-    dataPath,
+    dataJson,
+    thumbPng,
     createdAt,
     updatedAt,
   ];
@@ -2210,29 +2198,21 @@ class $ArtworksTable extends Artworks with TableInfo<$ArtworksTable, Artwork> {
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
-    if (data.containsKey('image_path')) {
+    if (data.containsKey('data_json')) {
       context.handle(
-        _imagePathMeta,
-        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+        _dataJsonMeta,
+        dataJson.isAcceptableOrUnknown(data['data_json']!, _dataJsonMeta),
       );
     } else if (isInserting) {
-      context.missing(_imagePathMeta);
+      context.missing(_dataJsonMeta);
     }
-    if (data.containsKey('thumb_path')) {
+    if (data.containsKey('thumb_png')) {
       context.handle(
-        _thumbPathMeta,
-        thumbPath.isAcceptableOrUnknown(data['thumb_path']!, _thumbPathMeta),
+        _thumbPngMeta,
+        thumbPng.isAcceptableOrUnknown(data['thumb_png']!, _thumbPngMeta),
       );
     } else if (isInserting) {
-      context.missing(_thumbPathMeta);
-    }
-    if (data.containsKey('data_path')) {
-      context.handle(
-        _dataPathMeta,
-        dataPath.isAcceptableOrUnknown(data['data_path']!, _dataPathMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dataPathMeta);
+      context.missing(_thumbPngMeta);
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -2275,17 +2255,13 @@ class $ArtworksTable extends Artworks with TableInfo<$ArtworksTable, Artwork> {
         DriftSqlType.string,
         data['${effectivePrefix}kind'],
       )!,
-      imagePath: attachedDatabase.typeMapping.read(
+      dataJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}image_path'],
+        data['${effectivePrefix}data_json'],
       )!,
-      thumbPath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}thumb_path'],
-      )!,
-      dataPath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}data_path'],
+      thumbPng: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}thumb_png'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -2309,9 +2285,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
   final String profileId;
   final String? pageId;
   final String kind;
-  final String imagePath;
-  final String thumbPath;
-  final String dataPath;
+  final String dataJson;
+  final Uint8List thumbPng;
   final int createdAt;
   final int updatedAt;
   const Artwork({
@@ -2319,9 +2294,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
     required this.profileId,
     this.pageId,
     required this.kind,
-    required this.imagePath,
-    required this.thumbPath,
-    required this.dataPath,
+    required this.dataJson,
+    required this.thumbPng,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -2334,9 +2308,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
       map['page_id'] = Variable<String>(pageId);
     }
     map['kind'] = Variable<String>(kind);
-    map['image_path'] = Variable<String>(imagePath);
-    map['thumb_path'] = Variable<String>(thumbPath);
-    map['data_path'] = Variable<String>(dataPath);
+    map['data_json'] = Variable<String>(dataJson);
+    map['thumb_png'] = Variable<Uint8List>(thumbPng);
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -2350,9 +2323,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
           ? const Value.absent()
           : Value(pageId),
       kind: Value(kind),
-      imagePath: Value(imagePath),
-      thumbPath: Value(thumbPath),
-      dataPath: Value(dataPath),
+      dataJson: Value(dataJson),
+      thumbPng: Value(thumbPng),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -2368,9 +2340,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
       profileId: serializer.fromJson<String>(json['profileId']),
       pageId: serializer.fromJson<String?>(json['pageId']),
       kind: serializer.fromJson<String>(json['kind']),
-      imagePath: serializer.fromJson<String>(json['imagePath']),
-      thumbPath: serializer.fromJson<String>(json['thumbPath']),
-      dataPath: serializer.fromJson<String>(json['dataPath']),
+      dataJson: serializer.fromJson<String>(json['dataJson']),
+      thumbPng: serializer.fromJson<Uint8List>(json['thumbPng']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
@@ -2383,9 +2354,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
       'profileId': serializer.toJson<String>(profileId),
       'pageId': serializer.toJson<String?>(pageId),
       'kind': serializer.toJson<String>(kind),
-      'imagePath': serializer.toJson<String>(imagePath),
-      'thumbPath': serializer.toJson<String>(thumbPath),
-      'dataPath': serializer.toJson<String>(dataPath),
+      'dataJson': serializer.toJson<String>(dataJson),
+      'thumbPng': serializer.toJson<Uint8List>(thumbPng),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
@@ -2396,9 +2366,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
     String? profileId,
     Value<String?> pageId = const Value.absent(),
     String? kind,
-    String? imagePath,
-    String? thumbPath,
-    String? dataPath,
+    String? dataJson,
+    Uint8List? thumbPng,
     int? createdAt,
     int? updatedAt,
   }) => Artwork(
@@ -2406,9 +2375,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
     profileId: profileId ?? this.profileId,
     pageId: pageId.present ? pageId.value : this.pageId,
     kind: kind ?? this.kind,
-    imagePath: imagePath ?? this.imagePath,
-    thumbPath: thumbPath ?? this.thumbPath,
-    dataPath: dataPath ?? this.dataPath,
+    dataJson: dataJson ?? this.dataJson,
+    thumbPng: thumbPng ?? this.thumbPng,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -2418,9 +2386,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
       profileId: data.profileId.present ? data.profileId.value : this.profileId,
       pageId: data.pageId.present ? data.pageId.value : this.pageId,
       kind: data.kind.present ? data.kind.value : this.kind,
-      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
-      thumbPath: data.thumbPath.present ? data.thumbPath.value : this.thumbPath,
-      dataPath: data.dataPath.present ? data.dataPath.value : this.dataPath,
+      dataJson: data.dataJson.present ? data.dataJson.value : this.dataJson,
+      thumbPng: data.thumbPng.present ? data.thumbPng.value : this.thumbPng,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -2433,9 +2400,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
           ..write('profileId: $profileId, ')
           ..write('pageId: $pageId, ')
           ..write('kind: $kind, ')
-          ..write('imagePath: $imagePath, ')
-          ..write('thumbPath: $thumbPath, ')
-          ..write('dataPath: $dataPath, ')
+          ..write('dataJson: $dataJson, ')
+          ..write('thumbPng: $thumbPng, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -2448,9 +2414,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
     profileId,
     pageId,
     kind,
-    imagePath,
-    thumbPath,
-    dataPath,
+    dataJson,
+    $driftBlobEquality.hash(thumbPng),
     createdAt,
     updatedAt,
   );
@@ -2462,9 +2427,8 @@ class Artwork extends DataClass implements Insertable<Artwork> {
           other.profileId == this.profileId &&
           other.pageId == this.pageId &&
           other.kind == this.kind &&
-          other.imagePath == this.imagePath &&
-          other.thumbPath == this.thumbPath &&
-          other.dataPath == this.dataPath &&
+          other.dataJson == this.dataJson &&
+          $driftBlobEquality.equals(other.thumbPng, this.thumbPng) &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -2474,9 +2438,8 @@ class ArtworksCompanion extends UpdateCompanion<Artwork> {
   final Value<String> profileId;
   final Value<String?> pageId;
   final Value<String> kind;
-  final Value<String> imagePath;
-  final Value<String> thumbPath;
-  final Value<String> dataPath;
+  final Value<String> dataJson;
+  final Value<Uint8List> thumbPng;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
@@ -2485,9 +2448,8 @@ class ArtworksCompanion extends UpdateCompanion<Artwork> {
     this.profileId = const Value.absent(),
     this.pageId = const Value.absent(),
     this.kind = const Value.absent(),
-    this.imagePath = const Value.absent(),
-    this.thumbPath = const Value.absent(),
-    this.dataPath = const Value.absent(),
+    this.dataJson = const Value.absent(),
+    this.thumbPng = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2497,18 +2459,16 @@ class ArtworksCompanion extends UpdateCompanion<Artwork> {
     required String profileId,
     this.pageId = const Value.absent(),
     required String kind,
-    required String imagePath,
-    required String thumbPath,
-    required String dataPath,
+    required String dataJson,
+    required Uint8List thumbPng,
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        profileId = Value(profileId),
        kind = Value(kind),
-       imagePath = Value(imagePath),
-       thumbPath = Value(thumbPath),
-       dataPath = Value(dataPath),
+       dataJson = Value(dataJson),
+       thumbPng = Value(thumbPng),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<Artwork> custom({
@@ -2516,9 +2476,8 @@ class ArtworksCompanion extends UpdateCompanion<Artwork> {
     Expression<String>? profileId,
     Expression<String>? pageId,
     Expression<String>? kind,
-    Expression<String>? imagePath,
-    Expression<String>? thumbPath,
-    Expression<String>? dataPath,
+    Expression<String>? dataJson,
+    Expression<Uint8List>? thumbPng,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
@@ -2528,9 +2487,8 @@ class ArtworksCompanion extends UpdateCompanion<Artwork> {
       if (profileId != null) 'profile_id': profileId,
       if (pageId != null) 'page_id': pageId,
       if (kind != null) 'kind': kind,
-      if (imagePath != null) 'image_path': imagePath,
-      if (thumbPath != null) 'thumb_path': thumbPath,
-      if (dataPath != null) 'data_path': dataPath,
+      if (dataJson != null) 'data_json': dataJson,
+      if (thumbPng != null) 'thumb_png': thumbPng,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -2542,9 +2500,8 @@ class ArtworksCompanion extends UpdateCompanion<Artwork> {
     Value<String>? profileId,
     Value<String?>? pageId,
     Value<String>? kind,
-    Value<String>? imagePath,
-    Value<String>? thumbPath,
-    Value<String>? dataPath,
+    Value<String>? dataJson,
+    Value<Uint8List>? thumbPng,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? rowid,
@@ -2554,9 +2511,8 @@ class ArtworksCompanion extends UpdateCompanion<Artwork> {
       profileId: profileId ?? this.profileId,
       pageId: pageId ?? this.pageId,
       kind: kind ?? this.kind,
-      imagePath: imagePath ?? this.imagePath,
-      thumbPath: thumbPath ?? this.thumbPath,
-      dataPath: dataPath ?? this.dataPath,
+      dataJson: dataJson ?? this.dataJson,
+      thumbPng: thumbPng ?? this.thumbPng,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -2578,14 +2534,11 @@ class ArtworksCompanion extends UpdateCompanion<Artwork> {
     if (kind.present) {
       map['kind'] = Variable<String>(kind.value);
     }
-    if (imagePath.present) {
-      map['image_path'] = Variable<String>(imagePath.value);
+    if (dataJson.present) {
+      map['data_json'] = Variable<String>(dataJson.value);
     }
-    if (thumbPath.present) {
-      map['thumb_path'] = Variable<String>(thumbPath.value);
-    }
-    if (dataPath.present) {
-      map['data_path'] = Variable<String>(dataPath.value);
+    if (thumbPng.present) {
+      map['thumb_png'] = Variable<Uint8List>(thumbPng.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
@@ -2606,9 +2559,8 @@ class ArtworksCompanion extends UpdateCompanion<Artwork> {
           ..write('profileId: $profileId, ')
           ..write('pageId: $pageId, ')
           ..write('kind: $kind, ')
-          ..write('imagePath: $imagePath, ')
-          ..write('thumbPath: $thumbPath, ')
-          ..write('dataPath: $dataPath, ')
+          ..write('dataJson: $dataJson, ')
+          ..write('thumbPng: $thumbPng, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -6258,9 +6210,8 @@ typedef $$ArtworksTableCreateCompanionBuilder = ArtworksCompanion Function({
   required String profileId,
   Value<String?> pageId,
   required String kind,
-  required String imagePath,
-  required String thumbPath,
-  required String dataPath,
+  required String dataJson,
+  required Uint8List thumbPng,
   required int createdAt,
   required int updatedAt,
   Value<int> rowid,
@@ -6270,9 +6221,8 @@ typedef $$ArtworksTableUpdateCompanionBuilder = ArtworksCompanion Function({
   Value<String> profileId,
   Value<String?> pageId,
   Value<String> kind,
-  Value<String> imagePath,
-  Value<String> thumbPath,
-  Value<String> dataPath,
+  Value<String> dataJson,
+  Value<Uint8List> thumbPng,
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<int> rowid,
@@ -6324,18 +6274,13 @@ class $$ArtworksTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get imagePath => $composableBuilder(
-    column: $table.imagePath,
+  ColumnFilters<String> get dataJson => $composableBuilder(
+    column: $table.dataJson,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get thumbPath => $composableBuilder(
-    column: $table.thumbPath,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get dataPath => $composableBuilder(
-    column: $table.dataPath,
+  ColumnFilters<Uint8List> get thumbPng => $composableBuilder(
+    column: $table.thumbPng,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6397,18 +6342,13 @@ class $$ArtworksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get imagePath => $composableBuilder(
-    column: $table.imagePath,
+  ColumnOrderings<String> get dataJson => $composableBuilder(
+    column: $table.dataJson,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get thumbPath => $composableBuilder(
-    column: $table.thumbPath,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get dataPath => $composableBuilder(
-    column: $table.dataPath,
+  ColumnOrderings<Uint8List> get thumbPng => $composableBuilder(
+    column: $table.thumbPng,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6464,14 +6404,11 @@ class $$ArtworksTableAnnotationComposer
   GeneratedColumn<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
 
-  GeneratedColumn<String> get imagePath =>
-      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+  GeneratedColumn<String> get dataJson =>
+      $composableBuilder(column: $table.dataJson, builder: (column) => column);
 
-  GeneratedColumn<String> get thumbPath =>
-      $composableBuilder(column: $table.thumbPath, builder: (column) => column);
-
-  GeneratedColumn<String> get dataPath =>
-      $composableBuilder(column: $table.dataPath, builder: (column) => column);
+  GeneratedColumn<Uint8List> get thumbPng =>
+      $composableBuilder(column: $table.thumbPng, builder: (column) => column);
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -6535,9 +6472,8 @@ class $$ArtworksTableTableManager
                 Value<String> profileId = const Value.absent(),
                 Value<String?> pageId = const Value.absent(),
                 Value<String> kind = const Value.absent(),
-                Value<String> imagePath = const Value.absent(),
-                Value<String> thumbPath = const Value.absent(),
-                Value<String> dataPath = const Value.absent(),
+                Value<String> dataJson = const Value.absent(),
+                Value<Uint8List> thumbPng = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -6546,9 +6482,8 @@ class $$ArtworksTableTableManager
                 profileId: profileId,
                 pageId: pageId,
                 kind: kind,
-                imagePath: imagePath,
-                thumbPath: thumbPath,
-                dataPath: dataPath,
+                dataJson: dataJson,
+                thumbPng: thumbPng,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -6559,9 +6494,8 @@ class $$ArtworksTableTableManager
                 required String profileId,
                 Value<String?> pageId = const Value.absent(),
                 required String kind,
-                required String imagePath,
-                required String thumbPath,
-                required String dataPath,
+                required String dataJson,
+                required Uint8List thumbPng,
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -6570,9 +6504,8 @@ class $$ArtworksTableTableManager
                 profileId: profileId,
                 pageId: pageId,
                 kind: kind,
-                imagePath: imagePath,
-                thumbPath: thumbPath,
-                dataPath: dataPath,
+                dataJson: dataJson,
+                thumbPng: thumbPng,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

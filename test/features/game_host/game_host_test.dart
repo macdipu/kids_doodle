@@ -1,0 +1,104 @@
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/app/app.dart';
+import 'package:smart_kids_doodle/app/router.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/content/content_repository.dart';
+import 'package:smart_kids_doodle/core/db/app_database.dart';
+import 'package:smart_kids_doodle/core/db/db_providers.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
+import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
+import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
+
+import '../../core/content/content_repository_test.dart' show DiskPackAssets;
+import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
+
+void main() {
+  testWidgets('play step: wrong drop is harmless, 3 rounds reach the reward', (
+    tester,
+  ) async {
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final audio = FakeAudio();
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        audioServiceProvider.overrideWithValue(audio),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+    final child = (await tester.runAsync(
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+    ))!;
+    await tester.runAsync(
+      () => container.read(activeProfileProvider.notifier).select(child),
+    );
+
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    container.read(routerProvider).go('/card/latin_A/play');
+    await settle(tester);
+    expect(find.byKey(dragBoardKey), findsOneWidget);
+
+    final provider = gameHostControllerProvider('latin_A');
+    final controller = container.read(provider.notifier);
+    final origin = tester.getTopLeft(find.byKey(dragBoardKey));
+    expect(controller.round, isNotNull);
+
+    Future<void> drag(Offset from, Offset to) async {
+      final g = await tester.startGesture(origin + from);
+      await g.moveTo(origin + to + const Offset(0, DragBoard.liftOffset));
+      await g.up();
+      await tester.pump();
+    }
+
+    // One deliberate wrong drop first: nothing is placed, no error shown.
+    final first = controller.round!.spec;
+    final piece = first.pieces.first;
+    final wrong = first.targets.firstWhere((t) => !first.matches(piece, t));
+    await drag(piece.home, wrong.center);
+    expect(controller.board!.isPlaced(piece), isFalse);
+    expect(controller.session!.totalMisses, 1);
+
+    for (var r = 0; r < 3; r++) {
+      final spec = controller.round!.spec;
+      for (final p in spec.pieces) {
+        final t = spec.targets.firstWhere((t) => spec.matches(p, t));
+        await drag(p.home, t.center);
+      }
+      await settle(tester, rounds: 2);
+      await tester.pump(GameHostController.nextRoundDelay);
+    }
+    await settle(tester);
+
+    // Result saved and the reward screen is up.
+    final stars = await tester.runAsync(
+      () => container
+          .read(progressServiceProvider)
+          .stepStars(child.id, 'latin_A'),
+    );
+    expect(stars![StepType.play], 3);
+    expect(find.byKey(const Key('reward_star_on')), findsNWidgets(3));
+    // First finished step of the card also wins its sticker.
+    expect(find.byKey(const Key('reward_sticker')), findsOneWidget);
+    expect(audio.spoken, isNotEmpty);
+  });
+}

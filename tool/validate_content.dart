@@ -156,6 +156,30 @@ void validatePage(File f, Map<String, dynamic> j) {
   }
 }
 
+void validateGame(File f, Map<String, dynamic> j) {
+  final id = j['id'];
+  if (f.uri.pathSegments.last != '$id.json')
+    err('${f.path}: id "$id" must match file name');
+  final levels = (j['levels'] as List?) ?? [];
+  if (levels.isEmpty) err('${f.path}: no levels');
+  if (levels.length > 3) warn('${f.path}: more than 3 levels');
+  final rounds = j['roundsPerSession'];
+  if (rounds != null && (rounds is! int || rounds < 1))
+    err('${f.path}: roundsPerSession must be a positive integer');
+  if (id == 'shape_sorter') {
+    const known = {'circle', 'square', 'triangle', 'star', 'heart', 'diamond'};
+    for (final l in levels) {
+      final shapes = ((l as Map)['shapes'] as List?)?.cast<String>() ?? [];
+      if (shapes.length < 2) err('${f.path}: a level needs at least 2 shapes');
+      if (shapes.toSet().length != shapes.length)
+        err('${f.path}: duplicate shape in a level');
+      for (final s in shapes) {
+        if (!known.contains(s)) err('${f.path}: unknown shape "$s"');
+      }
+    }
+  }
+}
+
 void main(List<String> args) {
   final root = Directory(args.isNotEmpty ? args.first : 'assets/packs');
   if (!root.existsSync()) {
@@ -163,6 +187,7 @@ void main(List<String> args) {
     exit(1);
   }
   final cardIds = <String>{};
+  final missingGames = <String>{};
   for (final pack in root.listSync().whereType<Directory>()) {
     final packFile = File('${pack.path}/pack.json');
     if (!packFile.existsSync()) {
@@ -177,6 +202,13 @@ void main(List<String> args) {
       if (j == null) continue;
       validateStrokes(f, j);
       strokeIds.add(j['id'] as String);
+    }
+    final gameIds = <String>{};
+    for (final f in jsonFiles(Directory('${pack.path}/games'))) {
+      final j = readJson(f);
+      if (j == null) continue;
+      validateGame(f, j);
+      gameIds.add(j['id'] as String);
     }
     final pageIds = <String>{};
     for (final f in jsonFiles(Directory('${pack.path}/pages'))) {
@@ -201,6 +233,11 @@ void main(List<String> args) {
       final pid = j['coloringPageId'];
       if (pid != null && !pageIds.contains(pid))
         err('${f.path}: missing coloring page $pid');
+      // Games listed on a card may be added later; only warn.
+      for (final g in ((j['gameIds'] as List?) ?? const <dynamic>[])) {
+        if (!gameIds.contains(g) && missingGames.add('${pack.path}:$g'))
+          warn('${pack.path}: game $g has no data file (listed on cards)');
+      }
       if ((j['names'] as Map?)?['en'] == null)
         err('${f.path}: missing "en" name clip');
       // Voice is on-device TTS at v1, so absent audio files are warnings only.

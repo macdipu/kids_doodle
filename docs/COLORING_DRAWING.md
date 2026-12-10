@@ -60,6 +60,8 @@ Built in `lib/core/coloring/`: `parseSvgPath`, `PageGeometry` (parse once, fit, 
 
 ## Saving artwork
 
+> **As built (ADR-016):** artwork is saved to the `artworks` table (`data_json` + `thumb_png`) via `ArtworkRepository`, not to files. Autosave runs 3 s after the last change, when the child leaves the page and when the app is paused. Unknown fill types in a saved document are dropped on load. The text below is the original plan.
+
 `ArtworkRepository.save()`:
 
 1. Write `data.json` (document)

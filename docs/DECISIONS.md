@@ -80,3 +80,14 @@ Record each significant decision. Newest at the bottom. Format: context → deci
 - **Decision:** Forward navigation uses `context.push`; finishing a step uses `context.go` to the hub. Recording a result invalidates the hub, picker and sticker providers.
 - **Consequences:** A `go` replaces the stack, so a pending `push` future never completes. Never rely on code after `await context.push` to refresh state.
 
+## ADR-016 — Artwork is stored in the database (2026-12-10)
+
+- **Context:** `COLORING_DRAWING.md` described artwork files on native and IndexedDB blobs on web: two storage code paths.
+- **Decision:** The `artworks` table holds the vector document (`data_json`) and a 256 px PNG preview (`thumb_png`). There is one coloring artwork per child per page, so reopening a page resumes it.
+- **Consequences:** One implementation for every platform, and deleting a child cascades to their art. No full-size PNG is stored; render one from the vector data for export (FR-PAR-05). Revisit if drawings with many strokes make rows large.
+
+## ADR-017 — Drag games: pure session + one host screen (2026-12-10)
+
+- **Context:** FR-DRG/FR-GAM need a shared drag engine and a host (`GAMES.md`), but `GameDefinition.buildBoard` returning a `Widget` would pull Flutter into `lib/core`.
+- **Decision:** `GameDefinition.buildRound(data, level, rng, board)` returns a pure-Dart `RoundSpec` (pieces, targets, match rule). `DragBoard` handles pointers, `GameSession` handles rounds, hints, difficulty and stars, and `features/game_host` paints any `RoundSpec`. Game rounds come from `games/<id>.json` in the pack. The hub's Play step opens the first of the card's `gameIds` that is registered in `GameRegistry`.
+- **Consequences:** New drag games are a class, a registry entry and a JSON file; painting shape-like pieces is shared. A game with different visuals (images, counting) needs a painter hook. Letters list `shape_sorter` first as a stand-in until a letter game exists. A card's sticker is now granted on the first finished free trace or Play (not moved to Play only, so cards without a coloring page still reach it). The child's game level is not persisted yet.

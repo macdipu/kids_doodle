@@ -88,9 +88,11 @@ Produced from an artist SVG by `tool/svg_to_page.dart`.
   {"level":3,"targets":2,"distractors":5,"speed":80,"balloons":16}]}
 ```
 
+Each game defines its own level keys; `id`, `roundsPerSession` (default 3) and a non-empty `levels` list are common. Shape sorter (`shape_sorter.json`) uses `shapes` (from circle, square, triangle, star, heart, diamond) and `rotatedHoles` per level. A card lists the games it offers in `gameIds`; the Play step opens the first one that is implemented.
+
 ## Current content
 
-`script_latin` ships 26 uppercase cards (`latin_A`–`latin_Z`, world `abcForest`), each with a stroke set and a coloring page. There is no `voice_en` pack, no audio and no picture-word images: voice is text-to-speech (ADR-011), so the `names`, `sounds` and picture-word `audio`/`image` paths are placeholders. Lowercase, numbers, shapes and colors are not authored yet.
+`script_latin` ships one game, `shape_sorter`, and 26 uppercase cards (`latin_A`–`latin_Z`, world `abcForest`), each with a stroke set and a coloring page. There is no `voice_en` pack, no audio and no picture-word images: voice is text-to-speech (ADR-011), so the `names`, `sounds` and picture-word `audio`/`image` paths are placeholders. Lowercase, numbers, shapes and colors are not authored yet.
 
 ## Path data rules
 
@@ -110,6 +112,7 @@ Coloring-page paths (`outlinePath` and every region `path`) use **absolute `M L 
 - Strokes: ≥ 2 points, inside 0–1, orders contiguous from 1
 - Pages: regions closed; area ≥ 44² px; `targetColor` exists in palette
 - Audio: a card needs an `en` name entry; the file itself may be missing (warning only, since voice is TTS). A missing phonic clip is also a warning
+- Games: `id` matches the file name, at least one level, shape names known, no duplicate shape in a level. A `gameIds` entry with no data file is a warning (once per game)
 - Card ids identical across locales so progress carries over
 - `numericValue` consistent across scripts
 

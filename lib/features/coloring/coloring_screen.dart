@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,14 +14,47 @@ const coloringCanvasKey = Key('coloring_canvas');
 
 /// Color step: tap a swatch, tap a region. Icons only; colour names are
 /// spoken when picked.
-class ColoringScreen extends ConsumerWidget {
+class ColoringScreen extends ConsumerStatefulWidget {
   const ColoringScreen({required this.pageId, this.cardId, super.key});
 
   final String pageId;
   final String? cardId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ColoringScreen> createState() => _ColoringScreenState();
+}
+
+class _ColoringScreenState extends ConsumerState<ColoringScreen>
+    with WidgetsBindingObserver {
+  String get pageId => widget.pageId;
+  String? get cardId => widget.cardId;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Save when the app goes to the background (NFR-14).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      unawaited(
+        ref.read(coloringControllerProvider(pageId, cardId).notifier).saveNow(),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final provider = coloringControllerProvider(pageId, cardId);
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);

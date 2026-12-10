@@ -83,6 +83,7 @@ flutter:
     - assets/packs/script_latin/cards/
     - assets/packs/script_latin/strokes/
     - assets/packs/script_latin/pages/
+    - assets/packs/script_latin/games/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

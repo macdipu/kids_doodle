@@ -5,6 +5,8 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/parent_gate/parent_gate_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_screen.dart';
+import 'package:smart_kids_doodle/features/gallery/gallery_screen.dart';
+import 'package:smart_kids_doodle/features/game_host/game_host_screen.dart';
 import 'package:smart_kids_doodle/features/home_map/home_map_screen.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_picker_screen.dart';
@@ -70,6 +72,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: '/gallery',
+        builder: (context, state) => const GalleryScreen(),
+      ),
+      GoRoute(
         path: '/reward',
         builder: (context, state) => const RewardScreen(),
       ),
@@ -99,6 +105,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/card/:cardId/watch',
         builder: (context, state) =>
             WatchScreen(cardId: state.pathParameters['cardId']!),
+      ),
+      GoRoute(
+        path: '/card/:cardId/play',
+        builder: (context, state) =>
+            GameHostScreen(cardId: state.pathParameters['cardId']!),
       ),
       GoRoute(
         path: '/card/:cardId/trace',

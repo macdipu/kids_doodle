@@ -17,6 +17,7 @@ Future<void> saveCompletion(
   required int stars,
   required int durationSec,
   double? accuracy,
+  String? gameId,
 }) async {
   final profile = ref.read(activeProfileProvider).value;
   if (profile == null) return;
@@ -29,6 +30,7 @@ Future<void> saveCompletion(
     activity: activity,
     stars: stars,
     accuracy: accuracy,
+    gameId: gameId,
     durationSec: durationSec,
     playedAt: now,
   );

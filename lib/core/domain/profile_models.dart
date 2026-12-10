@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 
@@ -68,14 +70,16 @@ abstract class RewardState with _$RewardState {
   }) = _RewardState;
 }
 
+/// A saved piece of artwork (a coloring page or a drawing). [dataJson] is the
+/// vector document; [thumbPng] is a small preview image.
 @freezed
 abstract class Artwork with _$Artwork {
   const factory Artwork({
     required String id,
     required String profileId,
-    required String imagePath,
-    required String thumbPath,
-    required String dataPath,
+    required String kind,
+    required String dataJson,
+    required Uint8List thumbPng,
     required DateTime createdAt,
     required DateTime updatedAt,
     String? pageId,

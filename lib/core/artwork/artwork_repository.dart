@@ -1,0 +1,85 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
+import 'package:smart_kids_doodle/core/db/artwork_dao.dart';
+
+/// What the gallery needs to show one piece of art.
+class ArtworkSummary {
+  const ArtworkSummary({
+    required this.id,
+    required this.kind,
+    required this.thumbPng,
+    required this.updatedAt,
+    this.pageId,
+  });
+
+  final String id;
+  final String kind;
+  final String? pageId;
+  final Uint8List thumbPng;
+  final DateTime updatedAt;
+}
+
+/// Saves and loads artwork (docs/COLORING_DRAWING.md → Saving artwork). Wraps
+/// the DAO so UI code never touches the database directly.
+class ArtworkRepository {
+  ArtworkRepository(this._dao);
+
+  static const coloringKind = 'coloring';
+
+  final ArtworkDao _dao;
+
+  /// One coloring artwork per child per page, so reopening a page resumes it.
+  static String coloringId(String profileId, String pageId) =>
+      'a_${profileId}_$pageId';
+
+  Future<void> saveColoring({
+    required String profileId,
+    required String pageId,
+    required ColoringDocument document,
+    required Uint8List thumbPng,
+    DateTime? now,
+  }) => _dao.upsert(
+    id: coloringId(profileId, pageId),
+    profileId: profileId,
+    pageId: pageId,
+    kind: coloringKind,
+    dataJson: jsonEncode(document.toJson()),
+    thumbPng: thumbPng,
+    at: (now ?? DateTime.now()).toUtc().millisecondsSinceEpoch,
+  );
+
+  /// The saved document for a page, or null if none (or it is unreadable; a
+  /// child never sees a load error, they just start a fresh page).
+  Future<ColoringDocument?> loadColoring(
+    String profileId,
+    String pageId,
+  ) async {
+    final row = await _dao.byId(coloringId(profileId, pageId));
+    if (row == null) return null;
+    try {
+      return ColoringDocument.fromJson(
+        jsonDecode(row.dataJson) as Map<String, dynamic>,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<List<ArtworkSummary>> list(String profileId) async => [
+    for (final r in await _dao.forProfile(profileId))
+      ArtworkSummary(
+        id: r.id,
+        kind: r.kind,
+        pageId: r.pageId,
+        thumbPng: r.thumbPng,
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(
+          r.updatedAt,
+          isUtc: true,
+        ),
+      ),
+  ];
+
+  Future<void> delete(String id) => _dao.deleteById(id);
+}

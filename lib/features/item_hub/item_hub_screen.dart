@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
@@ -16,8 +17,8 @@ const _stepIcons = <StepType, IconData>{
   StepType.play: Icons.sports_esports_rounded,
 };
 
-/// Steps that have a screen today. Play appears locked until games exist, so
-/// the hub never leads to a dead end.
+/// Steps that have a screen today. Play appears locked when none of the
+/// card's games is implemented, so the hub never leads to a dead end.
 String? stepRoute(ContentCard card, StepType step) => switch (step) {
   StepType.meet => '/card/${card.id}/meet',
   StepType.watch => '/card/${card.id}/watch',
@@ -27,7 +28,10 @@ String? stepRoute(ContentCard card, StepType step) => switch (step) {
     card.coloringPageId == null
         ? null
         : '/coloring/${card.coloringPageId}?card=${card.id}',
-  StepType.play => null,
+  StepType.play =>
+    GameRegistry.firstPlayable(card.gameIds) == null
+        ? null
+        : '/card/${card.id}/play',
 };
 
 /// The six steps for one card, with lock state (FR-HOME-04).
