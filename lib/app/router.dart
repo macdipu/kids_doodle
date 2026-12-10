@@ -14,6 +14,7 @@ import 'package:smart_kids_doodle/features/meet/meet_screen.dart';
 import 'package:smart_kids_doodle/features/parent_gate/parent_gate_screen.dart';
 import 'package:smart_kids_doodle/features/parent_zone/child_settings_screen.dart';
 import 'package:smart_kids_doodle/features/parent_zone/parent_zone_screen.dart';
+import 'package:smart_kids_doodle/features/parent_zone/progress_report_screen.dart';
 import 'package:smart_kids_doodle/features/profile_select/profile_select_screen.dart';
 import 'package:smart_kids_doodle/features/reward/reward_screen.dart';
 import 'package:smart_kids_doodle/features/splash/splash_screen.dart';
@@ -56,6 +57,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/parent',
         builder: (context, state) => const ParentZoneScreen(),
+      ),
+      GoRoute(
+        path: '/parent/child/:id/report',
+        builder: (context, state) =>
+            ProgressReportScreen(profileId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/parent/child/:id',

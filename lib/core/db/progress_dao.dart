@@ -106,6 +106,24 @@ class ProgressDao extends DatabaseAccessor<AppDatabase>
   Future<List<CardProgressData>> progressForProfile(String profileId) =>
       (select(cardProgress)..where((t) => t.profileId.equals(profileId))).get();
 
+  /// Log rows for the report, newest first, from [since] (UTC epoch ms).
+  Future<List<ActivityLogData>> logSince(String profileId, int since) =>
+      (select(activityLog)
+            ..where(
+              (t) =>
+                  t.profileId.equals(profileId) &
+                  t.playedAt.isBiggerOrEqualValue(since),
+            )
+            ..orderBy([(t) => OrderingTerm.desc(t.playedAt)]))
+          .get();
+
+  Future<List<ActivityLogData>> recentLog(String profileId, int limit) =>
+      (select(activityLog)
+            ..where((t) => t.profileId.equals(profileId))
+            ..orderBy([(t) => OrderingTerm.desc(t.playedAt)])
+            ..limit(limit))
+          .get();
+
   /// Gives [profileId] an item once. Returns true only the first time.
   Future<bool> grantItem({
     required String profileId,

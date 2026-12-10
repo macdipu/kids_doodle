@@ -59,6 +59,13 @@ class ChildSettingsScreen extends ConsumerWidget {
                     'Younger ages get more forgiving tracing and easier games.',
                   ),
                 ),
+                FilledButton.tonalIcon(
+                  key: const Key('open_report'),
+                  onPressed: () =>
+                      context.go('/parent/child/${profile.id}/report'),
+                  icon: const Icon(Icons.insights_rounded),
+                  label: const Text('Progress report'),
+                ),
                 const Divider(),
                 SwitchListTile(
                   key: const Key('setting_voice'),

@@ -139,6 +139,90 @@ final class ProfilesProvider
 
 String _$profilesHash() => r'1638472076c785474dd95edd3d13c87e3e3b52a7';
 
+/// The parent's progress report for one child; reloads when reopened.
+
+@ProviderFor(progressReport)
+final progressReportProvider = ProgressReportFamily._();
+
+/// The parent's progress report for one child; reloads when reopened.
+
+final class ProgressReportProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProgressReport>,
+          ProgressReport,
+          FutureOr<ProgressReport>
+        >
+    with $FutureModifier<ProgressReport>, $FutureProvider<ProgressReport> {
+  /// The parent's progress report for one child; reloads when reopened.
+  ProgressReportProvider._({
+    required ProgressReportFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'progressReportProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$progressReportHash();
+
+  @override
+  String toString() {
+    return r'progressReportProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ProgressReport> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ProgressReport> create(Ref ref) {
+    final argument = this.argument as String;
+    return progressReport(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ProgressReportProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$progressReportHash() => r'990f283291edd7fb1486d695a6928861f9ab488c';
+
+/// The parent's progress report for one child; reloads when reopened.
+
+final class ProgressReportFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ProgressReport>, String> {
+  ProgressReportFamily._()
+    : super(
+        retry: null,
+        name: r'progressReportProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The parent's progress report for one child; reloads when reopened.
+
+  ProgressReportProvider call(String profileId) =>
+      ProgressReportProvider._(argument: profileId, from: this);
+
+  @override
+  String toString() => r'progressReportProvider';
+}
+
 /// The child currently playing; null until one is picked on profile select.
 
 @ProviderFor(ActiveProfile)

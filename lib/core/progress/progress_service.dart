@@ -1,6 +1,7 @@
 import 'package:smart_kids_doodle/core/db/progress_dao.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
+import 'package:smart_kids_doodle/core/progress/progress_report.dart';
 
 class CompletionOutcome {
   const CompletionOutcome({
@@ -96,6 +97,59 @@ class ProgressService {
       for (final r in await _dao.progressForCard(profileId, cardId))
         if (byName[r.step] != null) byName[r.step]!: r.bestStars,
     };
+  }
+
+  /// The parent's report for one child (FR-PAR-02).
+  Future<ProgressReport> report(String profileId, {DateTime? now}) async {
+    final at = now ?? DateTime.now();
+    final steps = StepType.values.asNameMap();
+    final acts = ActivityType.values.asNameMap();
+    final weekAgo = DateTime(
+      at.year,
+      at.month,
+      at.day,
+    ).subtract(const Duration(days: ProgressReport.reportDays));
+    final progress = await _dao.progressForProfile(profileId);
+    final log = await _dao.logSince(
+      profileId,
+      weekAgo.toUtc().millisecondsSinceEpoch,
+    );
+    // The recent list can reach back past a week, so read it separately.
+    final recentLog = await _dao.recentLog(profileId, 8);
+    final byId = {
+      for (final r in [...log, ...recentLog]) r.id: r,
+    };
+    return buildProgressReport(
+      progress: [
+        for (final p in progress)
+          if (steps[p.step] != null)
+            ProgressRow(
+              cardId: p.cardId,
+              step: steps[p.step]!,
+              bestStars: p.bestStars,
+              bestAccuracy: p.bestAccuracy,
+            ),
+      ],
+      log: [
+        for (final r in byId.values)
+          if (acts[r.activity] != null)
+            LogRow(
+              activity: acts[r.activity]!,
+              stars: r.stars,
+              durationSec: r.durationSec,
+              playedAt: DateTime.fromMillisecondsSinceEpoch(
+                r.playedAt,
+                isUtc: true,
+              ),
+              cardId: r.cardId,
+              step: steps[r.step],
+              gameId: r.gameId,
+            ),
+      ],
+      totalStars: await totalStars(profileId),
+      stickers: (await stickers(profileId)).length,
+      now: at,
+    );
   }
 
   /// 0-3 stars per card for the picker: the best stars across its steps.

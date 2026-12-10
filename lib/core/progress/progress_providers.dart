@@ -4,6 +4,7 @@ import 'package:smart_kids_doodle/core/db/profile_dao.dart';
 import 'package:smart_kids_doodle/core/db/progress_dao.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/profile_repository.dart';
+import 'package:smart_kids_doodle/core/progress/progress_report.dart';
 import 'package:smart_kids_doodle/core/progress/progress_service.dart';
 
 part 'progress_providers.g.dart';
@@ -19,6 +20,11 @@ ProgressService progressService(Ref ref) =>
 @Riverpod(keepAlive: true)
 Stream<List<ChildProfile>> profiles(Ref ref) =>
     ref.watch(profileRepositoryProvider).watchAll();
+
+/// The parent's progress report for one child; reloads when reopened.
+@riverpod
+Future<ProgressReport> progressReport(Ref ref, String profileId) =>
+    ref.watch(progressServiceProvider).report(profileId);
 
 /// The child currently playing; null until one is picked on profile select.
 @Riverpod(keepAlive: true)
