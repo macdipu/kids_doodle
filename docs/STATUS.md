@@ -4,7 +4,7 @@ As of 2026-12-10 (commit `cab0c0b`). Status of each requirement in `REQUIREMENTS
 
 ## What works end to end
 
-Splash → (first run) parent gate → Parent Zone: add a child → profile select → home map → ABC Forest → pick a letter → hub → Meet → Watch → Dot trace → Free trace → reward with stars and sticker → Color (tap fill) → reward → Play (Shape sorter) → reward → sticker book or gallery (saved coloring, resumable).
+Splash → (first run) parent gate → Parent Zone: add a child → profile select → home map → ABC Forest → pick a letter → hub → Meet → Watch → Dot trace → Free trace → reward with stars and sticker → Color (tap fill) → reward → Play (Shape sorter) → reward → sticker book or gallery (saved coloring and drawings, resumable). From the home map the child can also open the drawing pad.
 
 Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring pages. Voice is on-device text-to-speech; there are no recorded clips and no picture-word images.
 
@@ -17,7 +17,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-ONB-03 | Partial | Avatars only; the nickname is not spoken aloud yet |
 | FR-ONB-04 | Partial | First run opens gate → Parent Zone; "within 3 parent taps" not tested |
 | FR-ONB-05 | Not started | Last used profile is stored but not pre-selected |
-| FR-HOME-01 | Partial | Islands (only worlds with content), sticker book, grown-ups, switch child. No buddy, gallery or wardrobe |
+| FR-HOME-01 | Partial | Islands (only worlds with content), sticker book, gallery, drawing pad, grown-ups, switch child. No buddy or wardrobe |
 | FR-HOME-02 | Not started | |
 | FR-HOME-03 | Done | No ABC/abc toggle yet (only uppercase exists) |
 | FR-HOME-04 | Done | Play shows locked until games exist |
@@ -39,7 +39,12 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-COL-08 | Not started | Mixing pot |
 | FR-COL-09 | Done | Undo (20), clear with picture confirm, autosave (3 s after the last change, on leaving, on app pause), resume on reopen |
 | FR-COL-10 | Partial | 26 of 60 pages |
-| FR-DRW-01 to 06 | Not started | Drawing pad |
+| FR-DRW-01 | Partial | 8 brushes (crayon, marker, paint, chalk, rainbow, glitter, neon, stamp), 3 sizes, 12 colours. Finished strokes are baked into one image so a frame draws that plus the live stroke; frame rate not measured on a device |
+| FR-DRW-02 | Done | Mirror toggle: the reflection is drawn live and saved with each stroke |
+| FR-DRW-03 | Done | Stamp brush with 6 shapes; the shape's name is spoken as it is dropped (text-to-speech) |
+| FR-DRW-04 | Done | 6 backgrounds; switching keeps every stroke |
+| FR-DRW-05 | Done | Undo (50), redo, clear (picture confirm), autosave (3 s, on leaving, on pause), reopen from the gallery, replay at 2× in the original order with long pauses shortened |
+| FR-DRW-06 | Partial | Stylus pressure widens or thins the line; only tested with simulated values, not a real stylus |
 | FR-DRG-01 | Done | `lib/core/drag_game`: snap 1.5× piece size, lift, float home |
 | FR-DRG-02 | Partial | 1 of 8 drag games (Shape sorter, 3 levels) |
 | FR-DRG-03 | Done | Wrong drop floats home, shakes the hole, no penalty |
@@ -52,12 +57,12 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-RWD-02 | Done | Sticker is granted on the first finished free trace or Play, whichever comes first (ADR-013) |
 | FR-RWD-03 | Not started | Wardrobe |
 | FR-RWD-04 | Not started | Daily gift |
-| FR-RWD-05 | Partial | Gallery shows saved coloring pages (newest first); tap continues. No drawings yet. Delete and export are parent-side (FR-PAR-05) |
+| FR-RWD-05 | Done | Gallery shows saved coloring pages and drawings (newest first); tap continues. Delete and export are parent-side (FR-PAR-05) |
 | FR-PAR-01 | Done | Lockout is held in memory, so it resets if the app restarts |
 | FR-PAR-02 | Done | Parent Zone → child → Progress report: stars, stickers, cards tried, minutes per day (7 days), steps finished, cards needing practice (1-star trace/play), recent activity. Time comes from the activity log (the `screen_time` table is not written yet) |
 | FR-PAR-03 | Partial | Per-child screen (Parent Zone → tune icon): age band, voice on/off, unlock every step; saved at once and applied to the active child. Music/sfx volume, left-handed, brush, daily limit and reduce motion are in the model but not wired, so not shown |
 | FR-PAR-04 | Done | Per-child daily limit (Off/15/30/60 min) in child settings. Foreground time is counted every 5 s into `screen_time`; at the limit child screens redirect to a calm rest screen (moon, switch child, grown-ups lock). Raising the limit ends it at once. Time is only counted while a limit is set, and Parent Zone time counts while that child is still active. Not tried on a device |
-| FR-PAR-05 | Done | Parent Zone → child → Pictures: save a coloring page as a 1536 px PNG (redrawn from the vector data) through the share sheet / download, or delete it. Drawings will join once the drawing pad exists |
+| FR-PAR-05 | Done | Parent Zone → child → Pictures: save a coloring page or drawing as a 1536 px PNG (redrawn from the vector data) through the share sheet / download, or delete it |
 | FR-PAR-06 | Not started | Print tracing PDF |
 | FR-BAK-01 | Done | Parent Zone → Backup → Save: one .zip (profiles, progress, rewards, game levels, screen time, artwork with previews) through the share sheet / web download. Not tried on a device |
 | FR-BAK-02 | Done | Restore replaces all data after a confirm; a newer schema, a foreign file or a damaged row is rejected with a parent notice and changes nothing |
@@ -72,11 +77,11 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 
 Suggested order for the next sessions. Keep this list current: remove items when done, and add the requirement IDs you touch to the commit message.
 
-1. ~~Artwork saving and the gallery~~ — done for coloring pages (ADR-016) with parent-side export and delete. Left over: drawings once the drawing pad exists.
+1. ~~Artwork saving and the gallery~~ — done for coloring pages and drawings (ADR-016) with parent-side export and delete.
 2. ~~Play step and the first drag game~~ — done (ADR-017). Left over: the other 7 drag games (Shadow match and Color sort need no images; Letter to picture needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
 3. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 4. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
-5. **Drawing pad** (FR-DRW-01 to 06) and the rest of coloring (FR-COL-02 to 08): brush inside lines, free paint, patterns. Both feed the gallery and the parent export.
+5. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (FR-COL-02 to 08: brush inside lines, free paint, color by number, magic reveal, patterns, mixing pot), a real-device check of brush frame rate, and a real-stylus check.
 6. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
 
 Smaller loose ends: Shape sorter has no shape cards behind it, so it is attached to the letters' Play step as a stand-in (a letter-based game should replace it); sorter art and sounds are placeholders (shape names via text-to-speech); speak the nickname on profile select (FR-ONB-03), pre-select the last used child (FR-ONB-05), render and voice the wrong-stroke and off-path cues, and persist the parent-gate lockout (ADR-014).

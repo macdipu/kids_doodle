@@ -1,0 +1,266 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:smart_kids_doodle/core/artwork/artwork_providers.dart';
+import 'package:smart_kids_doodle/core/artwork/artwork_repository.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/coloring/palette.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/drawing/brush_renderer.dart';
+import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
+import 'package:smart_kids_doodle/core/drawing/drawing_session.dart';
+import 'package:smart_kids_doodle/core/drawing/replay_player.dart';
+import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/features/drawing/drawing_state.dart';
+
+part 'drawing_controller.g.dart';
+
+/// Brush sizes as a fraction of the canvas side: small, medium, large.
+const drawingSizes = [0.012, 0.025, 0.045];
+
+/// The id that opens a new drawing.
+const newDrawing = 'new';
+
+/// Owns one drawing: pointer handling, tools, undo/redo, replay and
+/// autosave (FR-DRW-01..06). Strokes repaint through [repaint]; [state]
+/// only changes on coarse events.
+@riverpod
+class DrawingController extends _$DrawingController {
+  static const autosaveDelay = Duration(seconds: 3);
+  static const replayHold = Duration(milliseconds: 600);
+
+  late DrawingSession _session;
+  late final String _id;
+  String? _profileId;
+  ArtworkRepository? _artwork;
+  Timer? _debounce;
+  Timer? _replayTimer;
+  ReplayPlayer? _replay;
+  final _replayClock = Stopwatch();
+  bool _dirty = false;
+  bool _everSaved = false;
+  int? _pointer;
+  double _side = 0;
+
+  /// Painter repaint trigger; ticks on every accepted pointer event.
+  final repaint = ValueNotifier<int>(0);
+
+  DrawingSession get session => _session;
+
+  /// While replaying, the strokes visible right now; otherwise null.
+  List<DrawStroke>? get replayStrokes =>
+      _replay?.strokesAt(_replayClock.elapsed);
+
+  @override
+  DrawingViewState build(String artworkId) {
+    _session = DrawingSession();
+    _artwork = ref.read(artworkRepositoryProvider);
+    _profileId = ref.read(activeProfileProvider).value?.id;
+    _id = artworkId == newDrawing
+        ? ArtworkRepository.newDrawingId(_profileId ?? 'none')
+        : artworkId;
+    ref.onDispose(() {
+      _debounce?.cancel();
+      _replayTimer?.cancel();
+      // Leaving the page: write out anything not yet saved.
+      if (_dirty) unawaited(_flush());
+      repaint.dispose();
+    });
+    if (artworkId != newDrawing && _profileId != null) unawaited(_restore());
+    return _viewState();
+  }
+
+  DrawingViewState _viewState({bool? replaying}) => DrawingViewState(
+    ready: true,
+    brush: _session.brush,
+    color: _session.color,
+    sizeIndex: drawingSizes.indexOf(_session.width).clamp(0, 2),
+    shape: _session.shape,
+    mirror: _session.mirror,
+    background: _session.background,
+    canUndo: _session.canUndo,
+    canRedo: _session.canRedo,
+    isEmpty: _session.isEmpty,
+    replaying: replaying ?? _replay != null,
+  );
+
+  Future<void> _restore() async {
+    final doc = await _artwork!.loadDrawing(_id);
+    if (doc == null || !ref.mounted || _dirty || !_session.isEmpty) return;
+    // Continue from the saved strokes, keeping the tool choices.
+    final old = _session;
+    _session = DrawingSession(document: doc)
+      ..brush = old.brush
+      ..color = old.color
+      ..width = old.width
+      ..shape = old.shape
+      ..mirror = old.mirror;
+    _everSaved = true;
+    repaint.value++;
+    state = _viewState();
+  }
+
+  /// Sets the canvas side in logical px (the canvas is square).
+  void layout(double side) => _side = side;
+
+  // ---- Pointer events --------------------------------------------------
+
+  void pointerDown(int pointer, Offset local, {double? pressure}) {
+    if (_side <= 0 || state.replaying || _pointer != null) return; // 1 finger
+    _pointer = pointer;
+    final s = _session..start(local / _side, pressure: pressure);
+    if (s.brush == BrushType.stamp) {
+      // The shape's name is spoken when it is dropped (FR-DRW-03).
+      unawaited(ref.read(audioServiceProvider).speak(s.shape));
+    }
+    repaint.value++;
+  }
+
+  void pointerMove(int pointer, Offset local, {double? pressure}) {
+    if (pointer != _pointer) return;
+    _session.extend(local / _side, pressure: pressure);
+    repaint.value++;
+  }
+
+  void pointerUp(int pointer) {
+    if (pointer != _pointer) return;
+    _pointer = null;
+    _session.end();
+    _changed();
+  }
+
+  void pointerCancel(int pointer) {
+    if (pointer != _pointer) return;
+    _pointer = null;
+    _session.cancel();
+    repaint.value++;
+  }
+
+  // ---- Tools -----------------------------------------------------------
+
+  void setBrush(BrushType b) {
+    if (!drawingBrushes.contains(b)) return;
+    _session.brush = b;
+    state = _viewState();
+  }
+
+  /// Picks a palette colour and says its name.
+  void setColor(int index) {
+    final c = kidPalette[index];
+    _session.color = c.color.toARGB32();
+    unawaited(ref.read(audioServiceProvider).speak(c.name));
+    state = _viewState();
+  }
+
+  void setSize(int index) {
+    _session.width = drawingSizes[index.clamp(0, 2)];
+    state = _viewState();
+  }
+
+  void setShape(String shape) {
+    _session
+      ..shape = shape
+      ..brush = BrushType.stamp;
+    state = _viewState();
+  }
+
+  void toggleMirror() {
+    _session.mirror = !_session.mirror;
+    state = _viewState();
+  }
+
+  /// Switching keeps every stroke (FR-DRW-04).
+  void setBackground(String id) {
+    _session.setBackground(id);
+    _changed();
+  }
+
+  void undo() {
+    _session.undo();
+    _changed();
+  }
+
+  void redo() {
+    _session.redo();
+    _changed();
+  }
+
+  void clear() {
+    _session.clear();
+    _changed();
+  }
+
+  // ---- Replay ----------------------------------------------------------
+
+  /// Replays the drawing in its original order at 2x (FR-DRW-05).
+  void startReplay() {
+    final s = _session;
+    if (s.strokes.isEmpty || s.isDrawing || state.replaying) return;
+    _replay = ReplayPlayer(s.document);
+    _replayClock
+      ..reset()
+      ..start();
+    _replayTimer?.cancel();
+    _replayTimer = Timer.periodic(const Duration(milliseconds: 16), (_) {
+      repaint.value++;
+      if (_replayClock.elapsed > _replay!.duration + replayHold) stopReplay();
+    });
+    state = _viewState(replaying: true);
+  }
+
+  void stopReplay() {
+    _replayTimer?.cancel();
+    _replayTimer = null;
+    _replay = null;
+    _replayClock.stop();
+    repaint.value++;
+    state = _viewState(replaying: false);
+  }
+
+  // ---- Saving ----------------------------------------------------------
+
+  /// Saves immediately (app going to the background, leaving the screen).
+  Future<void> saveNow() => _flush();
+
+  void _changed() {
+    repaint.value++;
+    state = _viewState();
+    _dirty = true;
+    _debounce?.cancel();
+    _debounce = Timer(autosaveDelay, () => unawaited(_flush()));
+  }
+
+  Future<void> _flush() async {
+    final repo = _artwork;
+    final profileId = _profileId;
+    if (!_dirty || repo == null || profileId == null) return;
+    _dirty = false;
+    _debounce?.cancel();
+    final s = _session;
+    try {
+      if (s.isEmpty) {
+        // A drawing the child emptied is removed; an untouched one is never
+        // created.
+        if (_everSaved) await repo.delete(_id);
+        _everSaved = false;
+      } else {
+        final doc = s.document;
+        final thumb = await renderDrawingPng(doc);
+        await repo.saveDrawing(
+          profileId: profileId,
+          id: _id,
+          document: doc,
+          thumbPng: thumb,
+        );
+        _everSaved = true;
+      }
+    } on Object catch (e) {
+      debugPrint('Saving drawing failed (will retry on next change): $e');
+      _dirty = true;
+      return;
+    }
+    if (ref.mounted) ref.invalidate(galleryProvider);
+  }
+}

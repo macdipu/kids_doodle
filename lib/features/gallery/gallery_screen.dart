@@ -33,7 +33,11 @@ class GalleryScreen extends ConsumerWidget {
                       key: Key('art_${a.id}'),
                       onTap: () {
                         final pageId = a.pageId;
-                        if (pageId == null) return;
+                        if (pageId == null) {
+                          // A free drawing: reopen it in the drawing pad.
+                          unawaited(context.push<void>('/draw/${a.id}'));
+                          return;
+                        }
                         final card = repo?.cardForPage(pageId);
                         unawaited(
                           context.push<void>(

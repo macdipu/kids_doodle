@@ -6,6 +6,7 @@ import 'package:smart_kids_doodle/core/parent_gate/parent_gate_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/screen_time/screen_time_providers.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_screen.dart';
+import 'package:smart_kids_doodle/features/drawing/drawing_screen.dart';
 import 'package:smart_kids_doodle/features/gallery/gallery_screen.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_screen.dart';
 import 'package:smart_kids_doodle/features/home_map/home_map_screen.dart';
@@ -113,6 +114,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           pageId: state.pathParameters['pageId']!,
           cardId: state.uri.queryParameters['card'],
         ),
+      ),
+      GoRoute(
+        path: '/draw/:id',
+        builder: (context, state) =>
+            DrawingScreen(artworkId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/gallery',

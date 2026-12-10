@@ -5,8 +5,8 @@ import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_models.dart';
 import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
+import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
-import 'package:smart_kids_doodle/features/game_host/widgets/shape_paths.dart';
 
 /// Paints a shape-sorter round: holes, pieces, the held piece lifted with a
 /// shadow, a wrong-drop shake on the hole and the hint glow.

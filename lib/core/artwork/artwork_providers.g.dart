@@ -167,7 +167,7 @@ final class ChildArtworkProvider
   }
 }
 
-String _$childArtworkHash() => r'559f9418f7c8fbd9b9865f5a54a15acc9a846eba';
+String _$childArtworkHash() => r'063484948770cf56377b4a789dab6c447e5805ee';
 
 /// A child's saved art for the Parent Zone (any child, not just the active
 /// one). Invalidate after a delete.

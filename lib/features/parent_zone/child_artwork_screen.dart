@@ -37,7 +37,13 @@ class _ChildArtworkScreenState extends ConsumerState<ChildArtworkScreen> {
       }
       final saved = await ref
           .read(backupFilesProvider)
-          .save(png, 'drawing-${a.pageId ?? a.id}.png', mimeType: 'image/png');
+          .save(
+            png,
+            a.pageId == null
+                ? 'drawing-${a.id}.png'
+                : 'coloring-${a.pageId}.png',
+            mimeType: 'image/png',
+          );
       if (mounted) {
         setState(() => _message = saved ? 'Picture saved.' : null);
       }

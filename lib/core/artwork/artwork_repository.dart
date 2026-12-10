@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/db/artwork_dao.dart';
+import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
 
 /// What the gallery needs to show one piece of art.
 class ArtworkSummary {
@@ -27,6 +28,7 @@ class ArtworkRepository {
   ArtworkRepository(this._dao);
 
   static const coloringKind = 'coloring';
+  static const drawingKind = 'drawing';
 
   final ArtworkDao _dao;
 
@@ -60,6 +62,39 @@ class ArtworkRepository {
     if (row == null) return null;
     try {
       return ColoringDocument.fromJson(
+        jsonDecode(row.dataJson) as Map<String, dynamic>,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Saves a free drawing. Ids are made by [newDrawingId]; saving again
+  /// with the same id updates the drawing.
+  Future<void> saveDrawing({
+    required String profileId,
+    required String id,
+    required DrawingDocument document,
+    required Uint8List thumbPng,
+    DateTime? now,
+  }) => _dao.upsert(
+    id: id,
+    profileId: profileId,
+    kind: drawingKind,
+    dataJson: jsonEncode(document.toJson()),
+    thumbPng: thumbPng,
+    at: (now ?? DateTime.now()).toUtc().millisecondsSinceEpoch,
+  );
+
+  static String newDrawingId(String profileId, {DateTime? now}) =>
+      'd_${profileId}_${(now ?? DateTime.now()).toUtc().microsecondsSinceEpoch}';
+
+  /// A saved drawing by id, or null if missing or unreadable.
+  Future<DrawingDocument?> loadDrawing(String id) async {
+    final row = await _dao.byId(id);
+    if (row == null || row.kind != drawingKind) return null;
+    try {
+      return DrawingDocument.fromJson(
         jsonDecode(row.dataJson) as Map<String, dynamic>,
       );
     } on Object {

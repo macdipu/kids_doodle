@@ -98,3 +98,9 @@ Record each significant decision. Newest at the bottom. Format: context → deci
 - **Decision:** `BackupService` writes a zip (`manifest.json`, `data.json`, `artwork/<id>.png`) and the parent hands it over with `share_plus` (share sheet on mobile, download on web); `file_picker` reads one back. Both only act on a parent's tap behind the gate and make no network calls. Import parses everything first, then replaces all data in one transaction. The manifest carries the schema version; a newer one is refused (FR-BAK-02).
 - **Consequences:** Two new dependencies (neither is a network client; `http` was already in the tree through audio). `last_backup_at` is only written once the share finished, so a cancelled share does not silence the web reminder. Restore replaces rather than merges. When the schema changes, old backups need a migration step in `import`. Not yet run on a real device.
 
+## ADR-019 — Drawings are vector strokes in unit coordinates (2026-12-10)
+
+- **Context:** The drawing pad has to look the same on every screen size, replay in order, redraw at export size and fit in the `artworks` table.
+- **Decision:** A drawing is a list of strokes (brush, colour, width, points, per-point times, seed). Points and widths are fractions of the square canvas. The painter bakes finished strokes into a raster image for speed; saved data stays vector. Textures (glitter, chalk, crayon grain) come from a per-stroke seed. Mirror is a flag on the stroke, not a second stroke.
+- **Consequences:** Parent export and thumbnails redraw from the data, so any resolution is sharp (`renderDrawingPng`). Rows grow with stroke count (about 1 KB per stroke); revisit if long drawings make rows large. Changing a brush's look later changes old drawings too, since only the recipe is saved. The 8th brush "stamp" also serves as the shape stamp tool.
+

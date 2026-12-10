@@ -58,6 +58,10 @@ Built in `lib/core/coloring/`: `parseSvgPath`, `PageGeometry` (parse once, fit, 
 | ReplayPlayer | Replay at 2× using timestamps |
 | DrawingController | Pointer handling, undo/redo (50), autosave, export |
 
+### Drawing pad: as built
+
+`lib/core/drawing/`: `DrawStroke` and `DrawingDocument` (JSON, version 1; coordinates and widths are fractions of the square canvas), `DrawingSession` (tools, undo 50/redo, mirror, pressure), `ReplayPlayer` (2×, pauses capped at 300 ms) and `brush_renderer.dart` (all 8 brushes, 6 backgrounds, PNG render; `dart:ui` only, seeded so redraws match). `features/drawing/` has the controller (autosave, replay timer), the screen and `StrokeCache`, which bakes finished strokes to a `ui.Image`. Drawings are stored as `artworks` rows of kind `drawing` (ADR-019). The stamp brush doubles as the shape stamp tool (FR-DRW-03).
+
 ## Saving artwork
 
 > **As built (ADR-016):** artwork is saved to the `artworks` table (`data_json` + `thumb_png`) via `ArtworkRepository`, not to files. Autosave runs 3 s after the last change, when the child leaves the page and when the app is paused. Unknown fill types in a saved document are dropped on load. The text below is the original plan.

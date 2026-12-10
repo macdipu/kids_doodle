@@ -99,6 +99,17 @@ class HomeMapScreen extends ConsumerWidget {
                       icon: const Icon(Icons.photo_library_rounded),
                     ),
                   ),
+                  const SizedBox(width: 16),
+                  SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: IconButton.filled(
+                      key: const Key('draw_button'),
+                      iconSize: 40,
+                      onPressed: () => context.push('/draw/new'),
+                      icon: const Icon(Icons.brush_rounded),
+                    ),
+                  ),
                 ],
               ),
             ),
