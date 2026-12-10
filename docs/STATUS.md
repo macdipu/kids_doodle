@@ -58,6 +58,19 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-LOC-01 | Partial | `voiceLocale` and `alphabetPacks` are in the model; nothing else uses them yet |
 | FR-LOC-02 to 05 | Not started | |
 
+## Next up
+
+Suggested order for the next sessions. Keep this list current: remove items when done, and add the requirement IDs you touch to the commit message.
+
+1. **Artwork saving and the gallery** (FR-COL-09, FR-RWD-05): an `ArtworkRepository` that saves a coloring page's fills as JSON plus a PNG and thumbnail (see `COLORING_DRAWING.md` → Saving artwork), autosave every 10 s and on pause, a gallery screen, and resuming a saved page. Today leaving a coloring page loses the work.
+2. **Play step and the first drag game** (FR-DRG-01 to 04, FR-GAM-02/03): the shared drag engine in `lib/core/drag_game`, a `GameHost` screen and the `GameDefinition` contract (`GAMES.md`), then Shape sorter. Unlock the hub's Play step and move the sticker grant there (ADR-013).
+3. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
+4. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
+5. **Rest of Parent Zone** (FR-PAR-02/03/04, FR-BAK-01/02): settings UI, progress report, screen time with the time's-up screen, and backup export/import.
+6. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
+
+Smaller loose ends: speak the nickname on profile select (FR-ONB-03), pre-select the last used child (FR-ONB-05), render and voice the wrong-stroke and off-path cues, and persist the parent-gate lockout (ADR-014).
+
 ## Known gaps worth knowing before you build on this
 
 - **Strokes vs glyphs:** the stroke sets were authored independently of the coloring-page glyphs and do not line up on A, B, C, D, E, F, M, O, P and R. They need refitting once the tracing font is chosen (see `TRACING_ENGINE.md`).
