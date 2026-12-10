@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_controller.dart';
@@ -110,55 +112,148 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
         ),
     ];
 
+    // The palette keeps the height of its fullest row set (fill: tools in
+    // portrait, 12 colours, rainbow, glitter) whatever the tool, so the
+    // picture never jumps when the tool changes.
+    const swatch = 64.0;
+    const gap = 6.0;
+    final perRow = math.max(
+      1,
+      ((size.width - 16 + gap) / (swatch + gap)).floor(),
+    );
+    final fullest = (landscape ? 0 : tools.length) + kidPalette.length + 2;
+    final rows = (fullest / perRow).ceil();
+    final paletteHeight = rows * (swatch + gap) - gap;
+
+    final palette = Wrap(
+      alignment: WrapAlignment.center,
+      spacing: gap,
+      runSpacing: gap,
+      children: [
+        if (!landscape) ...tools,
+        if (state.tool == ColoringTool.numbers)
+          for (var i = 0; i < controller.numberColors.length; i++)
+            _NumberSwatch(
+              key: Key('number_swatch_$i'),
+              number: i + 1,
+              color: controller.numberColors[i],
+              selected: i == state.selectedNumber,
+              hinted: i == state.hintNumber,
+              onTap: () => controller.selectNumber(i),
+            )
+        else
+          for (var i = 0; i < kidPalette.length; i++)
+            InkResponse(
+              key: Key('swatch_$i'),
+              onTap: () => controller.selectColor(i),
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: kidPalette[i].color,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: i == state.selectedColor
+                        ? const Color(0xFF212121)
+                        : const Color(0xFFBDBDBD),
+                    width: i == state.selectedColor ? 6 : 2,
+                  ),
+                ),
+              ),
+            ),
+        if (state.tool == ColoringTool.fill) ...[
+          _SpecialSwatch(
+            key: const Key('swatch_rainbow'),
+            selected: state.selectedColor == ColoringController.rainbowIndex,
+            gradient: const LinearGradient(colors: rainbowColors),
+            onTap: () =>
+                controller.selectColor(ColoringController.rainbowIndex),
+          ),
+          _SpecialSwatch(
+            key: const Key('swatch_glitter'),
+            selected: state.selectedColor == ColoringController.glitterIndex,
+            color: ColoringController.glitterColor,
+            icon: Icons.auto_awesome_rounded,
+            onTap: () =>
+                controller.selectColor(ColoringController.glitterIndex),
+          ),
+        ],
+      ],
+    );
+
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8E1),
       body: SafeArea(
         child: Stack(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 96, 16, 112),
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: LayoutBuilder(
-                    builder: (context, box) {
-                      controller.layout(box.biggest);
-                      return Listener(
-                        key: coloringCanvasKey,
-                        behavior: HitTestBehavior.opaque,
-                        onPointerDown: (e) =>
-                            controller.pointerDown(e.pointer, e.localPosition),
-                        onPointerMove: (e) =>
-                            controller.pointerMove(e.pointer, e.localPosition),
-                        onPointerUp: (e) => controller.pointerUp(e.pointer),
-                        onPointerCancel: (e) => controller.pointerUp(e.pointer),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                          child: geometry == null || session == null
-                              ? null
-                              : RepaintBoundary(
-                                  child: CustomPaint(
-                                    painter: ColoringPainter(
-                                      geometry: geometry,
-                                      session: session,
-                                      liveStroke: () => controller.liveStroke,
-                                      numbers: () => _numbers(controller),
-                                      wiggleRegion: () =>
-                                          ref.read(provider).wrongRegion,
-                                      wiggle: _wiggle,
-                                      repaint: controller.repaint,
-                                    ),
-                                  ),
+            Column(
+              children: [
+                const SizedBox(height: 96),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            controller.layout(box.biggest);
+                            return Listener(
+                              key: coloringCanvasKey,
+                              behavior: HitTestBehavior.opaque,
+                              onPointerDown: (e) => controller.pointerDown(
+                                e.pointer,
+                                e.localPosition,
+                              ),
+                              onPointerMove: (e) => controller.pointerMove(
+                                e.pointer,
+                                e.localPosition,
+                              ),
+                              onPointerUp: (e) =>
+                                  controller.pointerUp(e.pointer),
+                              onPointerCancel: (e) =>
+                                  controller.pointerUp(e.pointer),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(28),
                                 ),
+                                child: geometry == null || session == null
+                                    ? null
+                                    : RepaintBoundary(
+                                        child: CustomPaint(
+                                          painter: ColoringPainter(
+                                            geometry: geometry,
+                                            session: session,
+                                            liveStroke: () =>
+                                                controller.liveStroke,
+                                            numbers: () => _numbers(controller),
+                                            wiggleRegion: () =>
+                                                ref.read(provider).wrongRegion,
+                                            wiggle: _wiggle,
+                                            repaint: controller.repaint,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            );
+                          },
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                  child: SizedBox(
+                    height: paletteHeight,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: palette,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const Positioned(top: 16, left: 16, child: HomeButton()),
             if (landscape)
@@ -222,49 +317,6 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                       ),
                     ),
                   ],
-                ],
-              ),
-            ),
-            Positioned(
-              left: 8,
-              right: 8,
-              bottom: 8,
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (!landscape) ...tools,
-                  if (state.tool == ColoringTool.numbers)
-                    for (var i = 0; i < controller.numberColors.length; i++)
-                      _NumberSwatch(
-                        key: Key('number_swatch_$i'),
-                        number: i + 1,
-                        color: controller.numberColors[i],
-                        selected: i == state.selectedNumber,
-                        hinted: i == state.hintNumber,
-                        onTap: () => controller.selectNumber(i),
-                      )
-                  else
-                    for (var i = 0; i < kidPalette.length; i++)
-                      InkResponse(
-                        key: Key('swatch_$i'),
-                        onTap: () => controller.selectColor(i),
-                        child: Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            color: kidPalette[i].color,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: i == state.selectedColor
-                                  ? const Color(0xFF212121)
-                                  : const Color(0xFFBDBDBD),
-                              width: i == state.selectedColor ? 6 : 2,
-                            ),
-                          ),
-                        ),
-                      ),
                 ],
               ),
             ),
@@ -357,6 +409,45 @@ class _NumberSwatch extends StatelessWidget {
               : const Color(0xFFFFFFFF),
         ),
       ),
+    ),
+  );
+}
+
+/// Rainbow or glitter: a fill swatch drawn as what it paints.
+class _SpecialSwatch extends StatelessWidget {
+  const _SpecialSwatch({
+    required this.selected,
+    required this.onTap,
+    this.gradient,
+    this.color,
+    this.icon,
+    super.key,
+  });
+
+  final bool selected;
+  final VoidCallback onTap;
+  final Gradient? gradient;
+  final Color? color;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => InkResponse(
+    onTap: onTap,
+    child: Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: color,
+        gradient: gradient,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected ? const Color(0xFF212121) : const Color(0xFFBDBDBD),
+          width: selected ? 6 : 2,
+        ),
+      ),
+      child: icon == null
+          ? null
+          : Icon(icon, size: 34, color: const Color(0xFFFFFFFF)),
     ),
   );
 }

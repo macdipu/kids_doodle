@@ -1,7 +1,7 @@
 import 'dart:ui';
 
-/// How a region is filled. Solid only for now; rainbow, glitter and pattern
-/// fills (FR-COL-06/07) extend this sealed type.
+/// How a region is filled: a solid colour, a rainbow or glitter (FR-COL-07).
+/// Pattern fills (FR-COL-06) will extend this sealed type.
 sealed class Fill {
   const Fill();
 
@@ -11,6 +11,11 @@ sealed class Fill {
   /// still loads (that region is simply left unfilled).
   static Fill? fromJson(Map<String, dynamic> json) => switch (json['type']) {
     'solid' when json['color'] is int => SolidFill(Color(json['color'] as int)),
+    'rainbow' => const RainbowFill(),
+    'glitter' when json['color'] is int && json['seed'] is int => GlitterFill(
+      Color(json['color'] as int),
+      json['seed'] as int,
+    ),
     _ => null,
   };
 }
@@ -25,6 +30,45 @@ class SolidFill extends Fill {
 
   @override
   bool operator ==(Object other) => other is SolidFill && other.color == color;
+
+  @override
+  int get hashCode => color.hashCode;
+}
+
+/// Rainbow bands across the region, left to right.
+class RainbowFill extends Fill {
+  const RainbowFill();
+
+  @override
+  Map<String, dynamic> toJson() => {'type': 'rainbow'};
+
+  @override
+  bool operator ==(Object other) => other is RainbowFill;
+
+  @override
+  int get hashCode => (RainbowFill).hashCode;
+}
+
+/// A colour with sparkles. The sparkles come from [seed], so a page redraws
+/// (and its thumbnail renders) exactly the same every time.
+class GlitterFill extends Fill {
+  const GlitterFill(this.color, this.seed);
+
+  final Color color;
+  final int seed;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'type': 'glitter',
+    'color': color.toARGB32(),
+    'seed': seed,
+  };
+
+  /// The seed is left out: glitter again on glittered paint changes
+  /// nothing.
+  @override
+  bool operator ==(Object other) =>
+      other is GlitterFill && other.color == color;
 
   @override
   int get hashCode => color.hashCode;

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -22,11 +23,7 @@ void paintColoringPage(
     ..scale(fit.scale);
 
   for (final r in geometry.regions) {
-    final color = switch (document.fills[r.id]) {
-      SolidFill(:final color) => color,
-      null => const Color(0xFFFFFFFF),
-    };
-    canvas.drawPath(r.path, Paint()..color = color);
+    paintFill(canvas, r, document.fills[r.id]);
   }
 
   // Strokes in the order they were drawn, so free paint and brush strokes
@@ -74,6 +71,88 @@ void paintColoringPage(
         ..color = const Color(0xFF212121),
     )
     ..restore();
+}
+
+/// Rainbow bands, red to violet.
+const rainbowColors = [
+  Color(0xFFE53935),
+  Color(0xFFFB8C00),
+  Color(0xFFFDD835),
+  Color(0xFF43A047),
+  Color(0xFF1E88E5),
+  Color(0xFF3949AB),
+  Color(0xFF8E24AA),
+];
+
+/// Paints [region] with [fill] (white when unfilled), in page units. Also
+/// used for the ripple, which shows the old fill shrinking away.
+void paintFill(Canvas canvas, RegionShape region, Fill? fill) {
+  switch (fill) {
+    case null:
+      canvas.drawPath(region.path, Paint()..color = const Color(0xFFFFFFFF));
+    case SolidFill(:final color):
+      canvas.drawPath(region.path, Paint()..color = color);
+    case RainbowFill():
+      final b = region.bounds;
+      // Hard bands, not a blur: each colour is clearly there.
+      final stops = <double>[];
+      final colors = <Color>[];
+      for (var i = 0; i < rainbowColors.length; i++) {
+        stops.addAll([
+          i / rainbowColors.length,
+          (i + 1) / rainbowColors.length,
+        ]);
+        colors.addAll([rainbowColors[i], rainbowColors[i]]);
+      }
+      canvas.drawPath(
+        region.path,
+        Paint()
+          ..shader = Gradient.linear(
+            b.centerLeft,
+            b.centerRight,
+            colors,
+            stops,
+          ),
+      );
+    case GlitterFill(:final color, :final seed):
+      canvas
+        ..drawPath(region.path, Paint()..color = color)
+        ..save()
+        ..clipPath(region.path);
+      final b = region.bounds;
+      final rng = math.Random(seed);
+      // About one sparkle per 30 × 30 page units, 12 to 400 of them.
+      final count = (b.width * b.height / 900).clamp(12, 400).round();
+      final side = b.shortestSide.clamp(40.0, 400.0);
+      for (var i = 0; i < count; i++) {
+        final at = Offset(
+          b.left + rng.nextDouble() * b.width,
+          b.top + rng.nextDouble() * b.height,
+        );
+        final r = side * (0.01 + rng.nextDouble() * 0.02);
+        final sparkle = Paint()
+          ..color = rng.nextBool()
+              ? const Color(0xEEFFFFFF)
+              : const Color(0xCCFFF59D);
+        if (rng.nextInt(3) == 0) {
+          // A four-point star.
+          final star = Path()
+            ..moveTo(at.dx, at.dy - r * 2)
+            ..lineTo(at.dx + r * 0.5, at.dy - r * 0.5)
+            ..lineTo(at.dx + r * 2, at.dy)
+            ..lineTo(at.dx + r * 0.5, at.dy + r * 0.5)
+            ..lineTo(at.dx, at.dy + r * 2)
+            ..lineTo(at.dx - r * 0.5, at.dy + r * 0.5)
+            ..lineTo(at.dx - r * 2, at.dy)
+            ..lineTo(at.dx - r * 0.5, at.dy - r * 0.5)
+            ..close();
+          canvas.drawPath(star, sparkle);
+        } else {
+          canvas.drawCircle(at, r, sparkle);
+        }
+      }
+      canvas.restore();
+  }
 }
 
 void _paintStroke(Canvas canvas, PaintStroke s) {

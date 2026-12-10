@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -133,6 +134,79 @@ void main() {
         undone++;
       }
       expect(undone, ColoringSession.undoLimit);
+    });
+  });
+
+  group('rainbow and glitter fills (FR-COL-07)', () {
+    test('save and load; glitter keeps its seed', () {
+      final doc = const ColoringDocument()
+          .withFill('a', const RainbowFill())
+          .withFill('b', const GlitterFill(Color(0xFFFFC107), 42));
+      final back = ColoringDocument.fromJson(doc.toJson());
+      expect(back.fills['a'], const RainbowFill());
+      final glitter = back.fills['b']! as GlitterFill;
+      expect(glitter.color, const Color(0xFFFFC107));
+      expect(glitter.seed, 42);
+      // A glitter fill without a seed is dropped, not guessed.
+      expect(
+        ColoringDocument.fromJson({
+          'fills': {
+            'a': {'type': 'glitter', 'color': 1},
+          },
+        }).fills,
+        isEmpty,
+      );
+    });
+
+    test('glitter again on glitter changes nothing, whatever the seed', () {
+      final s = ColoringSession(regionIds: ['a']);
+      expect(s.fill('a', const GlitterFill(Color(0xFFFFC107), 1)), isTrue);
+      expect(s.fill('a', const GlitterFill(Color(0xFFFFC107), 2)), isFalse);
+      expect(s.fill('a', const RainbowFill()), isTrue);
+      expect(s.fill('a', const RainbowFill()), isFalse);
+    });
+
+    test('glitter draws the same every time; rainbow has every band', () async {
+      final geo = PageGeometry.fromPage(
+        page(const [Region(id: 'a', path: 'M0 0 L1000 0 L1000 500 L0 500 Z')]),
+      );
+      Future<ByteData> render(Fill fill) async {
+        final recorder = PictureRecorder();
+        paintColoringPage(
+          Canvas(recorder),
+          const Size(400, 200),
+          geo,
+          const ColoringDocument().withFill('a', fill),
+        );
+        final image = await recorder.endRecording().toImage(400, 200);
+        return (await image.toByteData())!;
+      }
+
+      const glitter = GlitterFill(Color(0xFFFFC107), 7);
+      final a = (await render(glitter)).buffer.asUint8List();
+      final b = (await render(glitter)).buffer.asUint8List();
+      expect(a, b);
+      // Some pixels sparkle (lighter than the base colour).
+      var sparkles = 0;
+      for (var i = 0; i < a.length; i += 4) {
+        if (a[i + 2] > 0x40) sparkles++; // the base has blue 0x07
+      }
+      expect(sparkles, greaterThan(100));
+
+      final rainbow = await render(const RainbowFill());
+      final seen = <Color>{};
+      for (var x = 10; x < 400; x += 20) {
+        final i = (100 * 400 + x) * 4;
+        seen.add(
+          Color.fromARGB(
+            255,
+            rainbow.getUint8(i),
+            rainbow.getUint8(i + 1),
+            rainbow.getUint8(i + 2),
+          ),
+        );
+      }
+      expect(seen, containsAll(rainbowColors));
     });
   });
 

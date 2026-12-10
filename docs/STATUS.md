@@ -38,7 +38,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-COL-03 | Partial | Free paint tool: strokes go anywhere on the page, and region edges and the outline are drawn over them. Strokes layer in the order they were made. Shares the brush's width, undo and done button. Not tried on a device |
 | FR-COL-04 | Partial | "123" tool: the swatches become the page's own palette, numbered from 1, and each region not yet in its colour shows its number. The right colour fills; a wrong one fills nothing, wiggles the region's number, glows the right swatch and speaks its colour. Filling every region finishes the page. Uses the shipped `targetColor` and `palette`; no content change. Not tried on a device; the numerals use the default font |
 | FR-COL-05 to 06 | Not started | Magic reveal, patterns and stickers |
-| FR-COL-07 | Partial | 12 colours with spoken names; no rainbow or glitter |
+| FR-COL-07 | Done | 12 colours plus rainbow (hard bands left to right) and glitter (gold with seeded sparkles, so a redraw and the thumbnail match), all named aloud when picked. Rainbow and glitter are fill-only swatches; a brush tool rings the last plain colour again |
 | FR-COL-08 | Not started | Mixing pot |
 | FR-COL-09 | Done | Undo (20), clear with picture confirm, autosave (3 s after the last change, on leaving, on app pause), resume on reopen |
 | FR-COL-10 | Partial | 26 of 60 pages |

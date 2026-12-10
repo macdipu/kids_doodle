@@ -200,6 +200,39 @@ void main() {
     ))!;
     expect(rows.single.step, StepType.color.name);
   });
+
+  testWidgets('rainbow and glitter fill; a brush goes back to a plain colour', (
+    tester,
+  ) async {
+    final (:ctrl, :pointIn, :audio, container: _, db: _) = await _open(tester);
+    final session = ctrl.session!;
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ColoringScreen)),
+    );
+    final provider = coloringControllerProvider('page_latin_A', 'latin_A');
+
+    await tester.tap(find.byKey(const Key('swatch_4')));
+    await tester.tap(find.byKey(const Key('swatch_rainbow')));
+    await tester.pump();
+    expect(audio.spoken.last, 'Rainbow');
+    await tester.tapAt(pointIn('r1'));
+    await tester.pump();
+    expect(session.document.fills['r1'], const RainbowFill());
+
+    await tester.tap(find.byKey(const Key('swatch_glitter')));
+    await tester.pump();
+    expect(audio.spoken.last, 'Glitter');
+    await tester.tapAt(pointIn('r1'));
+    await tester.pump();
+    expect(session.document.fills['r1'], isA<GlitterFill>());
+
+    // Rainbow and glitter are fills only: the brush hides them and rings
+    // the last plain colour (blue) again.
+    await tester.tap(find.byKey(const Key('tool_brush')));
+    await tester.pump();
+    expect(find.byKey(const Key('swatch_glitter')), findsNothing);
+    expect(container.read(provider).selectedColor, 4);
+  });
 }
 
 /// Opens page_latin_A for card latin_A with a fresh child and database.

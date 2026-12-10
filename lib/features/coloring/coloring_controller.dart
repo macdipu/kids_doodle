@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -33,6 +34,14 @@ class ColoringController extends _$ColoringController {
 
   /// Pointer moves shorter than this (canvas dp) add no point.
   static const minPointStep = 2.0;
+
+  /// Swatches after the 12 kid colours (fill only, FR-COL-07).
+  static const rainbowIndex = 12;
+  static const glitterIndex = 13;
+  static const glitterColor = Color(0xFFFFC107);
+
+  final _random = math.Random();
+  int _lastPlain = 0;
 
   int? _livePointer;
   PaintStroke? _live;
@@ -123,10 +132,22 @@ class ColoringController extends _$ColoringController {
   void layout(Size size) => _size = size;
 
   void selectColor(int index) {
-    if (index < 0 || index >= kidPalette.length) return;
+    if (index < 0 || index > glitterIndex) return;
+    if (index < kidPalette.length) _lastPlain = index;
     state = state.copyWith(selectedColor: index);
-    unawaited(ref.read(audioServiceProvider).speak(kidPalette[index].name));
+    final name = switch (index) {
+      rainbowIndex => 'Rainbow',
+      glitterIndex => 'Glitter',
+      _ => kidPalette[index].name,
+    };
+    unawaited(ref.read(audioServiceProvider).speak(name));
   }
+
+  Fill _fillFor(int index) => switch (index) {
+    rainbowIndex => const RainbowFill(),
+    glitterIndex => GlitterFill(glitterColor, _random.nextInt(1 << 30)),
+    _ => SolidFill(kidPalette[index].color),
+  };
 
   /// Colour by number: picks a numbered colour of the page palette.
   void selectNumber(int index) {
@@ -150,7 +171,7 @@ class ColoringController extends _$ColoringController {
     if (id == null) return;
     if (!_clock.isRunning) _clock.start();
     if (state.tool != ColoringTool.numbers) {
-      if (s.fill(id, SolidFill(kidPalette[state.selectedColor].color))) {
+      if (s.fill(id, _fillFor(state.selectedColor))) {
         _changed();
       }
       return;
@@ -184,7 +205,15 @@ class ColoringController extends _$ColoringController {
   void selectTool(ColoringTool tool) {
     if (tool == state.tool) return;
     _endStroke();
-    state = state.copyWith(tool: tool);
+    // Rainbow and glitter are fills only: a brush takes the last plain
+    // colour, and the ring moves back to it.
+    final plain = tool == ColoringTool.brush || tool == ColoringTool.paint;
+    state = state.copyWith(
+      tool: tool,
+      selectedColor: plain && state.selectedColor >= kidPalette.length
+          ? _lastPlain
+          : state.selectedColor,
+    );
   }
 
   /// A finger goes down on the page: fills in fill mode; in brush mode
