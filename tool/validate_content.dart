@@ -1,0 +1,225 @@
+// Content validator (docs/CONTENT_SPEC.md). Pure Dart; fails CI on any error.
+// Usage: dart run tool/validate_content.dart [packsDir]
+import 'dart:convert';
+import 'dart:io';
+
+final errors = <String>[];
+final warnings = <String>[];
+
+void err(String m) => errors.add(m);
+void warn(String m) => warnings.add(m);
+
+Map<String, dynamic>? readJson(File f) {
+  try {
+    final v = jsonDecode(f.readAsStringSync());
+    if (v is Map<String, dynamic>) return v;
+    err('${f.path}: root must be an object');
+  } on Object catch (e) {
+    err('${f.path}: invalid JSON ($e)');
+  }
+  return null;
+}
+
+List<File> jsonFiles(Directory d) => d.existsSync()
+    ? (d
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.json'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path)))
+    : [];
+
+/// Parses absolute M/L/C/Q/Z path data. Returns null on unsupported syntax.
+({double minX, double minY, double maxX, double maxY, bool closed})? pathInfo(
+  String d,
+) {
+  final tokens = RegExp(r'[MLCQZ]|-?\d+(?:\.\d+)?')
+      .allMatches(d)
+      .map((m) => m[0]!)
+      .toList();
+  final stripped = d.replaceAll(RegExp(r'[MLCQZ\s,]|-?\d+(?:\.\d+)?'), '');
+  if (stripped.isNotEmpty || tokens.isEmpty || tokens.first != 'M') return null;
+  final xs = <double>[];
+  final ys = <double>[];
+  final nums = <double>[];
+  void flush() {
+    if (nums.length.isOdd) nums.removeLast();
+    for (var i = 0; i < nums.length; i += 2) {
+      xs.add(nums[i]);
+      ys.add(nums[i + 1]);
+    }
+    nums.clear();
+  }
+
+  for (final t in tokens) {
+    if (RegExp('[MLCQZ]').hasMatch(t)) {
+      flush();
+    } else {
+      nums.add(double.parse(t));
+    }
+  }
+  flush();
+  if (xs.isEmpty) return null;
+  return (
+    minX: xs.reduce((a, b) => a < b ? a : b),
+    minY: ys.reduce((a, b) => a < b ? a : b),
+    maxX: xs.reduce((a, b) => a > b ? a : b),
+    maxY: ys.reduce((a, b) => a > b ? a : b),
+    closed: tokens.last == 'Z',
+  );
+}
+
+void checkPath(
+  String where,
+  String d, {
+  required bool isRegion,
+  double w = 1024,
+  double h = 1024,
+}) {
+  final info = pathInfo(d);
+  if (info == null) {
+    err('$where: unsupported or empty path (use absolute M L C Q Z only)');
+    return;
+  }
+  if (!info.closed) err('$where: path must end with Z (closed)');
+  if (info.minX < 0 || info.minY < 0 || info.maxX > w || info.maxY > h) {
+    err('$where: path outside 0..${w.toInt()} canvas');
+  }
+  if (isRegion &&
+      ((info.maxX - info.minX) < 44 || (info.maxY - info.minY) < 44)) {
+    err('$where: region smaller than 44x44 px');
+  }
+}
+
+void validateStrokes(File f, Map<String, dynamic> j) {
+  final id = j['id'];
+  if (f.uri.pathSegments.last != '$id.json')
+    err('${f.path}: id "$id" must match file name');
+  final strokes = (j['strokes'] as List?) ?? [];
+  if (strokes.isEmpty) err('${f.path}: no strokes');
+  for (var i = 0; i < strokes.length; i++) {
+    final s = strokes[i] as Map<String, dynamic>;
+    if (s['order'] != i + 1)
+      err('${f.path}: stroke orders must be contiguous from 1');
+    final pts = (s['points'] as List?) ?? [];
+    final dot = s['isDot'] == true;
+    if (pts.length < (dot ? 1 : 2))
+      err('${f.path}: stroke ${i + 1} has too few points');
+    if (!dot && pts.length > 40)
+      warn('${f.path}: stroke ${i + 1} has >40 points');
+    for (final p in pts) {
+      final l = p as List;
+      if (l.length != 2 || l.any((n) => n is! num || n < 0 || n > 1)) {
+        err('${f.path}: stroke ${i + 1} point $p outside 0..1');
+        break;
+      }
+    }
+  }
+}
+
+void validatePage(File f, Map<String, dynamic> j) {
+  final id = j['id'];
+  if (f.uri.pathSegments.last != '$id.json')
+    err('${f.path}: id "$id" must match file name');
+  final w = (j['width'] as num).toDouble();
+  final h = (j['height'] as num).toDouble();
+  checkPath(
+    '${f.path} outline',
+    j['outlinePath'] as String,
+    isRegion: false,
+    w: w,
+    h: h,
+  );
+  final palette = (j['palette'] as List).cast<String>();
+  if (palette.isEmpty) err('${f.path}: empty palette');
+  for (final c in palette) {
+    if (!RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(c))
+      err('${f.path}: bad color $c');
+  }
+  final regions = (j['regions'] as List).cast<Map<String, dynamic>>();
+  if (regions.isEmpty) err('${f.path}: no regions');
+  final ids = <String>{};
+  for (final r in regions) {
+    if (!ids.add(r['id'] as String))
+      err('${f.path}: duplicate region id ${r['id']}');
+    checkPath(
+      '${f.path} ${r['id']}',
+      r['path'] as String,
+      isRegion: true,
+      w: w,
+      h: h,
+    );
+    final tc = r['targetColor'];
+    if (tc != null && (tc is! int || tc < 0 || tc >= palette.length)) {
+      err('${f.path} ${r['id']}: targetColor $tc not in palette');
+    }
+  }
+}
+
+void main(List<String> args) {
+  final root = Directory(args.isNotEmpty ? args.first : 'assets/packs');
+  if (!root.existsSync()) {
+    stderr.writeln('No packs dir: ${root.path}');
+    exit(1);
+  }
+  final cardIds = <String>{};
+  for (final pack in root.listSync().whereType<Directory>()) {
+    final packFile = File('${pack.path}/pack.json');
+    if (!packFile.existsSync()) {
+      err('${pack.path}: missing pack.json');
+      continue;
+    }
+    readJson(packFile);
+
+    final strokeIds = <String>{};
+    for (final f in jsonFiles(Directory('${pack.path}/strokes'))) {
+      final j = readJson(f);
+      if (j == null) continue;
+      validateStrokes(f, j);
+      strokeIds.add(j['id'] as String);
+    }
+    final pageIds = <String>{};
+    for (final f in jsonFiles(Directory('${pack.path}/pages'))) {
+      final j = readJson(f);
+      if (j == null) continue;
+      validatePage(f, j);
+      pageIds.add(j['id'] as String);
+    }
+    for (final f in jsonFiles(Directory('${pack.path}/cards'))) {
+      final j = readJson(f);
+      if (j == null) continue;
+      final id = j['id'] as String;
+      if (!cardIds.add(id)) err('${f.path}: duplicate card id $id');
+      if (f.uri.pathSegments.last != '$id.json')
+        err('${f.path}: id must match file name');
+      final script = j['script'] as String;
+      if (!id.startsWith('${script}_'))
+        err('${f.path}: card id must start with "${script}_"');
+      final sid = j['strokeSetId'];
+      if (sid != null && !strokeIds.contains(sid))
+        err('${f.path}: missing stroke set $sid');
+      final pid = j['coloringPageId'];
+      if (pid != null && !pageIds.contains(pid))
+        err('${f.path}: missing coloring page $pid');
+      if ((j['names'] as Map?)?['en'] == null)
+        err('${f.path}: missing "en" name clip');
+      // Voice is on-device TTS at v1, so absent audio files are warnings only.
+      for (final p in ((j['names'] as Map?)?.values ?? const <dynamic>[])) {
+        if (!File('${pack.path}/$p').existsSync())
+          warn('${f.path}: audio $p not found (TTS fallback)');
+      }
+      final words = ((j['pictureWordsByLocale'] as Map?)?['en'] as List?) ?? [];
+      if (words.isEmpty)
+        err('${f.path}: needs at least one English picture word');
+    }
+  }
+  if (warnings.isNotEmpty)
+    stdout.writeln('${warnings.length} warnings (e.g. ${warnings.first})');
+  if (errors.isNotEmpty) {
+    for (final e in errors) {
+      stderr.writeln('ERROR $e');
+    }
+    exit(1);
+  }
+  stdout.writeln('Content OK: ${cardIds.length} cards');
+}

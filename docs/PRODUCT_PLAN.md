@@ -72,8 +72,8 @@ A single Flutter app where children aged 2–6 learn numbers, the alphabet, shap
 ## Open decisions
 
 - [ ] Mascot design
-- [ ] Monetisation: free, one-time unlock, or parent-gated content packs
-- [ ] Launch languages: English only, or English + Bangla
+- [x] Monetisation: **free for now** (decided 2026-12-10); no purchases or paywall in v1.0. Revisit one-time unlock or parent-gated packs later
+- [x] Launch languages: **English only** for v1.0 (decided 2026-12-10). Bangla stays a v1.x content pack; the voiceLocale/alphabetPacks model remains in place
 - [ ] Uppercase or lowercase first by default
-- [ ] Human voice actor or TTS at v1
-- [ ] Coloring page source: own artists or licensed pack
+- [x] Voice: **on-device TTS at v1** (decided 2026-12-10); no recorded clips yet, so `AudioService` uses TTS as the primary path and clip support stays optional
+- [x] Coloring page source: **art is created in-repo by Claude** as SVG (decided 2026-12-10), run through `tool/svg_to_page.dart`; must follow the artist checklist in `docs/CONTENT_SPEC.md`

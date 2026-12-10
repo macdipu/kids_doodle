@@ -1,0 +1,22 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - '**/*.g.dart'
+    - '**/*.freezed.dart'
+
+linter:
+  rules:
+    public_member_api_docs: false
+    lines_longer_than_80_chars: false
+    unnecessary_type_name_in_constructor: false
+    sort_pub_dependencies: false
+    matching_super_parameters: false
+    use_super_parameters: false
+    avoid_print: false
+    curly_braces_in_flow_control_structures: false
+    avoid_dynamic_calls: false

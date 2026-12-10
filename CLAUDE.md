@@ -1,4 +1,6 @@
-# CLAUDE.md — instructions for AI coding assistants
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Read this before changing code. Specs live in `docs/`; the source of truth for behaviour is `docs/REQUIREMENTS.md`.
 
@@ -40,6 +42,10 @@ test/ mirrors lib/
 - Controllers are `Notifier`s; screens are `ConsumerWidget`s.
 - Repositories wrap DAOs; UI never imports DAOs.
 
+## Current status
+
+The repo is **docs-only so far**: no `lib/`, `pubspec.yaml`, `assets/` or `tool/` exist yet (see `docs/ROADMAP.md` → "First tasks"). The commands below describe the intended workflow; create the Flutter project to match `docs/ARCHITECTURE.md` rather than inventing a different layout.
+
 ## Commands
 
 ```bash
@@ -50,6 +56,14 @@ flutter test
 flutter test integration_test
 ```
 
+Run a single test / subset:
+
+```bash
+flutter test test/core/tracing/stroke_matcher_test.dart
+flutter test --plain-name "free trace scoring"
+flutter run -d chrome            # web;  flutter build web --wasm for release
+```
+
 ## Definition of done
 
 - Requirement ID referenced in the PR/commit (e.g. `FR-TRC-05`)
@@ -57,3 +71,18 @@ flutter test integration_test
 - `flutter analyze` clean, content validator passes
 - Runs at ≥ 55 fps on the reference low-end Android device for drawing/tracing changes
 - No new package that makes network calls
+
+
+## Architecture (big picture)
+
+Five layers, each depending only on those below: Presentation → State/nav (Riverpod, go_router guards) → Engines (pure Dart) → Services → Data (bundled assets, drift DB, artwork files). Details in `docs/ARCHITECTURE.md`.
+
+- **Progress flow:** a controller calls `ProgressService.recordResult`, which in one DB transaction upserts `card_progress` (best result kept), inserts `activity_log` and lets `RewardService.grantForResult` update rewards; it returns a `CompletionOutcome` and the UI navigates to `/reward`. Don't write progress/reward rows from anywhere else.
+- **Content pipeline:** `ContentRepository` loads JSON packs from `assets/packs/<pack>/` (installed via `PackManager`); everything is looked up by script-prefixed card id. Adding a letter, page or game round is a data change plus `tool/validate_content.dart`, not a Dart change. New games implement `GameDefinition`, register in `GameRegistry`, and get round data from `games/<game_id>.json`.
+- **Error handling:** failures degrade silently for children (missing audio → TTS → silence; missing art → placeholder; failed DB write → retry once, keep in memory). Parent-only notices are the only visible errors. Table in `docs/TESTING.md`.
+
+## Conventions beyond the hard rules
+
+- Lints: `very_good_analysis`, zero warnings; run `dart format` before committing.
+- Commits are conventional with requirement IDs, e.g. `feat(trace): free trace scoring (FR-TRC-05)`; branches `feat/…`, `fix/…`, `content/…`.
+- Where to look: behaviour → `docs/REQUIREMENTS.md`; schema → `docs/DATA_MODEL.md`; JSON formats → `docs/CONTENT_SPEC.md`; tracing/scoring → `docs/TRACING_ENGINE.md`; coloring/drawing → `docs/COLORING_DRAWING.md`; games → `docs/GAMES.md`; kid UX → `docs/UX_GUIDELINES.md`; past choices → `docs/DECISIONS.md`.
