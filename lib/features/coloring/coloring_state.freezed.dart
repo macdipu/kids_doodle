@@ -20,7 +20,8 @@ mixin _$ColoringViewState {
 /// or correct fill.
  int? get hintNumber;/// The region that was tapped with the wrong colour; [wrongCount] ticks
 /// so the screen replays the wiggle each time.
- String? get wrongRegion; int get wrongCount; ColoringTool get tool; bool get canUndo; bool get complete;/// Something is painted and the step is not saved yet: the done button
+ String? get wrongRegion; int get wrongCount;/// Ticks on every fill so the screen plays the ripple (FR-COL-01).
+ int get rippleCount; ColoringTool get tool; bool get canUndo; bool get complete;/// Something is painted and the step is not saved yet: the done button
 /// shows, so a brushed page can finish without every region filled.
  bool get canFinish;
 /// Create a copy of ColoringViewState
@@ -34,20 +35,20 @@ $ColoringViewStateCopyWith<ColoringViewState> get copyWith => _$ColoringViewStat
 @override
 bool operator ==(Object other) {
   final _this = this as ColoringViewState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ColoringViewState&&(identical(other.ready, _this.ready) || other.ready == _this.ready)&&(identical(other.selectedColor, _this.selectedColor) || other.selectedColor == _this.selectedColor)&&(identical(other.selectedNumber, _this.selectedNumber) || other.selectedNumber == _this.selectedNumber)&&(identical(other.hintNumber, _this.hintNumber) || other.hintNumber == _this.hintNumber)&&(identical(other.wrongRegion, _this.wrongRegion) || other.wrongRegion == _this.wrongRegion)&&(identical(other.wrongCount, _this.wrongCount) || other.wrongCount == _this.wrongCount)&&(identical(other.tool, _this.tool) || other.tool == _this.tool)&&(identical(other.canUndo, _this.canUndo) || other.canUndo == _this.canUndo)&&(identical(other.complete, _this.complete) || other.complete == _this.complete)&&(identical(other.canFinish, _this.canFinish) || other.canFinish == _this.canFinish));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ColoringViewState&&(identical(other.ready, _this.ready) || other.ready == _this.ready)&&(identical(other.selectedColor, _this.selectedColor) || other.selectedColor == _this.selectedColor)&&(identical(other.selectedNumber, _this.selectedNumber) || other.selectedNumber == _this.selectedNumber)&&(identical(other.hintNumber, _this.hintNumber) || other.hintNumber == _this.hintNumber)&&(identical(other.wrongRegion, _this.wrongRegion) || other.wrongRegion == _this.wrongRegion)&&(identical(other.wrongCount, _this.wrongCount) || other.wrongCount == _this.wrongCount)&&(identical(other.rippleCount, _this.rippleCount) || other.rippleCount == _this.rippleCount)&&(identical(other.tool, _this.tool) || other.tool == _this.tool)&&(identical(other.canUndo, _this.canUndo) || other.canUndo == _this.canUndo)&&(identical(other.complete, _this.complete) || other.complete == _this.complete)&&(identical(other.canFinish, _this.canFinish) || other.canFinish == _this.canFinish));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ColoringViewState;
-  return Object.hash(runtimeType,_this.ready,_this.selectedColor,_this.selectedNumber,_this.hintNumber,_this.wrongRegion,_this.wrongCount,_this.tool,_this.canUndo,_this.complete,_this.canFinish);
+  return Object.hash(runtimeType,_this.ready,_this.selectedColor,_this.selectedNumber,_this.hintNumber,_this.wrongRegion,_this.wrongCount,_this.rippleCount,_this.tool,_this.canUndo,_this.complete,_this.canFinish);
 }
 
 @override
 String toString() {
   final _this = this as ColoringViewState;
-  return 'ColoringViewState(ready: ${_this.ready}, selectedColor: ${_this.selectedColor}, selectedNumber: ${_this.selectedNumber}, hintNumber: ${_this.hintNumber}, wrongRegion: ${_this.wrongRegion}, wrongCount: ${_this.wrongCount}, tool: ${_this.tool}, canUndo: ${_this.canUndo}, complete: ${_this.complete}, canFinish: ${_this.canFinish})';
+  return 'ColoringViewState(ready: ${_this.ready}, selectedColor: ${_this.selectedColor}, selectedNumber: ${_this.selectedNumber}, hintNumber: ${_this.hintNumber}, wrongRegion: ${_this.wrongRegion}, wrongCount: ${_this.wrongCount}, rippleCount: ${_this.rippleCount}, tool: ${_this.tool}, canUndo: ${_this.canUndo}, complete: ${_this.complete}, canFinish: ${_this.canFinish})';
 }
 
 
@@ -58,7 +59,7 @@ abstract mixin class $ColoringViewStateCopyWith<$Res>  {
   factory $ColoringViewStateCopyWith(ColoringViewState value, $Res Function(ColoringViewState) _then) = _$ColoringViewStateCopyWithImpl;
 @useResult
 $Res call({
- bool ready, int selectedColor, int selectedNumber, int? hintNumber, String? wrongRegion, int wrongCount, ColoringTool tool, bool canUndo, bool complete, bool canFinish
+ bool ready, int selectedColor, int selectedNumber, int? hintNumber, String? wrongRegion, int wrongCount, int rippleCount, ColoringTool tool, bool canUndo, bool complete, bool canFinish
 });
 
 
@@ -75,7 +76,7 @@ class _$ColoringViewStateCopyWithImpl<$Res>
 
 /// Create a copy of ColoringViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ready = null,Object? selectedColor = null,Object? selectedNumber = null,Object? hintNumber = freezed,Object? wrongRegion = freezed,Object? wrongCount = null,Object? tool = null,Object? canUndo = null,Object? complete = null,Object? canFinish = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ready = null,Object? selectedColor = null,Object? selectedNumber = null,Object? hintNumber = freezed,Object? wrongRegion = freezed,Object? wrongCount = null,Object? rippleCount = null,Object? tool = null,Object? canUndo = null,Object? complete = null,Object? canFinish = null,}) {
   return _then(ColoringViewState(
 ready: null == ready ? _self.ready : ready // ignore: cast_nullable_to_non_nullable
 as bool,selectedColor: null == selectedColor ? _self.selectedColor : selectedColor // ignore: cast_nullable_to_non_nullable
@@ -83,6 +84,7 @@ as int,selectedNumber: null == selectedNumber ? _self.selectedNumber : selectedN
 as int,hintNumber: freezed == hintNumber ? _self.hintNumber : hintNumber // ignore: cast_nullable_to_non_nullable
 as int?,wrongRegion: freezed == wrongRegion ? _self.wrongRegion : wrongRegion // ignore: cast_nullable_to_non_nullable
 as String?,wrongCount: null == wrongCount ? _self.wrongCount : wrongCount // ignore: cast_nullable_to_non_nullable
+as int,rippleCount: null == rippleCount ? _self.rippleCount : rippleCount // ignore: cast_nullable_to_non_nullable
 as int,tool: null == tool ? _self.tool : tool // ignore: cast_nullable_to_non_nullable
 as ColoringTool,canUndo: null == canUndo ? _self.canUndo : canUndo // ignore: cast_nullable_to_non_nullable
 as bool,complete: null == complete ? _self.complete : complete // ignore: cast_nullable_to_non_nullable
@@ -172,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool ready,  int selectedColor,  int selectedNumber,  int? hintNumber,  String? wrongRegion,  int wrongCount,  ColoringTool tool,  bool canUndo,  bool complete,  bool canFinish)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool ready,  int selectedColor,  int selectedNumber,  int? hintNumber,  String? wrongRegion,  int wrongCount,  int rippleCount,  ColoringTool tool,  bool canUndo,  bool complete,  bool canFinish)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ColoringViewState() when $default != null:
-return $default(_that.ready,_that.selectedColor,_that.selectedNumber,_that.hintNumber,_that.wrongRegion,_that.wrongCount,_that.tool,_that.canUndo,_that.complete,_that.canFinish);case _:
+return $default(_that.ready,_that.selectedColor,_that.selectedNumber,_that.hintNumber,_that.wrongRegion,_that.wrongCount,_that.rippleCount,_that.tool,_that.canUndo,_that.complete,_that.canFinish);case _:
   return orElse();
 
 }
@@ -193,10 +195,10 @@ return $default(_that.ready,_that.selectedColor,_that.selectedNumber,_that.hintN
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool ready,  int selectedColor,  int selectedNumber,  int? hintNumber,  String? wrongRegion,  int wrongCount,  ColoringTool tool,  bool canUndo,  bool complete,  bool canFinish)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool ready,  int selectedColor,  int selectedNumber,  int? hintNumber,  String? wrongRegion,  int wrongCount,  int rippleCount,  ColoringTool tool,  bool canUndo,  bool complete,  bool canFinish)  $default,) {final _that = this;
 switch (_that) {
 case _ColoringViewState():
-return $default(_that.ready,_that.selectedColor,_that.selectedNumber,_that.hintNumber,_that.wrongRegion,_that.wrongCount,_that.tool,_that.canUndo,_that.complete,_that.canFinish);case _:
+return $default(_that.ready,_that.selectedColor,_that.selectedNumber,_that.hintNumber,_that.wrongRegion,_that.wrongCount,_that.rippleCount,_that.tool,_that.canUndo,_that.complete,_that.canFinish);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +215,10 @@ return $default(_that.ready,_that.selectedColor,_that.selectedNumber,_that.hintN
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool ready,  int selectedColor,  int selectedNumber,  int? hintNumber,  String? wrongRegion,  int wrongCount,  ColoringTool tool,  bool canUndo,  bool complete,  bool canFinish)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool ready,  int selectedColor,  int selectedNumber,  int? hintNumber,  String? wrongRegion,  int wrongCount,  int rippleCount,  ColoringTool tool,  bool canUndo,  bool complete,  bool canFinish)?  $default,) {final _that = this;
 switch (_that) {
 case _ColoringViewState() when $default != null:
-return $default(_that.ready,_that.selectedColor,_that.selectedNumber,_that.hintNumber,_that.wrongRegion,_that.wrongCount,_that.tool,_that.canUndo,_that.complete,_that.canFinish);case _:
+return $default(_that.ready,_that.selectedColor,_that.selectedNumber,_that.hintNumber,_that.wrongRegion,_that.wrongCount,_that.rippleCount,_that.tool,_that.canUndo,_that.complete,_that.canFinish);case _:
   return null;
 
 }
@@ -228,7 +230,7 @@ return $default(_that.ready,_that.selectedColor,_that.selectedNumber,_that.hintN
 
 
 class _ColoringViewState implements ColoringViewState {
-  const _ColoringViewState({this.ready = false, this.selectedColor = 0, this.selectedNumber = 0, this.hintNumber, this.wrongRegion, this.wrongCount = 0, this.tool = ColoringTool.fill, this.canUndo = false, this.complete = false, this.canFinish = false});
+  const _ColoringViewState({this.ready = false, this.selectedColor = 0, this.selectedNumber = 0, this.hintNumber, this.wrongRegion, this.wrongCount = 0, this.rippleCount = 0, this.tool = ColoringTool.fill, this.canUndo = false, this.complete = false, this.canFinish = false});
   
 
 @override@JsonKey() final  bool ready;
@@ -242,6 +244,8 @@ class _ColoringViewState implements ColoringViewState {
 /// so the screen replays the wiggle each time.
 @override final  String? wrongRegion;
 @override@JsonKey() final  int wrongCount;
+/// Ticks on every fill so the screen plays the ripple (FR-COL-01).
+@override@JsonKey() final  int rippleCount;
 @override@JsonKey() final  ColoringTool tool;
 @override@JsonKey() final  bool canUndo;
 @override@JsonKey() final  bool complete;
@@ -259,18 +263,18 @@ _$ColoringViewStateCopyWith<_ColoringViewState> get copyWith => __$ColoringViewS
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ColoringViewState&&(identical(other.ready, ready) || other.ready == ready)&&(identical(other.selectedColor, selectedColor) || other.selectedColor == selectedColor)&&(identical(other.selectedNumber, selectedNumber) || other.selectedNumber == selectedNumber)&&(identical(other.hintNumber, hintNumber) || other.hintNumber == hintNumber)&&(identical(other.wrongRegion, wrongRegion) || other.wrongRegion == wrongRegion)&&(identical(other.wrongCount, wrongCount) || other.wrongCount == wrongCount)&&(identical(other.tool, tool) || other.tool == tool)&&(identical(other.canUndo, canUndo) || other.canUndo == canUndo)&&(identical(other.complete, complete) || other.complete == complete)&&(identical(other.canFinish, canFinish) || other.canFinish == canFinish));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ColoringViewState&&(identical(other.ready, ready) || other.ready == ready)&&(identical(other.selectedColor, selectedColor) || other.selectedColor == selectedColor)&&(identical(other.selectedNumber, selectedNumber) || other.selectedNumber == selectedNumber)&&(identical(other.hintNumber, hintNumber) || other.hintNumber == hintNumber)&&(identical(other.wrongRegion, wrongRegion) || other.wrongRegion == wrongRegion)&&(identical(other.wrongCount, wrongCount) || other.wrongCount == wrongCount)&&(identical(other.rippleCount, rippleCount) || other.rippleCount == rippleCount)&&(identical(other.tool, tool) || other.tool == tool)&&(identical(other.canUndo, canUndo) || other.canUndo == canUndo)&&(identical(other.complete, complete) || other.complete == complete)&&(identical(other.canFinish, canFinish) || other.canFinish == canFinish));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,ready,selectedColor,selectedNumber,hintNumber,wrongRegion,wrongCount,tool,canUndo,complete,canFinish);
+    return Object.hash(runtimeType,ready,selectedColor,selectedNumber,hintNumber,wrongRegion,wrongCount,rippleCount,tool,canUndo,complete,canFinish);
 }
 
 @override
 String toString() {
-    return 'ColoringViewState(ready: $ready, selectedColor: $selectedColor, selectedNumber: $selectedNumber, hintNumber: $hintNumber, wrongRegion: $wrongRegion, wrongCount: $wrongCount, tool: $tool, canUndo: $canUndo, complete: $complete, canFinish: $canFinish)';
+    return 'ColoringViewState(ready: $ready, selectedColor: $selectedColor, selectedNumber: $selectedNumber, hintNumber: $hintNumber, wrongRegion: $wrongRegion, wrongCount: $wrongCount, rippleCount: $rippleCount, tool: $tool, canUndo: $canUndo, complete: $complete, canFinish: $canFinish)';
 }
 
 
@@ -281,7 +285,7 @@ abstract mixin class _$ColoringViewStateCopyWith<$Res> implements $ColoringViewS
   factory _$ColoringViewStateCopyWith(_ColoringViewState value, $Res Function(_ColoringViewState) _then) = __$ColoringViewStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool ready, int selectedColor, int selectedNumber, int? hintNumber, String? wrongRegion, int wrongCount, ColoringTool tool, bool canUndo, bool complete, bool canFinish
+ bool ready, int selectedColor, int selectedNumber, int? hintNumber, String? wrongRegion, int wrongCount, int rippleCount, ColoringTool tool, bool canUndo, bool complete, bool canFinish
 });
 
 
@@ -298,7 +302,7 @@ class __$ColoringViewStateCopyWithImpl<$Res>
 
 /// Create a copy of ColoringViewState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ready = null,Object? selectedColor = null,Object? selectedNumber = null,Object? hintNumber = freezed,Object? wrongRegion = freezed,Object? wrongCount = null,Object? tool = null,Object? canUndo = null,Object? complete = null,Object? canFinish = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ready = null,Object? selectedColor = null,Object? selectedNumber = null,Object? hintNumber = freezed,Object? wrongRegion = freezed,Object? wrongCount = null,Object? rippleCount = null,Object? tool = null,Object? canUndo = null,Object? complete = null,Object? canFinish = null,}) {
   return _then(_ColoringViewState(
 ready: null == ready ? _self.ready : ready // ignore: cast_nullable_to_non_nullable
 as bool,selectedColor: null == selectedColor ? _self.selectedColor : selectedColor // ignore: cast_nullable_to_non_nullable
@@ -306,6 +310,7 @@ as int,selectedNumber: null == selectedNumber ? _self.selectedNumber : selectedN
 as int,hintNumber: freezed == hintNumber ? _self.hintNumber : hintNumber // ignore: cast_nullable_to_non_nullable
 as int?,wrongRegion: freezed == wrongRegion ? _self.wrongRegion : wrongRegion // ignore: cast_nullable_to_non_nullable
 as String?,wrongCount: null == wrongCount ? _self.wrongCount : wrongCount // ignore: cast_nullable_to_non_nullable
+as int,rippleCount: null == rippleCount ? _self.rippleCount : rippleCount // ignore: cast_nullable_to_non_nullable
 as int,tool: null == tool ? _self.tool : tool // ignore: cast_nullable_to_non_nullable
 as ColoringTool,canUndo: null == canUndo ? _self.canUndo : canUndo // ignore: cast_nullable_to_non_nullable
 as bool,complete: null == complete ? _self.complete : complete // ignore: cast_nullable_to_non_nullable

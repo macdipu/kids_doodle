@@ -53,23 +53,11 @@ void paintColoringPage(
     i = end;
   }
 
-  final edge = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeJoin = StrokeJoin.round
-    ..strokeWidth = 3
-    ..color = const Color(0xFF9E9E9E);
   for (final r in geometry.regions) {
-    canvas.drawPath(r.path, edge);
+    canvas.drawPath(r.path, _edge);
   }
   canvas
-    ..drawPath(
-      geometry.outline,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = 6
-        ..color = const Color(0xFF212121),
-    )
+    ..drawPath(geometry.outline, _outline)
     ..restore();
 }
 
@@ -203,3 +191,60 @@ Future<Uint8List> renderPagePng(
     picture.dispose();
   }
 }
+
+/// The tap-fill ripple (FR-COL-01): over a page already painted with the
+/// new fill, the region's [previous] fill is drawn back everywhere except a
+/// circle growing from [center] (page units), so the new colour spreads
+/// from the finger. [t] runs 0 → 1; the circle covers the region at 1.
+void paintRipple(
+  Canvas canvas,
+  Size size,
+  PageGeometry geometry, {
+  required String regionId,
+  required Offset center,
+  required Fill? previous,
+  required double t,
+}) {
+  if (t <= 0 || t >= 1) return;
+  final region = geometry.regions.where((r) => r.id == regionId).firstOrNull;
+  if (region == null) return;
+  final b = region.bounds;
+  final reach = [
+    b.topLeft,
+    b.topRight,
+    b.bottomLeft,
+    b.bottomRight,
+  ].map((c) => (c - center).distance).reduce(math.max);
+  final circle = Path()
+    ..addOval(Rect.fromCircle(center: center, radius: reach * t));
+  final fit = geometry.fit(size);
+  canvas
+    ..save()
+    ..translate(fit.offset.dx, fit.offset.dy)
+    ..scale(fit.scale)
+    ..clipPath(Path.combine(PathOperation.difference, region.path, circle));
+  paintFill(canvas, region, previous);
+  canvas
+    ..restore()
+    ..save()
+    ..translate(fit.offset.dx, fit.offset.dy)
+    ..scale(fit.scale)
+    // The lines stay on top, as on the page.
+    ..drawPath(region.path, _edge)
+    ..drawPath(geometry.outline, _outline)
+    ..restore();
+}
+
+/// Grey edge between regions.
+final _edge = Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeJoin = StrokeJoin.round
+  ..strokeWidth = 3
+  ..color = const Color(0xFF9E9E9E);
+
+/// The dark outline drawn over everything.
+final _outline = Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeJoin = StrokeJoin.round
+  ..strokeWidth = 6
+  ..color = const Color(0xFF212121);

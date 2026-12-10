@@ -33,6 +33,11 @@ void main() {
     // Tap the first region green.
     await tester.tapAt(pointIn('r1'));
     await tester.pump();
+    // The new colour spreads from the finger (FR-COL-01).
+    expect(ctrl.ripple?.regionId, 'r1');
+    expect(ctrl.ripple?.previous, isNull);
+    await tester.pump(const Duration(milliseconds: 125));
+    await tester.pump(const Duration(milliseconds: 200));
     expect(
       (session.document.fills['r1']! as SolidFill).color,
       kidPalette[3].color,

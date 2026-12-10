@@ -54,7 +54,9 @@ Color by number (FR-COL-04), as built: the "123" tool. The swatch row shows the 
 
 Screen layout: the canvas and the palette share a column, and the palette keeps the height of its fullest set (fill mode) whatever the tool, so the picture never moves when the tool changes. Swatches are 64 dp with 6 dp gaps: five a row on a 360 dp phone, one row of 14 in landscape.
 
-Not built: ripple, pattern fills, stickers, mixing, reveal.
+Ripple (FR-COL-01), as built: the fill is applied at once; `paintRipple` then draws the region's previous fill back outside a circle growing from the touch point (250 ms, reaching the farthest corner of the region at the end), with the region edge and outline redrawn on top.
+
+Not built: pattern fills, stickers, mixing, reveal.
 
 ## Drawing pad (`lib/core/drawing/`)
 

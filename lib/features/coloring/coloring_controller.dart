@@ -167,20 +167,19 @@ class ColoringController extends _$ColoringController {
     final s = _session;
     final size = _size;
     if (g == null || s == null || size == null) return;
-    final id = g.hit(g.fit(size).toPage(canvasPoint));
+    final p = g.fit(size).toPage(canvasPoint);
+    final id = g.hit(p);
     if (id == null) return;
     if (!_clock.isRunning) _clock.start();
     if (state.tool != ColoringTool.numbers) {
-      if (s.fill(id, _fillFor(state.selectedColor))) {
-        _changed();
-      }
+      _fillWithRipple(s, id, p, _fillFor(state.selectedColor));
       return;
     }
     final target = _targets[id];
     if (target == null || target == state.selectedNumber) {
       final color = _numberColors[target ?? state.selectedNumber];
       state = state.copyWith(hintNumber: null);
-      if (s.fill(id, SolidFill(color))) _changed();
+      _fillWithRipple(s, id, p, SolidFill(color));
       return;
     }
     state = state.copyWith(
@@ -192,6 +191,20 @@ class ColoringController extends _$ColoringController {
       ref.read(audioServiceProvider).speak(colorName(_numberColors[target])),
     );
   }
+
+  /// Fills and starts the ripple from where the finger touched (FR-COL-01).
+  void _fillWithRipple(ColoringSession s, String id, Offset at, Fill fill) {
+    final previous = s.document.fills[id];
+    if (!s.fill(id, fill)) return;
+    _ripple = (regionId: id, center: at, previous: previous);
+    state = state.copyWith(rippleCount: state.rippleCount + 1);
+    _changed();
+  }
+
+  Ripple? _ripple;
+
+  /// The last fill's ripple; the screen plays it when `rippleCount` ticks.
+  Ripple? get ripple => _ripple;
 
   /// Whether [regionId] already has its colour-by-number colour (its number
   /// is then hidden).
@@ -367,3 +380,6 @@ class ColoringController extends _$ColoringController {
     if (ref.mounted) ref.invalidate(galleryProvider);
   }
 }
+
+/// Where a fill's ripple starts (page units) and what it covers.
+typedef Ripple = ({String regionId, Offset center, Fill? previous});

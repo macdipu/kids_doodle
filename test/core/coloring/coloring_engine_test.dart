@@ -137,6 +137,53 @@ void main() {
     });
   });
 
+  test('the ripple spreads the new fill from the finger (FR-COL-01)', () async {
+    final geo = PageGeometry.fromPage(
+      page(const [Region(id: 'a', path: 'M0 0 L1000 0 L1000 500 L0 500 Z')]),
+    );
+    const red = Color(0xFFE53935);
+    const blue = Color(0xFF1E88E5);
+    const size = Size(400, 200);
+    Future<ByteData> frame(double t) async {
+      final recorder = PictureRecorder();
+      final canvas = Canvas(recorder);
+      paintColoringPage(
+        canvas,
+        size,
+        geo,
+        const ColoringDocument().withFill('a', const SolidFill(blue)),
+      );
+      paintRipple(
+        canvas,
+        size,
+        geo,
+        regionId: 'a',
+        center: const Offset(50, 250),
+        previous: const SolidFill(red),
+        t: t,
+      );
+      final image = await recorder.endRecording().toImage(400, 200);
+      return (await image.toByteData())!;
+    }
+
+    Color at(ByteData d, Offset pagePoint) {
+      final c = geo.fit(size).toCanvas(pagePoint);
+      final i = (c.dy.round() * 400 + c.dx.round()) * 4;
+      return Color.fromARGB(
+        255,
+        d.getUint8(i),
+        d.getUint8(i + 1),
+        d.getUint8(i + 2),
+      );
+    }
+
+    final half = await frame(0.5);
+    expect(at(half, const Offset(100, 250)), blue); // near the finger
+    expect(at(half, const Offset(950, 250)), red); // not reached yet
+    final done = await frame(1);
+    expect(at(done, const Offset(950, 250)), blue);
+  });
+
   group('rainbow and glitter fills (FR-COL-07)', () {
     test('save and load; glitter keeps its seed', () {
       final doc = const ColoringDocument()

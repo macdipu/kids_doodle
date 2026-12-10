@@ -27,6 +27,9 @@ abstract class ColoringViewState with _$ColoringViewState {
     /// so the screen replays the wiggle each time.
     String? wrongRegion,
     @Default(0) int wrongCount,
+
+    /// Ticks on every fill so the screen plays the ripple (FR-COL-01).
+    @Default(0) int rippleCount,
     @Default(ColoringTool.fill) ColoringTool tool,
     @Default(false) bool canUndo,
     @Default(false) bool complete,

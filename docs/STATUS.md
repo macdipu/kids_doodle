@@ -33,7 +33,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-TRC-09 | Not started | One ink style only |
 | FR-TRC-10 | Done | Reward screen after the result is saved; timing not measured |
 | FR-TRC-11 | Partial | 26 of 85 stroke sets (uppercase only) |
-| FR-COL-01 | Partial | Tap fill works; no ripple, timing not measured |
+| FR-COL-01 | Partial | Tap fill fills on pointer-down, and the new colour spreads from the finger over 250 ms, clipped to the region (also in colour by number). The < 100 ms target is not measured on a device |
 | FR-COL-02 | Partial | Brush tool on every coloring page: a stroke is clipped to the region where it started, so it never crosses the outline. One brush width (4.5% of the page). A bucket fill covers that region's strokes (undo brings them back). A done button finishes a brushed page. Tested with simulated pointers only, not on a device |
 | FR-COL-03 | Partial | Free paint tool: strokes go anywhere on the page, and region edges and the outline are drawn over them. Strokes layer in the order they were made. Shares the brush's width, undo and done button. Not tried on a device |
 | FR-COL-04 | Partial | "123" tool: the swatches become the page's own palette, numbered from 1, and each region not yet in its colour shows its number. The right colour fills; a wrong one fills nothing, wiggles the region's number, glows the right swatch and speaks its colour. Filling every region finishes the page. Uses the shipped `targetColor` and `palette`; no content change. Not tried on a device; the numerals use the default font |

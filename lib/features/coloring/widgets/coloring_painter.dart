@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
+import 'package:smart_kids_doodle/features/coloring/coloring_controller.dart';
 
 /// A region's number in colour by number.
 class RegionNumber {
@@ -27,8 +28,10 @@ class ColoringPainter extends CustomPainter {
     required this.numbers,
     required this.wiggleRegion,
     required this.wiggle,
+    required this.ripple,
+    required this.rippleProgress,
     required Listenable repaint,
-  }) : super(repaint: Listenable.merge([repaint, wiggle]));
+  }) : super(repaint: Listenable.merge([repaint, wiggle, rippleProgress]));
 
   final PageGeometry geometry;
   final ColoringSession session;
@@ -43,6 +46,10 @@ class ColoringPainter extends CustomPainter {
   /// 0 → 1 over one wiggle.
   final Animation<double> wiggle;
 
+  /// The last fill, spreading from the finger while [rippleProgress] runs.
+  final Ripple? Function() ripple;
+  final Animation<double> rippleProgress;
+
   @override
   void paint(Canvas canvas, Size size) {
     paintColoringPage(
@@ -52,6 +59,18 @@ class ColoringPainter extends CustomPainter {
       session.document,
       live: liveStroke(),
     );
+    final r = ripple();
+    if (r != null) {
+      paintRipple(
+        canvas,
+        size,
+        geometry,
+        regionId: r.regionId,
+        center: r.center,
+        previous: r.previous,
+        t: rippleProgress.value,
+      );
+    }
     final shown = numbers();
     if (shown.isEmpty) return;
     final fit = geometry.fit(size);

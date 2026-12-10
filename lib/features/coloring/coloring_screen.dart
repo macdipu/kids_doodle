@@ -28,11 +28,17 @@ class ColoringScreen extends ConsumerStatefulWidget {
 }
 
 class _ColoringScreenState extends ConsumerState<ColoringScreen>
-    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+    with WidgetsBindingObserver, TickerProviderStateMixin {
   /// Colour by number: the wrong region's number wiggles once.
   late final _wiggle = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 500),
+  );
+
+  /// A fill spreads from the finger over 250 ms (FR-COL-01).
+  late final _ripple = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 250),
   );
 
   String get pageId => widget.pageId;
@@ -48,6 +54,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _wiggle.dispose();
+    _ripple.dispose();
     super.dispose();
   }
 
@@ -88,6 +95,10 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     ref.listen(
       provider.select((s) => s.wrongCount),
       (_, _) => _wiggle.forward(from: 0),
+    );
+    ref.listen(
+      provider.select((s) => s.rippleCount),
+      (_, _) => _ripple.forward(from: 0),
     );
 
     final geometry = controller.geometry;
@@ -231,6 +242,8 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                                             wiggleRegion: () =>
                                                 ref.read(provider).wrongRegion,
                                             wiggle: _wiggle,
+                                            ripple: () => controller.ripple,
+                                            rippleProgress: _ripple,
                                             repaint: controller.repaint,
                                           ),
                                         ),
