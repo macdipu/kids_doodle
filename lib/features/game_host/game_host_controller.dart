@@ -78,26 +78,52 @@ class GameHostController extends _$GameHostController {
   /// size changes (rotation) and nothing has been placed yet.
   void layout(Size size) {
     if (size.isEmpty || _size == size && _round != null) return;
+    if (_session == null) {
+      // The first layout also needs the child's saved level, which is async.
+      if (!_starting) {
+        _starting = true;
+        unawaited(_start(size));
+      }
+      return;
+    }
+    _size = size;
+    _startRound();
+  }
+
+  bool _starting = false;
+
+  Future<void> _start(Size size) async {
     final repo = ref.read(contentRepositoryProvider).value;
     final card = repo?.card(cardId);
     final id = card == null ? null : GameRegistry.firstPlayable(card.gameIds);
     final data = id == null ? null : repo?.game(id);
     final definition = id == null ? null : GameRegistry.of(id);
     if (data == null || definition == null) return; // hidden: fail silently
-    _size = size;
-    if (_session == null) {
-      final band =
-          ref.read(activeProfileProvider).value?.settings.difficultyOverride ??
-          ref.read(activeProfileProvider).value?.ageBand ??
-          AgeBand.preK;
-      _session = GameSession(
-        definition: definition,
-        data: data,
-        rng: Random(),
-        startLevel: band == AgeBand.kinder ? 2 : 1,
-      );
-      _clock.start();
+    final profile = ref.read(activeProfileProvider).value;
+    final band =
+        profile?.settings.difficultyOverride ??
+        profile?.ageBand ??
+        AgeBand.preK;
+    // Resume where the child left off; a first-time player starts by age.
+    int? saved;
+    if (profile != null) {
+      try {
+        saved = await ref
+            .read(progressServiceProvider)
+            .gameLevel(profile.id, id!);
+      } on Object catch (e) {
+        debugPrint('Loading game level failed (ignored): $e');
+      }
     }
+    if (!ref.mounted) return;
+    _size = size;
+    _session = GameSession(
+      definition: definition,
+      data: data,
+      rng: Random(),
+      startLevel: saved ?? (band == AgeBand.kinder ? 2 : 1),
+    );
+    _clock.start();
     _startRound();
     state = GameViewState(
       ready: true,
@@ -172,6 +198,7 @@ class GameHostController extends _$GameHostController {
       state = state.copyWith(done: true, round: s.roundIndex, stars: s.stars);
       if (!_saved) {
         _saved = true;
+        unawaited(_saveLevel(s));
         unawaited(_save(s.stars));
       }
       return;
@@ -182,6 +209,19 @@ class GameHostController extends _$GameHostController {
       if (!ref.mounted) return;
       _startRound();
     });
+  }
+
+  /// Remembers the level the child reached for next time (FR-GAM-02).
+  Future<void> _saveLevel(GameSession s) async {
+    final profile = ref.read(activeProfileProvider).value;
+    if (profile == null) return;
+    try {
+      await ref
+          .read(progressServiceProvider)
+          .saveGameLevel(profile.id, s.definition.id, s.level);
+    } on Object catch (e) {
+      debugPrint('Saving game level failed (ignored): $e');
+    }
   }
 
   Future<void> _save(int stars) => saveCompletion(

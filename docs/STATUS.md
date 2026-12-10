@@ -45,7 +45,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-DRG-03 | Done | Wrong drop floats home, shakes the hole, no penalty |
 | FR-DRG-04 | Done | Single pointer; second finger ignored |
 | FR-GAM-01 | Not started | Mini-games (Flame and widget games) |
-| FR-GAM-02 | Partial | Adapts within a session; the level is not stored per profile yet |
+| FR-GAM-02 | Done | Adapts between rounds; the level reached is stored per child and game (`game_levels`) and resumed next time. The streak and miss counters in the table are unused |
 | FR-GAM-03 | Done | Matching piece and hole glow after the 2nd miss in a round |
 | FR-GAM-04 | Done | No fail state; no timers (kinder timers not built) |
 | FR-RWD-01 | Done | Best stars kept per card and step |
@@ -69,7 +69,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 Suggested order for the next sessions. Keep this list current: remove items when done, and add the requirement IDs you touch to the commit message.
 
 1. ~~Artwork saving and the gallery~~ — done for coloring pages (ADR-016). Left over: parent-side delete and export (FR-PAR-05), and drawings once the drawing pad exists.
-2. ~~Play step and the first drag game~~ — done (ADR-017). Left over: the other 7 drag games (Shadow match and Color sort need no images; Letter to picture needs picture-word art), a letter-specific game for the Play step, and storing each child's game level (FR-GAM-02, needs a drift table).
+2. ~~Play step and the first drag game~~ — done (ADR-017). Left over: the other 7 drag games (Shadow match and Color sort need no images; Letter to picture needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
 3. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 4. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
 5. **Rest of Parent Zone** (FR-PAR-04, FR-BAK-01/02): screen time with the time's-up screen, and backup export/import.

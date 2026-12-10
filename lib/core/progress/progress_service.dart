@@ -99,6 +99,18 @@ class ProgressService {
     };
   }
 
+  /// The level a child last reached in [gameId] (FR-GAM-02), or null.
+  Future<int?> gameLevel(String profileId, String gameId) =>
+      _dao.gameLevel(profileId, gameId);
+
+  Future<void> saveGameLevel(String profileId, String gameId, int level) =>
+      _dao.setGameLevel(
+        profileId,
+        gameId,
+        level,
+        DateTime.now().toUtc().millisecondsSinceEpoch,
+      );
+
   /// The parent's report for one child (FR-PAR-02).
   Future<ProgressReport> report(String profileId, {DateTime? now}) async {
     final at = now ?? DateTime.now();

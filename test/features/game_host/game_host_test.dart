@@ -96,6 +96,13 @@ void main() {
           .stepStars(child.id, 'latin_A'),
     );
     expect(stars![StepType.play], 3);
+    // The level reached is remembered for the next session (FR-GAM-02).
+    final level = await tester.runAsync(
+      () => container
+          .read(progressServiceProvider)
+          .gameLevel(child.id, 'shape_sorter'),
+    );
+    expect(level, 3);
     expect(find.byKey(const Key('reward_star_on')), findsNWidgets(3));
     // First finished step of the card also wins its sticker.
     expect(find.byKey(const Key('reward_sticker')), findsOneWidget);

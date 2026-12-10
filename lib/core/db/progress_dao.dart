@@ -4,7 +4,9 @@ import 'package:smart_kids_doodle/core/db/tables.dart';
 
 part 'progress_dao.g.dart';
 
-@DriftAccessor(tables: [CardProgress, ActivityLog, Rewards, OwnedItems])
+@DriftAccessor(
+  tables: [CardProgress, ActivityLog, Rewards, OwnedItems, GameLevels],
+)
 class ProgressDao extends DatabaseAccessor<AppDatabase>
     with _$ProgressDaoMixin {
   ProgressDao(super.db);
@@ -123,6 +125,30 @@ class ProgressDao extends DatabaseAccessor<AppDatabase>
             ..orderBy([(t) => OrderingTerm.desc(t.playedAt)])
             ..limit(limit))
           .get();
+
+  /// Stored difficulty level of [gameId] for the child, or null if never set.
+  Future<int?> gameLevel(String profileId, String gameId) async {
+    final row =
+        await (select(gameLevels)..where(
+              (t) => t.profileId.equals(profileId) & t.gameId.equals(gameId),
+            ))
+            .getSingleOrNull();
+    return row?.level;
+  }
+
+  Future<void> setGameLevel(
+    String profileId,
+    String gameId,
+    int level,
+    int at,
+  ) => into(gameLevels).insertOnConflictUpdate(
+    GameLevelsCompanion.insert(
+      profileId: profileId,
+      gameId: gameId,
+      level: Value(level),
+      updatedAt: at,
+    ),
+  );
 
   /// Gives [profileId] an item once. Returns true only the first time.
   Future<bool> grantItem({
