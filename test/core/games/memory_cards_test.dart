@@ -97,4 +97,35 @@ void main() {
       expect(r.indexOf('c3'), 3);
     });
   });
+
+  test("picture memory deals only the card group's pictures", () {
+    final data = GameData.fromJson(
+      jsonDecode(
+        File('assets/packs/nature/games/picture_memory.json')
+            .readAsStringSync(),
+      ) as Map<String, dynamic>,
+    );
+    const game = MemoryCardsGame(id: 'picture_memory');
+    expect(game.id, 'picture_memory');
+    for (final group in ['animals', 'birds', 'fruits']) {
+      final forGroup = data.forGroup(group);
+      for (var level = 1; level <= data.maxLevel; level++) {
+        final r = game.buildRound(
+          forGroup,
+          level,
+          Random(level),
+          const Size(900, 700),
+        );
+        final pairs = data.level(level)['pairs'] as int;
+        expect(r.cards, hasLength(pairs * 2));
+        for (final c in r.cards) {
+          expect(c.face, startsWith('${group}_'));
+          expect(c.isShape, isFalse);
+        }
+      }
+    }
+    // A game without `byGroup` is used as it is.
+    final letters = shipped();
+    expect(identical(letters.forGroup('animals'), letters), isTrue);
+  });
 }

@@ -12,6 +12,7 @@ import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/features/activity_picker/activity_items_screen.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 import 'package:smart_kids_doodle/features/meet/meet_screen.dart';
@@ -61,7 +62,7 @@ void main() {
     final cat = repo.card('animals_cat')!;
     expect(cat.isPicture, isTrue);
     expect(cat.group, 'animals');
-    expect(availableSteps(cat), {StepType.meet, StepType.color});
+    expect(availableSteps(cat), {StepType.meet, StepType.color, StepType.play});
     expect(repo.card('latin_A')!.group, 'letters');
   });
 
@@ -98,22 +99,22 @@ void main() {
     tester,
   ) async {
     await start(tester, '/activities/meet?group=birds');
-    await tester.tap(find.byKey(const Key('pick_birds_penguin')));
+    await tester.tap(find.byKey(const Key('pick_birds_toucan')));
     await settle(tester);
     expect(
       tester.widget<MeetScreen>(find.byType(MeetScreen)).cardId,
-      'birds_penguin',
+      'birds_toucan',
     );
-    expect(audio.spoken, contains('Penguin'));
+    expect(audio.spoken, contains('Toucan'));
 
     await tester.tap(find.byKey(const Key('next_button')));
     await settle(tester);
     expect(
       tester.widget<MeetScreen>(find.byType(MeetScreen)).cardId,
-      'birds_robin',
+      'birds_peacock',
     );
 
-    // Robin is the last bird: back to the meet picker on birds, not on to
+    // The peacock is the last bird: back to the meet picker on birds, not on to
     // the fruits.
     await tester.tap(find.byKey(const Key('next_button')));
     await settle(tester);
@@ -123,6 +124,24 @@ void main() {
     expect(picker.step, StepType.meet);
     expect(picker.group, 'birds');
     expect(find.byKey(const Key('pick_birds_owl')), findsOneWidget);
+  });
+
+  testWidgets('play on a picture card deals picture memory cards', (
+    tester,
+  ) async {
+    await start(tester, '/card/animals_cat/play');
+    await tester.tap(find.byKey(const Key('memory_card_0')));
+    await settle(tester, rounds: 2);
+    final faces = tester
+        .widgetList<CardFace>(
+          find.descendant(
+            of: find.byKey(const Key('memory_board')),
+            matching: find.byType(CardFace),
+          ),
+        )
+        .toList();
+    expect(faces, hasLength(1));
+    expect(faces.single.card.group, 'animals');
   });
 
   testWidgets('picture hub: no tracing steps, color opens after meet', (

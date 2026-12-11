@@ -102,8 +102,7 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
                           scale: 0.06,
                           child: StickerBadge(
                             key: const Key('reward_sticker'),
-                            glyph: card.display,
-                            colorIndex: card.order,
+                            card: card,
                             size: 168,
                           ),
                         ),

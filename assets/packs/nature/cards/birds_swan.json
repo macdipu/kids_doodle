@@ -1,0 +1,15 @@
+{
+  "id": "birds_swan",
+  "type": "picture",
+  "category": "birds",
+  "world": "natureGarden",
+  "order": 18,
+  "display": "Swan",
+  "names": {
+    "en": "audio/birds/swan.m4a"
+  },
+  "coloringPageId": "page_birds_swan",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

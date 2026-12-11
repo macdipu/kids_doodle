@@ -9,5 +9,7 @@
     "en": "audio/animals/dog.m4a"
   },
   "coloringPageId": "page_animals_dog",
-  "gameIds": []
+  "gameIds": [
+    "picture_memory"
+  ]
 }

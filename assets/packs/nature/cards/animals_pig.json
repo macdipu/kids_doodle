@@ -9,5 +9,7 @@
     "en": "audio/animals/pig.m4a"
   },
   "coloringPageId": "page_animals_pig",
-  "gameIds": []
+  "gameIds": [
+    "picture_memory"
+  ]
 }

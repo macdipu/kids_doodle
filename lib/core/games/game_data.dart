@@ -35,5 +35,21 @@ class GameData {
 
   int get maxLevel => levels.length;
 
+  /// This game for a card of [group]: keys the file gives under
+  /// `byGroup.<group>` (picture memory's `faces` for animals) are added to
+  /// every level; a level's own keys win. Unchanged when there are none.
+  GameData forGroup(String group) {
+    final extraKeys = (extra['byGroup'] as Map?)?[group];
+    if (extraKeys is! Map<String, dynamic>) return this;
+    return GameData(
+      id: id,
+      roundsPerSession: roundsPerSession,
+      levels: [
+        for (final l in levels) Map.unmodifiable({...extraKeys, ...l}),
+      ],
+      extra: extra,
+    );
+  }
+
   Map<String, dynamic> level(int n) => levels[(n - 1).clamp(0, maxLevel - 1)];
 }

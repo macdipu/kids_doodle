@@ -405,6 +405,7 @@ final pictures = <Picture>[
       ),
     ],
   ),
+  ...moreAnimals,
   // ------------------------------------------------------------------ birds
   Picture(
     'birds',
@@ -771,6 +772,7 @@ final pictures = <Picture>[
       ),
     ],
   ),
+  ...moreBirds,
   // ----------------------------------------------------------------- fruits
   Picture(
     'fruits',
@@ -975,12 +977,621 @@ final pictures = <Picture>[
       Part('seed', ellipse(512, 610, 22, 32), 3),
     ],
   ),
+  ...moreFruits,
+];
+
+/// Mirror of [pts] across the page's vertical centre line.
+List<Pt> mirror(List<Pt> pts) => [
+  for (final p in pts) [1024 - p[0], p[1]],
+];
+
+/// The bear's head, reused by the panda.
+const bearHead = <Pt>[
+  [512, 300],
+  [600, 305],
+  [650, 240],
+  [722, 205],
+  [795, 250],
+  [800, 335],
+  [760, 385],
+  [800, 480],
+  [790, 640],
+  [700, 770],
+  [512, 820],
+  [324, 770],
+  [234, 640],
+  [224, 480],
+  [264, 385],
+  [224, 335],
+  [229, 250],
+  [302, 205],
+  [374, 240],
+  [424, 305],
+];
+
+final moreAnimals = <Picture>[
+  Picture(
+    'animals',
+    'rabbit',
+    'Rabbit',
+    ['#BDBDBD', '#F48FB1', black],
+    [
+      Part(
+        'head',
+        smooth([
+          [260, 620],
+          [280, 480],
+          [340, 420],
+          [322, 300],
+          [332, 160],
+          [385, 108],
+          [432, 160],
+          [442, 300],
+          [452, 400],
+          [512, 390],
+          [572, 400],
+          [582, 300],
+          [592, 160],
+          [639, 108],
+          [692, 160],
+          [702, 300],
+          [684, 420],
+          [744, 480],
+          [764, 620],
+          [700, 760],
+          [512, 810],
+          [324, 760],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'ear',
+        smooth([
+          [385, 165],
+          [412, 215],
+          [412, 330],
+          [385, 368],
+          [358, 330],
+          [358, 215],
+        ]),
+        1,
+      ),
+      Part(
+        'ear',
+        smooth(
+          mirror([
+            [385, 165],
+            [412, 215],
+            [412, 330],
+            [385, 368],
+            [358, 330],
+            [358, 215],
+          ]),
+        ),
+        1,
+      ),
+      Part('eye', ellipse(430, 560, 26, 36), 2),
+      Part('eye', ellipse(594, 560, 26, 36), 2),
+      Part('nose', ellipse(512, 650, 36, 26), 1),
+    ],
+  ),
+  Picture(
+    'animals',
+    'mouse',
+    'Mouse',
+    ['#9E9E9E', '#F48FB1', black],
+    [
+      Part(
+        'head',
+        smooth(
+          [
+            [512, 360],
+            [600, 365],
+            [640, 300],
+            [700, 200],
+            [800, 180],
+            [860, 260],
+            [840, 370],
+            [760, 420],
+            [740, 520],
+            [680, 680],
+            [512, 800],
+            [344, 680],
+            [284, 520],
+            [264, 420],
+            [184, 370],
+            [164, 260],
+            [224, 180],
+            [324, 200],
+            [384, 300],
+            [424, 365],
+          ],
+          corners: {10},
+        ),
+        0,
+        outline: true,
+      ),
+      Part('ear', circle(775, 290, 52), 1),
+      Part('ear', circle(249, 290, 52), 1),
+      Part('eye', ellipse(440, 480, 24, 32), 2),
+      Part('eye', ellipse(584, 480, 24, 32), 2),
+      Part('cheek', ellipse(392, 590, 36, 26), 1),
+      Part('cheek', ellipse(632, 590, 36, 26), 1),
+      Part('nose', circle(512, 730, 26), 2),
+    ],
+  ),
+  Picture(
+    'animals',
+    'lion',
+    'Lion',
+    ['#FB8C00', '#FFD54F', '#FFF3E0', black, '#6D4C41'],
+    [
+      Part(
+        'mane',
+        smooth([
+          for (var i = 0; i < 16; i++)
+            [
+              512 + (i.isEven ? 360 : 315) * math.cos(i * math.pi / 8),
+              520 + (i.isEven ? 360 : 315) * math.sin(i * math.pi / 8),
+            ],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part('face', circle(512, 540, 220), 1),
+      Part('muzzle', ellipse(512, 625, 110, 80), 2),
+      Part('eye', ellipse(440, 490, 24, 32), 3),
+      Part('eye', ellipse(584, 490, 24, 32), 3),
+      Part(
+        'nose',
+        poly([
+          [480, 580],
+          [544, 580],
+          [512, 625],
+        ]),
+        4,
+      ),
+    ],
+  ),
+  Picture(
+    'animals',
+    'panda',
+    'Panda',
+    [white, black],
+    [
+      Part('head', smooth(bearHead), 0, outline: true),
+      Part('ear', circle(724, 285, 42), 1),
+      Part('ear', circle(300, 285, 42), 1),
+      Part('patch', ellipse(422, 485, 55, 72, rot: 30), 1),
+      Part('patch', ellipse(602, 485, 55, 72, rot: -30), 1),
+      Part('eye', circle(428, 475, 22), 0),
+      Part('eye', circle(596, 475, 22), 0),
+      Part('nose', ellipse(512, 610, 44, 30), 1),
+    ],
+  ),
+];
+
+/// A point [r] from the peacock's fan centre at [deg] degrees.
+Pt fanPoint(num deg, num r) => [
+  512 + r * math.cos(deg * math.pi / 180),
+  600 - r * math.sin(deg * math.pi / 180),
+];
+
+final moreBirds = <Picture>[
+  Picture(
+    'birds',
+    'hen',
+    'Hen',
+    ['#FFF8E1', '#E53935', '#FB8C00', black, '#FFE0B2'],
+    [
+      Part(
+        'comb',
+        poly([
+          [652, 248],
+          [662, 190],
+          [690, 218],
+          [712, 172],
+          [736, 214],
+          [762, 196],
+          [768, 268],
+          [720, 232],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'beak',
+        poly([
+          [775, 330],
+          [850, 355],
+          [772, 382],
+        ]),
+        2,
+        outline: true,
+      ),
+      Part(
+        'body',
+        smooth(
+          [
+            [250, 330],
+            [330, 420],
+            [450, 450],
+            [560, 420],
+            [600, 330],
+            [640, 250],
+            [720, 230],
+            [770, 280],
+            [780, 370],
+            [760, 470],
+            [720, 600],
+            [620, 720],
+            [460, 760],
+            [320, 700],
+            [250, 580],
+            [230, 450],
+          ],
+          corners: {0},
+        ),
+        0,
+        outline: true,
+      ),
+      Part('wattle', ellipse(745, 412, 22, 30), 1),
+      Part('eye', circle(705, 300, 22), 3),
+      Part(
+        'wing',
+        smooth([
+          [380, 520],
+          [520, 500],
+          [600, 560],
+          [520, 650],
+          [400, 640],
+        ]),
+        4,
+      ),
+    ],
+  ),
+  Picture(
+    'birds',
+    'swan',
+    'Swan',
+    [white, '#FB8C00', black, '#ECEFF1', '#4FC3F7'],
+    [
+      Part('water', ellipse(580, 815, 380, 60), 4, outline: true),
+      Part(
+        'beak',
+        poly([
+          [300, 250],
+          [218, 275],
+          [296, 298],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'body',
+        smooth(
+          [
+            [290, 240],
+            [340, 195],
+            [400, 215],
+            [415, 290],
+            [392, 370],
+            [365, 450],
+            [375, 530],
+            [450, 560],
+            [600, 520],
+            [760, 500],
+            [880, 430],
+            [850, 580],
+            [760, 700],
+            [560, 745],
+            [400, 725],
+            [310, 650],
+            [300, 560],
+            [312, 470],
+            [338, 370],
+            [345, 300],
+            [300, 298],
+          ],
+          corners: {10},
+        ),
+        0,
+        outline: true,
+      ),
+      Part('eye', circle(352, 250, 22), 2),
+      Part(
+        'wing',
+        smooth([
+          [520, 600],
+          [660, 560],
+          [800, 560],
+          [740, 660],
+          [580, 685],
+        ]),
+        3,
+      ),
+    ],
+  ),
+  Picture(
+    'birds',
+    'toucan',
+    'Toucan',
+    ['#263238', '#FDD835', '#FB8C00', '#29B6F6', black],
+    [
+      Part(
+        'beak',
+        smooth(
+          [
+            [632, 292],
+            [760, 295],
+            [862, 365],
+            [760, 390],
+            [640, 392],
+          ],
+          corners: {0, 2, 4},
+        ),
+        2,
+        outline: true,
+      ),
+      Part(
+        'body',
+        smooth(
+          [
+            [480, 250],
+            [560, 240],
+            [620, 280],
+            [640, 360],
+            [620, 480],
+            [600, 620],
+            [560, 760],
+            [520, 880],
+            [460, 880],
+            [450, 760],
+            [420, 620],
+            [410, 480],
+            [420, 340],
+          ],
+          corners: {7, 8},
+        ),
+        0,
+        outline: true,
+      ),
+      Part(
+        'chest',
+        smooth([
+          [500, 390],
+          [590, 400],
+          [600, 490],
+          [550, 550],
+          [480, 510],
+          [470, 430],
+        ]),
+        1,
+      ),
+      Part('eye', circle(560, 318, 36), 3),
+      Part('pupil', circle(562, 320, 22), 4),
+    ],
+  ),
+  Picture(
+    'birds',
+    'peacock',
+    'Peacock',
+    ['#26A69A', '#1E88E5', '#1565C0', '#FB8C00', black],
+    [
+      Part(
+        'tail',
+        smooth([
+          [112, 600],
+          [150, 400],
+          [280, 240],
+          [512, 180],
+          [744, 240],
+          [874, 400],
+          [912, 600],
+          [700, 660],
+          [512, 672],
+          [324, 660],
+        ]),
+        0,
+        outline: true,
+      ),
+      for (final deg in [160, 135, 112, 68, 45, 20])
+        Part(
+          'spot',
+          circle(fanPoint(deg, 320)[0], fanPoint(deg, 320)[1], 40),
+          1,
+        ),
+      Part(
+        'body',
+        smooth([
+          [512, 330],
+          [560, 350],
+          [565, 420],
+          [545, 480],
+          [600, 560],
+          [610, 620],
+          [512, 652],
+          [414, 620],
+          [424, 560],
+          [479, 480],
+          [459, 420],
+          [464, 350],
+        ]),
+        2,
+      ),
+      Part(
+        'beak',
+        poly([
+          [560, 362],
+          [612, 380],
+          [560, 406],
+        ]),
+        3,
+      ),
+      Part('eye', circle(520, 375, 22), 4),
+    ],
+  ),
+];
+
+final moreFruits = <Picture>[
+  Picture(
+    'fruits',
+    'banana',
+    'Banana',
+    ['#FDD835', '#6D4C41'],
+    [
+      Part(
+        'stem',
+        poly([
+          [858, 338],
+          [892, 250],
+          [936, 266],
+          [902, 340],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'banana',
+        smooth(
+          [
+            [190, 330],
+            [240, 520],
+            [380, 660],
+            [560, 700],
+            [740, 620],
+            [850, 460],
+            [880, 330],
+            [800, 420],
+            [680, 560],
+            [540, 600],
+            [380, 560],
+            [270, 430],
+          ],
+          corners: {0, 6},
+        ),
+        0,
+        outline: true,
+      ),
+    ],
+  ),
+  Picture(
+    'fruits',
+    'cherries',
+    'Cherries',
+    ['#C62828', '#6D4C41', '#43A047', '#EF9A9A'],
+    [
+      Part(
+        'stem',
+        poly([
+          [370, 545],
+          [540, 245],
+          [575, 262],
+          [402, 550],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'stem',
+        poly([
+          [640, 575],
+          [560, 262],
+          [592, 252],
+          [672, 578],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part('leaf', ellipse(680, 236, 88, 38, rot: -20), 2, outline: true),
+      Part('cherry', circle(380, 650, 110), 0, outline: true),
+      Part('cherry', circle(650, 685, 110), 0, outline: true),
+      Part('shine', ellipse(338, 612, 24, 40, rot: 25), 3),
+      Part('shine', ellipse(608, 647, 24, 40, rot: 25), 3),
+    ],
+  ),
+  Picture(
+    'fruits',
+    'pineapple',
+    'Pineapple',
+    ['#FFB300', '#43A047', '#F57C00'],
+    [
+      Part(
+        'leaves',
+        poly([
+          [430, 372],
+          [400, 250],
+          [460, 300],
+          [470, 160],
+          [512, 280],
+          [554, 160],
+          [564, 300],
+          [624, 250],
+          [594, 372],
+          [512, 362],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part('pineapple', ellipse(512, 620, 200, 260), 0, outline: true),
+      for (final (x, y) in [
+        (452, 470),
+        (572, 470),
+        (392, 580),
+        (512, 580),
+        (632, 580),
+        (452, 690),
+        (572, 690),
+        (512, 795),
+      ])
+        Part(
+          'scale',
+          poly([
+            [x, y - 36],
+            [x + 36, y],
+            [x, y + 36],
+            [x - 36, y],
+          ]),
+          2,
+        ),
+    ],
+  ),
+  Picture(
+    'fruits',
+    'lemon',
+    'Lemon',
+    ['#FDD835', '#43A047', '#FFF9C4'],
+    [
+      Part('leaf', ellipse(700, 290, 70, 32, rot: -30), 1, outline: true),
+      Part(
+        'lemon',
+        smooth(
+          [
+            [180, 520],
+            [300, 340],
+            [512, 280],
+            [724, 340],
+            [844, 520],
+            [724, 700],
+            [512, 760],
+            [300, 700],
+          ],
+          corners: {0, 4},
+        ),
+        0,
+        outline: true,
+      ),
+      Part('shine', ellipse(390, 440, 40, 72, rot: 60), 2),
+    ],
+  ),
 ];
 
 void main(List<String> args) {
   final root = args.isNotEmpty ? args.first : 'assets/packs/nature';
   Directory('$root/cards').createSync(recursive: true);
   Directory('$root/pages').createSync(recursive: true);
+  Directory('$root/games').createSync(recursive: true);
   const enc = JsonEncoder.withIndent('  ');
   File('$root/pack.json').writeAsStringSync(
     '${enc.convert({
@@ -1025,10 +1636,29 @@ void main(List<String> args) {
       'display': pic.display,
       'names': {'en': 'audio/${pic.category}/${pic.name}.m4a'},
       'coloringPageId': 'page_${pic.id}',
-      'gameIds': <String>[],
+      'gameIds': ['picture_memory'],
     };
     File('$root/cards/${pic.id}.json')
         .writeAsStringSync('${enc.convert(card)}\n');
   }
+  // Picture memory (Play for picture cards): faces are the cards of the
+  // child's group, so animals match animals.
+  final byGroup = <String, Map<String, List<String>>>{};
+  for (final pic in pictures) {
+    (byGroup[pic.category] ??= {'faces': []})['faces']!.add(pic.id);
+  }
+  File('$root/games/picture_memory.json').writeAsStringSync(
+    '${enc.convert({
+      'id': 'picture_memory',
+      'skill': 'memory',
+      'roundsPerSession': 3,
+      'levels': [
+        {'level': 1, 'pairs': 3},
+        {'level': 2, 'pairs': 4},
+        {'level': 3, 'pairs': 6},
+      ],
+      'byGroup': byGroup,
+    })}\n',
+  );
   stdout.writeln('Wrote ${pictures.length} pictures to $root');
 }

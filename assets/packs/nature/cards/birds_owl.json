@@ -3,11 +3,13 @@
   "type": "picture",
   "category": "birds",
   "world": "natureGarden",
-  "order": 8,
+  "order": 12,
   "display": "Owl",
   "names": {
     "en": "audio/birds/owl.m4a"
   },
   "coloringPageId": "page_birds_owl",
-  "gameIds": []
+  "gameIds": [
+    "picture_memory"
+  ]
 }

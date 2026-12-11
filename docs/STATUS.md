@@ -8,7 +8,7 @@ Splash → (no child yet) a default child "Buddy" is made, or (one child) that c
 
 Second way in (activity first): home map → activities island (yellow) → pick an activity → pick a group (letters, animals, birds, fruits) and a card → that activity → reward → the same activity on the next letter (A, B, C …). Every activity and letter is open on this path.
 
-Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring pages, and 18 picture cards (animals, birds, fruits; Meet and Color) on a nature island. Voice is on-device text-to-speech; there are no recorded clips and no picture-word images.
+Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring pages, and 30 picture cards (10 animals, 10 birds, 10 fruits; Meet, Color and Play) on a nature island. Voice is on-device text-to-speech; there are no recorded clips and no picture-word images.
 
 ## Requirements
 
@@ -27,10 +27,10 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-HOME-06 | Done | Activities island on home → `/activities` (six activity buttons, name spoken) → `/activities/:step` (every card that has the step, stars for that step, hand on the first without stars) → the activity. `activityJourneyProvider` holds the activity; `afterStepRoute` sends Next on Meet, Watch, Trace, Play and the reward screen to the next card's same step, or back to the picker after the last. Picking a card on a world map clears it. Not tried on a device |
 | FR-HOME-07 | Done | A row of group buttons above the cards, each drawn as its first card (A, the cat, the chick, the apple), name spoken on tap; only groups that have the activity are shown and the row is hidden when there is one group. The journey moves on within the group and comes back to it after the last card. Not tried on a device |
 | FR-CNT-01 | Not started | Word cards (trace a word letter by letter) |
-| FR-CNT-02 | Partial | 6 animals (cat, dog, pig, bear, fish, frog): Meet (picture, name spoken) and Color. No animal sounds, no Play |
-| FR-CNT-03 | Partial | 6 birds (chick, owl, duck, parrot, penguin, robin): Meet and Color. No Play |
-| FR-CNT-04 | Partial | 6 fruits (apple, orange, strawberry, pear, grapes, watermelon): Meet and Color. No Play |
-| FR-CNT-05 | Partial | 6 of 10 cards per category. Pictures are drawn from shapes by `tool/gen_pictures.dart` (ADR-023); picture cards earn no sticker yet (stickers come from free trace or Play) |
+| FR-CNT-02 | Partial | 10 animals (cat, dog, pig, bear, fish, frog, rabbit, mouse, lion, panda): Meet (picture, name spoken), Color and Play (picture memory). No animal sounds |
+| FR-CNT-03 | Partial | 10 birds (chick, owl, duck, parrot, penguin, robin, hen, swan, toucan, peacock): Meet, Color, Play. No bird calls |
+| FR-CNT-04 | Done | 10 fruits (apple, orange, strawberry, pear, grapes, watermelon, banana, cherries, pineapple, lemon): Meet, Color, Play. Vegetables and vehicles are not started |
+| FR-CNT-05 | Done | 10 cards per category, drawn from shapes by `tool/gen_pictures.dart` (ADR-023). Play is picture memory (`picture_memory`: the faces are the cards of the child\x27s group, 3 → 4 → 6 pairs), so a picture card earns its sticker there; stickers and memory cards show the picture |
 | FR-TRC-01 | Partial | Letter and words spoken; picture-word images are grey placeholders |
 | FR-TRC-02 | Done | Replay works |
 | FR-TRC-03 | Done | Numbered start markers, arrows, snap |
@@ -92,11 +92,10 @@ Suggested order for the next sessions. Keep this list current: remove items when
 
 1. ~~Artwork saving and the gallery~~ — done for coloring pages and drawings (ADR-016) with parent-side export and delete.
 2. ~~Play step and the first drag game~~ — done (ADR-017). Six more drag games added (ADR-020), and the first mini-game, Memory cards. Left over: 7 mini-games (FR-GAM-01), Letter to picture (needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
-3. **Picture categories, part 2** (FR-CNT). Part 1 is done (ADR-023: picture card type, nature world, category row, 18 pictures). Next:
-   1. Four more pictures per category (10 each, FR-CNT-05) in `tool/gen_pictures.dart`, then vegetables and vehicles.
-   2. Play for picture cards: memory cards and color sort with pictures as faces (needs a picture face in the board painters), so pictures earn stickers too.
-   3. Meet: animal and bird sounds (recorded clips later; text-to-speech says the name now).
-   4. Word cards (FR-CNT-01): a `word` card lists its letters; tracing walks their stroke sets in turn on one board, then one reward. Meet shows the word's picture.
+3. **Picture categories, part 3** (FR-CNT). Done so far (ADR-023): picture cards, nature world, category row, 30 pictures, picture memory. Next:
+   1. Word cards (FR-CNT-01): a `word` card lists its letters; tracing walks their stroke sets in turn on one board, then one reward. Meet shows the word's picture.
+   2. Meet: animal and bird sounds (recorded clips later; text-to-speech says the name now).
+   3. More groups (vegetables, vehicles) and a second picture game (color sort with pictures).
 4. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 5. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
 6. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (device check of stickers and the other modes), a real-device check of brush frame rate, and a real-stylus check.

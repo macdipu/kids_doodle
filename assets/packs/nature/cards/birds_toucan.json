@@ -1,0 +1,15 @@
+{
+  "id": "birds_toucan",
+  "type": "picture",
+  "category": "birds",
+  "world": "natureGarden",
+  "order": 19,
+  "display": "Toucan",
+  "names": {
+    "en": "audio/birds/toucan.m4a"
+  },
+  "coloringPageId": "page_birds_toucan",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

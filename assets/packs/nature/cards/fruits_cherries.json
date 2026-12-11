@@ -1,0 +1,15 @@
+{
+  "id": "fruits_cherries",
+  "type": "picture",
+  "category": "fruits",
+  "world": "natureGarden",
+  "order": 28,
+  "display": "Cherries",
+  "names": {
+    "en": "audio/fruits/cherries.m4a"
+  },
+  "coloringPageId": "page_fruits_cherries",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

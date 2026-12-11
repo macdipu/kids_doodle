@@ -1,0 +1,63 @@
+{
+  "id": "picture_memory",
+  "skill": "memory",
+  "roundsPerSession": 3,
+  "levels": [
+    {
+      "level": 1,
+      "pairs": 3
+    },
+    {
+      "level": 2,
+      "pairs": 4
+    },
+    {
+      "level": 3,
+      "pairs": 6
+    }
+  ],
+  "byGroup": {
+    "animals": {
+      "faces": [
+        "animals_cat",
+        "animals_dog",
+        "animals_pig",
+        "animals_bear",
+        "animals_fish",
+        "animals_frog",
+        "animals_rabbit",
+        "animals_mouse",
+        "animals_lion",
+        "animals_panda"
+      ]
+    },
+    "birds": {
+      "faces": [
+        "birds_chick",
+        "birds_owl",
+        "birds_duck",
+        "birds_parrot",
+        "birds_penguin",
+        "birds_robin",
+        "birds_hen",
+        "birds_swan",
+        "birds_toucan",
+        "birds_peacock"
+      ]
+    },
+    "fruits": {
+      "faces": [
+        "fruits_apple",
+        "fruits_orange",
+        "fruits_strawberry",
+        "fruits_pear",
+        "fruits_grapes",
+        "fruits_watermelon",
+        "fruits_banana",
+        "fruits_cherries",
+        "fruits_pineapple",
+        "fruits_lemon"
+      ]
+    }
+  }
+}

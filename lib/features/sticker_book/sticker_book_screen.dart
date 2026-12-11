@@ -40,8 +40,7 @@ class StickerBookScreen extends ConsumerWidget {
                               ? 'sticker_${c.id}'
                               : 'sticker_locked_${c.id}',
                         ),
-                        glyph: c.display,
-                        colorIndex: c.order,
+                        card: c,
                         locked: !owned.contains(c.id),
                       ),
                   ],

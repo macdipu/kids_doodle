@@ -22,6 +22,7 @@ class GameRegistry {
     'count_drop': CountDropGame(),
     'build_picture': BuildPictureGame(),
     'memory_cards': MemoryCardsGame(),
+    'picture_memory': MemoryCardsGame(id: 'picture_memory'),
   };
 
   static GameDefinition? of(String id) => games[id];

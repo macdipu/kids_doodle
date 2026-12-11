@@ -3,11 +3,13 @@
   "type": "picture",
   "category": "fruits",
   "world": "natureGarden",
-  "order": 16,
+  "order": 24,
   "display": "Pear",
   "names": {
     "en": "audio/fruits/pear.m4a"
   },
   "coloringPageId": "page_fruits_pear",
-  "gameIds": []
+  "gameIds": [
+    "picture_memory"
+  ]
 }

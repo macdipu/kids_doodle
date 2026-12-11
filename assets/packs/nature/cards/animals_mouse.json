@@ -1,0 +1,15 @@
+{
+  "id": "animals_mouse",
+  "type": "picture",
+  "category": "animals",
+  "world": "natureGarden",
+  "order": 8,
+  "display": "Mouse",
+  "names": {
+    "en": "audio/animals/mouse.m4a"
+  },
+  "coloringPageId": "page_animals_mouse",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

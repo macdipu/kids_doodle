@@ -1,0 +1,15 @@
+{
+  "id": "fruits_banana",
+  "type": "picture",
+  "category": "fruits",
+  "world": "natureGarden",
+  "order": 27,
+  "display": "Banana",
+  "names": {
+    "en": "audio/fruits/banana.m4a"
+  },
+  "coloringPageId": "page_fruits_banana",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

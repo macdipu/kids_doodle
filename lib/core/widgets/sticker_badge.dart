@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/domain/content_models.dart';
+import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 
 const _colors = [
   Color(0xFFE53935),
@@ -9,19 +11,18 @@ const _colors = [
   Color(0xFFFF8F00),
 ];
 
-/// A collectable sticker: the card's glyph on a coloured star badge.
-/// [locked] shows the greyed outline of one not yet earned.
+/// A collectable sticker: the card's face (its glyph, or its picture) on a
+/// coloured star badge. [locked] shows the greyed outline of one not yet
+/// earned.
 class StickerBadge extends StatelessWidget {
   const StickerBadge({
-    required this.glyph,
-    required this.colorIndex,
+    required this.card,
     this.size = 96,
     this.locked = false,
     super.key,
   });
 
-  final String glyph;
-  final int colorIndex;
+  final ContentCard card;
   final double size;
   final bool locked;
 
@@ -29,7 +30,7 @@ class StickerBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = locked
         ? const Color(0xFFE0E0E0)
-        : _colors[colorIndex % _colors.length];
+        : _colors[card.order % _colors.length];
     return SizedBox(
       width: size,
       height: size,
@@ -40,14 +41,9 @@ class StickerBadge extends StatelessWidget {
           if (!locked)
             Padding(
               padding: EdgeInsets.only(top: size * 0.04),
-              child: Text(
-                glyph,
-                style: TextStyle(
-                  fontSize: size * 0.38,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                ),
-              ),
+              child: card.isPicture
+                  ? CardFace(card, size: size * 0.46)
+                  : CardFace(card, size: size * 0.38, plain: true),
             ),
         ],
       ),
