@@ -275,6 +275,36 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
+  if (id == 'odd_one_out') {
+    // Groups of pictures (card ids, checked once all packs are read); every
+    // level needs a group with enough pictures and another to take from.
+    final groups = (j['groups'] as Map?) ?? const {};
+    if (groups.length < 2) err('${f.path}: needs at least 2 "groups"');
+    for (final e in groups.entries) {
+      for (final p in (e.value as List?) ?? const []) {
+        if (p is String) {
+          cardFaces.add((f.path, p));
+        } else {
+          err('${f.path}: group ${e.key} lists card ids');
+        }
+      }
+    }
+    for (final pair in (j['near'] as List?) ?? const []) {
+      for (final g in (pair as List)) {
+        if (!groups.containsKey(g)) err('${f.path}: near names group $g');
+      }
+    }
+    for (final l in levels) {
+      final choices = (l as Map)['choices'];
+      if (choices is! int || choices < 3) {
+        err('${f.path}: a level needs "choices" of at least 3');
+      } else if (!groups.values.any(
+        (g) => ((g as List?)?.length ?? 0) >= choices - 1,
+      )) {
+        err('${f.path}: no group has ${choices - 1} pictures');
+      }
+    }
+  }
   if (id == 'picture_sort') {
     // Colours with their pictures (card ids, checked once all packs are
     // read); each level needs enough colours with enough pictures.

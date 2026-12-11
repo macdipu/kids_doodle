@@ -34,7 +34,7 @@ class WordPictureBoardView extends StatelessWidget {
               key: const Key('word_picture_word'),
               behavior: HitTestBehavior.opaque,
               onTap: controller.sayWord,
-              child: _Word(cardId: round.word),
+              child: _Word(cardId: round.prompt == null ? round.word : null),
             ),
           ),
           for (var i = 0; i < round.choices.length; i++)
@@ -62,11 +62,15 @@ class WordPictureBoardView extends StatelessWidget {
 class _Word extends ConsumerWidget {
   const _Word({required this.cardId});
 
-  final String cardId;
+  /// Null shows a speaker (the round asks a question instead).
+  final String? cardId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final card = ref.watch(contentRepositoryProvider).value?.card(cardId);
+    final id = cardId;
+    final card = id == null
+        ? null
+        : ref.watch(contentRepositoryProvider).value?.card(id);
     return Center(
       child: DecoratedBox(
         decoration: BoxDecoration(

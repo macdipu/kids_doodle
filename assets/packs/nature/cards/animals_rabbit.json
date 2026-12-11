@@ -10,7 +10,8 @@
   },
   "coloringPageId": "page_animals_rabbit",
   "gameIds": [
-    "picture_memory",
-    "picture_sort"
+    "picture_sort",
+    "odd_one_out",
+    "picture_memory"
   ]
 }

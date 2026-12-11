@@ -10,7 +10,8 @@
   },
   "coloringPageId": "page_vegetables_peas",
   "gameIds": [
-    "picture_memory",
-    "picture_sort"
+    "picture_sort",
+    "odd_one_out",
+    "picture_memory"
   ]
 }

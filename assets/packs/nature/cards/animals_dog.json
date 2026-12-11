@@ -10,7 +10,8 @@
   },
   "coloringPageId": "page_animals_dog",
   "gameIds": [
-    "picture_sort",
-    "picture_memory"
+    "odd_one_out",
+    "picture_memory",
+    "picture_sort"
   ]
 }

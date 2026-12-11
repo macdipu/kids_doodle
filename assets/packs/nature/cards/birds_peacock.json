@@ -10,7 +10,8 @@
   },
   "coloringPageId": "page_birds_peacock",
   "gameIds": [
-    "picture_sort",
-    "picture_memory"
+    "odd_one_out",
+    "picture_memory",
+    "picture_sort"
   ]
 }

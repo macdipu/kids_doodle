@@ -2756,6 +2756,13 @@ final moreForLetters = <Picture>[
   ),
 ];
 
+/// The Play games of a picture card, in turn order.
+List<String> playGamesOf(Picture pic) => [
+  'picture_memory',
+  'picture_sort',
+  if (pic.category != 'things') 'odd_one_out',
+];
+
 void main(List<String> args) {
   final root = args.isNotEmpty ? args.first : 'assets/packs/nature';
   Directory('$root/cards').createSync(recursive: true);
@@ -2810,10 +2817,13 @@ void main(List<String> args) {
       'display': pic.display,
       'names': {'en': 'audio/${pic.category}/${pic.name}.m4a'},
       'coloringPageId': 'page_${pic.id}',
-      // Play takes turns: memory on one card, picture sort on the next.
-      'gameIds': order.isOdd
-          ? ['picture_memory', 'picture_sort']
-          : ['picture_sort', 'picture_memory'],
+      // Play takes turns through these (ADR-032); neighbouring cards start
+      // on different ones. Things are no group a child knows, so they skip
+      // odd one out.
+      'gameIds': [
+        for (var k = 0; k < playGamesOf(pic).length; k++)
+          playGamesOf(pic)[(order + k) % playGamesOf(pic).length],
+      ],
     };
     File('$root/cards/${pic.id}.json')
         .writeAsStringSync('${enc.convert(card)}\n');
@@ -2870,6 +2880,27 @@ void main(List<String> args) {
       ],
       'colors': [
         for (final (name, rgb, pics) in sortColors) {'name': name, 'rgb': rgb, 'pictures': pics},
+      ],
+    })}\n',
+  );
+  // Odd one out (FR-GAM-01, Play for picture cards): pictures of one group
+  // and one of another; tap the odd one. Level 3 takes the odd one from a
+  // group that is easy to mix up.
+  File('$root/games/odd_one_out.json').writeAsStringSync(
+    '${enc.convert({
+      'id': 'odd_one_out',
+      'skill': 'classification',
+      'roundsPerSession': 3,
+      'levels': [
+        {'level': 1, 'choices': 3},
+        {'level': 2, 'choices': 4},
+        {'level': 3, 'choices': 4, 'near': true},
+      ],
+      'groups': {for (final e in byGroup.entries)
+        if (e.key != 'things') e.key: e.value['faces']},
+      'near': [
+        ['fruits', 'vegetables'],
+        ['animals', 'birds'],
       ],
     })}\n',
   );
