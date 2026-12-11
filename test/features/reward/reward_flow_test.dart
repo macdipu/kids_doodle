@@ -70,6 +70,8 @@ void main() {
     // Reward: three stars lit and the new sticker revealed.
     expect(find.byKey(const Key('reward_star_on')), findsNWidgets(3));
     expect(find.byKey(const Key('reward_sticker')), findsOneWidget);
+    // A 4-6 child may also write it from memory (FR-TRC-06); optional.
+    expect(find.byKey(const Key('memory_trace_button')), findsOneWidget);
 
     // Next goes back to the hub; the sticker book shows it earned.
     await tester.tap(find.byKey(const Key('next_button')));

@@ -14,7 +14,10 @@ class TraceConfig {
 
   /// Builds a config for an age band (FR-TRC-08): tolerance is a fraction of
   /// glyph height — toddler 10%, preK 8%, kinder 5%; mouse +2%; curved
-  /// scripts +1%. Dot-guide mode snaps ink to the path.
+  /// scripts +1%. Memory trace adds 3%: with no guide on the board the
+  /// child has nothing to aim at, so a well-remembered letter still drifts
+  /// further from the ideal path (ADR-050). Dot-guide mode snaps ink to the
+  /// path.
   factory TraceConfig.forAge({
     required TraceMode mode,
     required AgeBand ageBand,
@@ -29,12 +32,16 @@ class TraceConfig {
     };
     if (input == InputKind.mouse) frac += 0.02;
     if (curvedScript) frac += 0.01;
+    if (mode == TraceMode.memory) frac += memoryExtra;
     return TraceConfig(
       mode: mode,
       tolerancePx: glyphHeightPx * frac,
       snap: mode == TraceMode.dotGuide,
     );
   }
+
+  /// Extra tolerance, as a fraction of glyph height, for memory trace.
+  static const memoryExtra = 0.03;
 
   final TraceMode mode;
 

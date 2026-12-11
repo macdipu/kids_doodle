@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/tracing/memory_trace.dart';
+import 'package:smart_kids_doodle/core/tracing/stroke_animator.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_ink.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
 
@@ -14,9 +16,15 @@ class TracePainter extends CustomPainter {
     required Listenable repaint,
     this.hintHand,
     this.cueProgress,
+    this.memory,
   }) : super(repaint: repaint);
 
   final TraceSession? session;
+
+  /// Memory trace (FR-TRC-06): the guide shows only while the letter is
+  /// being shown or a hint flashes; otherwise the board is blank but for the
+  /// next stroke's start dot. Null in the other modes.
+  final MemoryTrace? memory;
 
   /// Draws the child's ink in the chosen style (FR-TRC-09). It caches
   /// between frames, so the controller owns it, not this painter.
@@ -38,22 +46,31 @@ class TracePainter extends CustomPainter {
     final tol = s.config.tolerancePx;
     final dotted = s.config.mode == TraceMode.dotGuide;
     final arrows = s.config.mode == TraceMode.arrowGuide;
+    final m = memory;
 
     // Guide band under the glyph, wide enough to show where ink is accepted.
-    final band = Paint()
-      // The band warms while the finger is off the path: a soft "not there".
-      ..color = s.offPath ? const Color(0xFFFFE0B2) : _guide
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = tol * 0.7;
-    for (final g in s.strokes) {
-      if (g.isDot) {
-        canvas.drawCircle(g.start, tol * 0.35, Paint()..color = _guide);
-      } else {
-        canvas.drawPath(_path(g.points), band);
+    // From memory it shows only during the show and a hint, at a width
+    // independent of the wider memory tolerance.
+    if (m == null || m.guideVisible) {
+      final width = m == null ? tol * 0.7 : size.height * 0.04;
+      final band = Paint()
+        // The band warms while the finger is off the path: a soft "not
+        // there". Not from memory, where it would give the letter away.
+        ..color = s.offPath && m == null ? const Color(0xFFFFE0B2) : _guide
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = width;
+      for (final g in s.strokes) {
+        if (g.isDot) {
+          canvas.drawCircle(g.start, width / 2, Paint()..color = _guide);
+        } else {
+          canvas.drawPath(_path(g.points), band);
+        }
       }
     }
+    final intro = m?.introFrame;
+    if (intro != null) _paintIntro(canvas, size, s, intro);
 
     if (dotted) {
       final dot = Paint()..color = const Color(0xFF9E9A8C);
@@ -86,8 +103,14 @@ class TracePainter extends CustomPainter {
       }
     }
 
-    // Numbered start markers for strokes still to do (FR-TRC-03).
-    if (!s.isComplete) {
+    if (m != null) {
+      // From memory only the next stroke's start shows, unnumbered: the
+      // child remembers the shape, not where a finger is accepted.
+      if (!s.isComplete && !m.inIntro) {
+        canvas.drawCircle(s.startTarget, 16, Paint()..color = _marker);
+      }
+    } else if (!s.isComplete) {
+      // Numbered start markers for strokes still to do (FR-TRC-03).
       for (var i = 0; i < s.strokes.length; i++) {
         if (s.progressOf(i) >= 1) continue;
         final at = s.strokes[i].pointAt(s.progressOf(i) * s.strokes[i].length);
@@ -143,6 +166,45 @@ class TracePainter extends CustomPainter {
     }
   }
 
+  /// The memory show: a hand writes the letter over its guide, in the Watch
+  /// step's green.
+  void _paintIntro(Canvas canvas, Size size, TraceSession s, AnimFrame f) {
+    final pen = Paint()
+      ..color = const Color(0xFF43A047)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = size.height * 0.04;
+    for (var i = 0; i < s.strokes.length; i++) {
+      final g = s.strokes[i];
+      if (g.isDot) {
+        if (f.done[i]) {
+          canvas.drawCircle(
+            g.start,
+            pen.strokeWidth / 2,
+            Paint()..color = pen.color,
+          );
+        }
+        continue;
+      }
+      final pts = g.pointsUpTo(f.drawn[i]);
+      if (pts.length >= 2) canvas.drawPath(_path(pts), pen);
+    }
+    final hand = f.hand;
+    if (hand != null) {
+      canvas
+        ..drawCircle(hand, 22, Paint()..color = _marker)
+        ..drawCircle(
+          hand,
+          22,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 4
+            ..color = const Color(0xFFFFFFFF),
+        );
+    }
+  }
+
   Path _path(List<Offset> pts) {
     final p = Path()..moveTo(pts.first.dx, pts.first.dy);
     for (final o in pts.skip(1)) {
@@ -164,5 +226,5 @@ class TracePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(TracePainter old) =>
-      old.session != session || old.ink != ink;
+      old.session != session || old.ink != ink || old.memory != memory;
 }

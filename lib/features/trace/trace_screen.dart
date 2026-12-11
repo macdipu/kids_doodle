@@ -23,6 +23,7 @@ import 'package:smart_kids_doodle/features/trace/widgets/word_strip.dart';
 
 const traceCanvasKey = Key('trace_canvas');
 const inkButtonKey = Key('ink_button');
+const memoryHintKey = Key('memory_hint_button');
 
 /// Trace step. Icons only (no text for children): home button top-left,
 /// three stars top-centre, glyph canvas in the middle.
@@ -96,6 +97,7 @@ class TraceScreen extends ConsumerWidget {
                                     repaint: controller.repaint,
                                     hintHand: () => controller.hintHand,
                                     cueProgress: () => controller.cueProgress,
+                                    memory: controller.memory,
                                   ),
                                 ),
                               ),
@@ -160,11 +162,32 @@ class TraceScreen extends ConsumerWidget {
                       afterStepRoute(
                         ref,
                         cardId,
-                        mode == TraceMode.free
+                        // Memory trace counts as free trace (ADR-050).
+                        mode == TraceMode.free || mode == TraceMode.memory
                             ? StepType.freeTrace
                             : StepType.dotTrace,
                       ),
                     ),
+                  ),
+                ),
+              // Memory trace (FR-TRC-06): a hint flashes the letter for 1 s.
+              // Greyed while the letter is being shown.
+              if (mode == TraceMode.memory &&
+                  state.status != TraceStatus.letterDone)
+                Positioned(
+                  left: 16,
+                  bottom: 16,
+                  child: GameButton(
+                    key: memoryHintKey,
+                    circle: true,
+                    width: 80,
+                    height: 80,
+                    color: GameColors.yellow,
+                    icon: Icons.lightbulb_rounded,
+                    semanticLabel: 'hint',
+                    onPressed: state.ready && !state.memoryIntro
+                        ? controller.showMemoryHint
+                        : null,
                   ),
                 ),
               if (state.inkPickerOpen)

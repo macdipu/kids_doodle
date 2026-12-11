@@ -36,7 +36,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-TRC-03 | Done | Numbered start markers, arrows, snap |
 | FR-TRC-04 | Done | Arrow guide (chevrons, no snapping) is used for kinder; dot guide for younger children. After 5 s idle a hand walks the rest of the stroke and repeats until the child touches again |
 | FR-TRC-05 | Done | Accuracy and 1–3 stars |
-| FR-TRC-06 | Not started | Memory mode |
+| FR-TRC-06 | Done | Trace from memory (ADR-050): after free trace, the reward screen offers 4–6 children an optional round button (head icon, 80 dp) above Next. The letter is shown and a hand writes it, then it disappears and the child writes it on a blank board with only the next stroke's start dot; a bulb button (80 dp, bottom-left) flashes the letter for 1 s. Free-trace scoring with 3 % more tolerance; the result is saved as free trace, so step order, unlocks and the footprint trail are unchanged. Hint use is not counted or logged. Not tried on a device |
 | FR-TRC-07 | Done | Wrong stroke ignored; a ring pulses on the right starting point with a light haptic tap. The off-path guide band turns warm while the finger is off the path. No sound yet |
 | FR-TRC-08 | Done | Tolerance from the profile's age band; mouse and curved-script adjustments in `TraceConfig` |
 | FR-TRC-09 | Done | Five inks (crayon, marker, rainbow, glitter, neon). A round button top-right on the trace screen shows the current ink and opens five 88 dp swatches; the ink name is spoken. Saved per child in `ProfileSettings.traceBrush` and used by the next trace screen. Scoring ignores the ink (ADR-047). Frame rate not measured on a device |
@@ -103,7 +103,7 @@ Suggested order for the next sessions. Keep this list current: remove items when
 7. **More content**: picture-word images for Meet (numbers 0–20 done, ADR-036; lowercase a–z done, ADR-041; shapes done, ADR-042; colors done, ADR-043). Left over: recorded colour names, and a colour level for the shape games.
 8. ~~Screens by age band~~ — done (ADR-029). Left over: decide whether words should open at 3–4; give 2–3 simpler content once there is some (fewer letters, shapes first); check the 1.2× scale on a small phone.
 
-Smaller loose ends: the seven drag games and memory cards had no shape, colour or number cards behind them (shape cards now take turns through shape sorter, shadow match, memory cards, size order and build a picture, ADR-042; colour cards through color sort, picture sort and colour memory, ADR-043), so they are attached to the letters' Play step as stand-ins, taking turns by letter (a letter-based game should replace them); their art and sounds are placeholders (shape, colour and number names via text-to-speech; numerals on the train use the default font); the wrong-stroke and off-path cues have no sound yet; memory mode (FR-TRC-06) is not built.
+Smaller loose ends: the seven drag games and memory cards had no shape, colour or number cards behind them (shape cards now take turns through shape sorter, shadow match, memory cards, size order and build a picture, ADR-042; colour cards through color sort, picture sort and colour memory, ADR-043), so they are attached to the letters' Play step as stand-ins, taking turns by letter (a letter-based game should replace them); their art and sounds are placeholders (shape, colour and number names via text-to-speech; numerals on the train use the default font); the wrong-stroke and off-path cues have no sound yet.
 
 ## Known gaps worth knowing before you build on this
 

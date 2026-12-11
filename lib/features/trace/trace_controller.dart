@@ -8,6 +8,7 @@ import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/tracing/memory_trace.dart';
 import 'package:smart_kids_doodle/core/tracing/stroke_geometry.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_config.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_hint.dart';
@@ -19,7 +20,7 @@ import 'package:smart_kids_doodle/features/trace/trace_state.dart';
 
 part 'trace_controller.g.dart';
 
-/// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
+/// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/06/07).
 ///
 /// On completion the result is saved through ProgressService. Audio cues
 /// are not wired yet.
@@ -59,12 +60,26 @@ class TraceController extends _$TraceController {
 
   TraceSession? get session => _session;
 
+  // Memory trace (FR-TRC-06, ADR-050): the show-then-hide timeline.
+  MemoryTrace? _memory;
+  Timer? _memoryTick;
+  Timer? _memoryHintEnd;
+
+  /// Frame step of the memory show; the timeline advances by this much per
+  /// tick, so it runs the same under a test's fake clock.
+  static const memoryFrame = Duration(milliseconds: 33);
+
+  /// The memory-trace timeline, or null in the other modes.
+  MemoryTrace? get memory => _memory;
+
   @override
   TraceViewState build(String cardId, TraceMode mode) {
     ref.onDispose(() {
       _idle?.cancel();
       _anim?.cancel();
       _advance?.cancel();
+      _memoryTick?.cancel();
+      _memoryHintEnd?.cancel();
       repaint.dispose();
     });
     // Start with the ink this child picked last time (FR-TRC-09).
@@ -108,15 +123,65 @@ class TraceController extends _$TraceController {
     // The clock runs over the whole word.
     if (_letter == 0) _clock.reset();
     _stopHint();
+    _startMemory();
     state = TraceViewState(
       ready: true,
       letterIndex: _letter,
       letterCount: _sets.length,
       ink: state.ink,
       inkPickerOpen: state.inkPickerOpen,
+      memoryIntro: _memory?.inIntro ?? false,
     );
     repaint.value++;
     _armIdle();
+  }
+
+  // ---- Memory trace (FR-TRC-06) -----------------------------------------
+
+  /// In memory mode, shows the letter being written, then hides it. Each
+  /// letter of a word gets its own show.
+  void _startMemory() {
+    _memoryTick?.cancel();
+    _memoryTick = null;
+    _memoryHintEnd?.cancel();
+    final s = _session;
+    if (mode != TraceMode.memory || s == null) {
+      _memory = null;
+      return;
+    }
+    final m = _memory = MemoryTrace(s.strokes);
+    final step = memoryFrame.inMicroseconds / Duration.microsecondsPerSecond;
+    _memoryTick = Timer.periodic(memoryFrame, (t) {
+      m.advance(step);
+      repaint.value++;
+      if (!m.inIntro) {
+        t.cancel();
+        if (identical(_memoryTick, t)) _memoryTick = null;
+        if (identical(_memory, m) && state.memoryIntro) {
+          state = state.copyWith(memoryIntro: false);
+        }
+      }
+    });
+  }
+
+  /// The hint button: flashes the letter's guide for one second
+  /// ([MemoryTrace.hintSeconds]). Nothing happens during the show or once
+  /// the letter is written.
+  void showMemoryHint() {
+    final m = _memory;
+    final s = _session;
+    if (m == null || s == null || s.isComplete || !m.showHint()) return;
+    _memoryHintEnd?.cancel();
+    _memoryHintEnd = Timer(
+      Duration(milliseconds: (MemoryTrace.hintSeconds * 1000).round()),
+      () {
+        m.hideHint();
+        repaint.value++;
+        if (identical(_memory, m)) state = state.copyWith(memoryHint: false);
+      },
+    );
+    state = state.copyWith(memoryHint: true);
+    repaint.value++;
   }
 
   // ---- Idle hint and cue pulse ------------------------------------------
@@ -183,6 +248,8 @@ class TraceController extends _$TraceController {
   void pointerDown(int pointer, Offset p) {
     final s = _session;
     if (s == null || _pointer != null) return; // single pointer only
+    // While the letter is being shown from memory, the child watches.
+    if (_memory?.inIntro ?? false) return;
     _pointer = pointer;
     _stopHint();
     if (!_clock.isRunning && !s.isComplete) _clock.start();
