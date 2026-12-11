@@ -138,8 +138,13 @@ void main() {
               container.read(progressServiceProvider).gameLevel(child.id, game),
         );
         // Count and drop can ask for 1 item a round, so 3 rounds may give only
-        // the 3 correct drops that reach level 2.
-        expect(level, game == 'count_drop' ? greaterThanOrEqualTo(2) : 3);
+        // the 3 correct drops that reach level 2. The shape games go on to
+        // their colour level (ADR-061).
+        expect(level, switch (game) {
+          'count_drop' => greaterThanOrEqualTo(2),
+          'shape_sorter' || 'shadow_match' => 4,
+          _ => 3,
+        });
         expect(find.byKey(const Key('reward_star_on')), findsNWidgets(3));
         // First finished step of the card also wins its sticker.
         expect(find.byKey(const Key('reward_sticker')), findsOneWidget);

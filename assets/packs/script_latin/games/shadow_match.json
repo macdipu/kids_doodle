@@ -5,6 +5,7 @@
   "levels": [
     {"level": 1, "shapes": ["circle", "star", "heart"]},
     {"level": 2, "shapes": ["circle", "square", "triangle", "star", "heart", "diamond"]},
-    {"level": 3, "shapes": ["circle", "oval", "square", "rectangle", "pentagon", "hexagon"]}
+    {"level": 3, "shapes": ["circle", "oval", "square", "rectangle", "pentagon", "hexagon"]},
+    {"level": 4, "shapes": ["circle", "star", "heart"], "colors": [{"name": "red", "rgb": "#E53935"}, {"name": "blue", "rgb": "#1E88E5"}]}
   ]
 }

@@ -16,6 +16,10 @@ enum LookStyle {
   /// A dark filled outline (shadow match).
   silhouette,
 
+  /// A hole rimmed and lightly tinted in the look's colour, so only the
+  /// piece of that shape and colour fits (shape sorter's colour level).
+  rim,
+
   /// A bucket in a colour that takes several pieces (color sort).
   bucket,
 

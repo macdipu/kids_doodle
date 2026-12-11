@@ -274,7 +274,11 @@ void validateGame(File f, Map<String, dynamic> j) {
   // Three levels, plus letter to picture's lowercase level (FR-DRG-02).
   final lowercaseLast =
       levels.isNotEmpty && (levels.last as Map)['lowercase'] == true;
-  if (levels.length > (lowercaseLast ? 4 : 3))
+  // ... and the shape games' colour level (ADR-061).
+  final shapeGame = id == 'shape_sorter' || id == 'shadow_match';
+  final colourLast =
+      shapeGame && levels.isNotEmpty && (levels.last as Map)['colors'] != null;
+  if (levels.length > (lowercaseLast || colourLast ? 4 : 3))
     warn('${f.path}: more than 3 levels');
   final rounds = j['roundsPerSession'];
   if (rounds != null && (rounds is! int || rounds < 1))
@@ -284,8 +288,8 @@ void validateGame(File f, Map<String, dynamic> j) {
     'circle', 'square', 'triangle', 'star', 'heart', 'diamond', //
     'oval', 'rectangle', 'pentagon', 'hexagon',
   };
-  if (id == 'shape_sorter' || id == 'shadow_match') {
-    for (final l in levels) {
+  if (shapeGame) {
+    for (final (i, l) in levels.indexed) {
       final shapes = ((l as Map)['shapes'] as List?)?.cast<String>() ?? [];
       if (shapes.length < 2) err('${f.path}: a level needs at least 2 shapes');
       if (shapes.toSet().length != shapes.length)
@@ -293,6 +297,29 @@ void validateGame(File f, Map<String, dynamic> j) {
       for (final s in shapes) {
         if (!known.contains(s)) err('${f.path}: unknown shape "$s"');
       }
+      final colors = l['colors'];
+      if (colors == null) continue;
+      // A colour level: every shape in every colour, at most 9 pieces.
+      if (i != levels.length - 1)
+        err('${f.path}: only the last level may set colors');
+      if (colors is! List || colors.length < 2) {
+        err('${f.path}: colors needs at least 2 colours');
+        continue;
+      }
+      final names = <String>{};
+      final rgbs = <String>{};
+      for (final c in colors) {
+        final name = c is Map ? c['name'] : null;
+        final rgb = c is Map ? c['rgb'] : null;
+        if (name is! String || name.isEmpty || !names.add(name))
+          err('${f.path}: each colour needs a unique name');
+        if (rgb is! String ||
+            !RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(rgb) ||
+            !rgbs.add(rgb.toUpperCase()))
+          err('${f.path}: each colour needs a unique #RRGGBB rgb');
+      }
+      if (shapes.length * colors.length > 9)
+        err('${f.path}: a colour level has at most 9 pieces');
     }
   }
   if (id == 'memory_cards') {
