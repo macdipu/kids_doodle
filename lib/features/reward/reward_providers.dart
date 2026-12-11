@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
@@ -43,4 +44,19 @@ Future<int> totalStars(Ref ref) async {
   final profile = ref.watch(activeProfileProvider).value;
   if (profile == null) return 0;
   return await ref.watch(progressServiceProvider).totalStars(profile.id);
+}
+
+/// True when the active child can open today's gift on the home map
+/// (FR-RWD-04). False with no child, or if it cannot be read: a child never
+/// sees an error, the gift just waits.
+@riverpod
+Future<bool> dailyGiftReady(Ref ref) async {
+  final profile = ref.watch(activeProfileProvider).value;
+  if (profile == null) return false;
+  try {
+    return await ref.watch(progressServiceProvider).dailyGiftReady(profile.id);
+  } on Object catch (e) {
+    debugPrint('Daily gift check failed: $e');
+    return false;
+  }
 }
