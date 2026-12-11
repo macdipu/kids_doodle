@@ -222,7 +222,7 @@ void main() {
 
   testWidgets('play takes turns: after one finished Play the card opens '
       'its next game', (tester) async {
-    const card = 'latin_I'; // letter to picture, then shape sorter
+    const card = 'latin_I'; // letter to picture, then missing letter
     late ContentRepository repo;
     await tester.runAsync(() async {
       repo = await ContentRepository.load(DiskPackAssets());
@@ -258,7 +258,7 @@ void main() {
           );
     });
     final games = repo.card(card)!.gameIds;
-    expect(games.take(2), ['letter_picture', 'shape_sorter']);
+    expect(games.take(2), ['letter_picture', 'missing_letter']);
 
     await tester.pumpWidget(
       UncontrolledProviderScope(container: container, child: const App()),
@@ -268,7 +268,65 @@ void main() {
     final controller = container.read(
       gameHostControllerProvider(card).notifier,
     );
-    expect(controller.gameId, 'shape_sorter');
+    expect(controller.gameId, 'missing_letter');
+  });
+
+  testWidgets('missing letter on B: A, gap, C is spoken; a tap on B fills '
+      'the gap and ends the round', (tester) async {
+    const card = 'latin_B';
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final audio = FakeAudio();
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        audioServiceProvider.overrideWithValue(audio),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+    final child = (await tester.runAsync(
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+    ))!;
+    await tester.runAsync(() async {
+      await container.read(activeProfileProvider.notifier).select(child);
+      await playedBefore(db, child.id, card, repo, 'missing_letter');
+    });
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    container.read(routerProvider).go('/card/$card/play');
+    await settle(tester);
+    final controller = container.read(
+      gameHostControllerProvider(card).notifier,
+    );
+    expect(controller.gameId, 'missing_letter');
+    final round = controller.wordPicture!;
+    expect(round.answer, card);
+    // Level 1 shows three letters with B as the gap: A _ C or _ C D.
+    final run = round.sequence!;
+    expect(
+      run,
+      anyOf([
+        equals(['latin_A', null, 'latin_C']),
+        equals([null, 'latin_C', 'latin_D']),
+      ]),
+    );
+    expect(audio.spoken.last, anyOf('A, ..., C', '..., C, D'));
+    expect(find.byKey(const Key('sequence_1')), findsOneWidget);
+
+    await tester.tap(find.byKey(Key('word_choice_${round.answerIndex}')));
+    await tester.pump();
+    expect(round.isComplete, isTrue);
+    expect(audio.spoken.last, 'B');
   });
 }
 
