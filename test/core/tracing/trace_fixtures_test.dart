@@ -37,6 +37,7 @@ void main() {
 
   final letters = [
     for (var i = 0; i < 26; i++) 'latin_${String.fromCharCode(65 + i)}',
+    for (var d = 0; d <= 9; d++) 'latin_$d',
   ];
 
   for (final id in letters) {

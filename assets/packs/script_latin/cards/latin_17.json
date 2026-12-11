@@ -1,0 +1,22 @@
+{
+  "id": "latin_17",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 18,
+  "display": "17",
+  "numericValue": 17,
+  "names": {
+    "en": "audio/numbers/seventeen.m4a"
+  },
+  "letters": [
+    "latin_1",
+    "latin_7"
+  ],
+  "coloringPageId": "page_latin_17",
+  "gameIds": [
+    "number_train",
+    "missing_number",
+    "count_drop"
+  ]
+}

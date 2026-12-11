@@ -13,11 +13,13 @@ import 'package:smart_kids_doodle/core/games/word_picture.dart';
 /// `shown` (letters in the run, gap included) and `choices` (2–4). When the
 /// host names the card being played (`card`, see [GameData.forCard]) and
 /// it is in the sequence, that card is the gap; otherwise the gap is random.
+///
+/// Also missing number (`missing_number`, 0 to 20) with its own sequence.
 class MissingLetterGame extends GameDefinition {
-  const MissingLetterGame();
+  const MissingLetterGame({this.id = 'missing_letter'});
 
   @override
-  String get id => 'missing_letter';
+  final String id;
 
   @override
   WordPictureRound buildRound(

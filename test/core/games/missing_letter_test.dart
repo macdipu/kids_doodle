@@ -22,6 +22,27 @@ const boards = [
 ];
 
 void main() {
+  test('missing number: played from 12, 12 is the gap in a run of 0–20', () {
+    final numbers = GameData.fromJson(
+      jsonDecode(
+        File('assets/packs/script_latin/games/missing_number.json')
+            .readAsStringSync(),
+      ) as Map<String, dynamic>,
+    );
+    const game = MissingLetterGame(id: 'missing_number');
+    for (var seed = 0; seed < 20; seed++) {
+      final r = game.buildRound(
+        numbers.forCard('latin_12'),
+        3,
+        Random(seed),
+        const Size(400, 700),
+      );
+      expect(r.answer, 'latin_12');
+      expect(r.sequence, hasLength(4));
+      expect(r.choices.map((c) => c.cardId), contains('latin_12'));
+    }
+  });
+
   final data = shipped();
   final sequence = (data.extra['sequence'] as List).cast<String>();
 

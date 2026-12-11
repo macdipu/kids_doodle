@@ -1,0 +1,19 @@
+{
+  "id": "latin_8",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 9,
+  "display": "8",
+  "numericValue": 8,
+  "names": {
+    "en": "audio/numbers/eight.m4a"
+  },
+  "strokeSetId": "latin_8",
+  "coloringPageId": "page_latin_8",
+  "gameIds": [
+    "number_train",
+    "missing_number",
+    "count_drop"
+  ]
+}

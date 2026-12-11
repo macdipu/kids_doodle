@@ -531,7 +531,7 @@ void main() {
       final pages = [
         for (final c in paged(repo)) repo.page(c.coloringPageId!)!,
       ];
-      expect(pages, hasLength(26 + 59));
+      expect(pages, hasLength(26 + 21 + 59));
       for (final pg in pages) {
         final geo = PageGeometry.fromPage(pg);
         for (final r in geo.regions) {
@@ -553,10 +553,11 @@ void main() {
   });
 }
 
-/// Cards with a shipped coloring page: the letters and the picture cards.
+/// Cards with a shipped coloring page: letters, numbers and pictures.
 List<ContentCard> paged(ContentRepository repo) => [
   // Words reuse the picture pages, so only the letters here.
   for (final c in repo.cardsFor(WorldId.abcForest))
     if (!c.isWord) c,
+  ...repo.cardsFor(WorldId.beach123),
   ...repo.cardsFor(WorldId.natureGarden),
 ];

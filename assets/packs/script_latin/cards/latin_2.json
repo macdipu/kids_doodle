@@ -1,0 +1,19 @@
+{
+  "id": "latin_2",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 3,
+  "display": "2",
+  "numericValue": 2,
+  "names": {
+    "en": "audio/numbers/two.m4a"
+  },
+  "strokeSetId": "latin_2",
+  "coloringPageId": "page_latin_2",
+  "gameIds": [
+    "number_train",
+    "missing_number",
+    "count_drop"
+  ]
+}

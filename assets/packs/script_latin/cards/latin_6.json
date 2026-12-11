@@ -1,0 +1,19 @@
+{
+  "id": "latin_6",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 7,
+  "display": "6",
+  "numericValue": 6,
+  "names": {
+    "en": "audio/numbers/six.m4a"
+  },
+  "strokeSetId": "latin_6",
+  "coloringPageId": "page_latin_6",
+  "gameIds": [
+    "missing_number",
+    "count_drop",
+    "number_train"
+  ]
+}

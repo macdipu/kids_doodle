@@ -1,0 +1,22 @@
+{
+  "id": "latin_10",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 11,
+  "display": "10",
+  "numericValue": 10,
+  "names": {
+    "en": "audio/numbers/ten.m4a"
+  },
+  "letters": [
+    "latin_1",
+    "latin_0"
+  ],
+  "coloringPageId": "page_latin_10",
+  "gameIds": [
+    "count_drop",
+    "number_train",
+    "missing_number"
+  ]
+}

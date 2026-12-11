@@ -1,0 +1,22 @@
+{
+  "id": "latin_13",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 14,
+  "display": "13",
+  "numericValue": 13,
+  "names": {
+    "en": "audio/numbers/thirteen.m4a"
+  },
+  "letters": [
+    "latin_1",
+    "latin_3"
+  ],
+  "coloringPageId": "page_latin_13",
+  "gameIds": [
+    "count_drop",
+    "number_train",
+    "missing_number"
+  ]
+}

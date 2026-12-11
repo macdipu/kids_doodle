@@ -1,0 +1,19 @@
+{
+  "id": "latin_5",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 6,
+  "display": "5",
+  "numericValue": 5,
+  "names": {
+    "en": "audio/numbers/five.m4a"
+  },
+  "strokeSetId": "latin_5",
+  "coloringPageId": "page_latin_5",
+  "gameIds": [
+    "number_train",
+    "missing_number",
+    "count_drop"
+  ]
+}

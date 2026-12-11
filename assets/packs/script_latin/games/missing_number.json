@@ -1,0 +1,16 @@
+{
+  "id": "missing_number",
+  "skill": "number order",
+  "roundsPerSession": 3,
+  "sequence": [
+    "latin_0", "latin_1", "latin_2", "latin_3", "latin_4", "latin_5",
+    "latin_6", "latin_7", "latin_8", "latin_9", "latin_10", "latin_11",
+    "latin_12", "latin_13", "latin_14", "latin_15", "latin_16",
+    "latin_17", "latin_18", "latin_19", "latin_20"
+  ],
+  "levels": [
+    {"level": 1, "shown": 3, "choices": 2},
+    {"level": 2, "shown": 3, "choices": 3},
+    {"level": 3, "shown": 4, "choices": 4}
+  ]
+}

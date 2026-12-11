@@ -1,0 +1,19 @@
+{
+  "id": "latin_0",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 1,
+  "display": "0",
+  "numericValue": 0,
+  "names": {
+    "en": "audio/numbers/zero.m4a"
+  },
+  "strokeSetId": "latin_0",
+  "coloringPageId": "page_latin_0",
+  "gameIds": [
+    "missing_number",
+    "count_drop",
+    "number_train"
+  ]
+}

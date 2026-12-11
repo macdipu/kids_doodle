@@ -1,0 +1,19 @@
+{
+  "id": "latin_4",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 5,
+  "display": "4",
+  "numericValue": 4,
+  "names": {
+    "en": "audio/numbers/four.m4a"
+  },
+  "strokeSetId": "latin_4",
+  "coloringPageId": "page_latin_4",
+  "gameIds": [
+    "count_drop",
+    "number_train",
+    "missing_number"
+  ]
+}

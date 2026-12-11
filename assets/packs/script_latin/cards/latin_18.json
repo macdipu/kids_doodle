@@ -1,0 +1,22 @@
+{
+  "id": "latin_18",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 19,
+  "display": "18",
+  "numericValue": 18,
+  "names": {
+    "en": "audio/numbers/eighteen.m4a"
+  },
+  "letters": [
+    "latin_1",
+    "latin_8"
+  ],
+  "coloringPageId": "page_latin_18",
+  "gameIds": [
+    "missing_number",
+    "count_drop",
+    "number_train"
+  ]
+}

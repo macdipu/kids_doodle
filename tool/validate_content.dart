@@ -275,7 +275,7 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
-  if (id == 'missing_letter') {
+  if (id == 'missing_letter' || id == 'missing_number') {
     // Cards in order (checked once all packs are read); a level's run must
     // fit in the sequence and leave enough letters for the choices.
     final sequence = (j['sequence'] as List?) ?? const [];
@@ -572,7 +572,7 @@ void main(List<String> args) {
       if (isPicture && j['coloringPageId'] == null)
         err('${f.path}: a picture card needs a coloring page (its picture)');
       if (sid0(j) case final s?) tracedCards.add(s);
-      if (j['type'] == 'word') {
+      if (j['type'] == 'word' || j['letters'] != null) {
         final letters = (j['letters'] as List?)?.cast<String>() ?? [];
         if (letters.isEmpty) err('${f.path}: a word card needs "letters"');
         for (final l in letters) {
@@ -598,7 +598,7 @@ void main(List<String> args) {
           warn('${f.path}: audio $p not found (TTS fallback)');
       }
       final words = ((j['pictureWordsByLocale'] as Map?)?['en'] as List?) ?? [];
-      if (words.isEmpty && !isPicture)
+      if (words.isEmpty && !isPicture && j['type'] != 'number')
         err('${f.path}: needs at least one English picture word');
     }
   }
