@@ -78,7 +78,8 @@ Built in `lib/core/tracing/`: `StrokeGeometry`, `PathMatcher`, `TraceConfig`, `T
 - A touch must begin within tolerance of the *current progress point* of the active stroke, so after lifting the finger the child resumes where they stopped.
 - With `enforceOrder` off, any unfinished stroke whose progress point is under the finger can start.
 - `glyphHeightPx` is taken as 75% of the canvas height.
-- Memory mode and per-profile brushes are not built.
+- Memory mode is not built.
+- Trace inks (FR-TRC-09, ADR-047): `TraceInkRenderer` (`trace_ink.dart`) draws the session's ink in one of five styles and caches each stroke's path and texture points, adding only new points per frame. The ink is saved per child in `ProfileSettings.traceBrush`; it never affects scoring.
 - **Stroke fit:** the shipped stroke sets are not fitted to any font and differ from the coloring-page glyphs for several letters. Refit them (ideally with the stroke editor) once the tracing font is chosen.
 
 ## Tests

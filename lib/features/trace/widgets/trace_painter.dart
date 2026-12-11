@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/tracing/trace_ink.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
 
 /// Paints paper, the guide for the current mode, and the child's ink.
@@ -9,12 +10,17 @@ import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
 class TracePainter extends CustomPainter {
   TracePainter({
     required this.session,
+    required this.ink,
     required Listenable repaint,
     this.hintHand,
     this.cueProgress,
   }) : super(repaint: repaint);
 
   final TraceSession? session;
+
+  /// Draws the child's ink in the chosen style (FR-TRC-09). It caches
+  /// between frames, so the controller owns it, not this painter.
+  final TraceInkRenderer ink;
 
   /// Where the idle-hint hand is, or null (read on every repaint).
   final Offset? Function()? hintHand;
@@ -23,7 +29,6 @@ class TracePainter extends CustomPainter {
   final double? Function()? cueProgress;
 
   static const _guide = Color(0xFFE3E0D5);
-  static const _ink = Color(0xFF43A047);
   static const _marker = Color(0xFFFF8F00);
 
   @override
@@ -74,23 +79,10 @@ class TracePainter extends CustomPainter {
     }
 
     // Child's ink (snapped to the path in dot-guide mode).
-    final ink = Paint()
-      ..color = _ink
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = tol * 0.5;
-    for (var i = 0; i < s.ink.length; i++) {
-      final pts = s.ink[i];
-      if (pts.length == 1) {
-        canvas.drawCircle(pts.first, tol * 0.25, Paint()..color = _ink);
-      } else if (pts.length > 1) {
-        canvas.drawPath(_path(pts), ink);
-      }
-    }
+    ink.paint(canvas, s.ink, tol * 0.5);
     for (var i = 0; i < s.strokes.length; i++) {
       if (s.progressOf(i) >= 1 && s.strokes[i].isDot) {
-        canvas.drawCircle(s.strokes[i].start, tol * 0.3, Paint()..color = _ink);
+        ink.paintDot(canvas, s.strokes[i].start, tol * 0.3);
       }
     }
 
@@ -171,5 +163,6 @@ class TracePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(TracePainter old) => old.session != session;
+  bool shouldRepaint(TracePainter old) =>
+      old.session != session || old.ink != ink;
 }

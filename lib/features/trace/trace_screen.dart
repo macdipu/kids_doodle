@@ -7,6 +7,7 @@ import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
 import 'package:smart_kids_doodle/core/widgets/game_board.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
@@ -15,10 +16,13 @@ import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
 import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
 import 'package:smart_kids_doodle/features/trace/trace_controller.dart';
+import 'package:smart_kids_doodle/features/trace/widgets/ink_picker.dart';
+import 'package:smart_kids_doodle/features/trace/widgets/ink_swatch.dart';
 import 'package:smart_kids_doodle/features/trace/widgets/trace_painter.dart';
 import 'package:smart_kids_doodle/features/trace/widgets/word_strip.dart';
 
 const traceCanvasKey = Key('trace_canvas');
+const inkButtonKey = Key('ink_button');
 
 /// Trace step. Icons only (no text for children): home button top-left,
 /// three stars top-centre, glyph canvas in the middle.
@@ -88,6 +92,7 @@ class TraceScreen extends ConsumerWidget {
                                   size: Size.infinite,
                                   painter: TracePainter(
                                     session: controller.session,
+                                    ink: controller.inkRenderer,
                                     repaint: controller.repaint,
                                     hintHand: () => controller.hintHand,
                                     cueProgress: () => controller.cueProgress,
@@ -103,6 +108,19 @@ class TraceScreen extends ConsumerWidget {
                 ),
               ),
               const Positioned(top: 16, left: 16, child: HomeButton()),
+              // The ink button shows the current ink (FR-TRC-09).
+              Positioned(
+                top: 16,
+                right: 16,
+                child: GameButton(
+                  key: inkButtonKey,
+                  circle: true,
+                  color: GameColors.white,
+                  semanticLabel: 'ink',
+                  onPressed: controller.openInkPicker,
+                  child: InkSwatch(ink: state.ink, size: 46),
+                ),
+              ),
               if (word != null)
                 Positioned(
                   top: 92,
@@ -147,6 +165,14 @@ class TraceScreen extends ConsumerWidget {
                             : StepType.dotTrace,
                       ),
                     ),
+                  ),
+                ),
+              if (state.inkPickerOpen)
+                Positioned.fill(
+                  child: InkPicker(
+                    current: state.ink,
+                    onPick: (ink) => unawaited(controller.pickInk(ink)),
+                    onClose: controller.closeInkPicker,
                   ),
                 ),
             ],

@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProfileSettings {
 
- String get voiceLocale; List<ScriptId> get alphabetPacks; bool get nativeDigits; bool get voiceOn; double get musicVolume; double get sfxVolume; bool get leftHanded; bool get upperFirst; bool get unlockAll; AgeBand? get difficultyOverride; int get dailyLimitMin; BrushType get traceBrush; bool get reduceMotion;
+ String get voiceLocale; List<ScriptId> get alphabetPacks; bool get nativeDigits; bool get voiceOn; double get musicVolume; double get sfxVolume; bool get leftHanded; bool get upperFirst; bool get unlockAll; AgeBand? get difficultyOverride; int get dailyLimitMin;@JsonKey(unknownEnumValue: BrushType.crayon) BrushType get traceBrush; bool get reduceMotion;
 /// Create a copy of ProfileSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $ProfileSettingsCopyWith<$Res>  {
   factory $ProfileSettingsCopyWith(ProfileSettings value, $Res Function(ProfileSettings) _then) = _$ProfileSettingsCopyWithImpl;
 @useResult
 $Res call({
- String voiceLocale, List<ScriptId> alphabetPacks, bool nativeDigits, bool voiceOn, double musicVolume, double sfxVolume, bool leftHanded, bool upperFirst, bool unlockAll, AgeBand? difficultyOverride, int dailyLimitMin, BrushType traceBrush, bool reduceMotion
+ String voiceLocale, List<ScriptId> alphabetPacks, bool nativeDigits, bool voiceOn, double musicVolume, double sfxVolume, bool leftHanded, bool upperFirst, bool unlockAll, AgeBand? difficultyOverride, int dailyLimitMin,@JsonKey(unknownEnumValue: BrushType.crayon) BrushType traceBrush, bool reduceMotion
 });
 
 
@@ -171,7 +171,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String voiceLocale,  List<ScriptId> alphabetPacks,  bool nativeDigits,  bool voiceOn,  double musicVolume,  double sfxVolume,  bool leftHanded,  bool upperFirst,  bool unlockAll,  AgeBand? difficultyOverride,  int dailyLimitMin,  BrushType traceBrush,  bool reduceMotion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String voiceLocale,  List<ScriptId> alphabetPacks,  bool nativeDigits,  bool voiceOn,  double musicVolume,  double sfxVolume,  bool leftHanded,  bool upperFirst,  bool unlockAll,  AgeBand? difficultyOverride,  int dailyLimitMin, @JsonKey(unknownEnumValue: BrushType.crayon)  BrushType traceBrush,  bool reduceMotion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProfileSettings() when $default != null:
 return $default(_that.voiceLocale,_that.alphabetPacks,_that.nativeDigits,_that.voiceOn,_that.musicVolume,_that.sfxVolume,_that.leftHanded,_that.upperFirst,_that.unlockAll,_that.difficultyOverride,_that.dailyLimitMin,_that.traceBrush,_that.reduceMotion);case _:
@@ -192,7 +192,7 @@ return $default(_that.voiceLocale,_that.alphabetPacks,_that.nativeDigits,_that.v
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String voiceLocale,  List<ScriptId> alphabetPacks,  bool nativeDigits,  bool voiceOn,  double musicVolume,  double sfxVolume,  bool leftHanded,  bool upperFirst,  bool unlockAll,  AgeBand? difficultyOverride,  int dailyLimitMin,  BrushType traceBrush,  bool reduceMotion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String voiceLocale,  List<ScriptId> alphabetPacks,  bool nativeDigits,  bool voiceOn,  double musicVolume,  double sfxVolume,  bool leftHanded,  bool upperFirst,  bool unlockAll,  AgeBand? difficultyOverride,  int dailyLimitMin, @JsonKey(unknownEnumValue: BrushType.crayon)  BrushType traceBrush,  bool reduceMotion)  $default,) {final _that = this;
 switch (_that) {
 case _ProfileSettings():
 return $default(_that.voiceLocale,_that.alphabetPacks,_that.nativeDigits,_that.voiceOn,_that.musicVolume,_that.sfxVolume,_that.leftHanded,_that.upperFirst,_that.unlockAll,_that.difficultyOverride,_that.dailyLimitMin,_that.traceBrush,_that.reduceMotion);case _:
@@ -212,7 +212,7 @@ return $default(_that.voiceLocale,_that.alphabetPacks,_that.nativeDigits,_that.v
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String voiceLocale,  List<ScriptId> alphabetPacks,  bool nativeDigits,  bool voiceOn,  double musicVolume,  double sfxVolume,  bool leftHanded,  bool upperFirst,  bool unlockAll,  AgeBand? difficultyOverride,  int dailyLimitMin,  BrushType traceBrush,  bool reduceMotion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String voiceLocale,  List<ScriptId> alphabetPacks,  bool nativeDigits,  bool voiceOn,  double musicVolume,  double sfxVolume,  bool leftHanded,  bool upperFirst,  bool unlockAll,  AgeBand? difficultyOverride,  int dailyLimitMin, @JsonKey(unknownEnumValue: BrushType.crayon)  BrushType traceBrush,  bool reduceMotion)?  $default,) {final _that = this;
 switch (_that) {
 case _ProfileSettings() when $default != null:
 return $default(_that.voiceLocale,_that.alphabetPacks,_that.nativeDigits,_that.voiceOn,_that.musicVolume,_that.sfxVolume,_that.leftHanded,_that.upperFirst,_that.unlockAll,_that.difficultyOverride,_that.dailyLimitMin,_that.traceBrush,_that.reduceMotion);case _:
@@ -227,7 +227,7 @@ return $default(_that.voiceLocale,_that.alphabetPacks,_that.nativeDigits,_that.v
 @JsonSerializable()
 
 class _ProfileSettings implements ProfileSettings {
-  const _ProfileSettings({this.voiceLocale = 'en',  List<ScriptId> alphabetPacks = const [ScriptId.latin], this.nativeDigits = false, this.voiceOn = true, this.musicVolume = 0.6, this.sfxVolume = 1.0, this.leftHanded = false, this.upperFirst = true, this.unlockAll = false, this.difficultyOverride, this.dailyLimitMin = 0, this.traceBrush = BrushType.crayon, this.reduceMotion = false}): _alphabetPacks = alphabetPacks;
+  const _ProfileSettings({this.voiceLocale = 'en',  List<ScriptId> alphabetPacks = const [ScriptId.latin], this.nativeDigits = false, this.voiceOn = true, this.musicVolume = 0.6, this.sfxVolume = 1.0, this.leftHanded = false, this.upperFirst = true, this.unlockAll = false, this.difficultyOverride, this.dailyLimitMin = 0, @JsonKey(unknownEnumValue: BrushType.crayon) this.traceBrush = BrushType.crayon, this.reduceMotion = false}): _alphabetPacks = alphabetPacks;
   factory _ProfileSettings.fromJson(Map<String, dynamic> json) => _$ProfileSettingsFromJson(json);
 
 @override@JsonKey() final  String voiceLocale;
@@ -247,7 +247,7 @@ class _ProfileSettings implements ProfileSettings {
 @override@JsonKey() final  bool unlockAll;
 @override final  AgeBand? difficultyOverride;
 @override@JsonKey() final  int dailyLimitMin;
-@override@JsonKey() final  BrushType traceBrush;
+@override@JsonKey(unknownEnumValue: BrushType.crayon) final  BrushType traceBrush;
 @override@JsonKey() final  bool reduceMotion;
 
 /// Create a copy of ProfileSettings
@@ -285,7 +285,7 @@ abstract mixin class _$ProfileSettingsCopyWith<$Res> implements $ProfileSettings
   factory _$ProfileSettingsCopyWith(_ProfileSettings value, $Res Function(_ProfileSettings) _then) = __$ProfileSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- String voiceLocale, List<ScriptId> alphabetPacks, bool nativeDigits, bool voiceOn, double musicVolume, double sfxVolume, bool leftHanded, bool upperFirst, bool unlockAll, AgeBand? difficultyOverride, int dailyLimitMin, BrushType traceBrush, bool reduceMotion
+ String voiceLocale, List<ScriptId> alphabetPacks, bool nativeDigits, bool voiceOn, double musicVolume, double sfxVolume, bool leftHanded, bool upperFirst, bool unlockAll, AgeBand? difficultyOverride, int dailyLimitMin,@JsonKey(unknownEnumValue: BrushType.crayon) BrushType traceBrush, bool reduceMotion
 });
 
 
