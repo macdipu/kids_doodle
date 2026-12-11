@@ -224,3 +224,9 @@ Record each significant decision. Newest at the bottom. Format: context → deci
 - **Context:** FR-GAM-01's fifth mini-game: "pop, then tap how many". Numbers 0–20 now exist to choose from.
 - **Decision:** `BubbleCountRound` (pure Dart) holds still bubbles laid out in a nudged grid that never overlaps and stays above a row of number tiles. Each pop says the count so far ("1", "2", "3"), so popping is counting aloud; popping is never wrong and is not scored. When the last bubble pops the host asks "How many?" and the numbers wake up; choosing is scored like word to picture (a wrong number fades, the second miss glows the right one). Choices are the answer and its neighbours, never 0. Played from a number 1–10 that many bubbles show; other numbers use the level's range. Numbers take turns through it.
 - **Consequences:** No motion, so no ticker. Prompts are English text-to-speech until recorded audio exists.
+
+## ADR-039 — Dot-to-dot by touching dots in order (2026-12-11)
+
+- **Context:** FR-GAM-01's sixth mini-game, "connect 1–20". Dragging a line from dot to dot is hard for 2–4 year olds and adds a gesture.
+- **Decision:** The child touches the dots in order; each right touch says the number and draws the line to it, and the last closes the shape, fills it with colour and says its name; the round ends after a short look (1.2 s). A touch counts for the next dot if it is within 40 dp, before any nearer dot, so a crowded shape never punishes a near miss; another dot is a miss and flashes red; joined dots are ignored. Level 1 rings the next dot; the others ring it after the second miss. Twelve shapes (diamond, house, boat, kite, crown; star, fish; heart, sun, tree, rocket, flower) with 4–18 dots, at least 30 dp apart on a small phone. Numbers take turns through it.
+- **Consequences:** Pure-Dart round, plain painter, no ticker. Dots are drawn small (28 dp) but touch generously; a playtest should confirm the numbers are readable on a phone.

@@ -13,6 +13,7 @@ import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/balloon_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/bubble_board_view.dart';
+import 'package:smart_kids_doodle/features/game_host/widgets/dot_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/memory_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/word_picture_board_view.dart';
@@ -55,7 +56,9 @@ class GameHostScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(32),
                           border: Border.all(color: Colors.white, width: 4),
                         ),
-                        child: controller.bubbles != null
+                        child: controller.dots != null
+                            ? DotBoardView(controller: controller)
+                            : controller.bubbles != null
                             ? BubbleBoardView(controller: controller)
                             : controller.balloons != null
                             ? BalloonBoardView(controller: controller)

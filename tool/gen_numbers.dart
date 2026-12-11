@@ -387,6 +387,7 @@ const playGames = [
   'count_drop',
   'balloon_pop',
   'bubble_count',
+  'dot_to_dot',
   'number_train',
 ];
 

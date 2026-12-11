@@ -74,7 +74,7 @@ Pieces ≥ 72 dp. Wrong drop: float home, target shakes, no penalty. Right drop:
 | Memory cards | Flip pairs | Memory | Widgets |
 | Fishing | Tap fish with called shape/color | Shapes, colors | Flame |
 | Missing letter | A-_-C (built: letters in order with a gap, on the word-to-picture board, ADR-034) | Sequence | Widgets |
-| Dot-to-dot | Connect 1–20 | Number order | Widgets |
+| Dot-to-dot | Connect 1–20 (built: touch the dots in order, ADR-039) | Number order | Widgets |
 | Puzzle pieces | 4–9 jigsaw | Spatial | Widgets |
 | Odd one out | Tap the one that doesn't belong (built: pictures of one group and one of another, on the word-to-picture board, ADR-033) | Classification | Widgets |
 | Car race | Steer through right number | Numbers | Flame |

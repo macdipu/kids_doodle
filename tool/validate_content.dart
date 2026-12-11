@@ -302,6 +302,40 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
+  if (id == 'dot_to_dot') {
+    // Shapes of 4–20 dots on the 0–1 square; each level names shapes that
+    // exist.
+    final names = <String>{};
+    for (final p in (j['pictures'] as List?) ?? const []) {
+      final pic = p as Map;
+      final name = pic['name'];
+      if (name is! String || !names.add(name)) {
+        err('${f.path}: each picture needs a unique "name"');
+      }
+      if (pic['rgb'] is! String ||
+          !RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(pic['rgb'] as String)) {
+        err('${f.path}: picture $name needs "rgb" as #RRGGBB');
+      }
+      final points = (pic['points'] as List?) ?? const [];
+      if (points.length < 4 || points.length > 20) {
+        err('${f.path}: picture $name needs 4 to 20 points');
+      }
+      for (final q in points) {
+        final l = q as List;
+        if (l.length != 2 || l.any((v) => v is! num || v < 0 || v > 1)) {
+          err('${f.path}: picture $name point $q outside 0..1');
+          break;
+        }
+      }
+    }
+    for (final l in levels) {
+      final wanted = ((l as Map)['pictures'] as List?) ?? const [];
+      if (wanted.isEmpty) err('${f.path}: a level needs "pictures"');
+      for (final w in wanted) {
+        if (!names.contains(w)) err('${f.path}: unknown picture $w');
+      }
+    }
+  }
   if (id == 'bubble_count') {
     // Number cards in order (index = value; checked once all packs are
     // read); each level counts 1–10 bubbles with choices that exist.
