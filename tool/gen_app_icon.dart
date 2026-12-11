@@ -1,13 +1,12 @@
 // Draws the app icon in code and writes every launcher size: Android
-// (legacy and adaptive layers), iOS and web. The icon is Doodle, the app's
-// buddy, as a glossy 3D figure holding a crayon, with two clouds and
-// sparkles on a sunny background. Nothing is traced from other art, so
-// the icon is original and redrawn at each size, never scaled down.
+// (legacy and adaptive layers), iOS and web. Nothing is traced from other
+// art, so the icon is original and redrawn at each size, never scaled down.
 //
-//   flutter test tool/gen_app_icon.dart
+//   flutter test tool/gen_app_icon.dart --plain-name concepts   # preview
+//   flutter test tool/gen_app_icon.dart --plain-name generate   # write
 //
-// It runs under `flutter test` because drawing needs `dart:ui`. A preview
-// of every size goes to build/app_icon_preview.png.
+// It runs under `flutter test` because drawing needs `dart:ui`. Previews
+// go to build/app_icon_concepts.png and build/app_icon_preview.png.
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -19,91 +18,116 @@ import 'package:flutter_test/flutter_test.dart';
 const _purple = ui.Color(0xFFA560E8);
 const _pink = ui.Color(0xFFFF6FAE);
 const _blue = ui.Color(0xFF1CB0F6);
-const _ink = ui.Color(0xFF3B2A4D);
+const _green = ui.Color(0xFF58CC02);
+const _orange = ui.Color(0xFFFF9600);
+const _yellow = ui.Color(0xFFFFC800);
 const _white = ui.Color(0xFFFFFFFF);
+const _black = ui.Color(0xFF000000);
 
-/// Paints [c] lighter (positive [t]) or darker (negative [t]) by mixing it
-/// with white or black.
+/// The icon designs to choose from.
+enum IconConcept {
+  /// A glossy balloon letter A with a crayon, on sky blue.
+  letter,
+
+  /// Three chunky crayons fanned over a scribble, on warm cream.
+  crayons,
+
+  /// A glossy star inside a dotted tracing path, with a crayon, on purple.
+  star,
+}
+
+/// The design the `generate` test writes.
+const IconConcept chosen = IconConcept.crayons;
+
+/// [c] lighter (positive [t]) or darker (negative [t]), mixed with white or
+/// black.
 ui.Color _shade(ui.Color c, double t) =>
-    ui.Color.lerp(c, t >= 0 ? _white : const ui.Color(0xFF000000), t.abs())!;
+    ui.Color.lerp(c, t >= 0 ? _white : _black, t.abs())!;
 
 ui.Paint _blurred(ui.Color color, double sigma) => ui.Paint()
   ..color = color
   ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, sigma);
 
-/// The sky: a warm radial glow with soft rays, two clouds and sparkles.
-/// [view] is the part of the canvas that will be seen; the glow fills the
-/// whole canvas, the rest is placed inside [view].
-void paintBackground(ui.Canvas canvas, ui.Size size, ui.Rect view) {
-  final w = view.width;
-  ui.Offset at(double x, double y) =>
-      view.topLeft + ui.Offset(x * w, y * view.height);
-  final all = ui.Offset.zero & size;
+ui.Paint _stroked(ui.Paint p, double? width) => width == null
+    ? p
+    : (p
+        ..style = ui.PaintingStyle.stroke
+        ..strokeWidth = width
+        ..strokeCap = ui.StrokeCap.round
+        ..strokeJoin = ui.StrokeJoin.round);
 
-  canvas.drawRect(
-    all,
-    ui.Paint()
-      ..shader = ui.Gradient.radial(
-        at(0.5, 0.42),
-        w * 0.78,
-        const [
-          ui.Color(0xFFFFF4B0),
-          ui.Color(0xFFFFCF3A),
-          ui.Color(0xFFFF9419),
-        ],
-        const [0, 0.5, 1],
-      ),
-  );
-
-  // Sun rays, very faint, for depth.
-  final rays = ui.Path();
-  final hub = at(0.5, 0.42);
-  const n = 14;
-  for (var i = 0; i < n; i++) {
-    final a0 = i * 2 * math.pi / n;
-    final a1 = a0 + math.pi / n;
-    rays
-      ..moveTo(hub.dx, hub.dy)
-      ..lineTo(hub.dx + math.cos(a0) * w * 2, hub.dy + math.sin(a0) * w * 2)
-      ..lineTo(hub.dx + math.cos(a1) * w * 2, hub.dy + math.sin(a1) * w * 2)
-      ..close();
+/// A shape made solid: a soft cast shadow, a side extruded [depth] down in
+/// [side], the front lit by [front], and a glossy shine. With [stroke] the
+/// path is drawn as a line that wide (a balloon letter); otherwise filled.
+void _solid(
+  ui.Canvas canvas,
+  ui.Path path, {
+  required ui.Rect bounds,
+  required double depth,
+  required ui.Color side,
+  required List<ui.Color> front,
+  double? stroke,
+}) {
+  final shadow = _stroked(_blurred(const ui.Color(0x55000000), depth), stroke);
+  canvas.drawPath(path.shift(ui.Offset(depth * 0.5, depth * 1.9)), shadow);
+  const steps = 14;
+  for (var i = steps; i > 0; i--) {
+    final t = depth * i / steps;
+    canvas.drawPath(
+      path.shift(ui.Offset(0, t)),
+      _stroked(ui.Paint()..color = _shade(side, -0.18 * i / steps), stroke),
+    );
   }
-  canvas.drawPath(rays, ui.Paint()..color = const ui.Color(0x16FFFFFF));
-
-  _cloud(canvas, at(0.16, 0.7), w * 0.13);
-  _cloud(canvas, at(0.84, 0.7), w * 0.13);
-
-  _sparkle(canvas, at(0.16, 0.24), w * 0.05);
-  _sparkle(canvas, at(0.86, 0.2), w * 0.035);
-  _sparkle(canvas, at(0.1, 0.46), w * 0.025);
+  canvas.drawPath(
+    path,
+    _stroked(
+      ui.Paint()
+        ..shader = ui.Gradient.linear(
+          bounds.topLeft,
+          bounds.bottomRight,
+          front,
+          [for (var i = 0; i < front.length; i++) i / (front.length - 1)],
+        ),
+      stroke,
+    ),
+  );
+  final shine = stroke == null ? bounds.shortestSide * 0.06 : stroke * 0.26;
+  final off = ui.Offset(-shine * 0.55, -shine * 0.7);
+  canvas
+    ..save()
+    ..clipPath(stroke == null ? path : _outline(path, stroke))
+    ..drawPath(
+      path.shift(off * (stroke == null ? 0.6 : 1.4)),
+      _stroked(_blurred(const ui.Color(0x80FFFFFF), shine * 0.25), shine),
+    )
+    ..restore();
+  if (stroke == null) {
+    // A filled shape gets its shine as an inner rim along the top edge.
+    canvas
+      ..save()
+      ..clipPath(path)
+      ..drawPath(
+        path.shift(ui.Offset(0, shine * 1.2)),
+        _stroked(
+          _blurred(const ui.Color(0x99FFFFFF), shine * 0.3),
+          shine * 1.4,
+        ),
+      )
+      ..restore();
+  }
 }
 
-/// A puffy cloud: overlapping balls lit from above, over a soft shadow.
-void _cloud(ui.Canvas canvas, ui.Offset c, double s) {
-  final balls = [
-    (const ui.Offset(-0.62, 0.18), 0.42),
-    (const ui.Offset(-0.18, -0.2), 0.56),
-    (const ui.Offset(0.36, -0.04), 0.48),
-    (const ui.Offset(0.72, 0.24), 0.34),
-    (const ui.Offset(0.05, 0.3), 0.46),
-  ];
-  for (final (o, r) in balls) {
-    canvas.drawCircle(
-      c + (o + const ui.Offset(0.04, 0.16)) * s,
-      r * s,
-      _blurred(const ui.Color(0x40B04A00), s * 0.1),
-    );
+/// A fat outline of [path] as a fill region, for clipping: sampled circles
+/// along the path, [width] across.
+ui.Path _outline(ui.Path path, double width) {
+  final out = ui.Path();
+  for (final m in path.computeMetrics()) {
+    for (var d = 0.0; d <= m.length; d += width * 0.12) {
+      final p = m.getTangentForOffset(d)!.position;
+      out.addOval(ui.Rect.fromCircle(center: p, radius: width / 2));
+    }
   }
-  final fill = ui.Paint()
-    ..shader = ui.Gradient.linear(
-      c + ui.Offset(0, -0.8 * s),
-      c + ui.Offset(0, 0.75 * s),
-      const [_white, ui.Color(0xFFFFFFFF), ui.Color(0xFFD7E6F7)],
-      const [0, 0.45, 1],
-    );
-  for (final (o, r) in balls) {
-    canvas.drawCircle(c + o * s, r * s, fill);
-  }
+  return out;
 }
 
 /// A four-pointed twinkle with a glow.
@@ -123,53 +147,56 @@ void _sparkle(ui.Canvas canvas, ui.Offset c, double r) {
     ..drawPath(star, ui.Paint()..color = _white);
 }
 
-/// A crayon standing on [base] and pointing along [angle] (0 is straight
-/// up, positive turns right): a shaded cylinder with a paper wrapper and a
-/// cone tip.
+/// A chunky crayon standing on [base] and pointing along [angle] (0 is
+/// straight up, positive turns right): a shaded cylinder with a paper
+/// wrapper, a cone tip and a shadow.
 void _crayon(
   ui.Canvas canvas,
   ui.Offset base,
   double angle,
   double width,
   double length,
-  ui.Color colour,
-) {
+  ui.Color colour, {
+  bool shadow = true,
+}) {
   final half = width / 2;
   final tip = width * 0.95;
-  canvas
-    ..save()
-    ..translate(base.dx, base.dy)
-    ..rotate(angle);
-  final across = ui.Gradient.linear(
-    ui.Offset(-half, 0),
-    ui.Offset(half, 0),
-    [_shade(colour, 0.35), colour, _shade(colour, -0.3)],
-    const [0, 0.45, 1],
-  );
-  // Tip: a cone with a flat, worn point.
-  canvas
-    ..drawPath(
-      ui.Path()
-        ..moveTo(-half * 0.92, -length)
-        ..lineTo(half * 0.92, -length)
-        ..lineTo(half * 0.22, -length - tip)
-        ..lineTo(-half * 0.22, -length - tip)
-        ..close(),
-      ui.Paint()..shader = across,
-    )
-    // Body.
-    ..drawRRect(
+  final body = ui.Path()
+    ..addRRect(
       ui.RRect.fromLTRBR(
         -half,
         -length,
         half,
         0,
-        ui.Radius.circular(width * 0.18),
+        ui.Radius.circular(width * 0.2),
       ),
-      ui.Paint()..shader = across,
+    )
+    ..moveTo(-half * 0.92, -length)
+    ..lineTo(half * 0.92, -length)
+    ..lineTo(half * 0.24, -length - tip)
+    ..quadraticBezierTo(0, -length - tip * 1.06, -half * 0.24, -length - tip)
+    ..close();
+  canvas
+    ..save()
+    ..translate(base.dx, base.dy)
+    ..rotate(angle);
+  if (shadow) {
+    canvas.drawPath(
+      body.shift(ui.Offset(width * 0.28, width * 0.22)),
+      _blurred(const ui.Color(0x4D000000), width * 0.14),
     );
-  // Paper wrapper: a lighter band edged in darker lines.
-  final wrap = ui.Rect.fromLTRB(-half, -length * 0.72, half, -length * 0.18);
+  }
+  final across = ui.Gradient.linear(
+    ui.Offset(-half, 0),
+    ui.Offset(half, 0),
+    [_shade(colour, 0.35), colour, _shade(colour, -0.32)],
+    const [0, 0.42, 1],
+  );
+  canvas.drawPath(body, ui.Paint()..shader = across);
+  final wrap = ui.Rect.fromLTRB(-half, -length * 0.74, half, -length * 0.14);
+  final edge = ui.Paint()
+    ..color = _shade(colour, -0.38)
+    ..strokeWidth = width * 0.08;
   canvas
     ..drawRect(
       wrap,
@@ -177,314 +204,276 @@ void _crayon(
         ..shader = ui.Gradient.linear(
           ui.Offset(-half, 0),
           ui.Offset(half, 0),
-          [_shade(colour, 0.6), _shade(colour, 0.3), _shade(colour, -0.1)],
-          const [0, 0.45, 1],
+          [_shade(colour, 0.62), _shade(colour, 0.3), _shade(colour, -0.1)],
+          const [0, 0.42, 1],
         ),
     )
-    ..drawLine(
-      wrap.topLeft,
-      wrap.topRight,
+    // Two wavy stripes on the wrapper.
+    ..drawLine(wrap.topLeft, wrap.topRight, edge)
+    ..drawLine(wrap.bottomLeft, wrap.bottomRight, edge);
+  for (final f in [0.38, 0.62]) {
+    final y = wrap.top + wrap.height * f;
+    canvas.drawPath(
+      ui.Path()
+        ..moveTo(-half, y)
+        ..quadraticBezierTo(-half / 2, y - width * 0.12, 0, y)
+        ..quadraticBezierTo(half / 2, y + width * 0.12, half, y),
       ui.Paint()
-        ..color = _shade(colour, -0.35)
-        ..strokeWidth = width * 0.09,
-    )
-    ..drawLine(
-      wrap.bottomLeft,
-      wrap.bottomRight,
-      ui.Paint()
-        ..color = _shade(colour, -0.35)
-        ..strokeWidth = width * 0.09,
-    )
+        ..color = _shade(colour, -0.2)
+        ..style = ui.PaintingStyle.stroke
+        ..strokeWidth = width * 0.07,
+    );
+  }
+  canvas
     // Shine down the left side.
     ..drawLine(
-      ui.Offset(-half * 0.5, -length * 0.95),
-      ui.Offset(-half * 0.5, -length * 0.08),
+      ui.Offset(-half * 0.5, -length - tip * 0.4),
+      ui.Offset(-half * 0.5, -length * 0.06),
       ui.Paint()
-        ..color = const ui.Color(0x80FFFFFF)
-        ..strokeWidth = width * 0.14
+        ..color = const ui.Color(0x8CFFFFFF)
+        ..strokeWidth = width * 0.13
         ..strokeCap = ui.StrokeCap.round,
     )
     ..restore();
 }
 
-/// A limb: a rounded bar from [root] along [angle] (0 hangs straight down,
-/// as in the app's mascot), shaded across its width.
-void _arm(ui.Canvas canvas, ui.Offset root, double angle, double r) {
-  canvas
-    ..save()
-    ..translate(root.dx, root.dy)
-    ..rotate(angle)
-    ..drawRRect(
-      ui.RRect.fromLTRBR(
-        -r * 0.16,
-        0,
-        r * 0.16,
-        r * 0.66,
-        ui.Radius.circular(r * 0.16),
-      ),
-      ui.Paint()
-        ..shader = ui.Gradient.linear(
-          ui.Offset(-r * 0.16, 0),
-          ui.Offset(r * 0.16, 0),
-          [_shade(_purple, 0.25), _purple, _shade(_purple, -0.3)],
-          const [0, 0.4, 1],
-        ),
-    )
-    ..restore();
+/// The tip of a crayon drawn by [_crayon].
+ui.Offset _tipOf(ui.Offset base, double angle, double width, double length) =>
+    base +
+    ui.Offset(math.sin(angle), -math.cos(angle)) * (length + width * 0.98);
+
+/// A glow filling [all], brightest at [hub], with faint rays.
+void _glow(
+  ui.Canvas canvas,
+  ui.Rect all,
+  ui.Offset hub,
+  double radius,
+  List<ui.Color> colours, {
+  int rays = 14,
+}) {
+  canvas.drawRect(
+    all,
+    ui.Paint()
+      ..shader = ui.Gradient.radial(hub, radius, colours, const [0, 0.5, 1]),
+  );
+  if (rays == 0) return;
+  final path = ui.Path();
+  for (var i = 0; i < rays; i++) {
+    final a0 = i * 2 * math.pi / rays;
+    final a1 = a0 + math.pi / rays;
+    path
+      ..moveTo(hub.dx, hub.dy)
+      ..lineTo(
+        hub.dx + math.cos(a0) * radius * 3,
+        hub.dy + math.sin(a0) * radius * 3,
+      )
+      ..lineTo(
+        hub.dx + math.cos(a1) * radius * 3,
+        hub.dy + math.sin(a1) * radius * 3,
+      )
+      ..close();
+  }
+  canvas.drawPath(path, ui.Paint()..color = const ui.Color(0x14FFFFFF));
 }
 
-/// The hand at the end of an arm drawn by [_arm].
-ui.Offset _handOf(ui.Offset root, double angle, double r) =>
-    root + ui.Offset(-math.sin(angle), math.cos(angle)) * (r * 0.6);
+// ---------------------------------------------------------------------------
+// Concepts. Each has a background, drawn over the whole canvas with its
+// parts placed in [view], and a foreground fitted into the square [box].
 
-/// Doodle, cheering, with a crayon raised, fitted into the square [box].
-void paintDoodle(ui.Canvas canvas, ui.Rect box) {
+void _letterSky(ui.Canvas canvas, ui.Rect all, ui.Rect view) {
+  final w = view.width;
+  _glow(
+    canvas,
+    all,
+    view.topLeft + ui.Offset(w * 0.5, w * 0.4),
+    w * 0.8,
+    const [ui.Color(0xFF9BE6FF), ui.Color(0xFF38BDF8), ui.Color(0xFF0B7BD3)],
+  );
+  _sparkle(canvas, view.topLeft + ui.Offset(w * 0.17, w * 0.2), w * 0.05);
+  _sparkle(canvas, view.topLeft + ui.Offset(w * 0.85, w * 0.24), w * 0.035);
+  _sparkle(canvas, view.topLeft + ui.Offset(w * 0.12, w * 0.74), w * 0.028);
+}
+
+void _letterFront(ui.Canvas canvas, ui.Rect box) {
   final b = box.width;
-  final r = b * 0.3;
-  final c = box.center + ui.Offset(0, b * 0.13);
-
-  // Ground shadow.
-  canvas.drawOval(
-    ui.Rect.fromCenter(
-      center: c + ui.Offset(0, r * 1.08),
-      width: r * 1.75,
-      height: r * 0.34,
-    ),
-    _blurred(const ui.Color(0x55803000), r * 0.08),
+  ui.Offset p(double x, double y) => box.center + ui.Offset(x * b, y * b);
+  final stroke = b * 0.2;
+  final a = ui.Path()
+    ..moveTo(p(-0.27, 0.33).dx, p(-0.27, 0.33).dy)
+    ..lineTo(p(-0.03, -0.33).dx, p(-0.03, -0.33).dy)
+    ..lineTo(p(0.21, 0.33).dx, p(0.21, 0.33).dy)
+    ..moveTo(p(-0.15, 0.08).dx, p(-0.15, 0.08).dy)
+    ..lineTo(p(0.09, 0.08).dx, p(0.09, 0.08).dy);
+  _solid(
+    canvas,
+    a,
+    bounds: ui.Rect.fromPoints(p(-0.37, -0.43), p(0.31, 0.43)),
+    depth: b * 0.05,
+    side: const ui.Color(0xFFCC4F00),
+    front: const [ui.Color(0xFFFFF07A), _yellow, _orange],
+    stroke: stroke,
   );
+  // A crayon coming down from the top right, its tip on the A's right
+  // foot, as if writing it.
+  const angle = -2.54;
+  final width = b * 0.13;
+  final length = b * 0.3;
+  final tip = p(0.27, 0.3);
+  final base =
+      tip -
+      ui.Offset(math.sin(angle), -math.cos(angle)) * (length + width * 0.98);
+  _crayon(canvas, base, angle, width, length, _pink);
+  assert(
+    (_tipOf(base, angle, width, length) - tip).distance < 1,
+    'the crayon tip should touch the letter',
+  );
+}
 
-  // Feet.
-  for (final dx in [-0.42, 0.42]) {
-    final foot = ui.Rect.fromCenter(
-      center: c + ui.Offset(r * dx, r * 0.93),
-      width: r * 0.64,
-      height: r * 0.36,
-    );
-    canvas.drawOval(
-      foot,
-      ui.Paint()
-        ..shader = ui.Gradient.radial(
-          foot.center + ui.Offset(-r * 0.08, -r * 0.08),
-          r * 0.4,
-          [_shade(_purple, -0.05), _shade(_purple, -0.4)],
-        ),
+void _crayonsSky(ui.Canvas canvas, ui.Rect all, ui.Rect view) {
+  final w = view.width;
+  _glow(
+    canvas,
+    all,
+    view.topLeft + ui.Offset(w * 0.5, w * 0.45),
+    w * 0.8,
+    const [ui.Color(0xFFFFFBEF), ui.Color(0xFFFFEBC4), ui.Color(0xFFFFC98A)],
+    rays: 0,
+  );
+}
+
+void _crayonsFront(ui.Canvas canvas, ui.Rect box) {
+  final b = box.width;
+  ui.Offset p(double x, double y) => box.center + ui.Offset(x * b, y * b);
+  // A loopy scribble behind the crayons, as if just drawn.
+  final scribble = ui.Path()..moveTo(p(-0.42, 0.06).dx, p(-0.42, 0.06).dy);
+  for (var i = 0; i < 5; i++) {
+    final x = -0.42 + i * 0.19;
+    scribble.cubicTo(
+      p(x + 0.02, -0.34).dx,
+      p(x + 0.02, -0.34).dy,
+      p(x + 0.22, -0.34).dx,
+      p(x + 0.22, -0.34).dy,
+      p(x + 0.12, -0.02).dx,
+      p(x + 0.12, -0.02).dy,
     );
   }
-
-  // Arms, both up: the left waves, the right holds a crayon.
-  const leftAngle = 2.45;
-  const rightAngle = -2.3;
-  final leftRoot = c + ui.Offset(-r * 0.8, -r * 0.02);
-  final rightRoot = c + ui.Offset(r * 0.8, -r * 0.02);
-  _arm(canvas, leftRoot, leftAngle, r);
-  final hand = _handOf(rightRoot, rightAngle, r);
-  // The crayon runs through the fist, so the hand drawn next grips it.
-  _crayon(
-    canvas,
-    hand + ui.Offset(-r * 0.13, r * 0.27),
-    0.45,
-    r * 0.3,
-    r * 0.9,
-    _blue,
-  );
-  _arm(canvas, rightRoot, rightAngle, r);
-  for (final h in [_handOf(leftRoot, leftAngle, r), hand]) {
-    canvas.drawCircle(
-      h,
-      r * 0.19,
-      ui.Paint()
-        ..shader = ui.Gradient.radial(
-          h + ui.Offset(-r * 0.06, -r * 0.07),
-          r * 0.24,
-          [_shade(_purple, 0.3), _purple, _shade(_purple, -0.25)],
-          const [0, 0.5, 1],
-        ),
-    );
-  }
-
-  // Antenna: a stalk with a small crayon on top, Doodle's trademark.
-  final stalkTop = c + ui.Offset(r * 0.2, -r * 1.3);
-  canvas.drawLine(
-    c + ui.Offset(0, -r * 0.85),
-    stalkTop,
-    ui.Paint()
-      ..color = _shade(_purple, -0.3)
-      ..strokeWidth = r * 0.1
-      ..strokeCap = ui.StrokeCap.round,
-  );
-  _crayon(
-    canvas,
-    stalkTop + ui.Offset(0, r * 0.04),
-    0.15,
-    r * 0.24,
-    r * 0.2,
-    _pink,
-  );
-
-  // Body: a lit sphere with a dark outline, bounce light and a shine.
-  final body = ui.Rect.fromCircle(center: c, radius: r);
   canvas
-    ..drawOval(
-      body.inflate(r * 0.035),
-      ui.Paint()..color = _shade(_purple, -0.5),
+    ..drawPath(
+      scribble.shift(ui.Offset(b * 0.01, b * 0.025)),
+      _stroked(_blurred(const ui.Color(0x33000000), b * 0.012), b * 0.07),
     )
-    ..drawOval(
-      body,
-      ui.Paint()
-        ..shader = ui.Gradient.radial(
-          c + ui.Offset(-r * 0.32, -r * 0.42),
-          r * 1.5,
-          [
-            const ui.Color(0xFFDDBCFF),
-            _purple,
-            _shade(_purple, -0.28),
-            _shade(_purple, -0.5),
-          ],
-          const [0, 0.36, 0.78, 1],
-        ),
-    )
-    ..save()
-    ..clipPath(ui.Path()..addOval(body))
-    // Warm light bounced up from the ground.
-    ..drawOval(
-      ui.Rect.fromCenter(
-        center: c + ui.Offset(r * 0.1, r * 0.95),
-        width: r * 1.5,
-        height: r * 0.55,
-      ),
-      _blurred(const ui.Color(0x55FFB86B), r * 0.14),
-    )
-    ..restore();
-
-  // Belly.
-  final belly = ui.Rect.fromCenter(
-    center: c + ui.Offset(0, r * 0.44),
-    width: r * 1.08,
-    height: r * 0.78,
-  );
-  canvas.drawOval(
-    belly,
-    ui.Paint()
-      ..shader = ui.Gradient.radial(
-        belly.center + ui.Offset(-r * 0.15, -r * 0.2),
-        r * 0.7,
-        const [
-          ui.Color(0xFFF5EBFF),
-          ui.Color(0xFFDCC0FF),
-          ui.Color(0xFFB98BEF),
-        ],
-        const [0, 0.55, 1],
-      ),
-  );
-
-  // Shine on the top left of the body.
-  canvas
-    ..save()
-    ..translate(c.dx - r * 0.42, c.dy - r * 0.56)
-    ..rotate(-0.6)
-    ..drawOval(
-      ui.Rect.fromCenter(
-        center: ui.Offset.zero,
-        width: r * 0.5,
-        height: r * 0.26,
-      ),
-      _blurred(const ui.Color(0xB3FFFFFF), r * 0.05),
-    )
-    ..restore()
-    ..drawCircle(
-      c + ui.Offset(-r * 0.62, -r * 0.42),
-      r * 0.055,
-      ui.Paint()..color = const ui.Color(0xE6FFFFFF),
-    );
-
-  // Eyes: glossy balls with big pupils and two glints each.
-  for (final dx in [-0.35, 0.35]) {
-    final e = c + ui.Offset(r * dx, -r * 0.2);
-    final eye = ui.Rect.fromCenter(
-      center: e,
-      width: r * 0.44,
-      height: r * 0.54,
-    );
-    final pupil = e + ui.Offset(r * 0.02, r * 0.06);
-    canvas
-      ..drawOval(
-        eye.inflate(r * 0.02),
-        ui.Paint()..color = _shade(_purple, -0.45),
-      )
-      ..drawOval(
-        eye,
+    ..drawPath(
+      scribble,
+      _stroked(
         ui.Paint()
-          ..shader = ui.Gradient.radial(
-            e + ui.Offset(-r * 0.06, -r * 0.1),
-            r * 0.32,
-            const [_white, _white, ui.Color(0xFFD6CBE6)],
+          ..shader = ui.Gradient.linear(
+            p(-0.45, 0),
+            p(0.45, 0),
+            const [_purple, _pink, _orange],
             const [0, 0.5, 1],
           ),
-      )
-      ..drawCircle(
-        pupil,
-        r * 0.15,
-        ui.Paint()
-          ..shader = ui.Gradient.radial(
-            pupil + ui.Offset(-r * 0.04, -r * 0.05),
-            r * 0.17,
-            const [ui.Color(0xFF6A4E85), _ink, ui.Color(0xFF1E1428)],
-            const [0, 0.55, 1],
-          ),
-      )
-      ..drawCircle(
-        pupil + ui.Offset(r * 0.05, -r * 0.06),
-        r * 0.055,
-        ui.Paint()..color = _white,
-      )
-      ..drawCircle(
-        pupil + ui.Offset(-r * 0.05, r * 0.06),
-        r * 0.025,
-        ui.Paint()..color = const ui.Color(0xCCFFFFFF),
-      );
-  }
-
-  // Cheeks.
-  for (final dx in [-0.64, 0.64]) {
-    canvas.drawCircle(
-      c + ui.Offset(r * dx, r * 0.13),
-      r * 0.13,
-      _blurred(const ui.Color(0x99FF6FAE), r * 0.04),
+        b * 0.07,
+      ),
+    );
+  final width = b * 0.17;
+  final length = b * 0.5;
+  final foot = p(0, 0.44);
+  for (final (angle, colour) in [
+    (-0.42, _blue),
+    (0.42, _green),
+    (0.0, _pink),
+  ]) {
+    _crayon(
+      canvas,
+      foot + ui.Offset(math.sin(angle) * b * 0.08, 0),
+      angle,
+      width,
+      length,
+      colour,
     );
   }
-
-  // Open, happy mouth with a tongue.
-  final m = c + ui.Offset(0, r * 0.1);
-  final mouth = ui.Path()
-    ..moveTo(m.dx - r * 0.25, m.dy)
-    ..quadraticBezierTo(m.dx, m.dy - r * 0.05, m.dx + r * 0.25, m.dy)
-    ..quadraticBezierTo(m.dx, m.dy + r * 0.48, m.dx - r * 0.25, m.dy)
-    ..close();
-  canvas
-    ..drawPath(mouth, ui.Paint()..color = _ink)
-    ..save()
-    ..clipPath(mouth)
-    ..drawOval(
-      ui.Rect.fromCenter(
-        center: m + ui.Offset(0, r * 0.27),
-        width: r * 0.3,
-        height: r * 0.2,
-      ),
-      ui.Paint()..color = _pink,
-    )
-    ..restore();
 }
 
-/// The whole icon on [size]: sky, then Doodle filling [doodleShare] of the
-/// view. [round] clips it to a rounded square (legacy Android, web).
+void _starSky(ui.Canvas canvas, ui.Rect all, ui.Rect view) {
+  final w = view.width;
+  _glow(
+    canvas,
+    all,
+    view.topLeft + ui.Offset(w * 0.5, w * 0.42),
+    w * 0.8,
+    const [ui.Color(0xFFD9B8FF), ui.Color(0xFFA560E8), ui.Color(0xFF5B23A8)],
+  );
+  _sparkle(canvas, view.topLeft + ui.Offset(w * 0.16, w * 0.18), w * 0.04);
+  _sparkle(canvas, view.topLeft + ui.Offset(w * 0.86, w * 0.8), w * 0.03);
+}
+
+ui.Path _starPath(ui.Offset c, double outer, double inner) {
+  final path = ui.Path();
+  for (var i = 0; i < 10; i++) {
+    final r = i.isEven ? outer : inner;
+    final a = -math.pi / 2 + i * math.pi / 5;
+    final pt = c + ui.Offset(math.cos(a), math.sin(a)) * r;
+    i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+  }
+  return path..close();
+}
+
+void _starFront(ui.Canvas canvas, ui.Rect box) {
+  final b = box.width;
+  final c = box.center + ui.Offset(-b * 0.04, -b * 0.02);
+  // Dotted tracing guide around the star.
+  final guide = _starPath(c, b * 0.47, b * 0.22);
+  final dot = ui.Paint()..color = const ui.Color(0xCCFFFFFF);
+  for (final m in guide.computeMetrics()) {
+    for (var d = 0.0; d < m.length; d += b * 0.055) {
+      canvas.drawCircle(m.getTangentForOffset(d)!.position, b * 0.014, dot);
+    }
+  }
+  final star = _starPath(c, b * 0.36, b * 0.17);
+  // Round the points a little by stroking with a round join.
+  _solid(
+    canvas,
+    star,
+    bounds: ui.Rect.fromCircle(center: c, radius: b * 0.38),
+    depth: b * 0.05,
+    side: const ui.Color(0xFFCC6A00),
+    front: const [ui.Color(0xFFFFF27D), _yellow, _orange],
+  );
+  const angle = -2.54;
+  final width = b * 0.13;
+  final length = b * 0.28;
+  // Tip on the guide's lower-right point, the crayon coming from above.
+  final tip =
+      c +
+      ui.Offset(math.cos(0.3 * math.pi), math.sin(0.3 * math.pi)) * (b * 0.47);
+  final base =
+      tip -
+      ui.Offset(math.sin(angle), -math.cos(angle)) * (length + width * 0.98);
+  _crayon(canvas, base, angle, width, length, _blue);
+}
+
+typedef _Layer = void Function(ui.Canvas canvas, ui.Rect all, ui.Rect view);
+typedef _Front = void Function(ui.Canvas canvas, ui.Rect box);
+
+(_Layer, _Front, double) _parts(IconConcept concept) => switch (concept) {
+  IconConcept.letter => (_letterSky, _letterFront, 0.86),
+  IconConcept.crayons => (_crayonsSky, _crayonsFront, 0.86),
+  IconConcept.star => (_starSky, _starFront, 0.84),
+};
+
+/// The whole icon on [size]. [viewShare] is the part of the canvas that is
+/// seen (adaptive layers show only the middle); [frontShare] scales the
+/// foreground inside it. [round] clips to a rounded square.
 ui.Picture drawIcon(
   ui.Size size, {
+  IconConcept concept = chosen,
   bool sky = true,
-  bool doodle = true,
+  bool front = true,
   double viewShare = 1,
-  double doodleShare = 0.8,
+  double frontShare = 1,
   bool round = false,
 }) {
+  final (paintSky, paintFront, share) = _parts(concept);
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
   final all = ui.Offset.zero & size;
@@ -498,22 +487,19 @@ ui.Picture drawIcon(
     width: size.width * viewShare,
     height: size.height * viewShare,
   );
-  if (sky) paintBackground(canvas, size, view);
-  if (doodle) {
-    final side = view.width * doodleShare;
-    paintDoodle(
+  if (sky) paintSky(canvas, all, view);
+  if (front) {
+    final side = view.width * share * frontShare;
+    paintFront(
       canvas,
-      ui.Rect.fromCenter(
-        center: view.center + ui.Offset(0, view.height * 0.01),
-        width: side,
-        height: side,
-      ),
+      ui.Rect.fromCenter(center: view.center, width: side, height: side),
     );
   }
   return recorder.endRecording();
 }
 
-Future<ui.Image> _render(ui.Picture picture, int px) => picture.toImage(px, px);
+// ---------------------------------------------------------------------------
+// PNG output.
 
 /// A PNG of [image]; with [opaque], RGB only, since the App Store refuses
 /// an icon with an alpha channel.
@@ -576,15 +562,82 @@ Future<void> _write(
   int px, {
   bool opaque = false,
 }) async {
-  final image = await _render(picture, px);
+  final image = await picture.toImage(px, px);
   File(path)
     ..createSync(recursive: true)
     ..writeAsBytesSync(await _png(image, opaque: opaque));
   image.dispose();
 }
 
+/// Draws [concept] large in a rounded square at ([x], [y]), with small
+/// sizes underneath.
+void _previewTile(ui.Canvas canvas, IconConcept concept, double x, double y) {
+  const big = 480.0;
+  canvas
+    ..save()
+    ..translate(x, y)
+    ..clipRRect(
+      ui.RRect.fromRectAndRadius(
+        const ui.Rect.fromLTWH(0, 0, big, big),
+        const ui.Radius.circular(big * 0.225),
+      ),
+    )
+    ..drawPicture(drawIcon(const ui.Size.square(big), concept: concept))
+    ..restore();
+  var sx = x;
+  for (final px in [120, 60, 29]) {
+    canvas
+      ..save()
+      ..translate(sx, y + big + 30)
+      ..clipRRect(
+        ui.RRect.fromRectAndRadius(
+          ui.Rect.fromLTWH(0, 0, px.toDouble(), px.toDouble()),
+          ui.Radius.circular(px * 0.225),
+        ),
+      )
+      ..drawPicture(drawIcon(ui.Size.square(px.toDouble()), concept: concept))
+      ..restore();
+    sx += px + 24;
+  }
+}
+
+Future<void> _savePreview(
+  String path,
+  ui.Size size,
+  void Function(ui.Canvas) paint,
+) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder)
+    ..drawRect(
+      ui.Offset.zero & size,
+      ui.Paint()..color = const ui.Color(0xFF2B2B33),
+    );
+  paint(canvas);
+  final image = await recorder.endRecording().toImage(
+    size.width.round(),
+    size.height.round(),
+  );
+  File(path)
+    ..createSync(recursive: true)
+    ..writeAsBytesSync(await _png(image));
+}
+
 void main() {
-  test('generate app icons', () async {
+  test('concepts', () async {
+    await _savePreview(
+      'build/app_icon_concepts.png',
+      const ui.Size(1600, 700),
+      (canvas) {
+        var x = 40.0;
+        for (final concept in IconConcept.values) {
+          _previewTile(canvas, concept, x, 40);
+          x += 520;
+        }
+      },
+    );
+  });
+
+  test('generate', () async {
     const android = {
       'mdpi': 1.0,
       'hdpi': 1.5,
@@ -606,13 +659,13 @@ void main() {
       final s = ui.Size.square(layer.toDouble());
       await _write(
         '$res/mipmap-$dpi/ic_launcher_background.png',
-        drawIcon(s, doodle: false, viewShare: 72 / 108),
+        drawIcon(s, front: false, viewShare: 72 / 108),
         layer,
         opaque: true,
       );
       await _write(
         '$res/mipmap-$dpi/ic_launcher_foreground.png',
-        drawIcon(s, sky: false, viewShare: 72 / 108),
+        drawIcon(s, sky: false, viewShare: 72 / 108, frontShare: 0.92),
         layer,
       );
     }
@@ -655,13 +708,13 @@ void main() {
       );
     }
 
-    // Web: rounded icons, maskable ones with Doodle inside the safe circle.
+    // Web: rounded icons; maskable ones keep the picture in the safe circle.
     for (final px in [192, 512]) {
       final s = ui.Size.square(px.toDouble());
       await _write('web/icons/Icon-$px.png', drawIcon(s, round: true), px);
       await _write(
         'web/icons/Icon-maskable-$px.png',
-        drawIcon(s, doodleShare: 0.68),
+        drawIcon(s, frontShare: 0.8),
         px,
         opaque: true,
       );
@@ -672,51 +725,43 @@ void main() {
       32,
     );
 
-    // Preview: the 1024 icon, an adaptive circle, and small sizes.
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder)
-      ..drawRect(
-        const ui.Rect.fromLTWH(0, 0, 1600, 1024),
-        ui.Paint()..color = const ui.Color(0xFF2B2B33),
-      )
-      ..save()
-      ..clipRRect(
-        ui.RRect.fromRectAndRadius(
-          const ui.Rect.fromLTWH(0, 0, 1024, 1024),
-          const ui.Radius.circular(230),
-        ),
-      )
-      ..drawPicture(drawIcon(const ui.Size.square(1024)))
-      ..restore()
-      // Adaptive icon as a launcher shows it in a circle.
-      ..save()
-      ..translate(1080, 40)
-      ..clipPath(ui.Path()..addOval(const ui.Rect.fromLTWH(80, 80, 320, 320)))
-      ..drawPicture(
-        drawIcon(const ui.Size.square(480), doodle: false, viewShare: 72 / 108),
-      )
-      ..drawPicture(
-        drawIcon(const ui.Size.square(480), sky: false, viewShare: 72 / 108),
-      )
-      ..restore();
-    var x = 1080.0;
-    for (final px in [180, 120, 60, 29]) {
-      canvas
-        ..save()
-        ..translate(x, 560)
-        ..clipRRect(
-          ui.RRect.fromRectAndRadius(
-            ui.Rect.fromLTWH(0, 0, px.toDouble(), px.toDouble()),
-            ui.Radius.circular(px * 0.225),
-          ),
-        )
-        ..drawPicture(drawIcon(ui.Size.square(px.toDouble())))
-        ..restore();
-      x += px + 24;
-    }
-    final preview = await recorder.endRecording().toImage(1600, 1024);
-    File('build/app_icon_preview.png')
-      ..createSync(recursive: true)
-      ..writeAsBytesSync(await _png(preview));
+    // Preview: the 1024 icon and the adaptive icon as a circle.
+    await _savePreview(
+      'build/app_icon_preview.png',
+      const ui.Size(1600, 1024),
+      (canvas) {
+        canvas
+          ..save()
+          ..clipRRect(
+            ui.RRect.fromRectAndRadius(
+              const ui.Rect.fromLTWH(0, 0, 1024, 1024),
+              const ui.Radius.circular(230),
+            ),
+          )
+          ..drawPicture(drawIcon(const ui.Size.square(1024)))
+          ..restore()
+          ..save()
+          ..translate(1080, 40)
+          ..clipPath(
+            ui.Path()..addOval(const ui.Rect.fromLTWH(80, 80, 320, 320)),
+          )
+          ..drawPicture(
+            drawIcon(
+              const ui.Size.square(480),
+              front: false,
+              viewShare: 72 / 108,
+            ),
+          )
+          ..drawPicture(
+            drawIcon(
+              const ui.Size.square(480),
+              sky: false,
+              viewShare: 72 / 108,
+              frontShare: 0.92,
+            ),
+          )
+          ..restore();
+      },
+    );
   });
 }
