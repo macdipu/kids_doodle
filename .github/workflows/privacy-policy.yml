@@ -1,0 +1,78 @@
+# Publishes docs/PRIVACY_POLICY.md to GitHub Pages so the Play listing has a
+# public privacy-policy URL (ADR-067). The app itself never fetches it.
+#
+# One-time setup: repo Settings → Pages → Build and deployment → Source:
+# "GitHub Actions". The policy is then served at
+# https://<owner>.github.io/<repo>/privacy-policy/
+name: privacy-policy
+on:
+  push:
+    branches: [master]
+    paths:
+      - docs/PRIVACY_POLICY.md
+      - .github/workflows/privacy-policy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the policy is ready to publish
+        run: |
+          f=docs/PRIVACY_POLICY.md
+          if [ ! -s "$f" ]; then
+            echo "::error file=$f::Privacy policy is missing or empty"
+            exit 1
+          fi
+          # Placeholders the owner must fill in before the store listing.
+          if grep -nE '\[(CONTACT EMAIL|[A-Z][A-Z ]+)\]' "$f"; then
+            echo "::warning file=$f::Policy still has [PLACEHOLDER] text; fill it in before submitting to Play"
+          fi
+
+      - name: Install pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Render HTML
+        run: |
+          mkdir -p site/privacy-policy
+          pandoc docs/PRIVACY_POLICY.md \
+            --standalone \
+            --from gfm \
+            --to html5 \
+            --metadata title="Smart Kids Doodle – Privacy Policy" \
+            --metadata lang=en \
+            --output site/privacy-policy/index.html
+          # The site root points at the policy, the only page published.
+          cat > site/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="en"><head><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=privacy-policy/">
+          <title>Smart Kids Doodle</title></head>
+          <body><a href="privacy-policy/">Privacy policy</a></body></html>
+          EOF
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}privacy-policy/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
