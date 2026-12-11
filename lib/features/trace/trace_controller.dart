@@ -140,6 +140,26 @@ class TraceController extends _$TraceController {
     );
     repaint.value++;
     _armIdle();
+    _sayWhatToDo();
+  }
+
+  /// Whether the screen has said what to do yet (once per screen).
+  bool _toldWhatToDo = false;
+
+  /// On entry, says what to do with the card's name ("Trace the A! Start
+  /// at the orange dot."), so a child who cannot read knows the task before
+  /// the idle hand shows it (UX audit 2026-12, FR-TRC-01). A word is
+  /// named once, not letter by letter.
+  void _sayWhatToDo() {
+    if (_toldWhatToDo) return;
+    _toldWhatToDo = true;
+    final voice = ref.read(voiceProvider);
+    final key = switch (mode) {
+      TraceMode.free => 'prompt.trace_free',
+      TraceMode.memory => 'prompt.trace_memory',
+      _ => 'prompt.trace',
+    };
+    unawaited(voice.line(key, args: {'name': voice.book.cardName(cardId)}));
   }
 
   // ---- Memory trace (FR-TRC-06) -----------------------------------------
@@ -228,6 +248,8 @@ class TraceController extends _$TraceController {
         ..start();
       state = state.copyWith(hintActive: true);
       _ensureAnim();
+      // The hand is said too, so a child looking away hears it.
+      unawaited(ref.read(voiceProvider).line('prompt.trace_hint'));
     });
   }
 
