@@ -10,7 +10,8 @@
         {"name": "blue", "rgb": "#1E88E5"}
       ],
       "items": ["circle", "star", "heart"],
-      "itemsPerColor": 2
+      "itemsPerColor": 2,
+      "withCard": true
     },
     {
       "level": 2,
@@ -21,7 +22,8 @@
         {"name": "green", "rgb": "#43A047"}
       ],
       "items": ["circle", "star", "heart"],
-      "itemsPerColor": 2
+      "itemsPerColor": 2,
+      "withCard": true
     },
     {
       "level": 3,
@@ -33,5 +35,17 @@
       "items": ["circle", "star", "heart"],
       "itemsPerColor": 2
     }
-  ]
+  ],
+  "cardColors": {
+    "colors_red": {"name": "red", "rgb": "#E53935"},
+    "colors_blue": {"name": "blue", "rgb": "#1E88E5"},
+    "colors_yellow": {"name": "yellow", "rgb": "#FDD835"},
+    "colors_green": {"name": "green", "rgb": "#43A047"},
+    "colors_orange": {"name": "orange", "rgb": "#FB8C00"},
+    "colors_purple": {"name": "purple", "rgb": "#8E24AA"},
+    "colors_pink": {"name": "pink", "rgb": "#F48FB1"},
+    "colors_brown": {"name": "brown", "rgb": "#795548"},
+    "colors_black": {"name": "black", "rgb": "#212121"},
+    "colors_white": {"name": "white", "rgb": "#FFFFFF"}
+  }
 }

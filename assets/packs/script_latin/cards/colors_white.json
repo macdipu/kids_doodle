@@ -1,0 +1,16 @@
+{
+  "id": "colors_white",
+  "type": "color",
+  "world": "colorLake",
+  "order": 10,
+  "display": "White",
+  "names": {
+    "en": "audio/colors/white.m4a"
+  },
+  "coloringPageId": "page_colors_white",
+  "gameIds": [
+    "color_sort",
+    "picture_sort",
+    "color_memory"
+  ]
+}

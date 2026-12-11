@@ -134,6 +134,55 @@ void main() {
       expect(b.placedIdsOn(t.id), mine.reversed.map((p) => p.id).toList());
     });
 
+    test(
+      'played from a colour card, levels 1 and 2 always have its colour',
+      () {
+        final cardColors = (data.extra['cardColors'] as Map)
+            .cast<String, Map<String, dynamic>>();
+        expect(cardColors, hasLength(10));
+        for (final MapEntry(key: card, value: c) in cardColors.entries) {
+          final forCard = data.forCard(card);
+          for (var seed = 0; seed < 8; seed++) {
+            for (final (level, count) in [(1, 2), (2, 4)]) {
+              final r = game.buildRound(
+                forCard,
+                level,
+                Random(seed),
+                boards[0],
+              );
+              final names = r.spec.targets.map((t) => t.payload).toList();
+              expect(names, contains(c['name']), reason: '$card level $level');
+              expect(names, hasLength(count));
+              expect(names.toSet(), hasLength(count));
+              final bucket = r.spec.targets.firstWhere(
+                (t) => t.payload == c['name'],
+              );
+              expect(
+                r.looks[bucket.id]!.color,
+                ColorSortGame.parseRgb(c['rgb'] as String),
+              );
+              checkRound(r, boards[0], '$card level $level seed $seed');
+            }
+          }
+          // Shades of blue stay shades of blue.
+          final shades = game.buildRound(forCard, 3, Random(1), boards[1]);
+          expect(shades.spec.targets.map((t) => t.payload).toSet(), {
+            'light blue',
+            'blue',
+            'dark blue',
+          });
+        }
+        // Red and blue are already in level 1: nothing is swapped.
+        final red = game.buildRound(
+          data.forCard('colors_red'),
+          1,
+          Random(2),
+          boards[1],
+        );
+        expect(red.spec.targets.map((t) => t.payload).toSet(), {'red', 'blue'});
+      },
+    );
+
     test('parseRgb', () {
       expect(ColorSortGame.parseRgb('#E53935'), const Color(0xFFE53935));
     });
@@ -386,6 +435,41 @@ void main() {
           expect(r.looks[right.single.id]!.style, LookStyle.bucket);
         }
       }
+    });
+
+    test('played from a colour card, its colour is always a bucket', () {
+      final colors = (data.extra['colors'] as List)
+          .cast<Map<String, dynamic>>();
+      // Every one of the ten colour cards has pictures to sort.
+      expect(colors.map((c) => c['card']).toSet(), hasLength(10));
+      for (final c in colors) {
+        final forCard = data.forCard(c['card'] as String);
+        for (var level = 1; level <= data.maxLevel; level++) {
+          for (var seed = 0; seed < 8; seed++) {
+            final r = game.buildRound(forCard, level, Random(seed), boards[1]);
+            expect(
+              r.spec.targets.map((t) => t.payload),
+              contains(c['name']),
+              reason: '${c['card']} level $level seed $seed',
+            );
+          }
+        }
+      }
+      // From a picture card, any colours may come.
+      final seen = {
+        for (var seed = 0; seed < 30; seed++)
+          ...game
+              .buildRound(
+                data.forCard('fruits_apple'),
+                1,
+                Random(seed),
+                boards[1],
+              )
+              .spec
+              .targets
+              .map((t) => t.payload),
+      };
+      expect(seen.length, greaterThan(2));
     });
   });
 

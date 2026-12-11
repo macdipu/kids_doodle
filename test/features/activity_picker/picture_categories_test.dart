@@ -70,6 +70,17 @@ void main() {
     expect(repo.card('latin_A')!.group, 'letters');
   });
 
+  test('colour cards have no tracing steps', () async {
+    final repo = await ContentRepository.load(DiskPackAssets());
+    final red = repo.card('colors_red')!;
+    expect(red.group, 'colors');
+    expect(availableSteps(red), {StepType.meet, StepType.color, StepType.play});
+    for (final step in strokeSteps) {
+      expect(stepRoute(red, step), isNull, reason: '$step');
+    }
+    expect(stepRoute(red, StepType.play), '/card/colors_red/play');
+  });
+
   testWidgets('color picker: category row switches letters to animals', (
     tester,
   ) async {

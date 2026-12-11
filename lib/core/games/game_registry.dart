@@ -31,6 +31,7 @@ class GameRegistry {
     'build_picture': BuildPictureGame(),
     'memory_cards': MemoryCardsGame(),
     'picture_memory': MemoryCardsGame(id: 'picture_memory'),
+    'color_memory': MemoryCardsGame(id: 'color_memory'),
     'word_picture': WordPictureGame(),
     'letter_picture': WordPictureGame(id: 'letter_picture'),
     'odd_one_out': OddOneOutGame(),

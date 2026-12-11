@@ -1,0 +1,16 @@
+{
+  "id": "colors_brown",
+  "type": "color",
+  "world": "colorLake",
+  "order": 8,
+  "display": "Brown",
+  "names": {
+    "en": "audio/colors/brown.m4a"
+  },
+  "coloringPageId": "page_colors_brown",
+  "gameIds": [
+    "picture_sort",
+    "color_memory",
+    "color_sort"
+  ]
+}

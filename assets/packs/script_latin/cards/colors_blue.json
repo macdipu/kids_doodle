@@ -1,0 +1,16 @@
+{
+  "id": "colors_blue",
+  "type": "color",
+  "world": "colorLake",
+  "order": 2,
+  "display": "Blue",
+  "names": {
+    "en": "audio/colors/blue.m4a"
+  },
+  "coloringPageId": "page_colors_blue",
+  "gameIds": [
+    "picture_sort",
+    "color_memory",
+    "color_sort"
+  ]
+}

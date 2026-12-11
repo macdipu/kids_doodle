@@ -224,6 +224,23 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
+  if (id == 'color_memory') {
+    // Faces are colour card ids, checked once every pack's cards are read.
+    for (final l in levels) {
+      final level = l as Map;
+      final pairs = level['pairs'];
+      if (pairs is! int || pairs < 2 || pairs > 6)
+        err('${f.path}: pairs must be 2 to 6');
+      final faces = (level['faces'] as List?)?.cast<String>() ?? [];
+      if (faces.toSet().length != faces.length)
+        err('${f.path}: duplicate face in a level');
+      if (pairs is int && faces.length < pairs)
+        err('${f.path}: a level needs at least as many faces as pairs');
+      for (final face in faces) {
+        cardFaces.add((f.path, face));
+      }
+    }
+  }
   if (id == 'picture_memory') {
     // Faces come per card group (`byGroup.<group>.faces`): picture card ids,
     // checked against every pack's cards once all are read.
@@ -463,6 +480,16 @@ void validateGame(File f, Map<String, dynamic> j) {
       if (c['rgb'] is! String || !rgb.hasMatch(c['rgb'] as String)) {
         err('${f.path}: color ${c['name']} needs "rgb" as #RRGGBB');
       }
+      // The colour card this colour belongs to (optional): played from
+      // that card, the colour is always in the round.
+      switch (c['card']) {
+        case null:
+          break;
+        case final String card:
+          cardFaces.add((f.path, card));
+        default:
+          err('${f.path}: color ${c['name']} "card" must be a card id');
+      }
       for (final p in (c['pictures'] as List?) ?? const []) {
         if (p is String) {
           cardFaces.add((f.path, p));
@@ -489,6 +516,21 @@ void validateGame(File f, Map<String, dynamic> j) {
   }
   if (id == 'color_sort') {
     final rgb = RegExp(r'^#[0-9A-Fa-f]{6}$');
+    // Colour card id → the colour it brings into a `withCard` level.
+    final cardColors = j['cardColors'];
+    if (cardColors != null && cardColors is! Map)
+      err('${f.path}: "cardColors" maps colour card ids to colours');
+    if (cardColors is Map) {
+      cardColors.forEach((card, c) {
+        cardFaces.add((f.path, card as String));
+        if (c is! Map || c['name'] is! String || (c['name'] as String).isEmpty)
+          err('${f.path}: cardColors.$card needs a spoken name');
+        if (c is! Map ||
+            c['rgb'] is! String ||
+            !rgb.hasMatch(c['rgb'] as String))
+          err('${f.path}: cardColors.$card needs rgb as #RRGGBB');
+      });
+    }
     for (final l in levels) {
       final level = l as Map;
       final colors =
@@ -681,10 +723,15 @@ void main(List<String> args) {
       // Shape cards are the same in every script: no script, ids start
       // with `shapes_`, and their coloring page is their face.
       final isShape = j['type'] == 'shape';
+      // Colour cards likewise: no script, ids start with `colors_`, their
+      // page is their face, and colours are not traced.
+      final isColor = j['type'] == 'color';
       // Picture and word cards have no script; their id starts with the
       // category.
       final prefix = isShape
           ? 'shapes'
+          : isColor
+          ? 'colors'
           : isPicture
           ? j['category']
           : j['script'];
@@ -692,6 +739,12 @@ void main(List<String> args) {
         err('${f.path}: a shape card has no "script"');
       if (isShape && j['coloringPageId'] == null)
         err('${f.path}: a shape card needs a coloring page (its face)');
+      if (isColor && j['script'] != null)
+        err('${f.path}: a colour card has no "script"');
+      if (isColor && j['coloringPageId'] == null)
+        err('${f.path}: a colour card needs a coloring page (its face)');
+      if (isColor && (j['strokeSetId'] != null || j['letters'] != null))
+        err('${f.path}: a colour card is not traced (no strokes or letters)');
       if (prefix is! String) {
         err(
           '${f.path}: ${isPicture ? 'picture card needs a "category"' : 'card needs a "script"'}',
@@ -730,7 +783,11 @@ void main(List<String> args) {
           warn('${f.path}: audio $p not found (TTS fallback)');
       }
       final words = ((j['pictureWordsByLocale'] as Map?)?['en'] as List?) ?? [];
-      if (words.isEmpty && !isPicture && !isShape && j['type'] != 'number')
+      if (words.isEmpty &&
+          !isPicture &&
+          !isShape &&
+          !isColor &&
+          j['type'] != 'number')
         err('${f.path}: needs at least one English picture word');
     }
   }

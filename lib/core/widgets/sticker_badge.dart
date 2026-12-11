@@ -41,7 +41,7 @@ class StickerBadge extends StatelessWidget {
           if (!locked)
             Padding(
               padding: EdgeInsets.only(top: size * 0.04),
-              child: card.isPicture || card.isShape
+              child: card.facesOnWhite
                   ? CardFace(card, size: size * 0.46)
                   : CardFace(card, size: size * 0.38, plain: true),
             ),

@@ -55,4 +55,35 @@ void main() {
     expect(find.byType(Text), findsNothing);
     expect(find.byType(CardFace), findsOneWidget);
   });
+
+  // Hard rule 2 again: a colour card shows a thing of that colour (its
+  // coloring page), never the colour's name.
+  for (final id in ['colors_red', 'colors_white']) {
+    for (final plain in [false, true]) {
+      testWidgets('a colour card face is its picture, not its name '
+          '($id, plain: $plain)', (tester) async {
+        await pump(
+          tester,
+          CardFace(repo.card(id)!, plain: plain, glyphKey: const Key('face')),
+        );
+        expect(find.byType(Text), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('face')),
+            matching: find.byType(CustomPaint),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byIcon(Icons.image_rounded), findsNothing);
+      });
+    }
+  }
+
+  testWidgets('a colour sticker shows the picture, not its name', (
+    tester,
+  ) async {
+    await pump(tester, StickerBadge(card: repo.card('colors_blue')!));
+    expect(find.byType(Text), findsNothing);
+    expect(find.byType(CardFace), findsOneWidget);
+  });
 }

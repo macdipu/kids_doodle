@@ -211,9 +211,9 @@ class _GroupButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Pictures and shapes are drawn in colour on white; letters, numbers
-    // and words in white on blue.
-    final onWhite = face.isPicture || face.isShape;
+    // Pictures, shapes and colours are drawn in colour on white; letters,
+    // numbers and words in white on blue.
+    final onWhite = face.facesOnWhite;
     return AnimatedScale(
       scale: selected ? 1.1 : 0.9,
       duration: const Duration(milliseconds: 150),

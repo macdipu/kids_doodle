@@ -9,8 +9,9 @@ import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/widgets/big_glyph.dart';
 
-/// What a card looks like to a child: its glyph (A, 3), or for a picture
-/// or shape card its coloring page fully coloured, so no word is ever shown
+/// What a card looks like to a child: its glyph (A, 3), or for a picture,
+/// shape or colour card its coloring page fully coloured, so no word is
+/// ever shown
 /// (hard rule 2). [size] is the height of the glyph or the side of the
 /// picture.
 class CardFace extends ConsumerWidget {

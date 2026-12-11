@@ -23,6 +23,7 @@
     {
       "name": "red",
       "rgb": "#E53935",
+      "card": "colors_red",
       "pictures": [
         "fruits_apple",
         "fruits_strawberry",
@@ -36,6 +37,7 @@
     {
       "name": "yellow",
       "rgb": "#FDD835",
+      "card": "colors_yellow",
       "pictures": [
         "fruits_banana",
         "fruits_lemon",
@@ -48,6 +50,7 @@
     {
       "name": "green",
       "rgb": "#43A047",
+      "card": "colors_green",
       "pictures": [
         "animals_frog",
         "vegetables_peas",
@@ -59,6 +62,7 @@
     {
       "name": "orange",
       "rgb": "#FB8C00",
+      "card": "colors_orange",
       "pictures": [
         "fruits_orange",
         "vegetables_carrot",
@@ -69,10 +73,59 @@
     {
       "name": "purple",
       "rgb": "#8E24AA",
+      "card": "colors_purple",
       "pictures": [
         "fruits_grapes",
         "vegetables_eggplant",
         "vegetables_onion"
+      ]
+    },
+    {
+      "name": "blue",
+      "rgb": "#1E88E5",
+      "card": "colors_blue",
+      "pictures": [
+        "vehicles_truck",
+        "animals_fish",
+        "vehicles_van"
+      ]
+    },
+    {
+      "name": "pink",
+      "rgb": "#F48FB1",
+      "card": "colors_pink",
+      "pictures": [
+        "animals_pig",
+        "things_icecream"
+      ]
+    },
+    {
+      "name": "brown",
+      "rgb": "#795548",
+      "card": "colors_brown",
+      "pictures": [
+        "animals_bear",
+        "birds_owl",
+        "vegetables_potato",
+        "things_nest"
+      ]
+    },
+    {
+      "name": "black",
+      "rgb": "#212121",
+      "card": "colors_black",
+      "pictures": [
+        "birds_toucan",
+        "birds_penguin"
+      ]
+    },
+    {
+      "name": "white",
+      "rgb": "#FFFFFF",
+      "card": "colors_white",
+      "pictures": [
+        "birds_swan",
+        "birds_duck"
       ]
     }
   ]

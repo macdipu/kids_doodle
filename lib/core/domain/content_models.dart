@@ -132,9 +132,17 @@ extension CardCategory on ContentCard {
   /// A shape card (circle, star…); its face is its coloring page.
   bool get isShape => type == CardType.shape;
 
-  /// Drawn as its picture (picture, word and shape cards) rather than a
-  /// glyph, so a shape's name is never shown as text.
-  bool get showsPicture => isPicture || isWord || isShape;
+  /// A colour card (red, blue…); its face is its coloring page, a thing
+  /// of that colour.
+  bool get isColor => type == CardType.color;
+
+  /// Shown on white as its finished picture (picture, shape and colour
+  /// cards), not on a coloured tile.
+  bool get facesOnWhite => isPicture || isShape || isColor;
+
+  /// Drawn as its picture (picture, word, shape and colour cards) rather
+  /// than a glyph, so a shape's or colour's name is never shown as text.
+  bool get showsPicture => isPicture || isWord || isShape || isColor;
 
   /// Has strokes to trace: its own stroke set, or a word's letters.
   bool get canTrace => strokeSetId != null || letters.isNotEmpty;
