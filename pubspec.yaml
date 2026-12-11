@@ -57,6 +57,12 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # On-device flow and performance tests (docs/TESTING.md). SDK packages,
+  # used only by integration_test/ and test_driver/, never by the app.
+  integration_test:
+    sdk: flutter
+  flutter_driver:
+    sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
