@@ -14,6 +14,7 @@ import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
+import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
 import 'package:smart_kids_doodle/features/item_hub/step_recorder.dart';
 
 /// Step 1 (FR-TRC-01): the letter says its name; tapping the letter or a
@@ -106,7 +107,11 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
                       activity: ActivityType.meet,
                       durationSec: _clock.elapsed.inSeconds,
                     );
-                    if (context.mounted) context.go('/card/${widget.cardId}');
+                    if (context.mounted) {
+                      context.go(
+                        afterStepRoute(ref, widget.cardId, StepType.meet),
+                      );
+                    }
                   },
                 ),
               ),

@@ -47,6 +47,37 @@ assets/
 }
 ```
 
+### Planned card types (FR-CNT, not built)
+
+Picture cards (animals, birds, fruits…) and word cards follow the same shape. The validator and `CardType` do not accept them yet.
+
+```json
+{
+  "id": "pic_animals_cat", "type": "picture", "category": "animals",
+  "world": "natureGarden", "order": 1, "display": "cat",
+  "image": "images/animals/cat.webp",
+  "names":  {"en": "audio/animals/cat_name.m4a"},
+  "sounds": {"en": "audio/animals/cat_sound.m4a"},
+  "coloringPageId": "page_animals_cat",
+  "gameIds": ["memory_cards"]
+}
+```
+
+```json
+{
+  "id": "word_en_CAT", "type": "word", "category": "words",
+  "world": "abcForest", "order": 1, "display": "CAT",
+  "image": "images/words/cat.webp",
+  "letters": ["latin_C", "latin_A", "latin_T"],
+  "coloringPageId": "page_animals_cat"
+}
+```
+
+- `category` groups cards in the activity picker (FR-HOME-07): `letters`, `numbers`, `words`, `animals`, `birds`, `fruits`, later `vegetables`, `vehicles`.
+- A word card has no stroke set of its own; tracing walks the stroke sets of `letters` in order on one board.
+- A picture card has no stroke set, so the trace steps are hidden for it. Its coloring page is the same picture split into regions.
+- Ids: `pic_<category>_<name>` and `word_<locale>_<WORD>`. A word is locale-bound, so the locale is part of the id (rule 8's script prefix becomes a locale prefix).
+
 ## Stroke set
 
 Points normalised to 0–1, listed in the direction the child must draw. 12–40 points per stroke; resampled at runtime.

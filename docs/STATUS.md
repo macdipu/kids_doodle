@@ -6,6 +6,8 @@ As of 2026-12-11 (`master`, with the seven drag games and the coloring modes mer
 
 Splash → (no child yet) a default child "Buddy" is made, or (one child) that child is picked, or (two or more) profile select → home map → ABC Forest → pick a letter → hub → Meet → Watch → Dot trace → Free trace → reward with stars and sticker → Color (tap fill) → reward → Play (one of seven drag games, by letter) → reward → sticker book or gallery (saved coloring and drawings, resumable). From the home map the child can also open the drawing pad.
 
+Second way in (activity first): home map → activities island (yellow) → pick an activity → pick a letter → that activity → reward → the same activity on the next letter (A, B, C …). Every activity and letter is open on this path.
+
 Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring pages. Voice is on-device text-to-speech; there are no recorded clips and no picture-word images.
 
 ## Requirements
@@ -22,6 +24,9 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-HOME-03 | Done | A winding road of round stops, one per card, with stars and a tick when started; the child's avatar and a pointing hand stand on the next card and the map opens scrolled to it. No ABC/abc toggle yet (only uppercase exists) |
 | FR-HOME-04 | Done | Play shows locked until games exist |
 | FR-HOME-05 | Done | Home button top-left on every child screen |
+| FR-HOME-06 | Done | Activities island on home → `/activities` (six activity buttons, name spoken) → `/activities/:step` (every card that has the step, stars for that step, hand on the first without stars) → the activity. `activityJourneyProvider` holds the activity; `afterStepRoute` sends Next on Meet, Watch, Trace, Play and the reward screen to the next card's same step, or back to the picker after the last. Picking a card on a world map clears it. Not tried on a device |
+| FR-HOME-07 | Not started | Only letters exist, so the picker is one flat list |
+| FR-CNT-01 to 05 | Not started | Words, animals, birds, fruits: need a card type, picture art, coloring pages and names (see Next up) |
 | FR-TRC-01 | Partial | Letter and words spoken; picture-word images are grey placeholders |
 | FR-TRC-02 | Done | Replay works |
 | FR-TRC-03 | Done | Numbered start markers, arrows, snap |
@@ -83,10 +88,16 @@ Suggested order for the next sessions. Keep this list current: remove items when
 
 1. ~~Artwork saving and the gallery~~ — done for coloring pages and drawings (ADR-016) with parent-side export and delete.
 2. ~~Play step and the first drag game~~ — done (ADR-017). Six more drag games added (ADR-020), and the first mini-game, Memory cards. Left over: 7 mini-games (FR-GAM-01), Letter to picture (needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
-3. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
-4. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
-5. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (device check of stickers and the other modes), a real-device check of brush frame rate, and a real-stylus check.
-6. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
+3. **Picture categories** (FR-CNT, FR-HOME-07), in this order:
+   1. Content model: add a `picture` card type with a `category` (animals, birds, fruits…) and a `word` card type (a word card lists its letters' stroke sets so tracing walks them letter by letter). Update `CONTENT_SPEC.md`, the validator and `ContentRepository`.
+   2. Art: one simple picture per card, used both as the Meet image and (as regions) the coloring page. Ten per category to start, drawn in code-friendly path JSON like the letter pages.
+   3. Activity picker: a category row above the cards (FR-HOME-07); hide activities a category has no cards for (no trace for animals).
+   4. Steps: Meet shows the picture and speaks the name (and animal sound later); Color uses the picture page; Play uses memory cards / color sort with the category's pictures.
+   5. Words: trace each letter in turn on one board, then one reward.
+4. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
+5. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
+6. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (device check of stickers and the other modes), a real-device check of brush frame rate, and a real-stylus check.
+7. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
 
 Smaller loose ends: the seven drag games and memory cards have no shape, colour or number cards behind them, so they are attached to the letters' Play step as stand-ins, taking turns by letter (a letter-based game should replace them); their art and sounds are placeholders (shape, colour and number names via text-to-speech; numerals on the train use the default font); the wrong-stroke and off-path cues have no sound yet; memory mode (FR-TRC-06) and trace brushes (FR-TRC-09) are not built.
 

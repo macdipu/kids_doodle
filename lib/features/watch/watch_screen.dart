@@ -11,6 +11,7 @@ import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
+import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
 import 'package:smart_kids_doodle/features/item_hub/step_recorder.dart';
 import 'package:smart_kids_doodle/features/watch/watch_painter.dart';
 
@@ -121,7 +122,11 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
                       activity: ActivityType.watch,
                       durationSec: _clock.elapsed.inSeconds,
                     );
-                    if (context.mounted) context.go('/card/${widget.cardId}');
+                    if (context.mounted) {
+                      context.go(
+                        afterStepRoute(ref, widget.cardId, StepType.watch),
+                      );
+                    }
                   },
                 ),
               ),

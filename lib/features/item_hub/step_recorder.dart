@@ -34,6 +34,7 @@ Future<void> recordStepDone(
     ref
       ..invalidate(itemHubProvider(cardId))
       ..invalidate(cardStarsProvider)
+      ..invalidate(stepCardStarsProvider)
       ..invalidate(totalStarsProvider);
   } on Object catch (e) {
     debugPrint('Recording $step failed (ignored): $e');

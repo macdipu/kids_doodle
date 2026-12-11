@@ -15,7 +15,8 @@ import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
 
-const _stepIcons = <StepType, (IconData, Color)>{
+/// Icon and colour of each step, shared by the hub and the activity menu.
+const stepIcons = <StepType, (IconData, Color)>{
   StepType.meet: (Icons.waving_hand_rounded, GameColors.orange),
   StepType.watch: (Icons.play_circle_rounded, GameColors.blue),
   StepType.dotTrace: (Icons.gesture_rounded, GameColors.green),
@@ -132,7 +133,7 @@ class _StepButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color) = _stepIcons[step]!;
+    final (icon, color) = stepIcons[step]!;
     return PopIn(
       delay: delay,
       child: SizedBox(

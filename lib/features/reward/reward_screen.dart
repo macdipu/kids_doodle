@@ -14,6 +14,7 @@ import 'package:smart_kids_doodle/core/widgets/mascot.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/sticker_badge.dart';
+import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
 
 /// Celebrates a finished activity: 1-3 stars (always at least one) and, the
@@ -132,7 +133,9 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
                 right: 16,
                 bottom: 16,
                 child: NextButton(
-                  onPressed: () => context.go('/card/${completion.cardId}'),
+                  onPressed: () => context.go(
+                    afterStepRoute(ref, completion.cardId, completion.step),
+                  ),
                 ),
               ),
             ],

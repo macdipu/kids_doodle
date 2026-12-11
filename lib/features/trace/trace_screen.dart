@@ -11,6 +11,7 @@ import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
+import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
 import 'package:smart_kids_doodle/features/trace/trace_controller.dart';
 import 'package:smart_kids_doodle/features/trace/widgets/trace_painter.dart';
@@ -112,7 +113,15 @@ class TraceScreen extends ConsumerWidget {
                   right: 16,
                   bottom: 16,
                   child: NextButton(
-                    onPressed: () => context.go('/card/$cardId'),
+                    onPressed: () => context.go(
+                      afterStepRoute(
+                        ref,
+                        cardId,
+                        mode == TraceMode.free
+                            ? StepType.freeTrace
+                            : StepType.dotTrace,
+                      ),
+                    ),
                   ),
                 ),
             ],

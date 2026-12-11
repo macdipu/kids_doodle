@@ -150,6 +150,14 @@ void main() {
       });
       expect(await svc.starsByCard(p.id), {'latin_A': 3, 'latin_B': 1});
       expect(await svc.stepStars(p.id, 'latin_Z'), isEmpty);
+      expect(await svc.starsByCardForStep(p.id, StepType.meet), {
+        'latin_A': 1,
+        'latin_B': 1,
+      });
+      expect(await svc.starsByCardForStep(p.id, StepType.freeTrace), {
+        'latin_A': 3,
+      });
+      expect(await svc.starsByCardForStep(p.id, StepType.color), isEmpty);
     });
 
     test('deleting a profile removes its progress', () async {
