@@ -6,8 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/audio/sfx.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/domain/content_models.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
 import 'package:smart_kids_doodle/core/widgets/confetti_burst.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
@@ -130,6 +134,31 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
               ),
               const Positioned.fill(child: ConfettiBurst()),
               const Positioned(top: 16, left: 16, child: HomeButton()),
+              // After free trace a 4–6 child may also write the letter from
+              // memory (FR-TRC-06, ADR-050). Optional: Next is unchanged.
+              if (completion.step == StepType.freeTrace &&
+                  (card?.canTrace ?? false) &&
+                  ref.watch(ageRulesProvider).allowsStep(StepType.freeTrace))
+                Positioned(
+                  // Above Next, centred on it, clear of the mascot.
+                  right: 28,
+                  bottom: 112,
+                  child: PopIn(
+                    delay: 600,
+                    child: GameButton(
+                      key: const Key('memory_trace_button'),
+                      circle: true,
+                      width: 80,
+                      height: 80,
+                      color: GameColors.purple,
+                      icon: Icons.psychology_rounded,
+                      semanticLabel: 'from memory',
+                      onPressed: () => context.go(
+                        '/card/${completion.cardId}/trace?mode=memory',
+                      ),
+                    ),
+                  ),
+                ),
               Positioned(
                 right: 16,
                 bottom: 16,

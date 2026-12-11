@@ -27,5 +27,9 @@ abstract class TraceViewState with _$TraceViewState {
     // The child's trace ink (FR-TRC-09) and whether its picker is open.
     @Default(BrushType.crayon) BrushType ink,
     @Default(false) bool inkPickerOpen,
+    // Memory trace (FR-TRC-06): the letter is being shown and the child
+    // waits, or a hint is flashing the guide.
+    @Default(false) bool memoryIntro,
+    @Default(false) bool memoryHint,
   }) = _TraceViewState;
 }

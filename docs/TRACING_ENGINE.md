@@ -78,7 +78,7 @@ Built in `lib/core/tracing/`: `StrokeGeometry`, `PathMatcher`, `TraceConfig`, `T
 - A touch must begin within tolerance of the *current progress point* of the active stroke, so after lifting the finger the child resumes where they stopped.
 - With `enforceOrder` off, any unfinished stroke whose progress point is under the finger can start.
 - `glyphHeightPx` is taken as 75% of the canvas height.
-- Memory mode is not built.
+- Memory mode (FR-TRC-06, ADR-050): `MemoryTrace` (`memory_trace.dart`, pure) keeps the timeline. The letter's guide shows while a hand writes it at 400 px/s (`StrokeAnimator`), stays 0.8 s, then hides; touches during the show are ignored. Then the board is blank except an unnumbered dot on the active stroke's start, since a touch must still begin there. The hint button sets the guide visible for exactly 1 s (`MemoryTrace.hintSeconds`; pressing again restarts it). The session is an ordinary `TraceSession` in `TraceMode.memory`: not guided (no idle hand), no snapping, ink only where the finger is on the path, scored like free trace. `TraceConfig.forAge` adds 3 % of glyph height (`memoryExtra`) because nothing on the board shows the path, so kinder gets 8 %, the same as preK with a guide. The warm off-path band is not drawn, as it would reveal the letter. The controller advances the show by 33 ms per timer tick (so tests run it on the fake clock) and saves the result as `StepType.freeTrace`.
 - Trace inks (FR-TRC-09, ADR-047): `TraceInkRenderer` (`trace_ink.dart`) draws the session's ink in one of five styles and caches each stroke's path and texture points, adding only new points per frame. The ink is saved per child in `ProfileSettings.traceBrush`; it never affects scoring.
 - **Stroke fit:** the shipped stroke sets are not fitted to any font and differ from the coloring-page glyphs for several letters. Refit them (ideally with the stroke editor) once the tracing font is chosen.
 
@@ -86,3 +86,4 @@ Built in `lib/core/tracing/`: `StrokeGeometry`, `PathMatcher`, `TraceConfig`, `T
 
 - Simulated pointer traces for every card (generated from the stroke data, not recorded from a finger): one good, one sloppy, one wrong order, one reversed direction. See `test/core/tracing/trace_fixtures_test.dart`. Recorded real-finger traces are still to do
 - Expected stars per trace in fixtures
+- Memory trace (`test/core/tracing/memory_trace_test.dart`): the show and 1 s hint timeline; for A–Z and 0–9, a trace drifting 6 % of glyph height scores 3 stars from memory (and does not get through with free trace's kinder tolerance), and a 400-point random scribble scores 1 star. `test/features/trace/memory_trace_flow_test.dart` runs the screen: show, hide, hint, finish, saved as free trace

@@ -8,7 +8,7 @@ part of 'trace_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
+/// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/06/07).
 ///
 /// On completion the result is saved through ProgressService. Audio cues
 /// are not wired yet.
@@ -16,13 +16,13 @@ part of 'trace_controller.dart';
 @ProviderFor(TraceController)
 final traceControllerProvider = TraceControllerFamily._();
 
-/// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
+/// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/06/07).
 ///
 /// On completion the result is saved through ProgressService. Audio cues
 /// are not wired yet.
 final class TraceControllerProvider
     extends $NotifierProvider<TraceController, TraceViewState> {
-  /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
+  /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/06/07).
   ///
   /// On completion the result is saved through ProgressService. Audio cues
   /// are not wired yet.
@@ -70,9 +70,9 @@ final class TraceControllerProvider
   }
 }
 
-String _$traceControllerHash() => r'8e16b2355deed65bd981630ffc7e4f701281806a';
+String _$traceControllerHash() => r'616cc6e68f84f85b8783c111c174a377f0f39603';
 
-/// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
+/// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/06/07).
 ///
 /// On completion the result is saved through ProgressService. Audio cues
 /// are not wired yet.
@@ -95,7 +95,7 @@ final class TraceControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
+  /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/06/07).
   ///
   /// On completion the result is saved through ProgressService. Audio cues
   /// are not wired yet.
@@ -107,7 +107,7 @@ final class TraceControllerFamily extends $Family
   String toString() => r'traceControllerProvider';
 }
 
-/// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/07).
+/// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/06/07).
 ///
 /// On completion the result is saved through ProgressService. Audio cues
 /// are not wired yet.
