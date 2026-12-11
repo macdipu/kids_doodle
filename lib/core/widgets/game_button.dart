@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/widgets/button_sound.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 
 /// A chunky "candy" button: a glossy face on a darker base that sinks when
@@ -69,6 +70,7 @@ class _GameButtonState extends State<GameButton> {
         onTap: _enabled
             ? () {
                 HapticFeedback.selectionClick().ignore();
+                ButtonSound.maybeOf(context)?.call();
                 widget.onPressed!();
               }
             : null,

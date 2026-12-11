@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/app/router.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/audio/sfx.dart';
 import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/screen_time/screen_time_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/age_look.dart';
+import 'package:smart_kids_doodle/core/widgets/button_sound.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 
 /// Bright, rounded theme. Child screens draw their own game look; this
@@ -104,12 +106,17 @@ class App extends ConsumerWidget {
       builder: (context, child) => AgeLook(
         scale: age.uiScale,
         motion: age.motion,
-        child: reduceMotion
-            ? MediaQuery(
-                data: MediaQuery.of(context).copyWith(disableAnimations: true),
-                child: child!,
-              )
-            : child!,
+        // Every game button clicks softly (ADR-049).
+        child: ButtonSound(
+          onPress: () => ref.read(sfxProvider).play(Sfx.click),
+          child: reduceMotion
+              ? MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(disableAnimations: true),
+                  child: child!,
+                )
+              : child!,
+        ),
       ),
     );
   }
