@@ -44,9 +44,11 @@ class TraceScreen extends ConsumerWidget {
     final leftHanded = watchLeftHanded(ref);
     // A word (CAT) is traced letter by letter; a strip shows the letters
     // with the one being traced raised (FR-CNT-01).
-    final word = state.letterCount > 1
-        ? ref.watch(contentRepositoryProvider).value?.card(cardId)?.display
-        : null;
+    // Watched always, not only for words: if this screen opens before the
+    // packs have loaded, the rebuild lays the strokes out once they arrive
+    // (otherwise the board stays empty).
+    final repo = ref.watch(contentRepositoryProvider).value;
+    final word = state.letterCount > 1 ? repo?.card(cardId)?.display : null;
 
     // Once the result is saved, celebrate (FR-TRC-10). If saving failed the
     // next arrow still returns to the hub.

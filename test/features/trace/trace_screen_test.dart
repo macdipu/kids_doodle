@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,6 +64,42 @@ void main() {
     }
     expect(ctrl.session!.isComplete, isTrue);
     expect(find.byIcon(Icons.star_rounded), findsNWidgets(3));
+  });
+
+  testWidgets('opened before the packs load, the strokes appear once they do', (
+    tester,
+  ) async {
+    late ContentRepository loaded;
+    await tester.runAsync(() async {
+      loaded = await ContentRepository.load(DiskPackAssets());
+    });
+    final pending = Completer<ContentRepository>();
+    final container = ProviderContainer(
+      overrides: [
+        contentRepositoryProvider.overrideWith((ref) => pending.future),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          home: TraceScreen(cardId: 'latin_A', mode: TraceMode.dotGuide),
+        ),
+      ),
+    );
+    await tester.pump();
+    final ctrl = container.read(
+      traceControllerProvider('latin_A', TraceMode.dotGuide).notifier,
+    );
+    expect(ctrl.session, isNull);
+
+    pending.complete(loaded);
+    await tester.pump();
+    await tester.pump();
+    expect(ctrl.session, isNotNull);
+    expect(ctrl.session!.strokes, isNotEmpty);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('a second finger is ignored while one is tracing', (
