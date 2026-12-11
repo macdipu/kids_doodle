@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:smart_kids_doodle/core/db/unique_id.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
@@ -23,7 +24,7 @@ Future<void> saveCompletion(
   if (profile == null) return;
   final now = DateTime.now().toUtc();
   final result = ActivityResult(
-    id: 'r${now.microsecondsSinceEpoch}',
+    id: uniqueId('r', now),
     profileId: profile.id,
     cardId: cardId,
     step: step,
