@@ -1,24 +1,34 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/audio/sfx.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/features/trace/trace_controller.dart';
 import 'package:smart_kids_doodle/features/trace/trace_screen.dart';
 
+import '../../core/audio/sfx_test.dart' show FakeSfx;
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../../core/tracing/trace_helpers.dart';
 
 void main() {
   late ContentRepository repo;
 
-  Future<ProviderContainer> pump(WidgetTester tester, String card) async {
+  Future<ProviderContainer> pump(
+    WidgetTester tester,
+    String card, {
+    SfxPlayer? sfx,
+  }) async {
     await tester.runAsync(() async {
       repo = await ContentRepository.load(DiskPackAssets());
     });
     final container = ProviderContainer(
-      overrides: [contentRepositoryProvider.overrideWith((ref) => repo)],
+      overrides: [
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        if (sfx != null) sfxPlayerProvider.overrideWithValue(sfx),
+      ],
     );
     addTearDown(container.dispose);
     await container.read(contentRepositoryProvider.future);
@@ -84,6 +94,37 @@ void main() {
     expect(ctrl.session!.progressOf(0), greaterThan(0));
     await first.up();
     await second.up();
+  });
+
+  testWidgets('wrong stroke and off path play soft cues, not on every move', (
+    tester,
+  ) async {
+    final sfx = FakeSfx();
+    final container = await pump(tester, 'latin_A', sfx: sfx);
+    final ctrl = container.read(
+      traceControllerProvider('latin_A', TraceMode.dotGuide).notifier,
+    );
+    final origin = tester.getTopLeft(find.byKey(traceCanvasKey));
+    final strokes = ctrl.session!.strokes;
+
+    // Touching the crossbar's start before its turn: the nudge.
+    final wrong = await tester.startGesture(origin + strokes.last.start);
+    await wrong.up();
+    await tester.pump();
+    expect(sfx.played.map((p) => p.$1), [Sfx.nudge]);
+
+    // Sliding off the path again and again: one drift only.
+    final g = strokes.first;
+    final gesture = await tester.startGesture(origin + g.start);
+    await gesture.moveTo(origin + g.pointAt(20));
+    for (var i = 0; i < 5; i++) {
+      await gesture.moveTo(origin + g.pointAt(30) + Offset(200, 10.0 * i));
+    }
+    await gesture.moveTo(origin + g.pointAt(40));
+    await gesture.moveTo(origin + g.pointAt(40) + const Offset(200, 0));
+    await gesture.up();
+    await tester.pump();
+    expect(sfx.played.map((p) => p.$1), [Sfx.nudge, Sfx.drift]);
   });
 
   testWidgets('idle for 5 s shows the hint hand; touching hides it', (
