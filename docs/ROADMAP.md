@@ -19,7 +19,7 @@ Set on 2026-12-11 (ADR-035). Android only; iOS and the web PWA follow after laun
 | 2026-12-20 | Numbers 0–20 (cards, strokes, pages) — done 2026-12-11; balloon pop — done 2026-12-11 |
 | 2026-12-27 | Bubble count, dot-to-dot, feed the monster |
 | 2027-01-03 | Lowercase a–z |
-| 2027-01-10 | Shapes and Colors worlds; release signing; first build on a real low-end Android phone (≥ 55 fps on tracing and drawing) |
+| 2027-01-10 | Shapes world — done 2026-12-11; Colors world; release signing; first build on a real low-end Android phone (≥ 55 fps on tracing and drawing) |
 | 2027-01-17 | Play closed test track live (Families policy check); privacy policy reviewed |
 | 2027-01-24 | Recorded voice (letter names and sounds, prompts); sound safari |
 | 2027-01-31 | Playtest with 3–5 children; fixes. Feature freeze |

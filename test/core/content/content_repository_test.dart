@@ -58,6 +58,42 @@ void main() {
     }
   });
 
+  test('loads the 12 shapes on the mountain in order, each with strokes '
+      'and its page as its face', () {
+    final cards = repo.cardsFor(WorldId.shapeMountain);
+    expect(cards.map((c) => c.id), [
+      for (final s in [
+        'circle',
+        'square',
+        'triangle',
+        'star',
+        'heart',
+        'diamond',
+        'oval',
+        'rectangle',
+        'pentagon',
+        'hexagon',
+        'crescent',
+        'cross',
+      ])
+        'shapes_$s',
+    ]);
+    for (final (i, c) in cards.indexed) {
+      expect(c.type, CardType.shape);
+      expect(c.order, i + 1);
+      expect(c.group, 'shapes');
+      expect(c.script, isNull);
+      expect(c.showsPicture, isTrue, reason: 'a shape face is never text');
+      expect(repo.strokes(c.id)?.id, c.id);
+      expect(repo.page(c.coloringPageId!), isNotNull);
+      expect(c.gameIds, isNotEmpty);
+    }
+    // Neighbours start on different games (ADR-032).
+    for (var i = 1; i < cards.length; i++) {
+      expect(cards[i].gameIds.first, isNot(cards[i - 1].gameIds.first));
+    }
+  });
+
   test('loads all 26 shipped uppercase letters in order, nothing skipped', () {
     expect(repo.skipped, isEmpty);
     final cards = repo.cardsFor(WorldId.abcForest, type: CardType.letterUpper);

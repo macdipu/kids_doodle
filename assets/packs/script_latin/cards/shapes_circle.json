@@ -1,0 +1,19 @@
+{
+  "id": "shapes_circle",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 1,
+  "display": "Circle",
+  "names": {
+    "en": "audio/shapes/circle.m4a"
+  },
+  "strokeSetId": "shapes_circle",
+  "coloringPageId": "page_shapes_circle",
+  "gameIds": [
+    "shape_sorter",
+    "shadow_match",
+    "memory_cards",
+    "size_order",
+    "build_picture"
+  ]
+}

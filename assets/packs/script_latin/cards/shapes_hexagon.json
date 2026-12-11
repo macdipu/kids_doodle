@@ -1,0 +1,19 @@
+{
+  "id": "shapes_hexagon",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 10,
+  "display": "Hexagon",
+  "names": {
+    "en": "audio/shapes/hexagon.m4a"
+  },
+  "strokeSetId": "shapes_hexagon",
+  "coloringPageId": "page_shapes_hexagon",
+  "gameIds": [
+    "build_picture",
+    "shape_sorter",
+    "shadow_match",
+    "memory_cards",
+    "size_order"
+  ]
+}

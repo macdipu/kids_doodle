@@ -1,0 +1,19 @@
+{
+  "id": "shapes_oval",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 7,
+  "display": "Oval",
+  "names": {
+    "en": "audio/shapes/oval.m4a"
+  },
+  "strokeSetId": "shapes_oval",
+  "coloringPageId": "page_shapes_oval",
+  "gameIds": [
+    "shadow_match",
+    "memory_cards",
+    "size_order",
+    "build_picture",
+    "shape_sorter"
+  ]
+}

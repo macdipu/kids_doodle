@@ -1,0 +1,19 @@
+{
+  "id": "shapes_triangle",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 3,
+  "display": "Triangle",
+  "names": {
+    "en": "audio/shapes/triangle.m4a"
+  },
+  "strokeSetId": "shapes_triangle",
+  "coloringPageId": "page_shapes_triangle",
+  "gameIds": [
+    "memory_cards",
+    "size_order",
+    "build_picture",
+    "shape_sorter",
+    "shadow_match"
+  ]
+}

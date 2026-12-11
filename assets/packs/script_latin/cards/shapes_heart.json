@@ -1,0 +1,19 @@
+{
+  "id": "shapes_heart",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 5,
+  "display": "Heart",
+  "names": {
+    "en": "audio/shapes/heart.m4a"
+  },
+  "strokeSetId": "shapes_heart",
+  "coloringPageId": "page_shapes_heart",
+  "gameIds": [
+    "build_picture",
+    "shape_sorter",
+    "shadow_match",
+    "memory_cards",
+    "size_order"
+  ]
+}

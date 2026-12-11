@@ -1,0 +1,19 @@
+{
+  "id": "shapes_square",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 2,
+  "display": "Square",
+  "names": {
+    "en": "audio/shapes/square.m4a"
+  },
+  "strokeSetId": "shapes_square",
+  "coloringPageId": "page_shapes_square",
+  "gameIds": [
+    "shadow_match",
+    "memory_cards",
+    "size_order",
+    "build_picture",
+    "shape_sorter"
+  ]
+}
