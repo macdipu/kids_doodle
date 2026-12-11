@@ -90,61 +90,107 @@ class _ParentGateScreenState extends ConsumerState<ParentGateScreen> {
   Widget build(BuildContext context) {
     final locked = _gate.isLockedOut;
     final prompt = _gate.challenge.prompt;
+    final question = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          locked
+              ? 'Locked. Try again in '
+                    '${_gate.lockoutRemaining.inSeconds + 1} s.'
+              : prompt,
+          key: const Key('gate_prompt'),
+          style: Theme.of(context).textTheme.headlineSmall,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          _entry.isEmpty ? ' ' : _entry,
+          key: const Key('gate_entry'),
+          style: Theme.of(context).textTheme.displaySmall,
+        ),
+        if (_message != null) Text(_message!),
+      ],
+    );
+    final pad = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 312),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
+        children: [
+          for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9'])
+            _PadButton(
+              key: Key('pad_$d'),
+              label: d,
+              onPressed: locked ? null : () => _digit(d),
+            ),
+          _PadButton(
+            key: const Key('pad_back'),
+            icon: Icons.backspace_rounded,
+            onPressed: locked ? null : _back,
+          ),
+          _PadButton(
+            key: const Key('pad_0'),
+            label: '0',
+            onPressed: locked ? null : () => _digit('0'),
+          ),
+          _PadButton(
+            key: const Key('pad_ok'),
+            icon: Icons.check_rounded,
+            onPressed: locked || _entry.isEmpty ? null : _submit,
+          ),
+        ],
+      ),
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('For grown-ups')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                locked
-                    ? 'Locked. Try again in '
-                          '${_gate.lockoutRemaining.inSeconds + 1} s.'
-                    : prompt,
-                key: const Key('gate_prompt'),
-                style: Theme.of(context).textTheme.headlineSmall,
-                textAlign: TextAlign.center,
+      // A phone in landscape has no room for the question above the pad
+      // (the last two rows were cut off): put them side by side, and
+      // scroll if even that does not fit (FR-PAR-01).
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final wide = box.maxWidth > box.maxHeight;
+            final padV = wide ? 4.0 : 16.0;
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: padV),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: box.maxHeight - 2 * padV,
+                ),
+                child: Center(
+                  child: wide
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 360,
+                                ),
+                                child: question,
+                              ),
+                            ),
+                            const SizedBox(width: 32),
+                            pad,
+                          ],
+                        )
+                      : ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 360),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              question,
+                              const SizedBox(height: 16),
+                              pad,
+                            ],
+                          ),
+                        ),
+                ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                _entry.isEmpty ? ' ' : _entry,
-                key: const Key('gate_entry'),
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-              if (_message != null) Text(_message!),
-              const SizedBox(height: 16),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9'])
-                    _PadButton(
-                      key: Key('pad_$d'),
-                      label: d,
-                      onPressed: locked ? null : () => _digit(d),
-                    ),
-                  _PadButton(
-                    key: const Key('pad_back'),
-                    icon: Icons.backspace_rounded,
-                    onPressed: locked ? null : _back,
-                  ),
-                  _PadButton(
-                    key: const Key('pad_0'),
-                    label: '0',
-                    onPressed: locked ? null : () => _digit('0'),
-                  ),
-                  _PadButton(
-                    key: const Key('pad_ok'),
-                    icon: Icons.check_rounded,
-                    onPressed: locked || _entry.isEmpty ? null : _submit,
-                  ),
-                ],
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
