@@ -38,9 +38,9 @@ Phase 0 engine work is done and Phase 1 has started, but nothing has been tried 
 - [x] Create Flutter project: Riverpod, go_router, drift, freezed, flutter_svg; enable web (WASM)
 - [x] Add `CLAUDE.md`, lints (very_good_analysis), CI workflow
 - [x] Domain models + drift schema v1 (with `voiceLocale` / `alphabetPacks` from day one)
-- [ ] Build the stroke editor (strokes for A–Z are now generated from the coloring-page glyphs by `tool/gen_uppercase_fit.dart`, ADR-058; an editor is still wanted for new scripts and for a school font)
+- [x] Build the stroke editor (`tool/stroke_editor/`, ADR-068: for new scripts and a school font; strokes for A–Z are generated from the coloring-page glyphs by `tool/gen_uppercase_fit.dart`, ADR-058)
 - [x] Trace screen with dot-guide mode and scoring
-- [x] Convert a letter-A style page into region SVG; test tap-to-fill (pages are written directly as path JSON; `tool/svg_to_page.dart` does not exist yet)
+- [x] Convert a letter-A style page into region SVG; test tap-to-fill (the shipped pages are written directly as path JSON or by generators; `tool/svg_to_page.dart` converts an artist SVG, ADR-068)
 - [x] Placeholder audio (TTS); letters only, numbers not authored yet
 
 ## Risks

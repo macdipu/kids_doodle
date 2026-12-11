@@ -119,9 +119,11 @@ Points normalised to 0–1, listed in the direction the child must draw. 12–40
 }
 ```
 
+Shipped files are one compact line with numbers rounded to 3 decimals (`0.5`, `0.451`), a dot stroke adds `"isDot": true` after its single point, and the file ends with a newline. A new set (a new script, a school font) is drawn in the stroke editor, `flutter run -d chrome -t tool/stroke_editor/main.dart`, over its coloring page: it checks every point lies on the glyph, resamples to 12–40 points, replays a trace through `TraceSession` and saves the file in this exact format (docs/TRACING_ENGINE.md → Stroke editor, ADR-068).
+
 ## Coloring page
 
-Produced from an artist SVG by `tool/svg_to_page.dart`.
+Produced from an artist SVG by `tool/svg_to_page.dart`, or written by a generator.
 
 ```json
 {
@@ -135,6 +137,20 @@ Produced from an artist SVG by `tool/svg_to_page.dart`.
   "revealImage": "images/reveal/latin_A.webp"
 }
 ```
+
+### From an SVG: `tool/svg_to_page.dart` (ADR-068)
+
+```bash
+dart run tool/svg_to_page.dart art/latin_A.svg assets/packs/script_latin/pages/page_latin_A.json --theme letters
+```
+
+- Every `<path>`, `<polygon>`, `<rect>`, `<circle>` and `<ellipse>` with an `id` becomes a region, in document order (`r1`, `r2` …; later ones are drawn on top, so a counter comes after its letter). Its label is `data-label` if set, else the id less a trailing number (`counter_2` → `counter`). Label the glyph `letter` (or `digit`) and its holes `counter`: the stroke editor and the fit test look for those.
+- A hex `fill` (attribute or `style`) goes into the palette in order of first use and becomes the region's `targetColor`; a region without one has none (a named colour or gradient is ignored with a warning).
+- An element with id `outline` becomes `outlinePath`; otherwise the outline is every region's path.
+- Path data may use any SVG command: relative ones, `H`/`V`, `S`/`T` and arcs are converted to the absolute `M L C Q Z` the app reads (arcs as cubic Béziers), each subpath is closed, and numbers keep one decimal.
+- The viewBox (or width and height) is scaled so its longer side is `--size` px (default 1024); `--id` defaults to the output file name.
+- Refused: transforms (flatten them in the drawing program), `<use>`, `<text>`, `<image>`, lines, shapes without an id, duplicate ids. The page is then checked with the validator's own page rules (closed paths inside the canvas, regions at least 44 × 44 px, no hole joined by a seam, a non-empty palette); on any error nothing is written and the exit code is 1. Without an output path the JSON is printed.
+- `revealImage` is not set; add it by hand if the page has one. Tested on `test/tool/fixtures/simple_page.svg` (`test/tool/svg_to_page_test.dart`).
 
 ## Game round data
 
@@ -216,10 +232,10 @@ The validator checks structure only. It does not check that a stroke set matches
 | Tool | Purpose |
 | --- | --- |
 | `tool/validate_content.dart` | CI validator |
-| `tool/svg_to_page.dart` | Artist SVG → page JSON (**not written yet**; pages are authored directly as JSON) |
+| `tool/svg_to_page.dart` | Artist SVG → page JSON, validated (see Coloring page; ADR-068). The shipped pages were written as JSON or by the generators |
 | `tool/gen_numbers.dart` | Writes the number cards 0–20, digit stroke sets and pages into `script_latin` (ADR-036) |
 | `tool/gen_shapes.dart` | Writes the 12 shape cards, stroke sets and pages into `script_latin` (ADR-042) |
 | `tool/gen_uppercase_fit.dart` | Writes the uppercase stroke sets A–Z from the centre lines of their coloring-page glyphs (`--preview <dir>` draws a PNG per letter; ADR-058) |
 | `tool/gen_colors.dart` | Writes the 10 colour cards, their pages and `color_memory.json` into `script_latin` (ADR-043) |
 | `tool/gen_pictures.dart` | Writes the `nature` pack (picture pages and cards) from shapes: smooth outlines, ellipses, polygons. A detail must sit fully inside the part under it or only touch its neighbours, since every region edge is drawn on top |
-| `tool/stroke_editor/` | Small Flutter app: draw strokes over a font glyph, set order/direction, export JSON (**not written yet**) |
+| `tool/stroke_editor/` | Developer Flutter app (`flutter run -d chrome -t tool/stroke_editor/main.dart`): edit a stroke set over its coloring-page glyph, check points on the glyph, resample, simulate a trace, save the JSON (docs/TRACING_ENGINE.md → Stroke editor; ADR-068). Never in the app |
