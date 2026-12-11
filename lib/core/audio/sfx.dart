@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:smart_kids_doodle/core/audio/audio_primer.dart';
 
 /// The sound-effect library (UX_GUIDELINES, ADR-049).
 enum Sfx {
@@ -41,19 +42,50 @@ class SilentSfxPlayer implements SfxPlayer {
 }
 
 /// [SfxPlayer] over just_audio: one player per effect, loaded on first use
-/// and rewound for each play, so a quick second pop cuts the first short
-/// rather than piling up players.
-class JustAudioSfxPlayer implements SfxPlayer {
-  final _players = <Sfx, AudioPlayer>{};
+/// (or all at once by [prime], on the first tap) and rewound for each play,
+/// so a quick second pop cuts the first short rather than piling up players.
+class JustAudioSfxPlayer implements SfxPlayer, AudioPrimer {
+  /// Each effect's player once its asset is loaded; null if loading failed.
+  final _players = <Sfx, Future<AudioPlayer?>>{};
+
+  /// Loads every effect; on the web also unlocks each player while the tap
+  /// still counts (FR-ONB-01, ADR-054).
+  @override
+  Future<void> prime() async {
+    await Future.wait([
+      for (final sfx in Sfx.values) _load(sfx, unlock: kIsWeb),
+    ]);
+  }
+
+  Future<AudioPlayer?> _load(Sfx sfx, {bool unlock = false}) =>
+      _players[sfx] ??= _open(sfx, unlock: unlock);
+
+  Future<AudioPlayer?> _open(Sfx sfx, {required bool unlock}) async {
+    final p = AudioPlayer();
+    try {
+      final load = p.setAsset(sfx.asset);
+      if (unlock) {
+        // Start the element silently now and pause once loaded.
+        unawaited(p.setVolume(0).catchError((Object _) {}));
+        unawaited(p.play().catchError((Object e) => debugPrint('Sfx: $e')));
+      }
+      await load;
+      if (unlock) await p.pause();
+      return p;
+    } on Object catch (e) {
+      debugPrint('Sfx load failed (ignored): $e');
+      // Try again on the next play.
+      unawaited(_players.remove(sfx));
+      unawaited(p.dispose().catchError((Object _) {}));
+      return null;
+    }
+  }
 
   @override
   Future<void> play(Sfx sfx, double volume) async {
     try {
-      var p = _players[sfx];
-      if (p == null) {
-        p = _players[sfx] = AudioPlayer();
-        await p.setAsset(sfx.asset);
-      }
+      final p = await _load(sfx);
+      if (p == null) return;
       await p.setVolume(volume);
       await p.seek(Duration.zero);
       // play() completes when the sound ends; nothing waits for that.
