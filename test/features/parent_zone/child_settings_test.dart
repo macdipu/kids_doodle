@@ -65,6 +65,16 @@ void main() {
     await tester.pump();
     expect(repo.settings.last.voiceOn, isFalse);
 
+    await tester.ensureVisible(find.byKey(const Key('setting_music')));
+    await tester.tap(find.byKey(const Key('setting_music')));
+    await tester.pump();
+    expect(repo.settings.last.musicVolume, 0);
+
+    await tester.ensureVisible(find.byKey(const Key('setting_sfx')));
+    await tester.tap(find.byKey(const Key('setting_sfx')));
+    await tester.pump();
+    expect(repo.settings.last.sfxVolume, 0);
+
     await tester.tap(find.byKey(const Key('setting_unlock_all')));
     await tester.pump();
     expect(repo.settings.last.unlockAll, isTrue);
