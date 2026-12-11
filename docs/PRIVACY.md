@@ -1,6 +1,6 @@
 # Privacy and store compliance
 
-> Draft for planning. Have the final privacy policy reviewed before release; this is not legal advice.
+> Draft for planning. The policy itself is `PRIVACY_POLICY.md` (shown in the Parent Zone, ADR-067); Play form answers are in `STORE_LISTING.md`. Have the final privacy policy reviewed before release; this is not legal advice.
 
 ## Data practices
 
@@ -23,9 +23,9 @@
 - [ ] Target audience set to ages 5 & under (and 6–8 if included)
 - [ ] Data safety form: "No data collected", "No data shared"
 - [ ] Only Families-certified SDKs (we use none that collect data)
-- [ ] Privacy policy URL (static page on the same host as the web app)
+- [ ] Privacy policy URL: `https://macdipu.github.io/kids_doodle/privacy-policy/` (GitHub Pages, `.github/workflows/privacy-policy.yml`); text in `PRIVACY_POLICY.md`
 - [ ] Content rating questionnaire completed
-- [ ] Apply for Teacher Approved review
+- [ ] Teacher Approved: no application exists; Google picks from Families apps
 
 ## Apple — Kids Category
 
