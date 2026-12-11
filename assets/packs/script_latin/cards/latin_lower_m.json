@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_m",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 39,
+  "display": "m",
+  "buddyAnimal": "monkey",
+  "names": {
+    "en": "audio/letters/m_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/m_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Moon",
+        "image": "images/words/moon.webp",
+        "audio": "audio/words/moon.m4a"
+      },
+      {
+        "word": "Monkey",
+        "image": "images/words/monkey.webp",
+        "audio": "audio/words/monkey.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_m",
+  "coloringPageId": "page_latin_lower_m",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "feed_monster"
+  ]
+}

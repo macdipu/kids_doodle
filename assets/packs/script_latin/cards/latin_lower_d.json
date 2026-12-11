@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_d",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 30,
+  "display": "d",
+  "buddyAnimal": "dog",
+  "names": {
+    "en": "audio/letters/d_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/d_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Dog",
+        "image": "images/words/dog.webp",
+        "audio": "audio/words/dog.m4a"
+      },
+      {
+        "word": "Duck",
+        "image": "images/words/duck.webp",
+        "audio": "audio/words/duck.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_d",
+  "coloringPageId": "page_latin_lower_d",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "feed_monster"
+  ]
+}

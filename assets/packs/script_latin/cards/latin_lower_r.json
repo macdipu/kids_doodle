@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_r",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 44,
+  "display": "r",
+  "buddyAnimal": "rabbit",
+  "names": {
+    "en": "audio/letters/r_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/r_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Rainbow",
+        "image": "images/words/rainbow.webp",
+        "audio": "audio/words/rainbow.m4a"
+      },
+      {
+        "word": "Robot",
+        "image": "images/words/robot.webp",
+        "audio": "audio/words/robot.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_r",
+  "coloringPageId": "page_latin_lower_r",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "feed_monster"
+  ]
+}

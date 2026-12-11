@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_i",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 35,
+  "display": "i",
+  "buddyAnimal": "iguana",
+  "names": {
+    "en": "audio/letters/i_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/i_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Igloo",
+        "image": "images/words/igloo.webp",
+        "audio": "audio/words/igloo.m4a"
+      },
+      {
+        "word": "Ice cream",
+        "image": "images/words/ice_cream.webp",
+        "audio": "audio/words/ice_cream.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_i",
+  "coloringPageId": "page_latin_lower_i",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "feed_monster"
+  ]
+}

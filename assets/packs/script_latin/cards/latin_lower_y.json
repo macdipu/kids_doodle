@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_y",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 51,
+  "display": "y",
+  "buddyAnimal": "yak",
+  "names": {
+    "en": "audio/letters/y_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/y_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Yo-yo",
+        "image": "images/words/yo-yo.webp",
+        "audio": "audio/words/yo-yo.m4a"
+      },
+      {
+        "word": "Yak",
+        "image": "images/words/yak.webp",
+        "audio": "audio/words/yak.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_y",
+  "coloringPageId": "page_latin_lower_y",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "build_picture",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "memory_cards",
+    "feed_monster"
+  ]
+}

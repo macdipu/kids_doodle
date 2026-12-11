@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_g",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 33,
+  "display": "g",
+  "buddyAnimal": "giraffe",
+  "names": {
+    "en": "audio/letters/g_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/g_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Goat",
+        "image": "images/words/goat.webp",
+        "audio": "audio/words/goat.m4a"
+      },
+      {
+        "word": "Grapes",
+        "image": "images/words/grapes.webp",
+        "audio": "audio/words/grapes.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_g",
+  "coloringPageId": "page_latin_lower_g",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "feed_monster"
+  ]
+}

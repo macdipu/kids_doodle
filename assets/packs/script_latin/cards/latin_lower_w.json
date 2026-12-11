@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_w",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 49,
+  "display": "w",
+  "buddyAnimal": "whale",
+  "names": {
+    "en": "audio/letters/w_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/w_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Watch",
+        "image": "images/words/watch.webp",
+        "audio": "audio/words/watch.m4a"
+      },
+      {
+        "word": "Whale",
+        "image": "images/words/whale.webp",
+        "audio": "audio/words/whale.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_w",
+  "coloringPageId": "page_latin_lower_w",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "feed_monster"
+  ]
+}

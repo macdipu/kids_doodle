@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_f",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 32,
+  "display": "f",
+  "buddyAnimal": "frog",
+  "names": {
+    "en": "audio/letters/f_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/f_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Fish",
+        "image": "images/words/fish.webp",
+        "audio": "audio/words/fish.m4a"
+      },
+      {
+        "word": "Frog",
+        "image": "images/words/frog.webp",
+        "audio": "audio/words/frog.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_f",
+  "coloringPageId": "page_latin_lower_f",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "feed_monster"
+  ]
+}

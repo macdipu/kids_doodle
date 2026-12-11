@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_b",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 28,
+  "display": "b",
+  "buddyAnimal": "bear",
+  "names": {
+    "en": "audio/letters/b_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/b_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Ball",
+        "image": "images/words/ball.webp",
+        "audio": "audio/words/ball.m4a"
+      },
+      {
+        "word": "Bear",
+        "image": "images/words/bear.webp",
+        "audio": "audio/words/bear.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_b",
+  "coloringPageId": "page_latin_lower_b",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "feed_monster"
+  ]
+}

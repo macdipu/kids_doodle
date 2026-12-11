@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_t",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 46,
+  "display": "t",
+  "buddyAnimal": "tiger",
+  "names": {
+    "en": "audio/letters/t_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/t_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Tree",
+        "image": "images/words/tree.webp",
+        "audio": "audio/words/tree.m4a"
+      },
+      {
+        "word": "Turtle",
+        "image": "images/words/turtle.webp",
+        "audio": "audio/words/turtle.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_t",
+  "coloringPageId": "page_latin_lower_t",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "feed_monster"
+  ]
+}

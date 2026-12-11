@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_k",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 37,
+  "display": "k",
+  "buddyAnimal": "kangaroo",
+  "names": {
+    "en": "audio/letters/k_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/k_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Kite",
+        "image": "images/words/kite.webp",
+        "audio": "audio/words/kite.m4a"
+      },
+      {
+        "word": "Key",
+        "image": "images/words/key.webp",
+        "audio": "audio/words/key.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_k",
+  "coloringPageId": "page_latin_lower_k",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match",
+    "feed_monster"
+  ]
+}
