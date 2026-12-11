@@ -31,16 +31,9 @@
   "strokeSetId": "latin_lower_q",
   "coloringPageId": "page_latin_lower_q",
   "gameIds": [
-    "size_order",
     "missing_letter",
     "balloon_pop",
     "feed_monster",
-    "shape_sorter",
-    "shadow_match",
-    "color_sort",
-    "number_train",
-    "count_drop",
-    "build_picture",
     "memory_cards"
   ]
 }

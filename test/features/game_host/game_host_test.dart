@@ -32,17 +32,17 @@ import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
 
 void main() {
-  // Each letter's Play step opens the first registered game it lists.
-  // Letters with pictures start with letter to picture; these start with the
-  // seven drag games.
+  // The seven drag games, each played from a shape, colour or number card
+  // that lists it (letters no longer carry them, ADR-062). `playedBefore`
+  // turns Play to the game.
   for (final (card, game) in const [
-    ('latin_I', 'shape_sorter'),
-    ('latin_J', 'shadow_match'),
-    ('latin_K', 'color_sort'),
-    ('latin_Q', 'size_order'),
-    ('latin_U', 'number_train'),
-    ('latin_N', 'count_drop'),
-    ('latin_Y', 'build_picture'),
+    ('shapes_circle', 'shape_sorter'),
+    ('shapes_square', 'shadow_match'),
+    ('colors_red', 'color_sort'),
+    ('shapes_pentagon', 'size_order'),
+    ('latin_13', 'number_train'),
+    ('latin_1', 'count_drop'),
+    ('shapes_heart', 'build_picture'),
   ]) {
     testWidgets(
       'play step ($game): wrong drop is harmless, 3 rounds reach the reward',

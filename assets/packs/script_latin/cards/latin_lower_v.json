@@ -35,13 +35,6 @@
     "missing_letter",
     "balloon_pop",
     "feed_monster",
-    "count_drop",
-    "build_picture",
-    "memory_cards",
-    "shape_sorter",
-    "shadow_match",
-    "color_sort",
-    "size_order",
-    "number_train"
+    "memory_cards"
   ]
 }

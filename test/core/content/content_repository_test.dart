@@ -8,6 +8,7 @@ import 'package:smart_kids_doodle/core/content/pack_manager.dart';
 import 'package:smart_kids_doodle/core/db/app_database.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/games/game_registry.dart';
 
 /// Reads the real pack files from the repo so tests cover shipped content.
 class DiskPackAssets implements PackAssets {
@@ -187,6 +188,29 @@ void main() {
     final all = repo.cardsFor(WorldId.abcForest).map((c) => c.id).toList();
     expect(all.indexOf('latin_lower_a'), all.indexOf('latin_Z') + 1);
     expect(all.indexOf('words_cat'), greaterThan(all.indexOf('latin_lower_z')));
+  });
+
+  test('every game is played from some card; letters keep 2+ letter games', () {
+    final cards = [for (final w in WorldId.values) ...repo.cardsFor(w)];
+    final listed = {for (final c in cards) ...c.gameIds};
+    expect(GameRegistry.games.keys.toSet().difference(listed), isEmpty);
+    // The drag games moved to shape, colour and number cards (ADR-062).
+    const drag = {
+      'shape_sorter', 'shadow_match', 'color_sort', 'size_order', //
+      'number_train', 'count_drop', 'build_picture',
+    };
+    final letters = cards.where(
+      (c) => c.type == CardType.letterUpper || c.type == CardType.letterLower,
+    );
+    expect(letters, hasLength(52));
+    for (final c in letters) {
+      final games = [
+        for (final g in c.gameIds)
+          if (GameRegistry.of(g) != null && repo.game(g) != null) g,
+      ];
+      expect(games.length, greaterThanOrEqualTo(2), reason: c.id);
+      expect(games.toSet().intersection(drag), isEmpty, reason: c.id);
+    }
   });
 
   test('every card resolves its stroke set and coloring page', () {
