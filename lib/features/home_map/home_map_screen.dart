@@ -15,10 +15,12 @@ import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/mascot.dart';
-import 'package:smart_kids_doodle/core/widgets/pointing_hand.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/star_counter.dart';
+import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
+import 'package:smart_kids_doodle/features/home_map/next_activity.dart';
 import 'package:smart_kids_doodle/features/home_map/widgets/daily_gift_button.dart';
+import 'package:smart_kids_doodle/features/home_map/widgets/footprint_trail.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
@@ -62,8 +64,12 @@ class HomeMapScreen extends ConsumerWidget {
         (_) => unawaited(audio.speak(hello)),
       );
     }
-    // A first-time player sees a hand on the first tile.
-    final firstTime = ref.watch(totalStarsProvider).value == 0;
+    // FR-HOME-02: paw prints lead to the world of the next activity and end
+    // in a go button that opens it (ADR-046). For a first-time player they
+    // lead to the first tile, where a pointing hand used to be.
+    final next = ref.watch(nextActivityProvider).value;
+    final nextKey = next == null ? null : Key('island_${next.world.name}');
+    final trailLink = LayerLink();
 
     final tiles = <_TileSpec>[
       if (worldsAsync.hasValue) ...[
@@ -114,7 +120,7 @@ class HomeMapScreen extends ConsumerWidget {
                           (box.maxWidth - side * 2 - gap * (columns - 1)) /
                           columns;
                       final tileWidth = width.clamp(140.0, 280.0);
-                      return Center(
+                      final grid = Center(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.symmetric(
                             horizontal: side,
@@ -128,37 +134,51 @@ class HomeMapScreen extends ConsumerWidget {
                               for (final (i, t) in tiles.indexed)
                                 PopIn(
                                   delay: 100 * i,
-                                  child: Stack(
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      GameButton(
-                                        key: t.key,
-                                        color: t.color,
-                                        width: tileWidth,
-                                        height: tileWidth * 1.05,
-                                        onPressed: t.onTap,
-                                        child: Padding(
-                                          padding: EdgeInsets.all(
-                                            tileWidth * 0.1,
-                                          ),
-                                          child: t.preview,
+                                  child: _TrailTarget(
+                                    link: t.key == nextKey ? trailLink : null,
+                                    child: GameButton(
+                                      key: t.key,
+                                      color: t.color,
+                                      width: tileWidth,
+                                      height: tileWidth * 1.05,
+                                      onPressed: t.onTap,
+                                      child: Padding(
+                                        padding: EdgeInsets.all(
+                                          tileWidth * 0.1,
                                         ),
+                                        child: t.preview,
                                       ),
-                                      if (firstTime && i == 0)
-                                        Positioned(
-                                          right: -8,
-                                          bottom: -12,
-                                          child: IgnorePointer(
-                                            child: PointingHand(
-                                              size: tileWidth * 0.36,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                             ],
                           ),
+                        ),
+                      );
+                      // The trail follows the tile (scroll, pop-in) and is
+                      // clipped with the grid, so it never covers the HUD.
+                      return ClipRect(
+                        child: Stack(
+                          children: [
+                            Positioned.fill(child: grid),
+                            if (next != null)
+                              Positioned(
+                                left: 0,
+                                top: 0,
+                                child: FootprintTrail(
+                                  link: trailLink,
+                                  next: next,
+                                  tileSize: Size(tileWidth, tileWidth * 1.05),
+                                  onGo: () {
+                                    // Letter-first: the step returns to the hub.
+                                    ref
+                                        .read(activityJourneyProvider.notifier)
+                                        .clear();
+                                    unawaited(context.push(next.route));
+                                  },
+                                ),
+                              ),
+                          ],
                         ),
                       );
                     },
@@ -313,6 +333,20 @@ class _IdlePromptState extends State<_IdlePrompt> {
     onPointerDown: (_) => _arm(),
     child: widget.child,
   );
+}
+
+/// Marks the tile the footprint trail leads to; other tiles pass through.
+class _TrailTarget extends StatelessWidget {
+  const _TrailTarget({required this.link, required this.child});
+
+  final LayerLink? link;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => switch (link) {
+    final l? => CompositedTransformTarget(link: l, child: child),
+    null => child,
+  };
 }
 
 class _TileSpec {
