@@ -3,6 +3,8 @@
   "type": "script",
   "version": 1,
   "minAppVersion": "1.0.0",
+  "name": "Latin (A-Z)",
+  "script": "latin",
   "fonts": [],
   "worlds": ["abcForest", "beach123", "shapeMountain", "colorLake"]
 }

@@ -1,0 +1,12 @@
+{
+  "locale": "zz",
+  "strings": {
+    "praise.great_job": "Zub zub!",
+    "prompt.hello_child": "Zo {name}! Zick a zame!",
+    "prompt.spell": "{letters} - {word}",
+    "group.animals": "Zanimals",
+    "card.latin_A": "Za",
+    "card.animals_cat": "Zat",
+    "word.red": "zed"
+  }
+}

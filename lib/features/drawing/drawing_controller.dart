@@ -113,7 +113,7 @@ class DrawingController extends _$DrawingController {
     final s = _session..start(local / _side, pressure: pressure);
     if (s.brush == BrushType.stamp) {
       // The shape's name is spoken when it is dropped (FR-DRW-03).
-      unawaited(ref.read(audioServiceProvider).speak(s.shape));
+      unawaited(ref.read(voiceProvider).word(s.shape));
     }
     repaint.value++;
   }
@@ -150,7 +150,7 @@ class DrawingController extends _$DrawingController {
   void setColor(int index) {
     final c = kidPalette[index];
     _session.color = c.color.toARGB32();
-    unawaited(ref.read(audioServiceProvider).speak(c.name));
+    unawaited(ref.read(voiceProvider).word(c.name));
     state = _viewState();
   }
 

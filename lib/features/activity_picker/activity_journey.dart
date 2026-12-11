@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:smart_kids_doodle/core/content/alphabet_filter.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/age_providers.dart';
+import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 
 part 'activity_journey.g.dart';
@@ -32,10 +34,15 @@ String afterStepRoute(WidgetRef ref, String cardId, StepType step) {
   final repo = ref.read(contentRepositoryProvider).value;
   final current = repo?.card(cardId);
   if (repo == null || current == null) return '/activities/${step.name}';
+  final alphabet = AlphabetFilter.forChild(
+    repo,
+    ref.read(activeProfileProvider).value?.settings,
+  );
   final cards = [
     for (final w in WorldId.values)
       for (final c in repo.cardsFor(w))
         if (rules.showsCard(c) &&
+            alphabet.showsCard(c) &&
             c.group == current.group &&
             stepRoute(c, step, rules: rules) != null)
           c,

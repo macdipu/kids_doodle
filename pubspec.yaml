@@ -93,6 +93,8 @@ flutter:
     - assets/packs/nature/cards/
     - assets/packs/nature/pages/
     - assets/packs/nature/games/
+    - assets/packs/voice_en/
+    - assets/packs/voice_en/strings/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

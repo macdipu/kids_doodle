@@ -64,7 +64,7 @@ class SplashScreen extends ConsumerWidget {
                     key: const Key('mascot'),
                     size: 150,
                     onTap: () => unawaited(
-                      ref.read(audioServiceProvider).speak("Let's play!"),
+                      ref.read(voiceProvider).line('prompt.lets_play'),
                     ),
                   ),
                 ),

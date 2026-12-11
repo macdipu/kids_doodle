@@ -1,0 +1,9 @@
+{
+  "id": "voice_en",
+  "type": "voice",
+  "version": 1,
+  "minAppVersion": "1.0.0",
+  "name": "English",
+  "locale": "en",
+  "ttsLanguage": "en-US"
+}

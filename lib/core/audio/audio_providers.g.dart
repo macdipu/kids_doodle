@@ -50,6 +50,57 @@ final class AudioServiceProvider
 
 String _$audioServiceHash() => r'4685973a5ad981343c6099128715a517504184db';
 
+/// What the app says, in the active child's voice language (FR-LOC-01).
+/// Content and the child are read at each call, so a new language applies
+/// at once. Before content loads, fixed lines are silent.
+
+@ProviderFor(voice)
+final voiceProvider = VoiceProvider._();
+
+/// What the app says, in the active child's voice language (FR-LOC-01).
+/// Content and the child are read at each call, so a new language applies
+/// at once. Before content loads, fixed lines are silent.
+
+final class VoiceProvider extends $FunctionalProvider<Voice, Voice, Voice>
+    with $Provider<Voice> {
+  /// What the app says, in the active child's voice language (FR-LOC-01).
+  /// Content and the child are read at each call, so a new language applies
+  /// at once. Before content loads, fixed lines are silent.
+  VoiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'voiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$voiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<Voice> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Voice create(Ref ref) {
+    return voice(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Voice value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Voice>(value),
+    );
+  }
+}
+
+String _$voiceHash() => r'f00343aedacf0f49556caa90b7e61dba595d471b';
+
 /// The music output: just_audio on the platforms the app ships on (Android,
 /// iOS, web); silence elsewhere, such as the desktop hosts tests run on,
 /// where just_audio has no backend. Tests may override it with a fake.

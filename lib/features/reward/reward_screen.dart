@@ -36,7 +36,7 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
   void initState() {
     super.initState();
     ref.read(sfxProvider).play(Sfx.cheer);
-    unawaited(ref.read(audioServiceProvider).speak('Great job!'));
+    unawaited(ref.read(voiceProvider).line('praise.great_job'));
   }
 
   @override
@@ -127,7 +127,7 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
                     size: 150,
                     mood: MascotMood.cheer,
                     onTap: () => unawaited(
-                      ref.read(audioServiceProvider).speak('Great job!'),
+                      ref.read(voiceProvider).line('praise.great_job'),
                     ),
                   ),
                 ),

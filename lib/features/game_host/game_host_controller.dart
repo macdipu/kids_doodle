@@ -211,14 +211,11 @@ class GameHostController extends _$GameHostController {
   /// A sound effect at the child's level (ADR-049).
   void _sfx(Sfx sfx) => ref.read(sfxProvider).play(sfx);
 
-  /// Speaks [text]; a failure stays silent for the child.
-  void _say(String text) {
-    unawaited(
-      ref.read(audioServiceProvider).speak(text).catchError((Object e) {
-        debugPrint('Speaking failed (ignored): $e');
-      }),
-    );
-  }
+  /// Speaks [text] in the child's voice language: a prompt or name given in
+  /// English is translated when the language has it (`word.<text>`), a
+  /// phrase built from card names is said as it is. A failure stays silent
+  /// for the child.
+  void _say(String text) => unawaited(ref.read(voiceProvider).word(text));
 
   bool pointerDown(int pointer, Offset p) {
     final b = _board;
@@ -291,10 +288,7 @@ class GameHostController extends _$GameHostController {
         _sfx(Sfx.sparkle);
         // A picture face is a card id: say the card's name instead.
         final face = m.cards[index].face;
-        _say(
-          ref.read(contentRepositoryProvider).value?.card(face)?.display ??
-              face,
-        );
+        _say(_name(face));
         if (m.isComplete) _roundDone();
       case MemoryTap.mismatch:
         final first = m.open.first;
@@ -431,9 +425,9 @@ class GameHostController extends _$GameHostController {
     return result;
   }
 
-  /// A card's spoken name, or [id] when the card is missing.
-  String _name(String id) =>
-      ref.read(contentRepositoryProvider).value?.card(id)?.display ?? id;
+  /// A card's spoken name in the child's voice language, or [id] when the
+  /// card is missing.
+  String _name(String id) => ref.read(voiceProvider).book.cardName(id);
 
   /// The picture of card [id] for a drag piece (picture sort); null draws
   /// the plain shape.

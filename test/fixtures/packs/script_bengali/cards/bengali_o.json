@@ -1,0 +1,5 @@
+{
+  "id": "bengali_অ", "type": "letterUpper", "script": "bengali",
+  "world": "abcForest", "order": 200, "display": "অ",
+  "names": {"en": "audio/letters/bn_o.m4a"}
+}

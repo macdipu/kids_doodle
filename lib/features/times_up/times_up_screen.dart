@@ -23,9 +23,7 @@ class _TimesUpScreenState extends ConsumerState<TimesUpScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(
-      ref.read(audioServiceProvider).speak('Time to rest. See you soon!'),
-    );
+    unawaited(ref.read(voiceProvider).line('prompt.time_to_rest'));
   }
 
   @override

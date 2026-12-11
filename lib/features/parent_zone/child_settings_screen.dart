@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/content/pack_info.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
@@ -19,6 +21,8 @@ class ChildSettingsScreen extends ConsumerWidget {
     final profile = (ref.watch(profilesProvider).value ?? const [])
         .where((p) => p.id == profileId)
         .firstOrNull;
+    // Only installed packs can be picked (FR-LOC-01); nothing until loaded.
+    final repo = ref.watch(contentRepositoryProvider).value;
     return Scaffold(
       appBar: AppBar(
         title: Text(profile?.nickname ?? 'Settings'),
@@ -119,6 +123,35 @@ class ChildSettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (repo != null) ...[
+                  _LanguagePicker(
+                    voices: repo.voicePacks,
+                    selected: profile.settings.voiceLocale,
+                    onSelected: (locale) => _save(
+                      ref,
+                      profile.copyWith(
+                        settings: profile.settings.copyWith(
+                          voiceLocale: locale,
+                        ),
+                      ),
+                    ),
+                  ),
+                  _AlphabetPicker(
+                    scripts: repo.scriptPacks,
+                    selected: profile.settings.alphabetPacks.toSet(),
+                    onChanged: (scripts) => _save(
+                      ref,
+                      profile.copyWith(
+                        settings: profile.settings.copyWith(
+                          alphabetPacks: [
+                            for (final s in ScriptId.values)
+                              if (scripts.contains(s)) s,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 _VolumeTile(
                   key: const Key('setting_music'),
                   title: 'Music',
@@ -240,6 +273,113 @@ const Map<BrushType, String> _inkNames = {
   BrushType.glitter: 'Glitter',
   BrushType.neon: 'Neon',
 };
+
+/// The voice language (FR-LOC-01): one chip per installed voice pack. A
+/// locale with no pack (from a backup) shows as the code, still selected.
+class _LanguagePicker extends StatelessWidget {
+  const _LanguagePicker({
+    required this.voices,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<PackInfo> voices;
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final installed = {for (final v in voices) v.locale!: v.name ?? v.locale!};
+    final options = {
+      ...installed,
+      if (!installed.containsKey(selected)) selected: selected,
+    };
+    return _ChipSection(
+      title: 'Voice language',
+      subtitle:
+          'The language Doodle speaks: names, prompts and praise. '
+          'Missing words are said in English.',
+      child: Wrap(
+        key: const Key('setting_voice_language'),
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final MapEntry(key: locale, value: name) in options.entries)
+            ChoiceChip(
+              key: Key('setting_locale_$locale'),
+              label: Text(name),
+              selected: locale == selected,
+              onSelected: installed.containsKey(locale)
+                  ? (_) => onSelected(locale)
+                  : null,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The alphabets whose letters the child sees (FR-LOC-01): one chip per
+/// installed script pack. At least one stays picked.
+class _AlphabetPicker extends StatelessWidget {
+  const _AlphabetPicker({
+    required this.scripts,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<PackInfo> scripts;
+  final Set<ScriptId> selected;
+  final ValueChanged<Set<ScriptId>> onChanged;
+
+  @override
+  Widget build(BuildContext context) => _ChipSection(
+    title: 'Alphabets',
+    subtitle: 'Which letters appear on the map and in the activities',
+    child: Wrap(
+      key: const Key('setting_alphabets'),
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final p in scripts)
+          FilterChip(
+            key: Key('setting_script_${p.script!.name}'),
+            label: Text(p.name ?? p.script!.name),
+            selected: selected.contains(p.script),
+            onSelected: (on) {
+              final next = {...selected};
+              on ? next.add(p.script!) : next.remove(p.script);
+              // Never leave a child without letters.
+              if (next.any((s) => scripts.any((p) => p.script == s))) {
+                onChanged(next);
+              }
+            },
+          ),
+      ],
+    ),
+  );
+}
+
+class _ChipSection extends StatelessWidget {
+  const _ChipSection({
+    required this.title,
+    required this.subtitle,
+    required this.child,
+  });
+
+  final String title;
+  final String subtitle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ListTile(title: Text(title), subtitle: Text(subtitle)),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: child),
+    ],
+  );
+}
 
 /// A volume from off to full in fifths. Saves only when the step changes,
 /// so a drag writes a handful of rows, not one per frame.
