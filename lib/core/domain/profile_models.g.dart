@@ -27,7 +27,11 @@ _ProfileSettings _$ProfileSettingsFromJson(Map<String, dynamic> json) =>
       ),
       dailyLimitMin: (json['dailyLimitMin'] as num?)?.toInt() ?? 0,
       traceBrush:
-          $enumDecodeNullable(_$BrushTypeEnumMap, json['traceBrush']) ??
+          $enumDecodeNullable(
+            _$BrushTypeEnumMap,
+            json['traceBrush'],
+            unknownValue: BrushType.crayon,
+          ) ??
           BrushType.crayon,
       reduceMotion: json['reduceMotion'] as bool? ?? false,
     );

@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
 
 part 'trace_state.freezed.dart';
@@ -23,5 +24,8 @@ abstract class TraceViewState with _$TraceViewState {
     // Word cards: which letter is being traced, and how many there are.
     @Default(0) int letterIndex,
     @Default(1) int letterCount,
+    // The child's trace ink (FR-TRC-09) and whether its picker is open.
+    @Default(BrushType.crayon) BrushType ink,
+    @Default(false) bool inkPickerOpen,
   }) = _TraceViewState;
 }

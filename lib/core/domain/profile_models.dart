@@ -21,7 +21,11 @@ abstract class ProfileSettings with _$ProfileSettings {
     @Default(false) bool unlockAll,
     AgeBand? difficultyOverride,
     @Default(0) int dailyLimitMin,
-    @Default(BrushType.crayon) BrushType traceBrush,
+    // Trace ink (FR-TRC-09). Missing in older settings JSON: crayon. An ink
+    // this version does not know (a backup from a newer one) is crayon too.
+    @JsonKey(unknownEnumValue: BrushType.crayon)
+    @Default(BrushType.crayon)
+    BrushType traceBrush,
     @Default(false) bool reduceMotion,
   }) = _ProfileSettings;
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
@@ -10,6 +11,7 @@ import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/tracing/stroke_geometry.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_config.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_hint.dart';
+import 'package:smart_kids_doodle/core/tracing/trace_ink.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_scorer.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
 import 'package:smart_kids_doodle/features/reward/save_completion.dart';
@@ -52,6 +54,9 @@ class TraceController extends _$TraceController {
   /// Painter repaint trigger; ticks on every accepted pointer event.
   final repaint = ValueNotifier<int>(0);
 
+  /// Paints the child's ink; kept here so its cache outlives the painter.
+  final inkRenderer = TraceInkRenderer();
+
   TraceSession? get session => _session;
 
   @override
@@ -62,7 +67,13 @@ class TraceController extends _$TraceController {
       _advance?.cancel();
       repaint.dispose();
     });
-    return const TraceViewState();
+    // Start with the ink this child picked last time (FR-TRC-09).
+    final ink = traceInkOf(
+      ref.read(activeProfileProvider).value?.settings.traceBrush ??
+          BrushType.crayon,
+    );
+    inkRenderer.style = ink;
+    return TraceViewState(ink: ink);
   }
 
   /// Builds (or rebuilds) the session for a canvas [size]. Ignored mid-trace.
@@ -101,6 +112,8 @@ class TraceController extends _$TraceController {
       ready: true,
       letterIndex: _letter,
       letterCount: _sets.length,
+      ink: state.ink,
+      inkPickerOpen: state.inkPickerOpen,
     );
     repaint.value++;
     _armIdle();
@@ -132,7 +145,10 @@ class TraceController extends _$TraceController {
     if (s == null || !s.config.guided || s.isComplete) return;
     _idle = Timer(Duration(seconds: s.config.idleHintSeconds), () {
       final cur = _session;
-      if (cur == null || cur.status == TraceStatus.tracing || cur.isComplete) {
+      if (cur == null ||
+          cur.status == TraceStatus.tracing ||
+          cur.isComplete ||
+          state.inkPickerOpen) {
         return;
       }
       _hintOn = true;
@@ -196,8 +212,49 @@ class TraceController extends _$TraceController {
     _advance?.cancel();
     _letter = 0;
     _letterScores.clear();
-    state = const TraceViewState();
+    state = TraceViewState(ink: state.ink);
     if (s != null) layout(s);
+  }
+
+  // ---- Ink picker (FR-TRC-09) -------------------------------------------
+
+  /// Opens the picker. No idle hint while the child is choosing.
+  void openInkPicker() {
+    _stopHint();
+    state = state.copyWith(inkPickerOpen: true);
+  }
+
+  void closeInkPicker() {
+    state = state.copyWith(inkPickerOpen: false);
+    _armIdle();
+  }
+
+  /// Switches to [ink], says its name and saves it in the child's settings
+  /// so the next trace starts with it. Only the look changes, never the
+  /// score. A failed save is retried once, then kept in memory only.
+  Future<void> pickInk(BrushType ink) async {
+    final pick = traceInkOf(ink);
+    inkRenderer.style = pick;
+    state = state.copyWith(ink: pick, inkPickerOpen: false);
+    repaint.value++;
+    _armIdle();
+    unawaited(ref.read(audioServiceProvider).speak(pick.name));
+
+    final profile = ref.read(activeProfileProvider).value;
+    if (profile == null || profile.settings.traceBrush == pick) return;
+    final updated = profile.copyWith(
+      settings: profile.settings.copyWith(traceBrush: pick),
+    );
+    ref.read(activeProfileProvider.notifier).refresh(updated);
+    final repo = ref.read(profileRepositoryProvider);
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        await repo.updateSettings(updated.id, updated.settings);
+        return;
+      } on Object catch (e) {
+        debugPrint('Saving trace ink failed (attempt ${attempt + 1}): $e');
+      }
+    }
   }
 
   void _sync() {
