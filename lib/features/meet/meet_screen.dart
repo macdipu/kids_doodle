@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/audio/voice.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/content/phrasebook.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
@@ -37,10 +38,30 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
   final _clock = Stopwatch()..start();
   bool _greeted = false;
 
+  /// The next tap on a picture card plays its recorded sound.
+  bool _soundNext = true;
+
   void _greet() {
     if (_greeted) return;
     _greeted = true;
     unawaited(ref.read(voiceProvider).card(widget.cardId));
+  }
+
+  /// A tap on the card. A picture card whose pack ships its `sounds` clip
+  /// (an animal's call) plays it and its name in turn, starting with the
+  /// sound, since the greeting said the name (ADR-063); any other card,
+  /// or one without the clip, says its name, recorded or spoken.
+  Future<void> _tapCard(Voice voice, ContentCard card) async {
+    if (card.isPicture) {
+      final sound = voice.book.soundClip(card.id);
+      final playSound = _soundNext;
+      _soundNext = !_soundNext;
+      // No await when there is surely no clip, so the name is said at once.
+      if (playSound && voice.mayPlay(sound) && await voice.clip(sound)) {
+        return;
+      }
+    }
+    await voice.card(card.id);
   }
 
   @override
@@ -68,7 +89,7 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
                         GestureDetector(
                           key: const Key('meet_glyph'),
                           behavior: HitTestBehavior.opaque,
-                          onTap: () => unawaited(voice.card(card.id)),
+                          onTap: () => unawaited(_tapCard(voice, card)),
                           child: PopIn(
                             child: Bobbing(
                               child: CardFace(
@@ -103,8 +124,13 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
                                 width: 120,
                                 height: 120,
                                 color: GameColors.white,
+                                // Its recorded `audio` when the pack ships
+                                // it, else spoken (ADR-063).
                                 onPressed: () => unawaited(
-                                  voice.say(Phrase(w.word, wordsLanguage)),
+                                  voice.clipOr(
+                                    w.audio,
+                                    Phrase(w.word, wordsLanguage),
+                                  ),
                                 ),
                                 child: PagePicture(
                                   w.picture,

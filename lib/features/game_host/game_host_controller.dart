@@ -218,6 +218,15 @@ class GameHostController extends _$GameHostController {
   /// for the child.
   void _say(String text) => unawaited(ref.read(voiceProvider).word(text));
 
+  /// Says card [id]'s name: its recorded clip when the pack ships one, else
+  /// spoken (ADR-063). Something that is not a card (a memory face such as
+  /// "circle") is said as a word.
+  void _sayCard(String id) {
+    final voice = ref.read(voiceProvider);
+    if (voice.book.card(id) == null) return _say(id);
+    unawaited(voice.card(id));
+  }
+
   bool pointerDown(int pointer, Offset p) {
     final b = _board;
     if (b == null || state.done) return false;
@@ -289,7 +298,7 @@ class GameHostController extends _$GameHostController {
         _sfx(Sfx.sparkle);
         // A picture face is a card id: say the card's name instead.
         final face = m.cards[index].face;
-        _say(_name(face));
+        _sayCard(face);
         if (m.isComplete) _roundDone();
       case MemoryTap.mismatch:
         final first = m.open.first;
@@ -307,7 +316,7 @@ class GameHostController extends _$GameHostController {
 
   /// Says the word being read again (a tap on it, and at round start).
   void sayWord() {
-    if (balloons case final b?) return _say(_name(b.target));
+    if (balloons case final b?) return _sayCard(b.target);
     if (dots != null) return _say(DotToDotGame.prompt);
     if (bubbles case final b?) {
       return _say(
@@ -318,12 +327,8 @@ class GameHostController extends _$GameHostController {
     if (w == null) return;
     if (w.sound case final letter?) return _saySound(letter);
     final run = w.sequence;
-    _say(
-      w.prompt ??
-          (run == null
-              ? _name(w.word)
-              : run.map((c) => c == null ? '...' : _name(c)).join(', ')),
-    );
+    if (w.prompt == null && run == null) return _sayCard(w.word);
+    _say(w.prompt ?? run!.map((c) => c == null ? '...' : _name(c)).join(', '));
   }
 
   /// Sound safari: the letter's recorded sound when one ships, else the
@@ -356,13 +361,13 @@ class GameHostController extends _$GameHostController {
       case BalloonTap.correct:
         s.correct();
         _sfx(Sfx.pop);
-        _say(_name(b.target));
+        _sayCard(b.target);
         if (b.isComplete) _roundDone();
       case BalloonTap.wrong:
         final hint = b.nextTarget;
         s.wrong(hint < 0 ? '' : b.balloons[hint].id);
         _sfx(Sfx.boing);
-        _say(_name(b.balloons[index].cardId));
+        _sayCard(b.balloons[index].cardId);
     }
     repaint.value++;
     return result;
@@ -375,7 +380,7 @@ class GameHostController extends _$GameHostController {
     if (b == null || state.done) return;
     if (b.tapBubble(index) == BubbleTap.ignored) return;
     _sfx(Sfx.pop);
-    _say(_name(b.countCard));
+    _sayCard(b.countCard);
     if (b.counted) _say(BubbleCountGame.countPrompt);
     repaint.value++;
   }
@@ -393,12 +398,12 @@ class GameHostController extends _$GameHostController {
       case WordTap.correct:
         s.correct();
         _sfx(Sfx.sparkle);
-        _say(_name(b.answer));
+        _sayCard(b.answer);
         _roundDone();
       case WordTap.wrong:
         s.wrong(b.choices[b.answerIndex].id);
         _sfx(Sfx.boing);
-        _say(_name(b.choices[index].cardId));
+        _sayCard(b.choices[index].cardId);
     }
     repaint.value++;
   }
@@ -475,13 +480,13 @@ class GameHostController extends _$GameHostController {
                 ),
           );
         } else {
-          _say(_name(w.word));
+          _sayCard(w.word);
         }
         _roundDone();
       case WordTap.wrong:
         s.wrong(w.choices[w.answerIndex].id);
         _sfx(Sfx.boing);
-        _say(_name(w.choices[index].cardId));
+        _sayCard(w.choices[index].cardId);
     }
     repaint.value++;
   }
