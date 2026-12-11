@@ -8,24 +8,30 @@ part of 'coloring_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Tap-to-fill coloring for one page (FR-COL-01/07/09). Work is autosaved
-/// (3 s after the last change, on leaving and on app pause) and resumed the
-/// next time the page opens. Completing every region saves the Color step
-/// and moves on to the reward.
+/// Coloring for one page: tap fill (FR-COL-01/07/09) and a brush that stays
+/// inside the region where the stroke started (FR-COL-02). Work is
+/// autosaved (3 s after the last change, on leaving and on app pause) and
+/// resumed the next time the page opens. Filling every region, or tapping
+/// done once something is painted, saves the Color step and moves on to the
+/// reward.
 
 @ProviderFor(ColoringController)
 final coloringControllerProvider = ColoringControllerFamily._();
 
-/// Tap-to-fill coloring for one page (FR-COL-01/07/09). Work is autosaved
-/// (3 s after the last change, on leaving and on app pause) and resumed the
-/// next time the page opens. Completing every region saves the Color step
-/// and moves on to the reward.
+/// Coloring for one page: tap fill (FR-COL-01/07/09) and a brush that stays
+/// inside the region where the stroke started (FR-COL-02). Work is
+/// autosaved (3 s after the last change, on leaving and on app pause) and
+/// resumed the next time the page opens. Filling every region, or tapping
+/// done once something is painted, saves the Color step and moves on to the
+/// reward.
 final class ColoringControllerProvider
     extends $NotifierProvider<ColoringController, ColoringViewState> {
-  /// Tap-to-fill coloring for one page (FR-COL-01/07/09). Work is autosaved
-  /// (3 s after the last change, on leaving and on app pause) and resumed the
-  /// next time the page opens. Completing every region saves the Color step
-  /// and moves on to the reward.
+  /// Coloring for one page: tap fill (FR-COL-01/07/09) and a brush that stays
+  /// inside the region where the stroke started (FR-COL-02). Work is
+  /// autosaved (3 s after the last change, on leaving and on app pause) and
+  /// resumed the next time the page opens. Filling every region, or tapping
+  /// done once something is painted, saves the Color step and moves on to the
+  /// reward.
   ColoringControllerProvider._({
     required ColoringControllerFamily super.from,
     required (String, String?) super.argument,
@@ -71,12 +77,14 @@ final class ColoringControllerProvider
 }
 
 String _$coloringControllerHash() =>
-    r'b4514faa938d7233dd0752fa167ec39ff43adb1b';
+    r'4bcbcef0d4a26c2606ec00b661d30fb836061859';
 
-/// Tap-to-fill coloring for one page (FR-COL-01/07/09). Work is autosaved
-/// (3 s after the last change, on leaving and on app pause) and resumed the
-/// next time the page opens. Completing every region saves the Color step
-/// and moves on to the reward.
+/// Coloring for one page: tap fill (FR-COL-01/07/09) and a brush that stays
+/// inside the region where the stroke started (FR-COL-02). Work is
+/// autosaved (3 s after the last change, on leaving and on app pause) and
+/// resumed the next time the page opens. Filling every region, or tapping
+/// done once something is painted, saves the Color step and moves on to the
+/// reward.
 
 final class ColoringControllerFamily extends $Family
     with
@@ -96,10 +104,12 @@ final class ColoringControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Tap-to-fill coloring for one page (FR-COL-01/07/09). Work is autosaved
-  /// (3 s after the last change, on leaving and on app pause) and resumed the
-  /// next time the page opens. Completing every region saves the Color step
-  /// and moves on to the reward.
+  /// Coloring for one page: tap fill (FR-COL-01/07/09) and a brush that stays
+  /// inside the region where the stroke started (FR-COL-02). Work is
+  /// autosaved (3 s after the last change, on leaving and on app pause) and
+  /// resumed the next time the page opens. Filling every region, or tapping
+  /// done once something is painted, saves the Color step and moves on to the
+  /// reward.
 
   ColoringControllerProvider call(String pageId, String? cardId) =>
       ColoringControllerProvider._(argument: (pageId, cardId), from: this);
@@ -108,10 +118,12 @@ final class ColoringControllerFamily extends $Family
   String toString() => r'coloringControllerProvider';
 }
 
-/// Tap-to-fill coloring for one page (FR-COL-01/07/09). Work is autosaved
-/// (3 s after the last change, on leaving and on app pause) and resumed the
-/// next time the page opens. Completing every region saves the Color step
-/// and moves on to the reward.
+/// Coloring for one page: tap fill (FR-COL-01/07/09) and a brush that stays
+/// inside the region where the stroke started (FR-COL-02). Work is
+/// autosaved (3 s after the last change, on leaving and on app pause) and
+/// resumed the next time the page opens. Filling every region, or tapping
+/// done once something is painted, saves the Color step and moves on to the
+/// reward.
 
 abstract class _$ColoringController extends $Notifier<ColoringViewState> {
   late final _$args = ref.$arg as (String, String?);

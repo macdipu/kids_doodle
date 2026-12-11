@@ -1,6 +1,6 @@
 # Implementation status
 
-As of 2026-12-10 (branch `feat/drag-games`, seven drag games). Status of each requirement in `REQUIREMENTS.md`: **Done**, **Partial** (what is missing is noted), or **Not started**. Nothing has been measured on a device yet, so every performance and size target (NFR-01 to NFR-05) is unverified.
+As of 2026-12-11 (`master`, with the seven drag games and the coloring modes merged). Status of each requirement in `REQUIREMENTS.md`: **Done**, **Partial** (what is missing is noted), or **Not started**. Nothing has been measured on a device yet, so every performance and size target (NFR-01 to NFR-05) is unverified.
 
 ## What works end to end
 
@@ -33,10 +33,14 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-TRC-09 | Not started | One ink style only |
 | FR-TRC-10 | Done | Reward screen after the result is saved; timing not measured |
 | FR-TRC-11 | Partial | 26 of 85 stroke sets (uppercase only) |
-| FR-COL-01 | Partial | Tap fill works; no ripple, timing not measured |
-| FR-COL-02 to 06 | Not started | Brush inside lines, free paint, color by number, magic reveal, patterns and stickers |
-| FR-COL-07 | Partial | 12 colours with spoken names; no rainbow or glitter |
-| FR-COL-08 | Not started | Mixing pot |
+| FR-COL-01 | Partial | Tap fill fills on pointer-down, and the new colour spreads from the finger over 250 ms, clipped to the region (also in colour by number). The < 100 ms target is not measured on a device |
+| FR-COL-02 | Partial | Brush tool on every coloring page: a stroke is clipped to the region where it started, so it never crosses the outline. One brush width (4.5% of the page). A bucket fill covers that region's strokes (undo brings them back). A done button finishes a brushed page. Tested with simulated pointers only, not on a device |
+| FR-COL-03 | Partial | Free paint tool: strokes go anywhere on the page, and region edges and the outline are drawn over them. Strokes layer in the order they were made. Shares the brush's width, undo and done button. Not tried on a device |
+| FR-COL-04 | Partial | "123" tool: the swatches become the page's own palette, numbered from 1, and each region not yet in its colour shows its number. The right colour fills; a wrong one fills nothing, wiggles the region's number, glows the right swatch and speaks its colour. Filling every region finishes the page. Uses the shipped `targetColor` and `palette`; no content change. Not tried on a device; the numerals use the default font |
+| FR-COL-05 | Partial | Magic wand tool: a starry purple cover hides the finished picture (each region in its colour-by-number colour, or a kid colour where the page gives none) and the finger rubs it away. Revealed share is counted on a 64 × 64 grid of cells inside the regions (`lib/core/coloring/reveal_mask.dart`); at 90 % the cover fades, the picture becomes the page (undoable) and the step saves like a filled page. Colours, pot, undo, clear and done are hidden or off while the cover is up. Uses no reveal image (`revealImage` stays unused). Not tried on a device |
+| FR-COL-06 | Partial | Pattern fills done: a pattern swatch after glitter fills a region with stripes, dots, checks or waves in the last plain colour over a pale tint of it; tapping the chosen swatch again moves to the next pattern, and its name is spoken. Patterns line up across regions. Fill only. Stickers (drag, pinch, rotate) not started |
+| FR-COL-07 | Done | 12 colours plus rainbow (hard bands left to right) and glitter (gold with seeded sparkles, so a redraw and the thumbnail match), all named aloud when picked. Rainbow and glitter are fill-only swatches; a brush tool rings the last plain colour again |
+| FR-COL-08 | Done | Mixing pot after the swatches: tap it, tap two colours, and the mix becomes the chosen colour (for fills and brushes) and is named aloud. Red + yellow = orange, blue + yellow = green, red + blue = purple, red + white = pink, + black = darker, + white = lighter, other pairs averaged and named after the nearest colour (`lib/core/coloring/mixing.dart`). Hidden in colour by number |
 | FR-COL-09 | Done | Undo (20), clear with picture confirm, autosave (3 s after the last change, on leaving, on app pause), resume on reopen |
 | FR-COL-10 | Partial | 26 of 60 pages |
 | FR-DRW-01 | Partial | 8 brushes (crayon, marker, paint, chalk, rainbow, glitter, neon, stamp), 3 sizes, 12 colours. Finished strokes are baked into one image so a frame draws that plus the live stroke; frame rate not measured on a device |
@@ -81,7 +85,7 @@ Suggested order for the next sessions. Keep this list current: remove items when
 2. ~~Play step and the first drag game~~ — done (ADR-017). Six more drag games added (ADR-020). Left over: Letter to picture (needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
 3. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 4. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
-5. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (FR-COL-02 to 08: brush inside lines, free paint, color by number, magic reveal, patterns, mixing pot), a real-device check of brush frame rate, and a real-stylus check.
+5. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (FR-COL-06: stickers), a real-device check of brush frame rate, and a real-stylus check.
 6. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
 
 Smaller loose ends: the seven drag games have no shape, colour or number cards behind them, so they are attached to the letters' Play step as stand-ins, taking turns by letter (a letter-based game should replace them); their art and sounds are placeholders (shape, colour and number names via text-to-speech; numerals on the train use the default font); the wrong-stroke and off-path cues have no sound yet; memory mode (FR-TRC-06) and trace brushes (FR-TRC-09) are not built.

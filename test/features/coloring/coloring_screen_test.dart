@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
+import 'package:smart_kids_doodle/core/coloring/reveal_mask.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/db/app_database.dart';
@@ -14,6 +15,7 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_controller.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_screen.dart';
+import 'package:smart_kids_doodle/features/coloring/coloring_state.dart';
 
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
@@ -22,71 +24,8 @@ void main() {
   testWidgets('tap-fill A: colours, undo, clear, completion and reward', (
     tester,
   ) async {
-    late ContentRepository repo;
-    await tester.runAsync(() async {
-      repo = await ContentRepository.load(DiskPackAssets());
-    });
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
-    final audio = FakeAudio();
-    final container = ProviderContainer(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(db),
-        contentRepositoryProvider.overrideWith((ref) => repo),
-        audioServiceProvider.overrideWithValue(audio),
-      ],
-    );
-    addTearDown(container.dispose);
-    await container.read(contentRepositoryProvider.future);
-    final child = (await tester.runAsync(
-      () => container
-          .read(profileRepositoryProvider)
-          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
-    ))!;
-    await tester.runAsync(
-      () => container.read(activeProfileProvider.notifier).select(child),
-    );
-
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) =>
-              const ColoringScreen(pageId: 'page_latin_A', cardId: 'latin_A'),
-        ),
-        GoRoute(
-          path: '/reward',
-          builder: (_, _) => const SizedBox(key: Key('reward_stub')),
-        ),
-      ],
-    );
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp.router(routerConfig: router),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final ctrl = container.read(
-      coloringControllerProvider('page_latin_A', 'latin_A').notifier,
-    );
-    final geo = ctrl.geometry!;
+    final (:container, :db, :audio, :ctrl, :pointIn) = await _open(tester);
     final session = ctrl.session!;
-    final origin = tester.getTopLeft(find.byKey(coloringCanvasKey));
-    final fit = geo.fit(tester.getSize(find.byKey(coloringCanvasKey)));
-
-    // A tappable canvas point inside each region.
-    Offset pointIn(String id) {
-      final r = geo.regions.firstWhere((r) => r.id == id);
-      for (var y = r.bounds.top; y <= r.bounds.bottom; y += 6) {
-        for (var x = r.bounds.left; x <= r.bounds.right; x += 6) {
-          if (geo.hit(Offset(x, y)) == id)
-            return origin + fit.toCanvas(Offset(x, y));
-        }
-      }
-      throw StateError('no tappable point in $id');
-    }
 
     // Picking a colour speaks its name.
     await tester.tap(find.byKey(const Key('swatch_3')));
@@ -96,6 +35,11 @@ void main() {
     // Tap the first region green.
     await tester.tapAt(pointIn('r1'));
     await tester.pump();
+    // The new colour spreads from the finger (FR-COL-01).
+    expect(ctrl.ripple?.regionId, 'r1');
+    expect(ctrl.ripple?.previous, isNull);
+    await tester.pump(const Duration(milliseconds: 125));
+    await tester.pump(const Duration(milliseconds: 200));
     expect(
       (session.document.fills['r1']! as SolidFill).color,
       kidPalette[3].color,
@@ -139,4 +83,393 @@ void main() {
     expect(rows.single.step, StepType.color.name);
     expect(rows.single.bestStars, 3);
   });
+
+  testWidgets('brush inside the lines, then done saves the step', (
+    tester,
+  ) async {
+    final (:db, :ctrl, :pointIn, container: _, audio: _) = await _open(tester);
+    final session = ctrl.session!;
+    final geo = ctrl.geometry!;
+
+    // No done button before anything is painted.
+    expect(find.byKey(const Key('done_button')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('tool_brush')));
+    await tester.tap(find.byKey(const Key('swatch_2')));
+    await tester.pump();
+
+    // A stroke that starts on the letter and runs off it stays the
+    // letter's: it is clipped there when painted.
+    final start = pointIn('r1');
+    final gesture = await tester.startGesture(start);
+    for (var i = 1; i <= 10; i++) {
+      await gesture.moveTo(start + Offset(i * 30, 0));
+      await tester.pump();
+    }
+    expect(ctrl.liveStroke, isNotNull);
+    await gesture.up();
+    await tester.pump();
+    expect(ctrl.liveStroke, isNull);
+    final stroke = session.document.strokes.single;
+    expect(stroke.regionId, 'r1');
+    expect(stroke.color, kidPalette[2].color);
+    expect(stroke.points.length, greaterThan(5));
+    expect(session.document.fills, isEmpty);
+
+    // A brush stroke that starts off every region draws nothing.
+    final outside =
+        tester.getTopLeft(find.byKey(coloringCanvasKey)) + const Offset(2, 2);
+    expect(
+      geo.hit(
+        geo
+            .fit(tester.getSize(find.byKey(coloringCanvasKey)))
+            .toPage(outside - tester.getTopLeft(find.byKey(coloringCanvasKey))),
+      ),
+      isNull,
+    );
+    await tester.dragFrom(outside, const Offset(40, 40));
+    await tester.pump();
+    expect(session.document.strokes, hasLength(1));
+
+    // Undo takes the stroke back; paint again and finish with done.
+    await tester.tap(find.byKey(const Key('undo_button')));
+    await tester.pump();
+    expect(session.document.strokes, isEmpty);
+    expect(find.byKey(const Key('done_button')), findsNothing);
+    await tester.dragFrom(pointIn('r2'), const Offset(60, 0));
+    await tester.pump();
+    expect(session.document.strokes.single.regionId, 'r2');
+    expect(session.isComplete, isFalse);
+
+    // Free paint starts anywhere on the page, even off every region.
+    await tester.tap(find.byKey(const Key('tool_paint')));
+    await tester.pump();
+    await tester.dragFrom(outside, const Offset(40, 40));
+    await tester.pump();
+    expect(session.document.strokes, hasLength(2));
+    expect(session.document.strokes.last.regionId, isNull);
+
+    await tester.tap(find.byKey(const Key('done_button')));
+    await settle(tester, rounds: 8);
+    expect(find.byKey(const Key('reward_stub')), findsOneWidget);
+    final rows = (await tester.runAsync(
+      () => db.select(db.cardProgress).get(),
+    ))!;
+    expect(rows.single.step, StepType.color.name);
+  });
+
+  testWidgets('color by number: wrong colour wiggles and hints, right fills', (
+    tester,
+  ) async {
+    final (:db, :ctrl, :pointIn, :audio, container: _) = await _open(tester);
+    final session = ctrl.session!;
+    final provider = coloringControllerProvider('page_latin_A', 'latin_A');
+
+    await tester.tap(find.byKey(const Key('tool_numbers')));
+    await tester.pump();
+    // Page A's own palette: 1 red, 2 green; the 12 kid colours are hidden.
+    expect(find.byKey(const Key('number_swatch_0')), findsOneWidget);
+    expect(find.byKey(const Key('number_swatch_1')), findsOneWidget);
+    expect(find.byKey(const Key('number_swatch_2')), findsNothing);
+    expect(find.byKey(const Key('swatch_0')), findsNothing);
+    expect(ctrl.targets, {'r1': 0, 'r2': 1});
+
+    // Green on the letter (number 1, red): nothing fills, the right number
+    // glows and its colour is spoken.
+    await tester.tap(find.byKey(const Key('number_swatch_1')));
+    await tester.pump();
+    await tester.tapAt(pointIn('r1'));
+    await tester.pump();
+    expect(session.document.fills, isEmpty);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ColoringScreen)),
+    );
+    expect(container.read(provider).hintNumber, 0);
+    expect(container.read(provider).wrongRegion, 'r1');
+    expect(audio.spoken.last, 'Red');
+    await tester.pump(const Duration(milliseconds: 600)); // wiggle ends
+
+    // The right colours fill and finish the page.
+    await tester.tap(find.byKey(const Key('number_swatch_0')));
+    await tester.pump();
+    expect(container.read(provider).hintNumber, isNull);
+    await tester.tapAt(pointIn('r1'));
+    await tester.pump();
+    expect(ctrl.isNumberDone('r1'), isTrue);
+    expect(ctrl.isNumberDone('r2'), isFalse);
+    await tester.tap(find.byKey(const Key('number_swatch_1')));
+    await tester.tapAt(pointIn('r2'));
+    await settle(tester, rounds: 8);
+    expect(session.isComplete, isTrue);
+    expect(find.byKey(const Key('reward_stub')), findsOneWidget);
+    final rows = (await tester.runAsync(
+      () => db.select(db.cardProgress).get(),
+    ))!;
+    expect(rows.single.step, StepType.color.name);
+  });
+
+  testWidgets('rainbow and glitter fill; a brush goes back to a plain colour', (
+    tester,
+  ) async {
+    final (:ctrl, :pointIn, :audio, container: _, db: _) = await _open(tester);
+    final session = ctrl.session!;
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ColoringScreen)),
+    );
+    final provider = coloringControllerProvider('page_latin_A', 'latin_A');
+
+    await tester.tap(find.byKey(const Key('swatch_4')));
+    await tester.tap(find.byKey(const Key('swatch_rainbow')));
+    await tester.pump();
+    expect(audio.spoken.last, 'Rainbow');
+    await tester.tapAt(pointIn('r1'));
+    await tester.pump();
+    expect(session.document.fills['r1'], const RainbowFill());
+
+    await tester.tap(find.byKey(const Key('swatch_glitter')));
+    await tester.pump();
+    expect(audio.spoken.last, 'Glitter');
+    await tester.tapAt(pointIn('r1'));
+    await tester.pump();
+    expect(session.document.fills['r1'], isA<GlitterFill>());
+
+    // Rainbow and glitter are fills only: the brush hides them and rings
+    // the last plain colour (blue) again.
+    await tester.tap(find.byKey(const Key('tool_brush')));
+    await tester.pump();
+    expect(find.byKey(const Key('swatch_glitter')), findsNothing);
+    expect(container.read(provider).selectedColor, 4);
+  });
+
+  testWidgets(
+    'pattern swatch: stripes in the last colour, tap again for dots',
+    (tester) async {
+      final (:ctrl, :pointIn, :audio, :container, db: _) = await _open(tester);
+      final session = ctrl.session!;
+      final provider = coloringControllerProvider('page_latin_A', 'latin_A');
+      final red = kidPalette[0].color;
+
+      await tester.tap(find.byKey(const Key('swatch_0')));
+      await tester.tap(find.byKey(const Key('swatch_pattern')));
+      await tester.pump();
+      expect(audio.spoken.last, 'Stripes');
+      await tester.tapAt(pointIn('r1'));
+      await tester.pump();
+      expect(
+        session.document.fills['r1'],
+        PatternFill(red, PatternKind.stripes),
+      );
+
+      // Tapping the chosen pattern again moves to the next one.
+      await tester.tap(find.byKey(const Key('swatch_pattern')));
+      await tester.pump();
+      expect(audio.spoken.last, 'Dots');
+      await tester.tapAt(pointIn('r2'));
+      await tester.pump();
+      expect(session.document.fills['r2'], PatternFill(red, PatternKind.dots));
+
+      // Patterns are fills only: a brush rings the last plain colour again.
+      await tester.tap(find.byKey(const Key('tool_brush')));
+      await tester.pump();
+      expect(find.byKey(const Key('swatch_pattern')), findsNothing);
+      expect(container.read(provider).selectedColor, 0);
+    },
+  );
+
+  testWidgets('mixing pot: red and yellow make orange, used to fill', (
+    tester,
+  ) async {
+    final (:ctrl, :pointIn, :audio, container: _, db: _) = await _open(tester);
+    final session = ctrl.session!;
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ColoringScreen)),
+    );
+    final provider = coloringControllerProvider('page_latin_A', 'latin_A');
+    Color kid(String name) =>
+        kidPalette.firstWhere((k) => k.name == name).color;
+
+    await tester.tap(find.byKey(const Key('pot')));
+    await tester.pump();
+    expect(container.read(provider).mixing, isTrue);
+    await tester.tap(find.byKey(const Key('swatch_0'))); // red
+    await tester.pump();
+    expect(container.read(provider).pot, [kid('Red')]);
+    await tester.tap(find.byKey(const Key('swatch_2'))); // yellow
+    await tester.pump();
+    final s = container.read(provider);
+    expect(s.mixing, isFalse);
+    expect(s.mixed, kid('Orange'));
+    expect(s.selectedColor, ColoringController.mixedIndex);
+    expect(audio.spoken.last, 'Orange');
+
+    await tester.tapAt(pointIn('r1'));
+    await tester.pump();
+    expect(session.document.fills['r1'], SolidFill(kid('Orange')));
+
+    // Another colour, then the pot picks the mix again.
+    await tester.tap(find.byKey(const Key('swatch_4')));
+    await tester.tap(find.byKey(const Key('pot')));
+    await tester.pump();
+    expect(
+      container.read(provider).selectedColor,
+      ColoringController.mixedIndex,
+    );
+    expect(container.read(provider).mixing, isFalse);
+    // The mix paints with the brush too.
+    await tester.tap(find.byKey(const Key('tool_brush')));
+    await tester.pump();
+    expect(
+      container.read(provider).selectedColor,
+      ColoringController.mixedIndex,
+    );
+    await tester.dragFrom(pointIn('r2'), const Offset(60, 0));
+    await tester.pump();
+    expect(session.document.strokes.single.color, kid('Orange'));
+  });
+
+  testWidgets(
+    'magic reveal: rub the cover off, the picture finishes the page',
+    (tester) async {
+      final (:db, :ctrl, :container, audio: _, pointIn: _) = await _open(
+        tester,
+      );
+      final session = ctrl.session!;
+
+      await tester.tap(find.byKey(const Key('tool_reveal')));
+      await tester.pump();
+      final mask = ctrl.reveal!;
+      expect(mask.revealed, 0);
+      // No colours or pot to pick; undo and clear wait for the reveal.
+      expect(find.byKey(const Key('swatch_0')), findsNothing);
+      expect(find.byKey(const Key('pot')), findsNothing);
+      final undo = tester.widget<IconButton>(
+        find.byKey(const Key('undo_button')),
+      );
+      expect(undo.onPressed, isNull);
+
+      // Rub across the page in rows, top to bottom.
+      final canvas = tester.getRect(find.byKey(coloringCanvasKey));
+      Future<void> rubRow(double y) async {
+        final g = await tester.startGesture(Offset(canvas.left + 2, y));
+        for (var x = canvas.left + 2; x < canvas.right; x += 20) {
+          await g.moveTo(Offset(x, y));
+        }
+        await g.up();
+        await tester.pump();
+      }
+
+      await rubRow(canvas.center.dy);
+      expect(mask.revealed, inExclusiveRange(0, RevealMask.doneAt));
+      expect(ctrl.reveal, same(mask));
+      expect(session.document.isEmpty, isTrue);
+
+      for (var y = canvas.top + 2; y < canvas.bottom; y += 16) {
+        if (ctrl.reveal == null) break;
+        await rubRow(y);
+      }
+      // Revealed: the picture is the page, the fill tool is back, and the
+      // step saves like a filled page.
+      expect(ctrl.reveal, isNull);
+      expect(ctrl.revealed, same(mask));
+      expect(session.isComplete, isTrue);
+      expect(session.document.fills, ctrl.revealPicture.fills);
+      expect(
+        container
+            .read(coloringControllerProvider('page_latin_A', 'latin_A'))
+            .tool,
+        ColoringTool.fill,
+      );
+      await settle(tester, rounds: 8);
+      expect(find.byKey(const Key('reward_stub')), findsOneWidget);
+      final rows = (await tester.runAsync(
+        () => db.select(db.cardProgress).get(),
+      ))!;
+      expect(rows.single.step, StepType.color.name);
+    },
+  );
+}
+
+/// Opens page_latin_A for card latin_A with a fresh child and database.
+Future<
+  ({
+    ProviderContainer container,
+    AppDatabase db,
+    FakeAudio audio,
+    ColoringController ctrl,
+    Offset Function(String) pointIn,
+  })
+>
+_open(WidgetTester tester) async {
+  late ContentRepository repo;
+  await tester.runAsync(() async {
+    repo = await ContentRepository.load(DiskPackAssets());
+  });
+  final db = AppDatabase(NativeDatabase.memory());
+  addTearDown(db.close);
+  final audio = FakeAudio();
+  final container = ProviderContainer(
+    overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      contentRepositoryProvider.overrideWith((ref) => repo),
+      audioServiceProvider.overrideWithValue(audio),
+    ],
+  );
+  addTearDown(container.dispose);
+  await container.read(contentRepositoryProvider.future);
+  final child = (await tester.runAsync(
+    () => container
+        .read(profileRepositoryProvider)
+        .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+  ))!;
+  await tester.runAsync(
+    () => container.read(activeProfileProvider.notifier).select(child),
+  );
+
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) =>
+            const ColoringScreen(pageId: 'page_latin_A', cardId: 'latin_A'),
+      ),
+      GoRoute(
+        path: '/reward',
+        builder: (_, _) => const SizedBox(key: Key('reward_stub')),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
+  await tester.pumpAndSettle();
+
+  final ctrl = container.read(
+    coloringControllerProvider('page_latin_A', 'latin_A').notifier,
+  );
+  final geo = ctrl.geometry!;
+  final origin = tester.getTopLeft(find.byKey(coloringCanvasKey));
+  final fit = geo.fit(tester.getSize(find.byKey(coloringCanvasKey)));
+
+  // A tappable canvas point inside each region.
+  Offset pointIn(String id) {
+    final r = geo.regions.firstWhere((r) => r.id == id);
+    for (var y = r.bounds.top; y <= r.bounds.bottom; y += 6) {
+      for (var x = r.bounds.left; x <= r.bounds.right; x += 6) {
+        if (geo.hit(Offset(x, y)) == id)
+          return origin + fit.toCanvas(Offset(x, y));
+      }
+    }
+    throw StateError('no tappable point in $id');
+  }
+
+  return (
+    container: container,
+    db: db,
+    audio: audio,
+    ctrl: ctrl,
+    pointIn: pointIn,
+  );
 }

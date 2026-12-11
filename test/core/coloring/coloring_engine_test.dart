@@ -1,8 +1,11 @@
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
+import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
+import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/coloring/svg_path_parser.dart';
 import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
@@ -10,12 +13,15 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 
 import '../content/content_repository_test.dart' show DiskPackAssets;
 
-ColoringPage page(List<Region> regions) => ColoringPage(
+ColoringPage page(
+  List<Region> regions, {
+  String outline = 'M0 0 L10 0 L10 10 Z',
+}) => ColoringPage(
   id: 'p',
   theme: 't',
   width: 1000,
   height: 500,
-  outlinePath: 'M0 0 L10 0 L10 10 Z',
+  outlinePath: outline,
   regions: regions,
   palette: const ['#E53935'],
 );
@@ -131,9 +137,393 @@ void main() {
     });
   });
 
+  test('the ripple spreads the new fill from the finger (FR-COL-01)', () async {
+    final geo = PageGeometry.fromPage(
+      page(const [Region(id: 'a', path: 'M0 0 L1000 0 L1000 500 L0 500 Z')]),
+    );
+    const red = Color(0xFFE53935);
+    const blue = Color(0xFF1E88E5);
+    const size = Size(400, 200);
+    Future<ByteData> frame(double t) async {
+      final recorder = PictureRecorder();
+      final canvas = Canvas(recorder);
+      paintColoringPage(
+        canvas,
+        size,
+        geo,
+        const ColoringDocument().withFill('a', const SolidFill(blue)),
+      );
+      paintRipple(
+        canvas,
+        size,
+        geo,
+        regionId: 'a',
+        center: const Offset(50, 250),
+        previous: const SolidFill(red),
+        t: t,
+      );
+      final image = await recorder.endRecording().toImage(400, 200);
+      return (await image.toByteData())!;
+    }
+
+    Color at(ByteData d, Offset pagePoint) {
+      final c = geo.fit(size).toCanvas(pagePoint);
+      final i = (c.dy.round() * 400 + c.dx.round()) * 4;
+      return Color.fromARGB(
+        255,
+        d.getUint8(i),
+        d.getUint8(i + 1),
+        d.getUint8(i + 2),
+      );
+    }
+
+    final half = await frame(0.5);
+    expect(at(half, const Offset(100, 250)), blue); // near the finger
+    expect(at(half, const Offset(950, 250)), red); // not reached yet
+    final done = await frame(1);
+    expect(at(done, const Offset(950, 250)), blue);
+  });
+
+  group('pattern fills (FR-COL-06)', () {
+    test('save and load; an unknown pattern is dropped', () {
+      const fill = PatternFill(Color(0xFF1E88E5), PatternKind.checks);
+      final back = ColoringDocument.fromJson(
+        const ColoringDocument().withFill('a', fill).toJson(),
+      );
+      expect(back.fills['a'], fill);
+      expect(
+        Fill.fromJson({'type': 'pattern', 'kind': 'zebra', 'color': 0}),
+        isNull,
+      );
+      expect(
+        fill,
+        isNot(const PatternFill(Color(0xFF1E88E5), PatternKind.dots)),
+      );
+    });
+
+    test('each pattern shows its colour over a pale tint', () async {
+      final geo = PageGeometry.fromPage(
+        page(const [Region(id: 'a', path: 'M0 0 L1000 0 L1000 500 L0 500 Z')]),
+      );
+      const blue = Color(0xFF1E88E5);
+      final tint = Color.lerp(blue, const Color(0xFFFFFFFF), 0.75)!;
+      int close(Color a, Color b) =>
+          ((a.r - b.r).abs() + (a.g - b.g).abs() + (a.b - b.b).abs()) < 0.03
+          ? 1
+          : 0;
+      for (final kind in PatternKind.values) {
+        final recorder = PictureRecorder();
+        paintColoringPage(
+          Canvas(recorder),
+          const Size(400, 200),
+          geo,
+          const ColoringDocument().withFill('a', PatternFill(blue, kind)),
+        );
+        final image = await recorder.endRecording().toImage(400, 200);
+        final d = (await image.toByteData())!;
+        var ink = 0;
+        var pale = 0;
+        // Sample the middle, away from the outline.
+        for (var y = 60; y < 140; y += 3) {
+          for (var x = 100; x < 300; x += 3) {
+            final i = (y * 400 + x) * 4;
+            final c = Color.fromARGB(
+              255,
+              d.getUint8(i),
+              d.getUint8(i + 1),
+              d.getUint8(i + 2),
+            );
+            ink += close(c, blue);
+            pale += close(c, tint);
+          }
+        }
+        expect(ink, greaterThan(100), reason: '$kind ink');
+        expect(pale, greaterThan(100), reason: '$kind tint');
+      }
+    });
+  });
+
+  group('rainbow and glitter fills (FR-COL-07)', () {
+    test('save and load; glitter keeps its seed', () {
+      final doc = const ColoringDocument()
+          .withFill('a', const RainbowFill())
+          .withFill('b', const GlitterFill(Color(0xFFFFC107), 42));
+      final back = ColoringDocument.fromJson(doc.toJson());
+      expect(back.fills['a'], const RainbowFill());
+      final glitter = back.fills['b']! as GlitterFill;
+      expect(glitter.color, const Color(0xFFFFC107));
+      expect(glitter.seed, 42);
+      // A glitter fill without a seed is dropped, not guessed.
+      expect(
+        ColoringDocument.fromJson({
+          'fills': {
+            'a': {'type': 'glitter', 'color': 1},
+          },
+        }).fills,
+        isEmpty,
+      );
+    });
+
+    test('glitter again on glitter changes nothing, whatever the seed', () {
+      final s = ColoringSession(regionIds: ['a']);
+      expect(s.fill('a', const GlitterFill(Color(0xFFFFC107), 1)), isTrue);
+      expect(s.fill('a', const GlitterFill(Color(0xFFFFC107), 2)), isFalse);
+      expect(s.fill('a', const RainbowFill()), isTrue);
+      expect(s.fill('a', const RainbowFill()), isFalse);
+    });
+
+    test('glitter draws the same every time; rainbow has every band', () async {
+      final geo = PageGeometry.fromPage(
+        page(const [Region(id: 'a', path: 'M0 0 L1000 0 L1000 500 L0 500 Z')]),
+      );
+      Future<ByteData> render(Fill fill) async {
+        final recorder = PictureRecorder();
+        paintColoringPage(
+          Canvas(recorder),
+          const Size(400, 200),
+          geo,
+          const ColoringDocument().withFill('a', fill),
+        );
+        final image = await recorder.endRecording().toImage(400, 200);
+        return (await image.toByteData())!;
+      }
+
+      const glitter = GlitterFill(Color(0xFFFFC107), 7);
+      final a = (await render(glitter)).buffer.asUint8List();
+      final b = (await render(glitter)).buffer.asUint8List();
+      expect(a, b);
+      // Some pixels sparkle (lighter than the base colour).
+      var sparkles = 0;
+      for (var i = 0; i < a.length; i += 4) {
+        if (a[i + 2] > 0x40) sparkles++; // the base has blue 0x07
+      }
+      expect(sparkles, greaterThan(100));
+
+      final rainbow = await render(const RainbowFill());
+      final seen = <Color>{};
+      for (var x = 10; x < 400; x += 20) {
+        final i = (100 * 400 + x) * 4;
+        seen.add(
+          Color.fromARGB(
+            255,
+            rainbow.getUint8(i),
+            rainbow.getUint8(i + 1),
+            rainbow.getUint8(i + 2),
+          ),
+        );
+      }
+      expect(seen, containsAll(rainbowColors));
+    });
+  });
+
+  group('brush strokes (FR-COL-02)', () {
+    const red = SolidFill(Color(0xFFE53935));
+    PaintStroke stroke(String region) => PaintStroke(
+      regionId: region,
+      color: const Color(0xFF1E88E5),
+      width: 40,
+      points: const [Offset(10.04, 20), Offset(30, 40.06)],
+    );
+
+    test('add, undo, clear; unknown regions and empty strokes refused', () {
+      final s = ColoringSession(regionIds: ['a', 'b']);
+      expect(s.addStroke(stroke('zzz')), isFalse);
+      expect(
+        s.addStroke(
+          const PaintStroke(
+            regionId: 'a',
+            color: Color(0xFF000000),
+            width: 4,
+            points: [],
+          ),
+        ),
+        isFalse,
+      );
+      expect(s.addStroke(stroke('a')), isTrue);
+      expect(s.document.strokes, hasLength(1));
+      // Strokes do not complete a page; only fills or the done button do.
+      expect(s.isComplete, isFalse);
+      expect(s.undo(), isTrue);
+      expect(s.document.isEmpty, isTrue);
+      s
+        ..addStroke(stroke('a'))
+        ..clear();
+      expect(s.document.isEmpty, isTrue);
+      s.undo();
+      expect(s.document.strokes, hasLength(1));
+    });
+
+    test('a bucket fill covers the strokes in its region; undo restores', () {
+      final s = ColoringSession(regionIds: ['a', 'b'])
+        ..addStroke(stroke('a'))
+        ..addStroke(stroke('b'));
+      expect(s.fill('a', red), isTrue);
+      expect(s.document.strokes.map((x) => x.regionId), ['b']);
+      // Same colour again over clean paint changes nothing.
+      expect(s.fill('a', red), isFalse);
+      s.undo();
+      expect(s.document.strokes, hasLength(2));
+    });
+
+    test('JSON round trip rounds points; bad strokes are dropped', () {
+      final doc = const ColoringDocument().withStroke(stroke('a'));
+      final json = doc.toJson();
+      expect((json['strokes'] as List).single, {
+        'region': 'a',
+        'color': 0xFF1E88E5,
+        'width': 40.0,
+        'points': [10.0, 20.0, 30.0, 40.1],
+      });
+      final back = ColoringDocument.fromJson({
+        ...json,
+        'strokes': [
+          ...json['strokes'] as List,
+          {
+            'region': 'a',
+            'color': 1,
+            'width': 4,
+            'points': [1, 2, 3],
+          },
+          {'region': 7},
+          'junk',
+        ],
+      });
+      expect(back.strokes, hasLength(1));
+      expect(back.strokes.single.points.last, const Offset(30, 40.1));
+      // A page without strokes saves as before.
+      expect(const ColoringDocument().toJson().containsKey('strokes'), isFalse);
+      expect(back.onlyRegions(['b']).isEmpty, isTrue);
+    });
+
+    test('paint never crosses the outline of its region', () async {
+      final geo = PageGeometry.fromPage(
+        page(const [
+          Region(id: 'a', path: 'M0 0 L500 0 L500 500 L0 500 Z'),
+          Region(id: 'b', path: 'M500 0 L1000 0 L1000 500 L500 500 Z'),
+        ]),
+      );
+      // A thick stroke from region a right across region b.
+      final doc = const ColoringDocument().withStroke(
+        const PaintStroke(
+          regionId: 'a',
+          color: Color(0xFF1E88E5),
+          width: 80,
+          points: [Offset(100, 250), Offset(900, 250)],
+        ),
+      );
+      const size = Size(400, 400);
+      final recorder = PictureRecorder();
+      paintColoringPage(Canvas(recorder), size, geo, doc);
+      final image = await recorder.endRecording().toImage(400, 400);
+      final bytes = (await image.toByteData())!;
+      Color at(Offset pagePoint) {
+        final c = geo.fit(size).toCanvas(pagePoint);
+        final i = (c.dy.round() * 400 + c.dx.round()) * 4;
+        return Color.fromARGB(
+          bytes.getUint8(i + 3),
+          bytes.getUint8(i),
+          bytes.getUint8(i + 1),
+          bytes.getUint8(i + 2),
+        );
+      }
+
+      expect(at(const Offset(300, 250)), const Color(0xFF1E88E5));
+      expect(at(const Offset(700, 250)), const Color(0xFFFFFFFF));
+      // Off the stroke inside a: still white.
+      expect(at(const Offset(300, 100)), const Color(0xFFFFFFFF));
+    });
+
+    test('free paint has no region: kept by fills, saved without one', () {
+      const free = PaintStroke(
+        regionId: null,
+        color: Color(0xFF43A047),
+        width: 20,
+        points: [Offset(1, 2), Offset(3, 4)],
+      );
+      final s = ColoringSession(regionIds: ['a'])..addStroke(free);
+      expect(s.document.strokes, hasLength(1));
+      s.fill('a', const SolidFill(Color(0xFFE53935)));
+      // The bucket covers brush strokes in a region, not free paint.
+      expect(s.document.strokes, hasLength(1));
+      final json = free.toJson();
+      expect(json.containsKey('region'), isFalse);
+      expect(PaintStroke.fromJson(json)!.regionId, isNull);
+      expect(s.document.onlyRegions(['zzz']).strokes, hasLength(1));
+    });
+
+    test('free paint crosses regions; the outline stays on top', () async {
+      final geo = PageGeometry.fromPage(
+        page(const [
+          Region(id: 'a', path: 'M0 0 L500 0 L500 500 L0 500 Z'),
+          Region(id: 'b', path: 'M500 0 L1000 0 L1000 500 L500 500 Z'),
+        ], outline: 'M100 150 L900 150'),
+      );
+      final doc = const ColoringDocument().withStroke(
+        const PaintStroke(
+          regionId: null,
+          color: Color(0xFF1E88E5),
+          width: 400,
+          points: [Offset(100, 250), Offset(900, 250)],
+        ),
+      );
+      const size = Size(400, 400);
+      final recorder = PictureRecorder();
+      paintColoringPage(Canvas(recorder), size, geo, doc);
+      final image = await recorder.endRecording().toImage(400, 400);
+      final bytes = (await image.toByteData())!;
+      Color at(Offset pagePoint) {
+        final c = geo.fit(size).toCanvas(pagePoint);
+        final i = (c.dy.round() * 400 + c.dx.round()) * 4;
+        return Color.fromARGB(
+          bytes.getUint8(i + 3),
+          bytes.getUint8(i),
+          bytes.getUint8(i + 1),
+          bytes.getUint8(i + 2),
+        );
+      }
+
+      expect(at(const Offset(300, 250)), const Color(0xFF1E88E5));
+      expect(at(const Offset(700, 250)), const Color(0xFF1E88E5));
+      // The outline line runs through the paint and is still drawn over it.
+      expect(at(const Offset(400, 150)), const Color(0xFF212121));
+    });
+  });
+
   group('shipped pages', () {
     late ContentRepository repo;
     setUpAll(() async => repo = await ContentRepository.load(DiskPackAssets()));
+
+    test('every region has a number spot inside its visible part', () {
+      for (final c in repo.cardsFor(WorldId.abcForest)) {
+        final pg = repo.page(c.coloringPageId!)!;
+        final geo = PageGeometry.fromPage(pg);
+        final spots = geo.labelSpots();
+        for (final r in geo.regions) {
+          final spot = spots[r.id]!;
+          expect(geo.hit(spot.center), r.id, reason: '${pg.id} ${r.id}');
+          expect(spot.radius, greaterThan(5), reason: '${pg.id} ${r.id}');
+        }
+        // The ground is a long bar: its number sits near the middle.
+        final ground = pg.regions.firstWhere((r) => r.label == 'ground');
+        final bar = geo.regions.firstWhere((r) => r.id == ground.id).bounds;
+        expect(
+          (spots[ground.id]!.center.dx - bar.center.dx).abs(),
+          lessThan(bar.width * 0.1),
+          reason: pg.id,
+        );
+      }
+    });
+
+    test('every page palette colour has a spoken name', () {
+      expect(colorName(parseHexColor('#90CAF9')!), 'Sky blue');
+      expect(colorName(parseHexColor('#E53935')!), 'Red');
+      expect(parseHexColor('red'), isNull);
+      for (final c in repo.cardsFor(WorldId.abcForest)) {
+        for (final hex in repo.page(c.coloringPageId!)!.palette) {
+          expect(parseHexColor(hex), isNotNull, reason: hex);
+        }
+      }
+    });
 
     test('every page parses and every region can be tapped', () {
       final pages = [
