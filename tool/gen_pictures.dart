@@ -2407,10 +2407,66 @@ final moreVehicles = <Picture>[
   ),
 ];
 
-/// Pictures for letters that had none (I, J, K, N, U, V, X, Y), so letter
+/// Pictures for letters that had none (I, J, K, N, U, V, X, Y, Z), so letter
 /// to picture works for them: mostly a "things" group, plus the jellyfish
-/// (animals, with brows) and the van (vehicles).
+/// and zebra (animals, with brows) and the van (vehicles).
 final moreForLetters = <Picture>[
+  Picture(
+    'animals',
+    'zebra',
+    'Zebra',
+    ['#FAFAFA', '#424242', '#BDBDBD'],
+    [
+      Part(
+        'ear',
+        poly([
+          [380, 230],
+          [300, 100],
+          [320, 330],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'ear',
+        poly([
+          [644, 230],
+          [724, 100],
+          [704, 330],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'zebra',
+        smooth([
+          [512, 200],
+          [644, 230],
+          [704, 330],
+          [689, 500],
+          [644, 700],
+          [584, 820],
+          [512, 840],
+          [440, 820],
+          [380, 700],
+          [335, 500],
+          [320, 330],
+          [380, 230],
+        ]),
+        0,
+        outline: true,
+      ),
+      // Stripes run right across the face, so none looks like an eye.
+      Part('stripe', ellipse(512, 290, 130, 24), 1),
+      Part('stripe', ellipse(512, 520, 150, 24), 1),
+      Part('stripe', ellipse(512, 590, 130, 22), 1),
+      Part('muzzle', ellipse(512, 720, 100, 80), 2),
+      Part.detail('nose', circle(477, 740, 12)),
+      Part.detail('nose', circle(547, 740, 12)),
+      Part.detail('brow', brow(450, 420, 44, 30)),
+      Part.detail('brow', brow(574, 420, 44, 30)),
+    ],
+  ),
   Picture(
     'things',
     'icecream',

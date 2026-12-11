@@ -3,14 +3,14 @@
   "type": "picture",
   "category": "vehicles",
   "world": "natureGarden",
-  "order": 56,
+  "order": 57,
   "display": "Van",
   "names": {
     "en": "audio/vehicles/van.m4a"
   },
   "coloringPageId": "page_vehicles_van",
   "gameIds": [
-    "picture_sort",
-    "picture_memory"
+    "picture_memory",
+    "picture_sort"
   ]
 }

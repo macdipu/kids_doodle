@@ -1,0 +1,16 @@
+{
+  "id": "animals_zebra",
+  "type": "picture",
+  "category": "animals",
+  "world": "natureGarden",
+  "order": 51,
+  "display": "Zebra",
+  "names": {
+    "en": "audio/animals/zebra.m4a"
+  },
+  "coloringPageId": "page_animals_zebra",
+  "gameIds": [
+    "picture_memory",
+    "picture_sort"
+  ]
+}
