@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/tracing/trace_ink.dart';
 import 'package:smart_kids_doodle/core/widgets/avatar_badge.dart';
 
 /// Per-child settings (FR-PAR-03). Only settings that change something today
@@ -118,38 +119,93 @@ class ChildSettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                SwitchListTile(
+                _VolumeTile(
                   key: const Key('setting_music'),
-                  title: const Text('Music'),
-                  subtitle: const Text(
-                    'Soft background tunes; quieter while the voice speaks',
-                  ),
-                  value: profile.settings.musicVolume > 0,
+                  title: 'Music',
+                  subtitle:
+                      'Soft background tunes; quieter while the voice speaks',
+                  value: profile.settings.musicVolume,
                   onChanged: (v) => _save(
                     ref,
                     profile.copyWith(
-                      settings: profile.settings.copyWith(
-                        musicVolume: v
-                            ? const ProfileSettings().musicVolume
-                            : 0,
-                      ),
+                      settings: profile.settings.copyWith(musicVolume: v),
+                    ),
+                  ),
+                ),
+                _VolumeTile(
+                  key: const Key('setting_sfx'),
+                  title: 'Sound effects',
+                  subtitle: 'Pops, sparkles and a cheer at the end',
+                  value: profile.settings.sfxVolume,
+                  onChanged: (v) => _save(
+                    ref,
+                    profile.copyWith(
+                      settings: profile.settings.copyWith(sfxVolume: v),
                     ),
                   ),
                 ),
                 SwitchListTile(
-                  key: const Key('setting_sfx'),
-                  title: const Text('Sound effects'),
-                  subtitle: const Text('Pops, sparkles and a cheer at the end'),
-                  value: profile.settings.sfxVolume > 0,
+                  key: const Key('setting_left_handed'),
+                  title: const Text('Left-handed'),
+                  subtitle: const Text(
+                    'Tool buttons move to the other side when tracing, '
+                    'coloring and drawing',
+                  ),
+                  value: profile.settings.leftHanded,
                   onChanged: (v) => _save(
                     ref,
                     profile.copyWith(
-                      settings: profile.settings.copyWith(
-                        sfxVolume: v ? const ProfileSettings().sfxVolume : 0,
-                      ),
+                      settings: profile.settings.copyWith(leftHanded: v),
                     ),
                   ),
                 ),
+                SwitchListTile(
+                  key: const Key('setting_reduce_motion'),
+                  title: const Text('Reduce motion'),
+                  subtitle: const Text(
+                    'Stills bobbing, pulsing and confetti; fills and '
+                    'rewards appear at once',
+                  ),
+                  value: profile.settings.reduceMotion,
+                  onChanged: (v) => _save(
+                    ref,
+                    profile.copyWith(
+                      settings: profile.settings.copyWith(reduceMotion: v),
+                    ),
+                  ),
+                ),
+                const ListTile(
+                  title: Text('Trace ink'),
+                  subtitle: Text(
+                    'The child can also change it on the trace screen',
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    key: const Key('setting_trace_ink'),
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final ink in traceInks)
+                        ChoiceChip(
+                          key: Key('setting_ink_${ink.name}'),
+                          label: Text(_inkNames[ink] ?? ink.name),
+                          selected:
+                              traceInkOf(profile.settings.traceBrush) == ink,
+                          onSelected: (_) => _save(
+                            ref,
+                            profile.copyWith(
+                              settings: profile.settings.copyWith(
+                                traceBrush: ink,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
                 SwitchListTile(
                   key: const Key('setting_unlock_all'),
                   title: const Text('Unlock every step'),
@@ -174,5 +230,65 @@ class ChildSettingsScreen extends ConsumerWidget {
         .read(profileRepositoryProvider)
         .updateSettings(updated.id, updated.settings);
     ref.read(activeProfileProvider.notifier).refresh(updated);
+  }
+}
+
+const Map<BrushType, String> _inkNames = {
+  BrushType.crayon: 'Crayon',
+  BrushType.marker: 'Marker',
+  BrushType.rainbow: 'Rainbow',
+  BrushType.glitter: 'Glitter',
+  BrushType.neon: 'Neon',
+};
+
+/// A volume from off to full in fifths. Saves only when the step changes,
+/// so a drag writes a handful of rows, not one per frame.
+class _VolumeTile extends StatelessWidget {
+  const _VolumeTile({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String title;
+  final String subtitle;
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = value.clamp(0.0, 1.0);
+    final label = shown == 0 ? 'Off' : '${(shown * 100).round()} %';
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              Text(label),
+            ],
+          ),
+          Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+          Slider(
+            value: shown,
+            divisions: 5,
+            label: label,
+            semanticFormatterCallback: (_) => '$title $label',
+            onChanged: (v) {
+              if (v != shown) onChanged(v);
+            },
+          ),
+        ],
+      ),
+    );
   }
 }

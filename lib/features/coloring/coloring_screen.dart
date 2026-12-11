@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
+import 'package:smart_kids_doodle/core/progress/handedness.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 import 'package:smart_kids_doodle/core/widgets/game_board.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
@@ -52,6 +53,16 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     vsync: this,
     duration: const Duration(milliseconds: 600),
   );
+
+  /// Runs a decorative animation, or jumps to its end when animations are
+  /// off (the platform setting or the child's reduce motion, FR-PAR-03).
+  void _play(AnimationController c) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      c.value = 1;
+    } else {
+      c.forward(from: 0);
+    }
+  }
 
   String get pageId => widget.pageId;
   String? get cardId => widget.cardId;
@@ -109,13 +120,11 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
       provider.select((s) => s.wrongCount),
       (_, _) => _wiggle.forward(from: 0),
     );
-    ref.listen(
-      provider.select((s) => s.rippleCount),
-      (_, _) => _ripple.forward(from: 0),
-    );
+    // With reduce motion a fill lands at once and the cover goes at once.
+    ref.listen(provider.select((s) => s.rippleCount), (_, _) => _play(_ripple));
     ref.listen(
       provider.select((s) => s.revealCount),
-      (_, _) => _revealFade.forward(from: 0),
+      (_, _) => _play(_revealFade),
     );
 
     final geometry = controller.geometry;
@@ -123,6 +132,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
 
     final size = MediaQuery.sizeOf(context);
     final landscape = size.width > size.height;
+    final leftHanded = watchLeftHanded(ref);
     final tools = [
       for (final (tool, icon) in [
         (ColoringTool.fill, Icons.format_color_fill_rounded),
@@ -368,8 +378,11 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
               ),
               const Positioned(top: 16, left: 16, child: HomeButton()),
               if (sideTools)
+                // Left-handed children get the tool rail on the right
+                // (ADR-052).
                 Positioned(
-                  left: 16,
+                  left: leftHanded ? null : 16,
+                  right: leftHanded ? 16 : null,
                   top: 96,
                   bottom: paletteHeight + 40,
                   child: Column(

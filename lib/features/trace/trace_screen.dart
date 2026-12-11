@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/progress/handedness.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
 import 'package:smart_kids_doodle/core/widgets/game_board.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
@@ -38,6 +39,9 @@ class TraceScreen extends ConsumerWidget {
     final provider = traceControllerProvider(cardId, mode);
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);
+    // Left-handed children get the bottom corner buttons mirrored; Home
+    // and the ink button keep their places (ADR-052).
+    final leftHanded = watchLeftHanded(ref);
     // A word (CAT) is traced letter by letter; a strip shows the letters
     // with the one being traced raised (FR-CNT-01).
     final word = state.letterCount > 1
@@ -155,7 +159,8 @@ class TraceScreen extends ConsumerWidget {
               if (state.status == TraceStatus.letterDone &&
                   state.letterIndex == state.letterCount - 1)
                 Positioned(
-                  right: 16,
+                  left: leftHanded ? 16 : null,
+                  right: leftHanded ? null : 16,
                   bottom: 16,
                   child: NextButton(
                     onPressed: () => context.go(
@@ -175,7 +180,8 @@ class TraceScreen extends ConsumerWidget {
               if (mode == TraceMode.memory &&
                   state.status != TraceStatus.letterDone)
                 Positioned(
-                  left: 16,
+                  left: leftHanded ? null : 16,
+                  right: leftHanded ? 16 : null,
                   bottom: 16,
                   child: GameButton(
                     key: memoryHintKey,

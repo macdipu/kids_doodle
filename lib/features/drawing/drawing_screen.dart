@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
+import 'package:smart_kids_doodle/core/progress/handedness.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 import 'package:smart_kids_doodle/core/widgets/game_board.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
@@ -161,7 +162,11 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
                   ),
                 ),
               ),
-              _ToolPanel(state: state, controller: controller),
+              _ToolPanel(
+                state: state,
+                controller: controller,
+                leftHanded: watchLeftHanded(ref),
+              ),
             ],
           ),
         ),
@@ -266,10 +271,18 @@ class _Tool extends StatelessWidget {
 }
 
 class _ToolPanel extends StatelessWidget {
-  const _ToolPanel({required this.state, required this.controller});
+  const _ToolPanel({
+    required this.state,
+    required this.controller,
+    required this.leftHanded,
+  });
 
   final DrawingViewState state;
   final DrawingController controller;
+
+  /// Left-handed children get the tool rows against the right edge
+  /// (ADR-052).
+  final bool leftHanded;
 
   @override
   Widget build(BuildContext context) {
@@ -290,6 +303,7 @@ class _ToolPanel extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _Row(
+                end: leftHanded,
                 children: [
                   for (final b in drawingBrushes)
                     _Tool(
@@ -301,6 +315,7 @@ class _ToolPanel extends StatelessWidget {
                 ],
               ),
               _Row(
+                end: leftHanded,
                 children: [
                   for (var i = 0; i < kidPalette.length; i++)
                     _Swatch(
@@ -312,6 +327,7 @@ class _ToolPanel extends StatelessWidget {
                 ],
               ),
               _Row(
+                end: leftHanded,
                 children: [
                   for (var i = 0; i < drawingSizes.length; i++)
                     _SizeDot(
@@ -333,6 +349,7 @@ class _ToolPanel extends StatelessWidget {
               // The stamp brush shows its shapes on a row of their own.
               if (state.brush == BrushType.stamp)
                 _Row(
+                  end: leftHanded,
                   children: [
                     for (final name in stampShapes)
                       _Tool(
@@ -352,10 +369,12 @@ class _ToolPanel extends StatelessWidget {
 }
 
 /// A row of tools that scrolls sideways when it is wider than the screen.
+/// With [end] it starts from the right edge; the tools keep their order.
 class _Row extends StatelessWidget {
-  const _Row({required this.children});
+  const _Row({required this.children, this.end = false});
 
   final List<Widget> children;
+  final bool end;
 
   @override
   Widget build(BuildContext context) {
@@ -363,6 +382,7 @@ class _Row extends StatelessWidget {
       height: 68,
       child: ListView(
         scrollDirection: Axis.horizontal,
+        reverse: end,
         children: [Row(children: children)],
       ),
     );
