@@ -25,9 +25,31 @@ const drawingBackgrounds = <String>[
   'sand',
 ];
 
+/// Narrowest and widest canvas a drawing may have, as width / height
+/// (ADR-066). On a wider or taller space the canvas is fitted with a margin.
+const minDrawingAspect = 0.5;
+const maxDrawingAspect = 2.0;
+
+/// [aspect] limited to the allowed range; 1 (square) if it is not a usable
+/// number.
+double clampDrawingAspect(double aspect) => aspect.isFinite && aspect > 0
+    ? aspect.clamp(minDrawingAspect, maxDrawingAspect)
+    : 1;
+
+/// The size of a canvas of [aspect] (width / height) fitted inside [area],
+/// as large as possible without distortion ("contain").
+Size fitDrawingCanvas(double aspect, Size area) {
+  if (area.width <= 0 || area.height <= 0) return Size.zero;
+  return area.width / area.height > aspect
+      ? Size(area.height * aspect, area.height)
+      : Size(area.width, area.width / aspect);
+}
+
 /// One finger-down to finger-up line. Coordinates are fractions of the
-/// square canvas (0..1) and [width] is a fraction of its side, so a drawing
-/// looks the same at any size and on any screen.
+/// canvas WIDTH: x runs 0..1 and y 0..1/aspect (ADR-066), and [width] is a
+/// fraction of the canvas width, so a drawing looks the same at any size and
+/// on any screen. On a square canvas (aspect 1, every drawing made before
+/// ADR-066) both axes run 0..1.
 class DrawStroke {
   const DrawStroke({
     required this.brush,
@@ -135,16 +157,24 @@ class DrawStroke {
   static double _r(double v) => (v * 10000).roundToDouble() / 10000;
 }
 
-/// What the child made: a background and the strokes drawn over it.
+/// What the child made: a background and the strokes drawn over it, on a
+/// canvas of [aspect] (width / height).
 class DrawingDocument {
-  const DrawingDocument({this.background = 'white', this.strokes = const []});
+  const DrawingDocument({
+    this.background = 'white',
+    this.strokes = const [],
+    this.aspect = 1,
+  });
 
-  /// Reads a saved drawing. Strokes it cannot read are dropped and an unknown
-  /// background becomes white, so an old or damaged file still opens.
+  /// Reads a saved drawing. Strokes it cannot read are dropped, an unknown
+  /// background becomes white and a drawing saved before ADR-066 (version
+  /// 1, no `aspect`) is square, so an old or damaged file still opens.
   factory DrawingDocument.fromJson(Map<String, dynamic> json) {
     final bg = json['background'];
+    final aspect = json['aspect'];
     return DrawingDocument(
       background: drawingBackgrounds.contains(bg) ? bg! as String : 'white',
+      aspect: aspect is num ? clampDrawingAspect(aspect.toDouble()) : 1,
       strokes: [
         for (final s in (json['strokes'] as List?) ?? const [])
           ?DrawStroke.tryFromJson(s),
@@ -152,14 +182,19 @@ class DrawingDocument {
     );
   }
 
-  static const version = 1;
+  /// Version 2 added [aspect] (ADR-066); version 1 drawings are square.
+  static const version = 2;
 
   final String background;
   final List<DrawStroke> strokes;
 
+  /// Canvas width / height, fixed once the first stroke is drawn.
+  final double aspect;
+
   Map<String, dynamic> toJson() => {
     'version': version,
     'background': background,
+    'aspect': DrawStroke._r(aspect),
     'strokes': [for (final s in strokes) s.toJson()],
   };
 }

@@ -26,6 +26,57 @@ void paintDrawing(
   }
 }
 
+/// Paints a drawing of [aspect] fitted (centred, undistorted) into a box of
+/// [size], filling the margin left around it from the background
+/// (ADR-066): the gallery thumbnail is square whatever the drawing's shape.
+/// [paintInside] paints the drawing itself into the given rect.
+void paintLetterboxed(
+  Canvas canvas,
+  Size size,
+  double aspect,
+  String background,
+  void Function(Rect inside) paintInside,
+) {
+  final fit = fitDrawingCanvas(aspect, size);
+  final inside = Rect.fromCenter(
+    center: size.center(Offset.zero),
+    width: fit.width,
+    height: fit.height,
+  );
+  if (inside.width < size.width - 0.5) {
+    // Bands left and right: the drawing has the full height, so the whole
+    // background lines up with it.
+    paintDrawingBackground(canvas, size, background);
+  } else if (inside.height < size.height - 0.5) {
+    // Bands above and below: the background's top and bottom colours.
+    final (top, bottom) = _edgeColors(background);
+    canvas
+      ..drawRect(
+        Rect.fromLTRB(0, 0, size.width, inside.top),
+        Paint()..color = top,
+      )
+      ..drawRect(
+        Rect.fromLTRB(0, inside.bottom, size.width, size.height),
+        Paint()..color = bottom,
+      );
+  }
+  canvas
+    ..save()
+    ..clipRect(inside);
+  paintInside(inside);
+  canvas.restore();
+}
+
+/// Colours at the top and bottom edge of a background.
+(Color, Color) _edgeColors(String id) => switch (id) {
+  'cream' => (const Color(0xFFFFF8E1), const Color(0xFFFFF8E1)),
+  'sky' => (const Color(0xFF4FC3F7), const Color(0xFFE1F5FE)),
+  'grass' => (const Color(0xFFB3E5FC), const Color(0xFF81C784)),
+  'night' => (const Color(0xFF1A237E), const Color(0xFF4527A0)),
+  'sand' => (const Color(0xFFFFE0B2), const Color(0xFFFFE0B2)),
+  _ => (const Color(0xFFFFFFFF), const Color(0xFFFFFFFF)),
+};
+
 void paintDrawingBackground(Canvas canvas, Size size, String id) {
   final rect = Offset.zero & size;
   Paint gradient(List<Color> colors) =>
@@ -96,10 +147,10 @@ void _paint(
 }) {
   if (s.points.isEmpty) return;
   final pts = [
-    for (final p in s.points)
-      (mirrored ? mirrorPoint(p) : p).scale(size.width, size.height),
+    for (final p in s.points) (mirrored ? mirrorPoint(p) : p) * size.width,
   ];
-  final w = s.width * size.shortestSide;
+  // Points and widths are fractions of the canvas width (ADR-066).
+  final w = s.width * size.width;
   final color = Color(s.color);
   final rng = Random(s.seed);
   // Stylus pressure thins or thickens the line (FR-DRW-06).
@@ -137,7 +188,7 @@ void _paint(
         }
       }
     case BrushType.rainbow:
-      _rainbow(canvas, pts, w, size.shortestSide);
+      _rainbow(canvas, pts, w, size.width);
     case BrushType.glitter:
       _line(canvas, pts, pressure, _stroke(color.withValues(alpha: 0.45), w));
       if (!texture) return;
@@ -245,7 +296,7 @@ void _line(
   canvas.drawPath(path, paint);
 }
 
-void _rainbow(Canvas canvas, List<Offset> pts, double w, double side) {
+void _rainbow(Canvas canvas, List<Offset> pts, double w, double width) {
   if (pts.length == 1) {
     canvas.drawCircle(pts.first, w / 2, Paint()..color = _hsv(0));
     return;
@@ -253,8 +304,8 @@ void _rainbow(Canvas canvas, List<Offset> pts, double w, double side) {
   var length = 0.0;
   for (var i = 1; i < pts.length; i++) {
     length += (pts[i] - pts[i - 1]).distance;
-    // One full colour cycle per quarter of the canvas.
-    final hue = (length / (side * 0.25) * 360) % 360;
+    // One full colour cycle per quarter of the canvas width.
+    final hue = (length / (width * 0.25) * 360) % 360;
     canvas.drawLine(pts[i - 1], pts[i], _stroke(_hsv(hue), w));
   }
 }
@@ -301,23 +352,29 @@ Offset _jitter(Offset p, double radius, Random rng) {
   return p + Offset(cos(a) * r, sin(a) * r);
 }
 
-/// Renders a drawing to a square PNG from its vector data with every texture
-/// speck (the parent's export, FR-PAR-05). The autosaved gallery thumbnail
-/// comes from `DrawingThumbnailer` instead (ADR-064).
+/// Whole-pixel size of a drawing of [aspect] whose longer side is [longSide].
+(int, int) drawingPixelSize(double aspect, int longSide) => aspect >= 1
+    ? (longSide, max(1, (longSide / aspect).round()))
+    : (max(1, (longSide * aspect).round()), longSide);
+
+/// Renders a drawing to a PNG of its own aspect, [size] px on the longer
+/// side, from its vector data with every texture speck (the parent's
+/// export, FR-PAR-05; ADR-066). The autosaved gallery thumbnail comes from
+/// `DrawingThumbnailer` instead (ADR-064).
 Future<Uint8List> renderDrawingPng(
   DrawingDocument document, {
   int size = 256,
 }) async {
-  final canvasSize = Size(size.toDouble(), size.toDouble());
+  final (width, height) = drawingPixelSize(document.aspect, size);
   final recorder = PictureRecorder();
   paintDrawing(
     Canvas(recorder),
-    canvasSize,
+    Size(width.toDouble(), height.toDouble()),
     document.background,
     document.strokes,
   );
   final picture = recorder.endRecording();
-  final image = await picture.toImage(size, size);
+  final image = await picture.toImage(width, height);
   try {
     final data = await image.toByteData(format: ImageByteFormat.png);
     return data!.buffer.asUint8List();
