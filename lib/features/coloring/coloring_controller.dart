@@ -141,8 +141,22 @@ class ColoringController extends _$ColoringController {
     _artwork = ref.read(artworkRepositoryProvider);
     _profileId = ref.read(activeProfileProvider).value?.id;
     if (_session != null && _profileId != null) unawaited(_restore());
+    // Say what to do on entry, after the build (UX audit 2026-12, FR-COL-01).
+    if (_session != null) {
+      unawaited(
+        Future.microtask(() {
+          if (ref.mounted) _sayTool(ColoringTool.fill);
+        }),
+      );
+    }
     return ColoringViewState(ready: _session != null);
   }
+
+  /// Says how to use [tool] (`prompt.color.<tool>` in the voice pack): on
+  /// entry for fill and whenever the child picks another tool, so a child
+  /// who cannot read knows that the magic wand rubs and a sticker sticks.
+  void _sayTool(ColoringTool tool) =>
+      unawaited(ref.read(voiceProvider).line('prompt.color.${tool.name}'));
 
   Future<void> _restore() async {
     final saved = await _artwork!.loadColoring(_profileId!, pageId);
@@ -332,6 +346,7 @@ class ColoringController extends _$ColoringController {
           ? _lastPlain
           : state.selectedColor,
     );
+    _sayTool(tool);
   }
 
   /// A finger goes down on the page: fills in fill mode; in brush mode

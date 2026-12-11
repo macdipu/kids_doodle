@@ -167,6 +167,8 @@ void main() {
     await tester.tap(find.byKey(const Key('mirror_button')));
     await tester.pump();
     expect(audio.spoken, contains('Blue'));
+    // A new pad said what it is for on entry (UX audit 2026-12).
+    expect(audio.spoken.first, 'Draw anything you like with your finger!');
     await stroke(tester, a, b + const Offset(0, 40));
     final s2 = controller.session.strokes.last;
     expect(s2.brush.name, 'neon');
