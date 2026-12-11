@@ -1641,6 +1641,25 @@ void main(List<String> args) {
     File('$root/cards/${pic.id}.json')
         .writeAsStringSync('${enc.convert(card)}\n');
   }
+  // Word cards (FR-CNT-01): short words spelled with the uppercase letter
+  // cards, each shown and coloured as one of the pictures above. They sit on
+  // the ABC map after Z.
+  for (final (i, (word, picture)) in words.indexed) {
+    final id = 'words_${word.toLowerCase()}';
+    final card = {
+      'id': id,
+      'type': 'word',
+      'category': 'words',
+      'world': 'abcForest',
+      'order': 101 + i,
+      'display': word,
+      'names': {'en': 'audio/words/${word.toLowerCase()}.m4a'},
+      'letters': [for (final ch in word.split('')) 'latin_$ch'],
+      'coloringPageId': 'page_$picture',
+      'gameIds': <String>[],
+    };
+    File('$root/cards/$id.json').writeAsStringSync('${enc.convert(card)}\n');
+  }
   // Picture memory (Play for picture cards): faces are the cards of the
   // child's group, so animals match animals.
   final byGroup = <String, Map<String, List<String>>>{};
@@ -1662,3 +1681,17 @@ void main(List<String> args) {
   );
   stdout.writeln('Wrote ${pictures.length} pictures to $root');
 }
+
+/// Word cards: the word (uppercase, A–Z only) and the picture it shows.
+const words = [
+  ('CAT', 'animals_cat'),
+  ('DOG', 'animals_dog'),
+  ('PIG', 'animals_pig'),
+  ('HEN', 'birds_hen'),
+  ('OWL', 'birds_owl'),
+  ('BEAR', 'animals_bear'),
+  ('FISH', 'animals_fish'),
+  ('FROG', 'animals_frog'),
+  ('DUCK', 'birds_duck'),
+  ('LION', 'animals_lion'),
+];

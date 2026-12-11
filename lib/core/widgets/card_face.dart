@@ -30,7 +30,26 @@ class CardFace extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (card.isPicture) {
+    // A word in [plain] form is its letters (the category button, stickers);
+    // otherwise its picture.
+    if (card.isWord && plain) {
+      return SizedBox(
+        key: glyphKey,
+        width: size * 1.6,
+        height: size,
+        child: FittedBox(
+          child: Text(
+            card.display,
+            style: const TextStyle(
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              height: 1,
+            ),
+          ),
+        ),
+      );
+    }
+    if (card.showsPicture) {
       final page = switch (card.coloringPageId) {
         final id? => ref.watch(contentRepositoryProvider).value?.page(id),
         null => null,

@@ -35,7 +35,9 @@ const Set<StepType> strokeSteps = {
 /// Steps that have a screen today. Play appears locked when none of the
 /// card's games is implemented, so the hub never leads to a dead end.
 String? stepRoute(ContentCard card, StepType step) {
-  if (strokeSteps.contains(step) && card.strokeSetId == null) return null;
+  if (strokeSteps.contains(step) && !card.canTrace) return null;
+  // Watch animates one stroke set; a word is traced letter by letter only.
+  if (step == StepType.watch && card.strokeSetId == null) return null;
   return _route(card, step);
 }
 

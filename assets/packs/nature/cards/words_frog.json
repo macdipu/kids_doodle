@@ -1,0 +1,19 @@
+{
+  "id": "words_frog",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 108,
+  "display": "FROG",
+  "names": {
+    "en": "audio/words/frog.m4a"
+  },
+  "letters": [
+    "latin_F",
+    "latin_R",
+    "latin_O",
+    "latin_G"
+  ],
+  "coloringPageId": "page_animals_frog",
+  "gameIds": []
+}

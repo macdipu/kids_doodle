@@ -1,0 +1,18 @@
+{
+  "id": "words_owl",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 105,
+  "display": "OWL",
+  "names": {
+    "en": "audio/words/owl.m4a"
+  },
+  "letters": [
+    "latin_O",
+    "latin_W",
+    "latin_L"
+  ],
+  "coloringPageId": "page_birds_owl",
+  "gameIds": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "words_cat",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 101,
+  "display": "CAT",
+  "names": {
+    "en": "audio/words/cat.m4a"
+  },
+  "letters": [
+    "latin_C",
+    "latin_A",
+    "latin_T"
+  ],
+  "coloringPageId": "page_animals_cat",
+  "gameIds": []
+}

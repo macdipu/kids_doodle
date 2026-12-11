@@ -7,6 +7,7 @@ import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/widgets/big_glyph.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
 import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
@@ -69,11 +70,25 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
                             child: Bobbing(
                               child: CardFace(
                                 card,
-                                size: card.isPicture ? 280 : 200,
+                                size: card.showsPicture
+                                    ? (card.isWord ? 220 : 280)
+                                    : 200,
                               ),
                             ),
                           ),
                         ),
+                        // A word: its letters under the picture. A tap spells
+                        // it ("C, A, T. Cat!").
+                        if (card.isWord)
+                          GestureDetector(
+                            key: const Key('meet_word'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => unawaited(audio.speak(spell(card))),
+                            child: PopIn(
+                              delay: 200,
+                              child: BigGlyph(card.display, size: 120),
+                            ),
+                          ),
                         const SizedBox(height: 16),
                         Wrap(
                           spacing: 24,
@@ -125,4 +140,12 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
       ),
     );
   }
+}
+
+/// What Meet says when a word is tapped: its letters one by one, then the
+/// word ("C, A, T. Cat!").
+String spell(ContentCard word) {
+  final text = word.display;
+  final name = text[0].toUpperCase() + text.substring(1).toLowerCase();
+  return '${text.toUpperCase().split('').join(', ')}. $name!';
 }

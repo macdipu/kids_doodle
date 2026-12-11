@@ -1,0 +1,18 @@
+{
+  "id": "words_hen",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 104,
+  "display": "HEN",
+  "names": {
+    "en": "audio/words/hen.m4a"
+  },
+  "letters": [
+    "latin_H",
+    "latin_E",
+    "latin_N"
+  ],
+  "coloringPageId": "page_birds_hen",
+  "gameIds": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "words_dog",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 102,
+  "display": "DOG",
+  "names": {
+    "en": "audio/words/dog.m4a"
+  },
+  "letters": [
+    "latin_D",
+    "latin_O",
+    "latin_G"
+  ],
+  "coloringPageId": "page_animals_dog",
+  "gameIds": []
+}

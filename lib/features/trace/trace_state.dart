@@ -20,5 +20,8 @@ abstract class TraceViewState with _$TraceViewState {
     // 0 until the letter is finished.
     @Default(0) int stars,
     @Default(0) int accuracy,
+    // Word cards: which letter is being traced, and how many there are.
+    @Default(0) int letterIndex,
+    @Default(1) int letterCount,
   }) = _TraceViewState;
 }

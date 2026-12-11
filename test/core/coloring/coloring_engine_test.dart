@@ -555,6 +555,8 @@ void main() {
 
 /// Cards with a shipped coloring page: the letters and the picture cards.
 List<ContentCard> paged(ContentRepository repo) => [
-  ...repo.cardsFor(WorldId.abcForest),
+  // Words reuse the picture pages, so only the letters here.
+  for (final c in repo.cardsFor(WorldId.abcForest))
+    if (!c.isWord) c,
   ...repo.cardsFor(WorldId.natureGarden),
 ];

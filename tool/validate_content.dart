@@ -6,12 +6,20 @@ import 'dart:io';
 final errors = <String>[];
 final warnings = <String>[];
 
-/// Picture-card categories (FR-CNT); keep in step with `groupNames`.
-const knownCategories = {'animals', 'birds', 'fruits'};
+/// Picture and word card categories (FR-CNT); keep in step with `groupNames`.
+const knownCategories = {'animals', 'birds', 'fruits', 'words'};
 
 /// Card ids used as game faces (picture memory), with the file naming them;
 /// checked once every pack's cards are known.
 final cardFaces = <(String, String)>[];
+
+/// Word cards' letters (file, letter card id), and the cards that have a
+/// stroke set; checked once every pack is read.
+final wordLetters = <(String, String)>[];
+final tracedCards = <String>{};
+
+String? sid0(Map<String, dynamic> card) =>
+    card['strokeSetId'] == null ? null : card['id'] as String;
 
 void err(String m) => errors.add(m);
 void warn(String m) => warnings.add(m);
@@ -426,8 +434,9 @@ void main(List<String> args) {
       if (!cardIds.add(id)) err('${f.path}: duplicate card id $id');
       if (f.uri.pathSegments.last != '$id.json')
         err('${f.path}: id must match file name');
-      final isPicture = j['type'] == 'picture';
-      // Picture cards have no script; their id starts with the category.
+      final isPicture = j['type'] == 'picture' || j['type'] == 'word';
+      // Picture and word cards have no script; their id starts with the
+      // category.
       final prefix = isPicture ? j['category'] : j['script'];
       if (prefix is! String) {
         err(
@@ -440,6 +449,14 @@ void main(List<String> args) {
         err('${f.path}: unknown category ${j['category']}');
       if (isPicture && j['coloringPageId'] == null)
         err('${f.path}: a picture card needs a coloring page (its picture)');
+      if (sid0(j) case final s?) tracedCards.add(s);
+      if (j['type'] == 'word') {
+        final letters = (j['letters'] as List?)?.cast<String>() ?? [];
+        if (letters.isEmpty) err('${f.path}: a word card needs "letters"');
+        for (final l in letters) {
+          wordLetters.add((f.path, l));
+        }
+      }
       final sid = j['strokeSetId'];
       if (sid != null && !strokeIds.contains(sid))
         err('${f.path}: missing stroke set $sid');
@@ -462,6 +479,10 @@ void main(List<String> args) {
       if (words.isEmpty && !isPicture)
         err('${f.path}: needs at least one English picture word');
     }
+  }
+  for (final (path, letter) in wordLetters) {
+    if (!tracedCards.contains(letter))
+      err('$path: letter "$letter" is not a card with strokes');
   }
   for (final (path, face) in cardFaces) {
     if (!cardIds.contains(face)) err('$path: face "$face" is not a card id');

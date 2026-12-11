@@ -1,4 +1,4 @@
-enum CardType { letterUpper, letterLower, number, shape, color, picture }
+enum CardType { letterUpper, letterLower, number, shape, color, picture, word }
 
 enum ScriptId {
   latin,

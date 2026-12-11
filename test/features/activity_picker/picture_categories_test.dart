@@ -86,13 +86,18 @@ void main() {
     expect(find.byKey(const Key('pick_birds_owl')), findsNothing);
   });
 
-  testWidgets('trace picker has no category row (letters only)', (
+  testWidgets('trace picker offers letters and words, not pictures', (
     tester,
   ) async {
     await start(tester, '/activities/dotTrace');
-    expect(find.byKey(const Key('group_letters')), findsNothing);
-    expect(find.byKey(const Key('pick_animals_cat')), findsNothing);
+    expect(find.byKey(const Key('group_letters')), findsOneWidget);
+    expect(find.byKey(const Key('group_words')), findsOneWidget);
+    expect(find.byKey(const Key('group_animals')), findsNothing);
     expect(find.byKey(const Key('pick_latin_A')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('group_words')));
+    await settle(tester);
+    expect(find.byKey(const Key('pick_words_cat')), findsOneWidget);
+    expect(find.byKey(const Key('pick_latin_A')), findsNothing);
   });
 
   testWidgets('meet journey stays in its group and returns to it at the end', (

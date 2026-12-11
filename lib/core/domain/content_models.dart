@@ -34,9 +34,13 @@ abstract class ContentCard with _$ContentCard {
     ScriptId? script,
     @Default({}) Map<String, List<PictureWord>> pictureWordsByLocale,
 
-    /// Picture cards: `animals`, `birds`, `fruits`. Other cards are grouped
-    /// by [type] (see `cardCategory`).
+    /// Picture cards: `animals`, `birds`, `fruits`; word cards: `words`.
+    /// Other cards are grouped by [type] (see `CardCategory.group`).
     String? category,
+
+    /// Word cards: the letter cards it is spelled with, in order
+    /// (`latin_C`, `latin_A`, `latin_T`). Tracing walks their strokes.
+    @Default([]) List<String> letters,
     int? numericValue,
     String? glyphGroup,
     Map<String, String>? sounds,
@@ -116,8 +120,18 @@ extension CardCategory on ContentCard {
         CardType.shape => 'shapes',
         CardType.color => 'colors',
         CardType.picture => 'pictures',
+        CardType.word => 'words',
       };
 
-  /// True when the card shows a picture rather than a glyph.
+  /// A picture card (animals, birds, fruits).
   bool get isPicture => type == CardType.picture;
+
+  /// A word card, spelled with [ContentCard.letters].
+  bool get isWord => type == CardType.word;
+
+  /// Drawn as its picture (picture and word cards) rather than a glyph.
+  bool get showsPicture => isPicture || isWord;
+
+  /// Has strokes to trace: its own stroke set, or a word's letters.
+  bool get canTrace => strokeSetId != null || letters.isNotEmpty;
 }
