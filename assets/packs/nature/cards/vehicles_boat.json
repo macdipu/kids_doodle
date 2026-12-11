@@ -1,0 +1,15 @@
+{
+  "id": "vehicles_boat",
+  "type": "picture",
+  "category": "vehicles",
+  "world": "natureGarden",
+  "order": 45,
+  "display": "Boat",
+  "names": {
+    "en": "audio/vehicles/boat.m4a"
+  },
+  "coloringPageId": "page_vehicles_boat",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

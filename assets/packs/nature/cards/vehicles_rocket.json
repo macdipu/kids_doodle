@@ -1,0 +1,15 @@
+{
+  "id": "vehicles_rocket",
+  "type": "picture",
+  "category": "vehicles",
+  "world": "natureGarden",
+  "order": 47,
+  "display": "Rocket",
+  "names": {
+    "en": "audio/vehicles/rocket.m4a"
+  },
+  "coloringPageId": "page_vehicles_rocket",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

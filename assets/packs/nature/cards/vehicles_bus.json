@@ -1,0 +1,15 @@
+{
+  "id": "vehicles_bus",
+  "type": "picture",
+  "category": "vehicles",
+  "world": "natureGarden",
+  "order": 42,
+  "display": "Bus",
+  "names": {
+    "en": "audio/vehicles/bus.m4a"
+  },
+  "coloringPageId": "page_vehicles_bus",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

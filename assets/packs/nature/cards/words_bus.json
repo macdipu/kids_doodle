@@ -1,0 +1,20 @@
+{
+  "id": "words_bus",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 112,
+  "display": "BUS",
+  "names": {
+    "en": "audio/words/bus.m4a"
+  },
+  "letters": [
+    "latin_B",
+    "latin_U",
+    "latin_S"
+  ],
+  "coloringPageId": "page_vehicles_bus",
+  "gameIds": [
+    "word_picture"
+  ]
+}

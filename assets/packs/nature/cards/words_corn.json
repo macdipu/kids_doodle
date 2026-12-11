@@ -1,0 +1,21 @@
+{
+  "id": "words_corn",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 114,
+  "display": "CORN",
+  "names": {
+    "en": "audio/words/corn.m4a"
+  },
+  "letters": [
+    "latin_C",
+    "latin_O",
+    "latin_R",
+    "latin_N"
+  ],
+  "coloringPageId": "page_vegetables_corn",
+  "gameIds": [
+    "word_picture"
+  ]
+}

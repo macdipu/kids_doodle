@@ -1,0 +1,20 @@
+{
+  "id": "words_car",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 111,
+  "display": "CAR",
+  "names": {
+    "en": "audio/words/car.m4a"
+  },
+  "letters": [
+    "latin_C",
+    "latin_A",
+    "latin_R"
+  ],
+  "coloringPageId": "page_vehicles_car",
+  "gameIds": [
+    "word_picture"
+  ]
+}

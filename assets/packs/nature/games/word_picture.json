@@ -56,6 +56,26 @@
     {
       "word": "words_lion",
       "picture": "animals_lion"
+    },
+    {
+      "word": "words_car",
+      "picture": "vehicles_car"
+    },
+    {
+      "word": "words_bus",
+      "picture": "vehicles_bus"
+    },
+    {
+      "word": "words_boat",
+      "picture": "vehicles_boat"
+    },
+    {
+      "word": "words_corn",
+      "picture": "vegetables_corn"
+    },
+    {
+      "word": "words_peas",
+      "picture": "vegetables_peas"
     }
   ]
 }

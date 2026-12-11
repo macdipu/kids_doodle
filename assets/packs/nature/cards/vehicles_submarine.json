@@ -1,0 +1,15 @@
+{
+  "id": "vehicles_submarine",
+  "type": "picture",
+  "category": "vehicles",
+  "world": "natureGarden",
+  "order": 48,
+  "display": "Submarine",
+  "names": {
+    "en": "audio/vehicles/submarine.m4a"
+  },
+  "coloringPageId": "page_vehicles_submarine",
+  "gameIds": [
+    "picture_memory"
+  ]
+}
