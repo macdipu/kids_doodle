@@ -14,6 +14,7 @@
   "gameIds": [
     "missing_number",
     "count_drop",
+    "balloon_pop",
     "number_train"
   ]
 }

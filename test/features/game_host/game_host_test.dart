@@ -15,6 +15,7 @@ import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
+import 'package:smart_kids_doodle/features/game_host/widgets/balloon_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/memory_board_view.dart';
 
@@ -325,6 +326,76 @@ void main() {
 
     await tester.tap(find.byKey(Key('word_choice_${round.answerIndex}')));
     await tester.pump();
+    expect(round.isComplete, isTrue);
+    expect(audio.spoken.last, 'B');
+  });
+
+  testWidgets('balloon pop on B: B is called; a touch on a B balloon pops '
+      'it and says B; popping every B ends the round', (tester) async {
+    const card = 'latin_B';
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final audio = FakeAudio();
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        audioServiceProvider.overrideWithValue(audio),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+    final child = (await tester.runAsync(
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+    ))!;
+    await tester.runAsync(() async {
+      await container.read(activeProfileProvider.notifier).select(child);
+      await playedBefore(db, child.id, card, repo, 'balloon_pop');
+    });
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    container.read(routerProvider).go('/card/$card/play');
+    await settle(tester);
+    final controller = container.read(
+      gameHostControllerProvider(card).notifier,
+    );
+    expect(controller.gameId, 'balloon_pop');
+    expect(find.byKey(balloonBoardKey), findsOneWidget);
+    final round = controller.balloons!;
+    expect(round.target, card);
+    expect(audio.spoken, contains('B'));
+
+    // Let the balloons rise into view, then touch each B balloon where the
+    // board draws it.
+    await tester.pump(const Duration(seconds: 4));
+    final origin = tester.getTopLeft(find.byKey(balloonBoardKey));
+    for (var guard = 0; guard < 40 && !round.isComplete; guard++) {
+      await tester.pump(const Duration(milliseconds: 250));
+      final t = tester
+          .state<BalloonBoardViewState>(find.byType(BalloonBoardView))
+          .time;
+      for (var i = 0; i < round.balloons.length; i++) {
+        if (round.balloons[i].cardId != card || round.popped.contains(i)) {
+          continue;
+        }
+        final c = round.centerAt(i, t);
+        if (round.hit(c, t) != i) continue;
+        await tester.tapAt(origin + c);
+        await tester.pump();
+        break;
+      }
+    }
     expect(round.isComplete, isTrue);
     expect(audio.spoken.last, 'B');
   });

@@ -12,8 +12,9 @@
   "strokeSetId": "latin_4",
   "coloringPageId": "page_latin_4",
   "gameIds": [
+    "missing_number",
     "count_drop",
-    "number_train",
-    "missing_number"
+    "balloon_pop",
+    "number_train"
   ]
 }
