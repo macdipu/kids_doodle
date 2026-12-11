@@ -26,13 +26,13 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-HOME-05 | Done | Home button top-left on every child screen |
 | FR-HOME-06 | Done | Activities island on home → `/activities` (six activity buttons, name spoken) → `/activities/:step` (every card that has the step, stars for that step, hand on the first without stars) → the activity. `activityJourneyProvider` holds the activity; `afterStepRoute` sends Next on Meet, Watch, Trace, Play and the reward screen to the next card's same step, or back to the picker after the last. Picking a card on a world map clears it. Not tried on a device |
 | FR-HOME-07 | Done | A row of group buttons above the cards, each drawn as its first card (A, the cat, the chick, the apple), name spoken on tap; only groups that have the activity are shown and the row is hidden when there is one group. The journey moves on within the group and comes back to it after the last card. Not tried on a device |
-| FR-CNT-01 | Done | 10 word cards (CAT, DOG, PIG, HEN, OWL, BEAR, FISH, FROG, DUCK, LION) on the ABC map after Z and as "Words" in the activity picker. Meet shows the picture with the word under it; a tap on the word spells it ("C, A, T. Cat!"). Dot and free trace walk the letters in turn on one board, a strip above it marking the letter being traced, then save once (mean of the letters' stars). Color uses the picture's page. No Watch or Play for words. Not tried on a device |
+| FR-CNT-01 | Done | 10 word cards (CAT, DOG, PIG, HEN, OWL, BEAR, FISH, FROG, DUCK, LION) on the ABC map after Z and as "Words" in the activity picker. Meet shows the picture with the word under it; a tap on the word spells it ("C, A, T. Cat!"). Dot and free trace walk the letters in turn on one board, a strip above it marking the letter being traced, then save once (mean of the letters' stars). Watch writes the letters in turn on one board (0.7 s rest between them) with the same strip, saying each letter as the hand starts it (ADR-025). Color uses the picture's page. No Play for words. Not tried on a device |
 | FR-CNT-02 | Partial | 10 animals (cat, dog, pig, bear, fish, frog, rabbit, mouse, lion, panda): Meet (picture, name spoken), Color and Play (picture memory). No animal sounds |
 | FR-CNT-03 | Partial | 10 birds (chick, owl, duck, parrot, penguin, robin, hen, swan, toucan, peacock): Meet, Color, Play. No bird calls |
 | FR-CNT-04 | Done | 10 fruits (apple, orange, strawberry, pear, grapes, watermelon, banana, cherries, pineapple, lemon): Meet, Color, Play. Vegetables and vehicles are not started |
 | FR-CNT-05 | Done | 10 cards per category, drawn from shapes by `tool/gen_pictures.dart` (ADR-023). Play is picture memory (`picture_memory`: the faces are the cards of the child\x27s group, 3 → 4 → 6 pairs), so a picture card earns its sticker there; stickers and memory cards show the picture |
 | FR-TRC-01 | Partial | Letter and words spoken; picture-word images are grey placeholders |
-| FR-TRC-02 | Done | Replay works |
+| FR-TRC-02 | Done | Replay works. Words are written letter by letter (`WordAnimator`) |
 | FR-TRC-03 | Done | Numbered start markers, arrows, snap |
 | FR-TRC-04 | Done | Arrow guide (chevrons, no snapping) is used for kinder; dot guide for younger children. After 5 s idle a hand walks the rest of the stroke and repeats until the child touches again |
 | FR-TRC-05 | Done | Accuracy and 1–3 stars |
@@ -95,7 +95,6 @@ Suggested order for the next sessions. Keep this list current: remove items when
 3. **Picture categories, part 3** (FR-CNT). Done (ADR-023, ADR-024): picture cards, nature world, category row, 30 pictures, picture memory, 10 word cards. Next:
    1. Meet: animal and bird sounds (recorded clips later; text-to-speech says the name now).
    2. More groups (vegetables, vehicles), more words, and a second picture game (color sort with pictures, or a word game: pick the picture for a word).
-   3. Watch for words (animate each letter in turn).
 4. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 5. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
 6. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (device check of stickers and the other modes), a real-device check of brush frame rate, and a real-stylus check.

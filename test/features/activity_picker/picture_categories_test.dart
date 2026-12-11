@@ -162,4 +162,26 @@ void main() {
     expect(isEnabled(tester, 'step_color'), isTrue);
     expect(isEnabled(tester, 'step_play'), isFalse);
   });
+
+  testWidgets('watch a word: letters written in turn, each one spoken', (
+    tester,
+  ) async {
+    await start(tester, '/card/words_cat');
+    expect(find.byKey(const Key('step_watch')), findsOneWidget);
+
+    await start(tester, '/card/words_cat/watch');
+    expect(find.byKey(const Key('word_letter_2')), findsOneWidget);
+    expect(audio.spoken.where((s) => s.length == 1), ['C']);
+
+    // The word takes a few seconds; step through it like real frames.
+    for (var i = 0; i < 300; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(audio.spoken.where((s) => s.length == 1), ['C', 'A', 'T']);
+
+    // Replay starts the word over from its first letter.
+    await tester.tap(find.byKey(const Key('replay_button')));
+    await tester.pump();
+    expect(audio.spoken.last, 'C');
+  });
 }
