@@ -284,7 +284,7 @@ class GameHostController extends _$GameHostController {
   void sayWord() {
     final w = wordPicture;
     if (w == null) return;
-    _say(_name(w.word));
+    _say(w.prompt ?? _name(w.word));
   }
 
   /// A card's spoken name, or [id] when the card is missing.

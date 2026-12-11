@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_animals_jellyfish",
   "gameIds": [
+    "odd_one_out",
     "picture_memory",
     "picture_sort"
   ]

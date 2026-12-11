@@ -12,6 +12,7 @@ import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
+import 'package:smart_kids_doodle/core/games/odd_one_out.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/features/activity_picker/activity_items_screen.dart';
@@ -145,7 +146,7 @@ void main() {
   testWidgets('play on a picture card deals picture memory cards', (
     tester,
   ) async {
-    await start(tester, '/card/animals_cat/play');
+    await start(tester, '/card/animals_frog/play');
     await tester.tap(find.byKey(const Key('memory_card_0')));
     await settle(tester, rounds: 2);
     final faces = tester
@@ -162,11 +163,12 @@ void main() {
 
   testWidgets('the next picture card plays picture sort: a picture dropped '
       'in its colour stays there', (tester) async {
-    // Picture cards take turns: the cat plays memory, the dog sorts.
-    await start(tester, '/card/animals_dog/play');
+    // Picture cards start on different games: the frog plays memory
+    // first, the cat sorts and the dog finds the odd one out.
+    await start(tester, '/card/animals_cat/play');
     expect(find.byKey(dragBoardKey), findsOneWidget);
     final host = container.read(
-      gameHostControllerProvider('animals_dog').notifier,
+      gameHostControllerProvider('animals_cat').notifier,
     );
     final spec = host.round!.spec;
     final piece = spec.pieces.first;
@@ -223,13 +225,34 @@ void main() {
     expect(round.word, 'words_cat');
   });
 
+  testWidgets('odd one out on the dog: the question is spoken, the dog is '
+      'among the pictures that belong, the odd one ends the round', (
+    tester,
+  ) async {
+    await start(tester, '/card/animals_dog/play');
+    final host = container.read(
+      gameHostControllerProvider('animals_dog').notifier,
+    );
+    expect(host.gameId, 'odd_one_out');
+    final round = host.wordPicture!;
+    expect(audio.spoken.last, OddOneOutGame.question);
+    expect(round.choices.map((c) => c.cardId), contains('animals_dog'));
+    expect(repo.card(round.answer)!.group, isNot('animals'));
+    // The top shows a speaker, not a word; a tap asks again.
+    await tester.tap(find.byKey(const Key('word_picture_word')));
+    await tester.pump();
+    expect(audio.spoken.last, OddOneOutGame.question);
+    await tester.tap(find.byKey(Key('word_choice_${round.answerIndex}')));
+    await tester.pump();
+    expect(round.isComplete, isTrue);
+    expect(audio.spoken.last, repo.card(round.answer)!.display);
+  });
+
   testWidgets('play on B: the letter is spoken, its picture starts with B', (
     tester,
   ) async {
     await start(tester, '/card/latin_B/play');
-    final host = container.read(
-      gameHostControllerProvider('latin_B').notifier,
-    );
+    final host = container.read(gameHostControllerProvider('latin_B').notifier);
     final round = host.wordPicture!;
     expect(round.word, 'latin_B');
     expect(find.byKey(const Key('word_picture_word')), findsOneWidget);

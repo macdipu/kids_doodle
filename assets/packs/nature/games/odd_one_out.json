@@ -1,0 +1,95 @@
+{
+  "id": "odd_one_out",
+  "skill": "classification",
+  "roundsPerSession": 3,
+  "levels": [
+    {
+      "level": 1,
+      "choices": 3
+    },
+    {
+      "level": 2,
+      "choices": 4
+    },
+    {
+      "level": 3,
+      "choices": 4,
+      "near": true
+    }
+  ],
+  "groups": {
+    "animals": [
+      "animals_cat",
+      "animals_dog",
+      "animals_pig",
+      "animals_bear",
+      "animals_fish",
+      "animals_frog",
+      "animals_rabbit",
+      "animals_mouse",
+      "animals_lion",
+      "animals_panda",
+      "animals_zebra",
+      "animals_jellyfish"
+    ],
+    "birds": [
+      "birds_chick",
+      "birds_owl",
+      "birds_duck",
+      "birds_parrot",
+      "birds_penguin",
+      "birds_robin",
+      "birds_hen",
+      "birds_swan",
+      "birds_toucan",
+      "birds_peacock"
+    ],
+    "fruits": [
+      "fruits_apple",
+      "fruits_orange",
+      "fruits_strawberry",
+      "fruits_pear",
+      "fruits_grapes",
+      "fruits_watermelon",
+      "fruits_banana",
+      "fruits_cherries",
+      "fruits_pineapple",
+      "fruits_lemon"
+    ],
+    "vegetables": [
+      "vegetables_carrot",
+      "vegetables_tomato",
+      "vegetables_corn",
+      "vegetables_pumpkin",
+      "vegetables_eggplant",
+      "vegetables_broccoli",
+      "vegetables_peas",
+      "vegetables_mushroom",
+      "vegetables_potato",
+      "vegetables_onion"
+    ],
+    "vehicles": [
+      "vehicles_car",
+      "vehicles_bus",
+      "vehicles_truck",
+      "vehicles_train",
+      "vehicles_boat",
+      "vehicles_plane",
+      "vehicles_rocket",
+      "vehicles_submarine",
+      "vehicles_tractor",
+      "vehicles_balloon",
+      "vehicles_van"
+    ]
+  },
+  "near": [
+    [
+      "fruits",
+      "vegetables"
+    ],
+    [
+      "animals",
+      "birds"
+    ]
+  ]
+}

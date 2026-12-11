@@ -43,6 +43,7 @@ class WordPictureRound implements GameRound {
     required this.answer,
     required this.choices,
     required this.wordRect,
+    this.prompt,
   });
 
   /// The word card being read.
@@ -54,6 +55,10 @@ class WordPictureRound implements GameRound {
 
   /// Where the word is shown.
   final Rect wordRect;
+
+  /// Spoken instead of the word, and shown as a speaker (odd one out:
+  /// "Which one is different?"). The right picture then says its own name.
+  final String? prompt;
 
   /// Pictures tapped that were not the word's.
   final Set<int> tried = {};
