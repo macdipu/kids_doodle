@@ -1,0 +1,15 @@
+{
+  "id": "birds_hen",
+  "type": "picture",
+  "category": "birds",
+  "world": "natureGarden",
+  "order": 17,
+  "display": "Hen",
+  "names": {
+    "en": "audio/birds/hen.m4a"
+  },
+  "coloringPageId": "page_birds_hen",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

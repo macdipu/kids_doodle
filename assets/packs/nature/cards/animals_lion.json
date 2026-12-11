@@ -1,0 +1,15 @@
+{
+  "id": "animals_lion",
+  "type": "picture",
+  "category": "animals",
+  "world": "natureGarden",
+  "order": 9,
+  "display": "Lion",
+  "names": {
+    "en": "audio/animals/lion.m4a"
+  },
+  "coloringPageId": "page_animals_lion",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

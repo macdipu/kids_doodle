@@ -1,0 +1,15 @@
+{
+  "id": "animals_rabbit",
+  "type": "picture",
+  "category": "animals",
+  "world": "natureGarden",
+  "order": 7,
+  "display": "Rabbit",
+  "names": {
+    "en": "audio/animals/rabbit.m4a"
+  },
+  "coloringPageId": "page_animals_rabbit",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

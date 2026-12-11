@@ -1,0 +1,15 @@
+{
+  "id": "fruits_lemon",
+  "type": "picture",
+  "category": "fruits",
+  "world": "natureGarden",
+  "order": 30,
+  "display": "Lemon",
+  "names": {
+    "en": "audio/fruits/lemon.m4a"
+  },
+  "coloringPageId": "page_fruits_lemon",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

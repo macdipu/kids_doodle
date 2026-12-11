@@ -9,6 +9,10 @@ final warnings = <String>[];
 /// Picture-card categories (FR-CNT); keep in step with `groupNames`.
 const knownCategories = {'animals', 'birds', 'fruits'};
 
+/// Card ids used as game faces (picture memory), with the file naming them;
+/// checked once every pack's cards are known.
+final cardFaces = <(String, String)>[];
+
 void err(String m) => errors.add(m);
 void warn(String m) => warnings.add(m);
 
@@ -202,6 +206,34 @@ void validateGame(File f, Map<String, dynamic> j) {
         if (!known.contains(s) && (s.isEmpty || s.runes.length > 2))
           err('${f.path}: unknown face "$s"');
       }
+    }
+  }
+  if (id == 'picture_memory') {
+    // Faces come per card group (`byGroup.<group>.faces`): picture card ids,
+    // checked against every pack's cards once all are read.
+    var maxPairs = 0;
+    for (final l in levels) {
+      final pairs = (l as Map)['pairs'];
+      if (pairs is! int || pairs < 2 || pairs > 6) {
+        err('${f.path}: pairs must be 2 to 6');
+      } else if (pairs > maxPairs) {
+        maxPairs = pairs;
+      }
+    }
+    final byGroup = j['byGroup'];
+    if (byGroup is! Map || byGroup.isEmpty) {
+      err('${f.path}: needs "byGroup" with faces per card group');
+    } else {
+      byGroup.forEach((group, v) {
+        final faces = ((v as Map)['faces'] as List?)?.cast<String>() ?? [];
+        if (faces.toSet().length != faces.length)
+          err('${f.path}: duplicate face in $group');
+        if (faces.length < maxPairs)
+          err('${f.path}: $group needs at least $maxPairs faces');
+        for (final face in faces) {
+          cardFaces.add((f.path, face));
+        }
+      });
     }
   }
   if (id == 'color_sort') {
@@ -430,6 +462,9 @@ void main(List<String> args) {
       if (words.isEmpty && !isPicture)
         err('${f.path}: needs at least one English picture word');
     }
+  }
+  for (final (path, face) in cardFaces) {
+    if (!cardIds.contains(face)) err('$path: face "$face" is not a card id');
   }
   if (warnings.isNotEmpty)
     stdout.writeln('${warnings.length} warnings (e.g. ${warnings.first})');

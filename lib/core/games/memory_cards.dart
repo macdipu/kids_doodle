@@ -90,17 +90,20 @@ class MemoryRound implements GameRound {
 }
 
 /// Lays out and deals memory cards. Each level gives `pairs` (2–8) and
-/// `faces` (shape names, letters or numerals; at least `pairs` of them).
+/// `faces` (shape names, letters, numerals or picture card ids; at least
+/// `pairs` of them).
 class MemoryCardsGame extends GameDefinition {
-  const MemoryCardsGame();
+  const MemoryCardsGame({this.id = 'memory_cards'});
 
   static const gap = 12.0;
 
   /// Cards never get bigger than this (dp), however roomy the board.
   static const maxCard = 180.0;
 
+  /// `memory_cards` (shapes and letters) or `picture_memory` (picture
+  /// cards; faces come from the card's group through `byGroup`).
   @override
-  String get id => 'memory_cards';
+  final String id;
 
   @override
   MemoryRound buildRound(GameData data, int level, Random rng, Size board) {

@@ -1,6 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/games/memory_cards.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
+import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 
@@ -46,7 +50,7 @@ class MemoryBoardView extends StatelessWidget {
   );
 }
 
-class _Card extends StatelessWidget {
+class _Card extends ConsumerWidget {
   const _Card({
     required this.card,
     required this.faceUp,
@@ -60,7 +64,11 @@ class _Card extends StatelessWidget {
   final bool glow;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // A picture card id as the face (picture memory) shows its picture.
+    final picture = card.isShape
+        ? null
+        : ref.watch(contentRepositoryProvider).value?.card(card.face);
     final radius = BorderRadius.circular(card.size * 0.14);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
@@ -98,6 +106,8 @@ class _Card extends StatelessWidget {
               padding: EdgeInsets.all(card.size * 0.16),
               child: card.isShape
                   ? CustomPaint(painter: _ShapePainter(card.face))
+                  : picture != null && picture.isPicture
+                  ? FittedBox(child: CardFace(picture))
                   : FittedBox(
                       child: Text(
                         card.face,

@@ -3,11 +3,13 @@
   "type": "picture",
   "category": "fruits",
   "world": "natureGarden",
-  "order": 17,
+  "order": 25,
   "display": "Grapes",
   "names": {
     "en": "audio/fruits/grapes.m4a"
   },
   "coloringPageId": "page_fruits_grapes",
-  "gameIds": []
+  "gameIds": [
+    "picture_memory"
+  ]
 }

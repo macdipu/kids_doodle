@@ -3,11 +3,13 @@
   "type": "picture",
   "category": "fruits",
   "world": "natureGarden",
-  "order": 14,
+  "order": 22,
   "display": "Orange",
   "names": {
     "en": "audio/fruits/orange.m4a"
   },
   "coloringPageId": "page_fruits_orange",
-  "gameIds": []
+  "gameIds": [
+    "picture_memory"
+  ]
 }

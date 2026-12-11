@@ -1,0 +1,74 @@
+{
+  "id": "page_fruits_pineapple",
+  "theme": "fruits",
+  "width": 1024,
+  "height": 1024,
+  "outlinePath": "M 430 372 L 400 250 L 460 300 L 470 160 L 512 280 L 554 160 L 564 300 L 624 250 L 594 372 L 512 362 Z M 712 620 C 712 763.6 622.5 880 512 880 C 401.5 880 312 763.6 312 620 C 312 476.4 401.5 360 512 360 C 622.5 360 712 476.4 712 620 Z",
+  "regions": [
+    {
+      "id": "r1",
+      "path": "M 430 372 L 400 250 L 460 300 L 470 160 L 512 280 L 554 160 L 564 300 L 624 250 L 594 372 L 512 362 Z",
+      "targetColor": 1,
+      "label": "leaves"
+    },
+    {
+      "id": "r2",
+      "path": "M 712 620 C 712 763.6 622.5 880 512 880 C 401.5 880 312 763.6 312 620 C 312 476.4 401.5 360 512 360 C 622.5 360 712 476.4 712 620 Z",
+      "targetColor": 0,
+      "label": "pineapple"
+    },
+    {
+      "id": "r3",
+      "path": "M 452 434 L 488 470 L 452 506 L 416 470 Z",
+      "targetColor": 2,
+      "label": "scale"
+    },
+    {
+      "id": "r4",
+      "path": "M 572 434 L 608 470 L 572 506 L 536 470 Z",
+      "targetColor": 2,
+      "label": "scale"
+    },
+    {
+      "id": "r5",
+      "path": "M 392 544 L 428 580 L 392 616 L 356 580 Z",
+      "targetColor": 2,
+      "label": "scale"
+    },
+    {
+      "id": "r6",
+      "path": "M 512 544 L 548 580 L 512 616 L 476 580 Z",
+      "targetColor": 2,
+      "label": "scale"
+    },
+    {
+      "id": "r7",
+      "path": "M 632 544 L 668 580 L 632 616 L 596 580 Z",
+      "targetColor": 2,
+      "label": "scale"
+    },
+    {
+      "id": "r8",
+      "path": "M 452 654 L 488 690 L 452 726 L 416 690 Z",
+      "targetColor": 2,
+      "label": "scale"
+    },
+    {
+      "id": "r9",
+      "path": "M 572 654 L 608 690 L 572 726 L 536 690 Z",
+      "targetColor": 2,
+      "label": "scale"
+    },
+    {
+      "id": "r10",
+      "path": "M 512 759 L 548 795 L 512 831 L 476 795 Z",
+      "targetColor": 2,
+      "label": "scale"
+    }
+  ],
+  "palette": [
+    "#FFB300",
+    "#43A047",
+    "#F57C00"
+  ]
+}

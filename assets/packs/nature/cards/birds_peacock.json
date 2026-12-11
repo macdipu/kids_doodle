@@ -1,0 +1,15 @@
+{
+  "id": "birds_peacock",
+  "type": "picture",
+  "category": "birds",
+  "world": "natureGarden",
+  "order": 20,
+  "display": "Peacock",
+  "names": {
+    "en": "audio/birds/peacock.m4a"
+  },
+  "coloringPageId": "page_birds_peacock",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "animals_panda",
+  "type": "picture",
+  "category": "animals",
+  "world": "natureGarden",
+  "order": 10,
+  "display": "Panda",
+  "names": {
+    "en": "audio/animals/panda.m4a"
+  },
+  "coloringPageId": "page_animals_panda",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

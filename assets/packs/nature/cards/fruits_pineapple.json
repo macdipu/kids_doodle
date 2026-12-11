@@ -1,0 +1,15 @@
+{
+  "id": "fruits_pineapple",
+  "type": "picture",
+  "category": "fruits",
+  "world": "natureGarden",
+  "order": 29,
+  "display": "Pineapple",
+  "names": {
+    "en": "audio/fruits/pineapple.m4a"
+  },
+  "coloringPageId": "page_fruits_pineapple",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

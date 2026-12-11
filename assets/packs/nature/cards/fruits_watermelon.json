@@ -3,11 +3,13 @@
   "type": "picture",
   "category": "fruits",
   "world": "natureGarden",
-  "order": 18,
+  "order": 26,
   "display": "Watermelon",
   "names": {
     "en": "audio/fruits/watermelon.m4a"
   },
   "coloringPageId": "page_fruits_watermelon",
-  "gameIds": []
+  "gameIds": [
+    "picture_memory"
+  ]
 }
