@@ -5,6 +5,7 @@ import 'package:smart_kids_doodle/core/coloring/finished_picture.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/widgets/big_glyph.dart';
 
@@ -54,7 +55,7 @@ class CardFace extends ConsumerWidget {
         final id? => ref.watch(contentRepositoryProvider).value?.page(id),
         null => null,
       };
-      final picture = page == null ? null : _Picture.of(page);
+      final picture = page == null ? null : CardPicture.of(page);
       return SizedBox(
         key: glyphKey,
         width: size,
@@ -81,30 +82,48 @@ class CardFace extends ConsumerWidget {
   }
 }
 
-/// A page parsed once and kept, since tiles rebuild often.
-class _Picture {
-  _Picture(this.geometry, this.document);
+/// A picture card's page parsed once and kept, since tiles rebuild
+/// often. Also drawn on drag-game pieces (picture sort).
+class CardPicture {
+  CardPicture(this.geometry, this.document);
 
-  static final _cache = <String, _Picture?>{};
+  static final _cache = <String, CardPicture?>{};
 
-  static _Picture? of(ColoringPage page) => _cache.putIfAbsent(page.id, () {
+  static CardPicture? of(ColoringPage page) => _cache.putIfAbsent(page.id, () {
     try {
       final g = PageGeometry.fromPage(page);
-      return _Picture(g, finishedPicture(page, g));
+      return CardPicture(g, finishedPicture(page, g));
     } on FormatException catch (e) {
       debugPrint('Picture ${page.id} is invalid (placeholder): $e');
       return null;
     }
   });
 
+  /// The picture of the picture card [cardId], or null when there is none
+  /// (not a picture card, or its art is missing or broken).
+  static CardPicture? forCard(ContentRepository? repo, String cardId) {
+    final pageId = repo?.card(cardId)?.coloringPageId;
+    final page = pageId == null ? null : repo?.page(pageId);
+    return page == null ? null : of(page);
+  }
+
   final PageGeometry geometry;
   final ColoringDocument document;
+
+  /// Draws the picture fitted into [rect].
+  void paintIn(Canvas canvas, Rect rect) {
+    canvas
+      ..save()
+      ..translate(rect.left, rect.top);
+    paintColoringPage(canvas, rect.size, geometry, document);
+    canvas.restore();
+  }
 }
 
 class _PicturePainter extends CustomPainter {
   const _PicturePainter(this.picture);
 
-  final _Picture picture;
+  final CardPicture picture;
 
   @override
   void paint(Canvas canvas, Size size) =>

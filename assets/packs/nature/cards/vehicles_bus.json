@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_vehicles_bus",
   "gameIds": [
+    "picture_sort",
     "picture_memory"
   ]
 }

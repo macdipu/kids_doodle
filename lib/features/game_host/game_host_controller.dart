@@ -16,6 +16,7 @@ import 'package:smart_kids_doodle/core/games/game_session.dart';
 import 'package:smart_kids_doodle/core/games/memory_cards.dart';
 import 'package:smart_kids_doodle/core/games/word_picture.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/features/game_host/game_state.dart';
 import 'package:smart_kids_doodle/features/reward/save_completion.dart';
 
@@ -271,6 +272,11 @@ class GameHostController extends _$GameHostController {
   /// A card's spoken name, or [id] when the card is missing.
   String _name(String id) =>
       ref.read(contentRepositoryProvider).value?.card(id)?.display ?? id;
+
+  /// The picture of card [id] for a drag piece (picture sort); null draws
+  /// the plain shape.
+  CardPicture? pictureOf(String id) =>
+      CardPicture.forCard(ref.read(contentRepositoryProvider).value, id);
 
   /// Word to picture: a tap on picture [index]. The right one says the word
   /// and ends the round; another says its own name, fades and counts as a

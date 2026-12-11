@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_vegetables_broccoli",
   "gameIds": [
+    "picture_sort",
     "picture_memory"
   ]
 }

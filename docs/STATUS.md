@@ -30,7 +30,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-CNT-02 | Partial | 10 animals (cat, dog, pig, bear, fish, frog, rabbit, mouse, lion, panda): Meet (picture, name spoken), Color and Play (picture memory). No animal sounds. Animals have eyebrows, not eyes (ADR-027) |
 | FR-CNT-03 | Partial | 10 birds (chick, owl, duck, parrot, penguin, robin, hen, swan, toucan, peacock): Meet, Color, Play. No bird calls. Birds have eyebrows, not eyes (ADR-027) |
 | FR-CNT-04 | Done | 10 fruits (apple, orange, strawberry, pear, grapes, watermelon, banana, cherries, pineapple, lemon): Meet, Color, Play. 10 vegetables (carrot, tomato, corn, pumpkin, eggplant, broccoli, peas, mushroom, potato, onion) the same way. 10 vehicles (car, bus, truck, train, boat, plane, rocket, submarine, tractor, balloon) too, in the same nature world. No colour-sort game yet |
-| FR-CNT-05 | Done | 10 cards per category, drawn from shapes by `tool/gen_pictures.dart` (ADR-023). Play is picture memory (`picture_memory`: the faces are the cards of the child\x27s group, 3 → 4 → 6 pairs), so a picture card earns its sticker there; stickers and memory cards show the picture |
+| FR-CNT-05 | Done | 10 cards per category, drawn from shapes by `tool/gen_pictures.dart` (ADR-023). Play takes turns card by card between picture memory (`picture_memory`: the faces are the cards of the child's group, 3 → 4 → 6 pairs) and picture sort (`picture_sort`: pictures into the bucket of their colour, 2 → 3 → 4 colours; ADR-030), so a picture card earns its sticker there; stickers and memory cards show the picture |
 | FR-TRC-01 | Partial | Letter and words spoken; picture-word images are grey placeholders |
 | FR-TRC-02 | Done | Replay works. Words are written letter by letter (`WordAnimator`) |
 | FR-TRC-03 | Done | Numbered start markers, arrows, snap |
@@ -94,7 +94,7 @@ Suggested order for the next sessions. Keep this list current: remove items when
 2. ~~Play step and the first drag game~~ — done (ADR-017). Six more drag games added (ADR-020), and the first mini-game, Memory cards. Left over: 7 mini-games (FR-GAM-01), Letter to picture (needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
 3. **Picture categories, part 3** (FR-CNT). Done (ADR-023, ADR-024): picture cards, nature world, category row, 50 pictures (vegetables and vehicles added), 15 words, picture memory, Watch for words (ADR-025), word to picture as the words' Play step (ADR-028). Next:
    1. Meet: animal and bird sounds (recorded clips later; text-to-speech says the name now).
-   2. A picture game for picture cards beside memory (color sort with pictures).
+   2. ~~A picture game beside memory~~ — picture sort (ADR-030). Next: a picture game that uses the word or the sound (letter to picture).
 4. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 5. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Only the Android emulator has been used so far (home tiles, brows, a 2–3 child's screens).
 6. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (device check of stickers and the other modes), a real-device check of brush frame rate, and a real-stylus check.

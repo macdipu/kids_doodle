@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_animals_fish",
   "gameIds": [
-    "picture_memory"
+    "picture_memory",
+    "picture_sort"
   ]
 }

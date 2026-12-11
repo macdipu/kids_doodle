@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_vegetables_onion",
   "gameIds": [
+    "picture_sort",
     "picture_memory"
   ]
 }

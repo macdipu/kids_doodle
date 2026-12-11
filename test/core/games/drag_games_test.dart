@@ -14,6 +14,7 @@ import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/games/number_train.dart';
+import 'package:smart_kids_doodle/core/games/picture_sort.dart';
 import 'package:smart_kids_doodle/core/games/shadow_match.dart';
 import 'package:smart_kids_doodle/core/games/size_order.dart';
 
@@ -21,7 +22,10 @@ import 'package:smart_kids_doodle/core/games/size_order.dart';
 /// that breaks a layout fails here (as the tracing fixtures do).
 GameData shipped(String id) => GameData.fromJson(
   jsonDecode(
-    File('assets/packs/script_latin/games/$id.json').readAsStringSync(),
+    [
+      'assets/packs/script_latin/games/$id.json',
+      'assets/packs/nature/games/$id.json',
+    ].map(File.new).firstWhere((f) => f.existsSync()).readAsStringSync(),
   ) as Map<String, dynamic>,
 );
 
@@ -346,6 +350,41 @@ void main() {
         return;
       }
       fail('no car round built');
+    });
+  });
+
+  group('PictureSortGame', () {
+    final data = shipped('picture_sort');
+    const game = PictureSortGame();
+    final colorOf = {
+      for (final c
+          in (data.extra['colors'] as List).cast<Map<String, dynamic>>())
+        for (final p in (c['pictures'] as List).cast<String>())
+          p: c['name'] as String,
+    };
+
+    test('2, 3 then 4 colours; two pictures of each', () {
+      final rounds = [
+        for (var level = 1; level <= 3; level++)
+          game.buildRound(data, level, Random(level), boards[1]),
+      ];
+      expect(rounds.map((r) => r.spec.targets.length), [2, 3, 4]);
+      expect(rounds.map((r) => r.spec.pieces.length), [4, 6, 8]);
+    });
+
+    test('pieces are distinct pictures, each sorted into its own colour', () {
+      for (var seed = 0; seed < 20; seed++) {
+        final r = game.buildRound(data, 3, Random(seed), boards[1]);
+        final ids = r.spec.pieces.map((p) => p.id).toList();
+        expect(ids.toSet(), hasLength(ids.length));
+        for (final p in r.spec.pieces) {
+          expect(r.looks[p.id]!.picture, p.id);
+          final right = r.spec.targets.where((t) => r.spec.matches(p, t));
+          expect(right, hasLength(1));
+          expect(right.single.payload, colorOf[p.id]);
+          expect(r.looks[right.single.id]!.style, LookStyle.bucket);
+        }
+      }
     });
   });
 }

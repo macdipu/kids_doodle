@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_vegetables_mushroom",
   "gameIds": [
+    "picture_sort",
     "picture_memory"
   ]
 }

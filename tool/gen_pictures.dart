@@ -2460,7 +2460,10 @@ void main(List<String> args) {
       'display': pic.display,
       'names': {'en': 'audio/${pic.category}/${pic.name}.m4a'},
       'coloringPageId': 'page_${pic.id}',
-      'gameIds': ['picture_memory'],
+      // Play takes turns: memory on one card, picture sort on the next.
+      'gameIds': order.isOdd
+          ? ['picture_memory', 'picture_sort']
+          : ['picture_sort', 'picture_memory'],
     };
     File('$root/cards/${pic.id}.json')
         .writeAsStringSync('${enc.convert(card)}\n');
@@ -2501,6 +2504,23 @@ void main(List<String> args) {
         {'level': 3, 'pairs': 6},
       ],
       'byGroup': byGroup,
+    })}\n',
+  );
+  // Picture sort (Play for picture cards, FR-CNT-04): drop each picture in
+  // the bucket of its colour.
+  File('$root/games/picture_sort.json').writeAsStringSync(
+    '${enc.convert({
+      'id': 'picture_sort',
+      'skill': 'colors',
+      'roundsPerSession': 3,
+      'levels': [
+        {'level': 1, 'colors': 2, 'perColor': 2},
+        {'level': 2, 'colors': 3, 'perColor': 2},
+        {'level': 3, 'colors': 4, 'perColor': 2},
+      ],
+      'colors': [
+        for (final (name, rgb, pics) in sortColors) {'name': name, 'rgb': rgb, 'pictures': pics},
+      ],
     })}\n',
   );
   // Word to picture (Play for word cards): read the word, tap its picture
@@ -2550,3 +2570,54 @@ String dash(num x1, num y1, num x2, num y2) => poly([
   [x2, y2 + 6],
   [x1, y1 + 6],
 ]);
+
+/// Picture sort colours: name (spoken), bucket colour, and the pictures
+/// whose main colour it is.
+const sortColors = [
+  (
+    'red',
+    '#E53935',
+    [
+      'fruits_apple',
+      'fruits_strawberry',
+      'fruits_cherries',
+      'vegetables_tomato',
+      'vegetables_mushroom',
+      'vehicles_car',
+      'vehicles_balloon',
+    ],
+  ),
+  (
+    'yellow',
+    '#FDD835',
+    [
+      'fruits_banana',
+      'fruits_lemon',
+      'vegetables_corn',
+      'vehicles_bus',
+      'vehicles_submarine',
+      'birds_chick',
+    ],
+  ),
+  (
+    'green',
+    '#43A047',
+    [
+      'animals_frog',
+      'vegetables_peas',
+      'vegetables_broccoli',
+      'vehicles_train',
+      'vehicles_tractor',
+    ],
+  ),
+  (
+    'orange',
+    '#FB8C00',
+    ['fruits_orange', 'vegetables_carrot', 'vegetables_pumpkin', 'animals_cat'],
+  ),
+  (
+    'purple',
+    '#8E24AA',
+    ['fruits_grapes', 'vegetables_eggplant', 'vegetables_onion'],
+  ),
+];
