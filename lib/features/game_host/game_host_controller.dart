@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/audio/sfx.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
@@ -207,6 +208,9 @@ class GameHostController extends _$GameHostController {
     sayWord();
   }
 
+  /// A sound effect at the child's level (ADR-049).
+  void _sfx(Sfx sfx) => ref.read(sfxProvider).play(sfx);
+
   /// Speaks [text]; a failure stays silent for the child.
   void _say(String text) {
     unawaited(
@@ -249,6 +253,7 @@ class GameHostController extends _$GameHostController {
     switch (result.kind) {
       case DropKind.correct:
         s.correct();
+        _sfx(Sfx.snap);
         final payload = piece.payload;
         final words =
             round?.sayOnCorrect?.call(b, piece) ??
@@ -257,6 +262,7 @@ class GameHostController extends _$GameHostController {
         if (b.isComplete) _roundDone();
       case DropKind.wrong:
         s.wrong(piece.id);
+        _sfx(Sfx.boing);
       case DropKind.none:
         break;
     }
@@ -282,6 +288,7 @@ class GameHostController extends _$GameHostController {
         _flipBack?.cancel();
       case MemoryTap.match:
         s.correct();
+        _sfx(Sfx.sparkle);
         // A picture face is a card id: say the card's name instead.
         final face = m.cards[index].face;
         _say(
@@ -292,6 +299,7 @@ class GameHostController extends _$GameHostController {
       case MemoryTap.mismatch:
         final first = m.open.first;
         s.wrong(m.cards[m.partnerOf(first)].id);
+        _sfx(Sfx.boing);
         _flipBack?.cancel();
         _flipBack = Timer(mismatchDelay, () {
           if (!ref.mounted) return;
@@ -336,11 +344,13 @@ class GameHostController extends _$GameHostController {
         return result;
       case BalloonTap.correct:
         s.correct();
+        _sfx(Sfx.pop);
         _say(_name(b.target));
         if (b.isComplete) _roundDone();
       case BalloonTap.wrong:
         final hint = b.nextTarget;
         s.wrong(hint < 0 ? '' : b.balloons[hint].id);
+        _sfx(Sfx.boing);
         _say(_name(b.balloons[index].cardId));
     }
     repaint.value++;
@@ -353,6 +363,7 @@ class GameHostController extends _$GameHostController {
     final b = bubbles;
     if (b == null || state.done) return;
     if (b.tapBubble(index) == BubbleTap.ignored) return;
+    _sfx(Sfx.pop);
     _say(_name(b.countCard));
     if (b.counted) _say(BubbleCountGame.countPrompt);
     repaint.value++;
@@ -370,10 +381,12 @@ class GameHostController extends _$GameHostController {
         return;
       case WordTap.correct:
         s.correct();
+        _sfx(Sfx.sparkle);
         _say(_name(b.answer));
         _roundDone();
       case WordTap.wrong:
         s.wrong(b.choices[b.answerIndex].id);
+        _sfx(Sfx.boing);
         _say(_name(b.choices[index].cardId));
     }
     repaint.value++;
@@ -400,6 +413,7 @@ class GameHostController extends _$GameHostController {
         return result;
       case DotTap.correct:
         s.correct();
+        _sfx(d.isComplete ? Sfx.sparkle : Sfx.click);
         _say('${i + 1}');
         if (d.isComplete) {
           _say(d.name);
@@ -410,6 +424,7 @@ class GameHostController extends _$GameHostController {
         }
       case DotTap.wrong:
         s.wrong('dot_${d.next}');
+        _sfx(Sfx.boing);
         _say('${i + 1}');
     }
     repaint.value++;
@@ -437,10 +452,12 @@ class GameHostController extends _$GameHostController {
         return;
       case WordTap.correct:
         s.correct();
+        _sfx(Sfx.sparkle);
         _say(_name(w.word));
         _roundDone();
       case WordTap.wrong:
         s.wrong(w.choices[w.answerIndex].id);
+        _sfx(Sfx.boing);
         _say(_name(w.choices[index].cardId));
     }
     repaint.value++;

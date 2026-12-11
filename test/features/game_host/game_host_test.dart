@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/app/app.dart';
 import 'package:smart_kids_doodle/app/router.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/audio/sfx.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/db/app_database.dart';
@@ -26,6 +27,7 @@ import 'package:smart_kids_doodle/features/game_host/widgets/dot_board_view.dart
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/memory_board_view.dart';
 
+import '../../core/audio/sfx_test.dart' show FakeSfx;
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
 
@@ -609,11 +611,13 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final audio = FakeAudio();
+    final sfx = FakeSfx();
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         contentRepositoryProvider.overrideWith((ref) => repo),
         audioServiceProvider.overrideWithValue(audio),
+        sfxPlayerProvider.overrideWithValue(sfx),
       ],
     );
     addTearDown(container.dispose);
@@ -658,11 +662,13 @@ void main() {
     await feed(wrong);
     expect(controller.board!.placedOn(wrong), isNull);
     expect(controller.session!.totalMisses, 1);
+    expect(sfx.played.single.$1, Sfx.boing);
 
     for (final p in spec.pieces.where((p) => spec.matches(p, mouth))) {
       await feed(p);
       expect(controller.board!.placedOn(p)?.id, mouth.id);
       expect(audio.spoken.last, FeedMonsterGame.yum);
+      expect(sfx.played.last.$1, Sfx.snap);
     }
     expect(controller.board!.isComplete, isTrue);
     await tester.pump(const Duration(seconds: 1));

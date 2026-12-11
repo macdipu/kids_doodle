@@ -150,3 +150,98 @@ final class MusicDirectorProvider
 }
 
 String _$musicDirectorHash() => r'c43f38a0b3011e313ade7d9e2f297d04f7362c5c';
+
+/// The sound-effect output: just_audio where the app ships, silence on
+/// desktop hosts (ADR-049). Tests may override it with a fake.
+
+@ProviderFor(sfxPlayer)
+final sfxPlayerProvider = SfxPlayerProvider._();
+
+/// The sound-effect output: just_audio where the app ships, silence on
+/// desktop hosts (ADR-049). Tests may override it with a fake.
+
+final class SfxPlayerProvider
+    extends $FunctionalProvider<SfxPlayer, SfxPlayer, SfxPlayer>
+    with $Provider<SfxPlayer> {
+  /// The sound-effect output: just_audio where the app ships, silence on
+  /// desktop hosts (ADR-049). Tests may override it with a fake.
+  SfxPlayerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sfxPlayerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sfxPlayerHash();
+
+  @$internal
+  @override
+  $ProviderElement<SfxPlayer> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SfxPlayer create(Ref ref) {
+    return sfxPlayer(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SfxPlayer value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SfxPlayer>(value),
+    );
+  }
+}
+
+String _$sfxPlayerHash() => r'3f0d6d41211edc767f4ba2ad6f99c9389b539041';
+
+/// Sound effects at the active child's level, read at each play.
+
+@ProviderFor(sfx)
+final sfxProvider = SfxProvider._();
+
+/// Sound effects at the active child's level, read at each play.
+
+final class SfxProvider
+    extends $FunctionalProvider<SfxService, SfxService, SfxService>
+    with $Provider<SfxService> {
+  /// Sound effects at the active child's level, read at each play.
+  SfxProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sfxProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sfxHash();
+
+  @$internal
+  @override
+  $ProviderElement<SfxService> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SfxService create(Ref ref) {
+    return sfx(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SfxService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SfxService>(value),
+    );
+  }
+}
+
+String _$sfxHash() => r'71f994a3c9a2b18ab9bd131831134ebf1e21be84';
