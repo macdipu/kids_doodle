@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:smart_kids_doodle/core/db/app_database.dart';
 import 'package:smart_kids_doodle/core/db/profile_dao.dart';
+import 'package:smart_kids_doodle/core/db/unique_id.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 
@@ -41,7 +42,7 @@ class ProfileRepository {
     final count = await _dao.count();
     if (count >= maxProfiles) throw const ProfileLimitReached();
     final at = (now ?? DateTime.now()).toUtc();
-    final id = 'p${at.microsecondsSinceEpoch}';
+    final id = uniqueId('p', at);
     await _dao.insertProfile(
       ProfilesCompanion.insert(
         id: id,

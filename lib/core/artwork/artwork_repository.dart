@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/db/artwork_dao.dart';
+import 'package:smart_kids_doodle/core/db/unique_id.dart';
 import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
 
 /// What the gallery needs to show one piece of art.
@@ -87,7 +88,7 @@ class ArtworkRepository {
   );
 
   static String newDrawingId(String profileId, {DateTime? now}) =>
-      'd_${profileId}_${(now ?? DateTime.now()).toUtc().microsecondsSinceEpoch}';
+      uniqueId('d_${profileId}_', now ?? DateTime.now());
 
   /// A saved drawing by id, or null if missing or unreadable.
   Future<DrawingDocument?> loadDrawing(String id) async {
