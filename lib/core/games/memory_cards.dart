@@ -100,8 +100,9 @@ class MemoryCardsGame extends GameDefinition {
   /// Cards never get bigger than this (dp), however roomy the board.
   static const maxCard = 180.0;
 
-  /// `memory_cards` (shapes and letters) or `picture_memory` (picture
-  /// cards; faces come from the card's group through `byGroup`).
+  /// `memory_cards` (shapes and letters), `picture_memory` (picture
+  /// cards; faces come from the card's group through `byGroup`) or
+  /// `color_memory` (colour cards).
   @override
   final String id;
 

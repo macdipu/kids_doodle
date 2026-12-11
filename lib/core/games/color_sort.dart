@@ -8,7 +8,10 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 /// Color sort (docs/GAMES.md): drop each item into the bucket of its colour.
 /// Each bucket takes several items. Level 1 has 2 colours, level 2 has 4,
 /// level 3 has shades of one colour. Colours, their spoken names and the
-/// item shapes come from `games/color_sort.json`.
+/// item shapes come from `games/color_sort.json`. Played from a colour card
+/// (`card`, see [GameData.forCard]) that `cardColors` lists, a level marked
+/// `withCard` always has that card's colour: it takes the place of one of
+/// the level's colours unless it is already there.
 class ColorSortGame extends DragGameDefinition {
   const ColorSortGame();
 
@@ -22,6 +25,15 @@ class ColorSortGame extends DragGameDefinition {
       for (final c in (cfg['colors'] as List).cast<Map<String, dynamic>>())
         (name: c['name'] as String, color: parseRgb(c['rgb'] as String)),
     ];
+    final fromCard = (data.extra['cardColors'] as Map?)?[cfg['card']];
+    if (cfg['withCard'] == true &&
+        fromCard is Map &&
+        !colors.any((c) => c.name == fromCard['name'])) {
+      colors[rng.nextInt(colors.length)] = (
+        name: fromCard['name'] as String,
+        color: parseRgb(fromCard['rgb'] as String),
+      );
+    }
     final items = (cfg['items'] as List).cast<String>();
     final perColor = (cfg['itemsPerColor'] as int?) ?? 2;
 

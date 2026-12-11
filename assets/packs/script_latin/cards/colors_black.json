@@ -1,0 +1,16 @@
+{
+  "id": "colors_black",
+  "type": "color",
+  "world": "colorLake",
+  "order": 9,
+  "display": "Black",
+  "names": {
+    "en": "audio/colors/black.m4a"
+  },
+  "coloringPageId": "page_colors_black",
+  "gameIds": [
+    "color_memory",
+    "color_sort",
+    "picture_sort"
+  ]
+}

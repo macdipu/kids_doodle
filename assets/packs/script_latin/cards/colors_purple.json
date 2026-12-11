@@ -1,0 +1,16 @@
+{
+  "id": "colors_purple",
+  "type": "color",
+  "world": "colorLake",
+  "order": 6,
+  "display": "Purple",
+  "names": {
+    "en": "audio/colors/purple.m4a"
+  },
+  "coloringPageId": "page_colors_purple",
+  "gameIds": [
+    "color_memory",
+    "color_sort",
+    "picture_sort"
+  ]
+}

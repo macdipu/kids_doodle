@@ -4,5 +4,5 @@
   "version": 1,
   "minAppVersion": "1.0.0",
   "fonts": [],
-  "worlds": ["abcForest", "beach123", "shapeMountain"]
+  "worlds": ["abcForest", "beach123", "shapeMountain", "colorLake"]
 }

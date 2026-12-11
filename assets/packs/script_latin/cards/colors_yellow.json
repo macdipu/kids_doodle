@@ -1,0 +1,16 @@
+{
+  "id": "colors_yellow",
+  "type": "color",
+  "world": "colorLake",
+  "order": 3,
+  "display": "Yellow",
+  "names": {
+    "en": "audio/colors/yellow.m4a"
+  },
+  "coloringPageId": "page_colors_yellow",
+  "gameIds": [
+    "color_memory",
+    "color_sort",
+    "picture_sort"
+  ]
+}

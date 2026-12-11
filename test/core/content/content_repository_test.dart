@@ -94,6 +94,64 @@ void main() {
     }
   });
 
+  test('loads the 10 colours on the lake in order, none traced, each with '
+      'its page as its face', () {
+    final cards = repo.cardsFor(WorldId.colorLake);
+    expect(cards.map((c) => c.id), [
+      for (final s in [
+        'red',
+        'blue',
+        'yellow',
+        'green',
+        'orange',
+        'purple',
+        'pink',
+        'brown',
+        'black',
+        'white',
+      ])
+        'colors_$s',
+    ]);
+    for (final (i, c) in cards.indexed) {
+      expect(c.type, CardType.color);
+      expect(c.order, i + 1);
+      expect(c.group, 'colors');
+      expect(c.script, isNull);
+      expect(c.isColor, isTrue);
+      expect(c.showsPicture, isTrue, reason: 'a colour face is never text');
+      expect(c.strokeSetId, isNull, reason: 'colours are not traced');
+      expect(c.canTrace, isFalse);
+      expect(repo.strokes(c.id), isNull);
+      final page = repo.page(c.coloringPageId!)!;
+      // The picture's main colour is the card's colour.
+      expect(page.palette.first, isNotEmpty);
+      expect(
+        page.regions.where((r) => r.targetColor == 0),
+        isNotEmpty,
+        reason: c.id,
+      );
+      expect(c.gameIds, isNotEmpty);
+    }
+    expect(
+      [for (final c in cards) repo.page(c.coloringPageId!)!.palette.first],
+      [
+        '#E53935',
+        '#1E88E5',
+        '#FDD835',
+        '#43A047',
+        '#FB8C00',
+        '#8E24AA',
+        '#F48FB1',
+        '#795548',
+        '#212121',
+        '#FFFFFF',
+      ],
+    );
+    for (var i = 1; i < cards.length; i++) {
+      expect(cards[i].gameIds.first, isNot(cards[i - 1].gameIds.first));
+    }
+  });
+
   test('loads all 26 shipped uppercase letters in order, nothing skipped', () {
     expect(repo.skipped, isEmpty);
     final cards = repo.cardsFor(WorldId.abcForest, type: CardType.letterUpper);

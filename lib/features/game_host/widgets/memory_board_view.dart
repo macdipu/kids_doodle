@@ -65,7 +65,8 @@ class _Card extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // A picture card id as the face (picture memory) shows its picture.
+    // A picture or colour card id as the face (picture memory, colour
+    // memory) shows its picture.
     final picture = card.isShape
         ? null
         : ref.watch(contentRepositoryProvider).value?.card(card.face);
@@ -106,7 +107,7 @@ class _Card extends ConsumerWidget {
               padding: EdgeInsets.all(card.size * 0.16),
               child: card.isShape
                   ? CustomPaint(painter: _ShapePainter(card.face))
-                  : picture != null && picture.isPicture
+                  : picture != null && picture.facesOnWhite
                   ? FittedBox(child: CardFace(picture))
                   : FittedBox(
                       child: Text(

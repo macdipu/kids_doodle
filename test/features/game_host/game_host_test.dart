@@ -18,6 +18,7 @@ import 'package:smart_kids_doodle/core/games/dot_to_dot.dart';
 import 'package:smart_kids_doodle/core/games/feed_monster.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/balloon_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/bubble_board_view.dart';
@@ -226,6 +227,66 @@ void main() {
       expect(audio.spoken, contains(m.cards[0].face));
     },
   );
+
+  testWidgets('play step (color_memory): faces are colour pictures, never '
+      'words, and a match says the colour', (tester) async {
+    const card = 'colors_red'; // color sort, picture sort, colour memory
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final audio = FakeAudio();
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        audioServiceProvider.overrideWithValue(audio),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+    final child = (await tester.runAsync(
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+    ))!;
+    await tester.runAsync(() async {
+      await container.read(activeProfileProvider.notifier).select(child);
+      await playedBefore(db, child.id, card, repo, 'color_memory');
+    });
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    container.read(routerProvider).go('/card/$card/play');
+    await settle(tester);
+    final controller = container.read(
+      gameHostControllerProvider(card).notifier,
+    );
+    expect(controller.gameId, 'color_memory');
+    final m = controller.memory!;
+    const i = 0;
+    await tester.tap(find.byKey(const Key('memory_card_$i')));
+    await tester.pump();
+    await tester.tap(find.byKey(Key('memory_card_${m.partnerOf(i)}')));
+    await tester.pump();
+    expect(m.matched, hasLength(2));
+    final board = find.byKey(memoryBoardKey);
+    expect(
+      find.descendant(of: board, matching: find.byType(CardFace)),
+      findsNWidgets(2),
+    );
+    expect(
+      find.descendant(of: board, matching: find.byType(Text)),
+      findsNothing,
+    );
+    expect(audio.spoken, contains(repo.card(m.cards[i].face)!.display));
+  });
 
   testWidgets('play takes turns: after one finished Play the card opens '
       'its next game', (tester) async {

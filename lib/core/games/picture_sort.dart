@@ -11,6 +11,8 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 /// one. The colours, their spoken names and the pictures of each colour
 /// come from `games/picture_sort.json` (`colors`); a level says how many
 /// colours (`colors`) and pictures per colour (`perColor`) a round has.
+/// Played from a colour card (`card`, see [GameData.forCard]) that a colour
+/// names as its `card`, that colour is always one of the buckets.
 class PictureSortGame extends DragGameDefinition {
   const PictureSortGame();
 
@@ -30,9 +32,13 @@ class PictureSortGame extends DragGameDefinition {
           name: c['name'] as String,
           color: ColorSortGame.parseRgb(c['rgb'] as String),
           pictures: (c['pictures'] as List).cast<String>(),
+          card: c['card'] as String?,
         ),
     ].where((c) => c.pictures.length >= perColor).toList()..shuffle(rng);
-    final colors = all.take(wanted).toList();
+    // The called card's colour first, so it is always taken.
+    final mine = all.indexWhere((c) => c.card != null && c.card == cfg['card']);
+    if (mine > 0) all.insert(0, all.removeAt(mine));
+    final colors = all.take(wanted).toList()..shuffle(rng);
 
     final size = max(Piece.minPieceSize, min<double>(96, board.width / 5));
     final bucketSize = size + 32;

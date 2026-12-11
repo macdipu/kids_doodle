@@ -1,0 +1,16 @@
+{
+  "id": "colors_pink",
+  "type": "color",
+  "world": "colorLake",
+  "order": 7,
+  "display": "Pink",
+  "names": {
+    "en": "audio/colors/pink.m4a"
+  },
+  "coloringPageId": "page_colors_pink",
+  "gameIds": [
+    "color_sort",
+    "picture_sort",
+    "color_memory"
+  ]
+}

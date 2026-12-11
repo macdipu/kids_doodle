@@ -2879,7 +2879,8 @@ void main(List<String> args) {
         {'level': 3, 'colors': 4, 'perColor': 2},
       ],
       'colors': [
-        for (final (name, rgb, pics) in sortColors) {'name': name, 'rgb': rgb, 'pictures': pics},
+        // `card`: the colour card (Colors world) this colour belongs to.
+        for (final (name, rgb, pics) in sortColors) {'name': name, 'rgb': rgb, 'card': 'colors_$name', 'pictures': pics},
       ],
     })}\n',
   );
@@ -3023,4 +3024,15 @@ const sortColors = [
     '#8E24AA',
     ['fruits_grapes', 'vegetables_eggplant', 'vegetables_onion'],
   ),
+  // Added with the colour cards (ADR-043), so all ten colours have
+  // pictures to sort. The penguin is black and white; it counts as black.
+  ('blue', '#1E88E5', ['vehicles_truck', 'animals_fish', 'vehicles_van']),
+  ('pink', '#F48FB1', ['animals_pig', 'things_icecream']),
+  (
+    'brown',
+    '#795548',
+    ['animals_bear', 'birds_owl', 'vegetables_potato', 'things_nest'],
+  ),
+  ('black', '#212121', ['birds_toucan', 'birds_penguin']),
+  ('white', '#FFFFFF', ['birds_swan', 'birds_duck']),
 ];

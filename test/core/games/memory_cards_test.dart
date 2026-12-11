@@ -135,4 +135,29 @@ void main() {
     final letters = shipped();
     expect(identical(letters.forGroup('animals'), letters), isTrue);
   });
+
+  test('colour memory deals pairs of colour cards', () {
+    final data = GameData.fromJson(
+      jsonDecode(
+        File('assets/packs/script_latin/games/color_memory.json')
+            .readAsStringSync(),
+      ) as Map<String, dynamic>,
+    ).forGroup('colors').forCard('colors_red');
+    const game = MemoryCardsGame(id: 'color_memory');
+    for (var level = 1; level <= data.maxLevel; level++) {
+      final r = game.buildRound(
+        data,
+        level,
+        Random(level),
+        const Size(400, 600),
+      );
+      final pairs = data.level(level)['pairs'] as int;
+      expect(r.cards, hasLength(pairs * 2));
+      for (final c in r.cards) {
+        expect(c.face, startsWith('colors_'));
+        expect(c.isShape, isFalse);
+        expect(c.size, greaterThanOrEqualTo(64));
+      }
+    }
+  });
 }

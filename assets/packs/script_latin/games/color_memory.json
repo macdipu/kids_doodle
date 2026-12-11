@@ -1,0 +1,55 @@
+{
+  "id": "color_memory",
+  "skill": "colors",
+  "roundsPerSession": 3,
+  "levels": [
+    {
+      "level": 1,
+      "pairs": 3,
+      "faces": [
+        "colors_red",
+        "colors_blue",
+        "colors_yellow",
+        "colors_green",
+        "colors_orange",
+        "colors_purple",
+        "colors_pink",
+        "colors_brown",
+        "colors_black",
+        "colors_white"
+      ]
+    },
+    {
+      "level": 2,
+      "pairs": 4,
+      "faces": [
+        "colors_red",
+        "colors_blue",
+        "colors_yellow",
+        "colors_green",
+        "colors_orange",
+        "colors_purple",
+        "colors_pink",
+        "colors_brown",
+        "colors_black",
+        "colors_white"
+      ]
+    },
+    {
+      "level": 3,
+      "pairs": 6,
+      "faces": [
+        "colors_red",
+        "colors_blue",
+        "colors_yellow",
+        "colors_green",
+        "colors_orange",
+        "colors_purple",
+        "colors_pink",
+        "colors_brown",
+        "colors_black",
+        "colors_white"
+      ]
+    }
+  ]
+}
