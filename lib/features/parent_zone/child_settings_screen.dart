@@ -137,6 +137,20 @@ class ChildSettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 SwitchListTile(
+                  key: const Key('setting_sfx'),
+                  title: const Text('Sound effects'),
+                  subtitle: const Text('Pops, sparkles and a cheer at the end'),
+                  value: profile.settings.sfxVolume > 0,
+                  onChanged: (v) => _save(
+                    ref,
+                    profile.copyWith(
+                      settings: profile.settings.copyWith(
+                        sfxVolume: v ? const ProfileSettings().sfxVolume : 0,
+                      ),
+                    ),
+                  ),
+                ),
+                SwitchListTile(
                   key: const Key('setting_unlock_all'),
                   title: const Text('Unlock every step'),
                   subtitle: const Text(
