@@ -92,13 +92,14 @@ Suggested order for the next sessions. Keep this list current: remove items when
 
 1. ~~Artwork saving and the gallery~~ — done for coloring pages and drawings (ADR-016) with parent-side export and delete.
 2. ~~Play step and the first drag game~~ — done (ADR-017). Six more drag games added (ADR-020), and the first mini-game, Memory cards. Left over: 7 mini-games (FR-GAM-01), Letter to picture (needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
-3. **Picture categories, part 3** (FR-CNT). Done (ADR-023, ADR-024): picture cards, nature world, category row, 30 pictures, picture memory, 10 word cards. Next:
+3. **Picture categories, part 3** (FR-CNT). Done (ADR-023, ADR-024): picture cards, nature world, category row, 30 pictures, picture memory, 10 word cards, Watch for words (ADR-025), word to picture as the words' Play step (ADR-028). Next:
    1. Meet: animal and bird sounds (recorded clips later; text-to-speech says the name now).
    2. More groups (vegetables, vehicles), more words, and a picture game for picture cards beside memory (color sort with pictures).
 4. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
-5. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
+5. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Only the Android emulator has been used so far (home tiles, brows, a 2–3 child's screens).
 6. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (device check of stickers and the other modes), a real-device check of brush frame rate, and a real-stylus check.
 7. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
+8. ~~Screens by age band~~ — done (ADR-029). Left over: decide whether words should open at 3–4; give 2–3 simpler content once there is some (fewer letters, shapes first); check the 1.2× scale on a small phone.
 
 Smaller loose ends: the seven drag games and memory cards have no shape, colour or number cards behind them, so they are attached to the letters' Play step as stand-ins, taking turns by letter (a letter-based game should replace them); their art and sounds are placeholders (shape, colour and number names via text-to-speech; numerals on the train use the default font); the wrong-stroke and off-path cues have no sound yet; memory mode (FR-TRC-06) and trace brushes (FR-TRC-09) are not built.
 
@@ -106,5 +107,5 @@ Smaller loose ends: the seven drag games and memory cards have no shape, colour 
 
 - **Strokes vs glyphs:** the stroke sets were authored independently of the coloring-page glyphs and do not line up on A, B, C, D, E, F, M, O, P and R. They need refitting once the tracing font is chosen (see `TRACING_ENGINE.md`).
 - **Coloring art:** simple geometric shapes. Q and R have a faint hidden slit joining the hole to the outside.
-- **No visual or on-device check** of any screen has been done; widget tests and a web build only.
+- **No real-device check** of any screen has been done; widget tests, a web build and the Android emulator only.
 - **Audio** has never been listened to.
