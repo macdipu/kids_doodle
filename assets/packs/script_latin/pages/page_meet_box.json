@@ -1,0 +1,39 @@
+{
+  "id": "page_meet_box",
+  "theme": "pictures",
+  "width": 1024,
+  "height": 1024,
+  "outlinePath": "M 250 420 L 650 420 L 650 820 L 250 820 Z M 250 420 L 400 300 L 800 300 L 650 420 Z M 650 420 L 800 300 L 800 700 L 650 820 Z",
+  "regions": [
+    {
+      "id": "r1",
+      "path": "M 250 420 L 650 420 L 650 820 L 250 820 Z",
+      "targetColor": 0,
+      "label": "box"
+    },
+    {
+      "id": "r2",
+      "path": "M 250 420 L 400 300 L 800 300 L 650 420 Z",
+      "targetColor": 1,
+      "label": "top"
+    },
+    {
+      "id": "r3",
+      "path": "M 430 420 L 580 300 L 620 300 L 470 420 Z",
+      "targetColor": 3,
+      "label": "tape"
+    },
+    {
+      "id": "r4",
+      "path": "M 650 420 L 800 300 L 800 700 L 650 820 Z",
+      "targetColor": 2,
+      "label": "side"
+    }
+  ],
+  "palette": [
+    "#D7A86E",
+    "#E6C08F",
+    "#BF8C55",
+    "#A1887F"
+  ]
+}

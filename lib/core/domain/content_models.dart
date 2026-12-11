@@ -13,6 +13,11 @@ abstract class PictureWord with _$PictureWord {
     required String word,
     required String image,
     required String audio,
+
+    /// The coloring page drawn, fully coloured, as the word's picture in
+    /// the Meet step (`page_fruits_apple`, `page_meet_ball`). Null when no
+    /// picture exists yet: Meet then shows a quiet speaker (ADR-056).
+    String? picture,
   }) = _PictureWord;
 
   factory PictureWord.fromJson(Map<String, dynamic> json) =>

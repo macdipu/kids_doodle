@@ -5,8 +5,8 @@
   "sounds": {"en": "audio/letters/q_sound.m4a"},
   "pictureWordsByLocale": {
     "en": [
-      {"word": "Queen", "image": "images/words/queen.webp", "audio": "audio/words/queen.m4a"},
-      {"word": "Quilt", "image": "images/words/quilt.webp", "audio": "audio/words/quilt.m4a"}
+      {"word": "Queen", "image": "images/words/queen.webp", "audio": "audio/words/queen.m4a", "picture": "page_meet_crown"},
+      {"word": "Quilt", "image": "images/words/quilt.webp", "audio": "audio/words/quilt.m4a", "picture": "page_meet_quilt"}
     ]
   },
   "strokeSetId": "latin_Q", "coloringPageId": "page_latin_Q",

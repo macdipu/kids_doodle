@@ -17,12 +17,14 @@
       {
         "word": "Violin",
         "image": "images/words/violin.webp",
-        "audio": "audio/words/violin.m4a"
+        "audio": "audio/words/violin.m4a",
+        "picture": "page_meet_violin"
       },
       {
         "word": "Van",
         "image": "images/words/van.webp",
-        "audio": "audio/words/van.m4a"
+        "audio": "audio/words/van.m4a",
+        "picture": "page_vehicles_van"
       }
     ]
   },

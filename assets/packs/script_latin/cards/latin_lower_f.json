@@ -17,12 +17,14 @@
       {
         "word": "Fish",
         "image": "images/words/fish.webp",
-        "audio": "audio/words/fish.m4a"
+        "audio": "audio/words/fish.m4a",
+        "picture": "page_animals_fish"
       },
       {
         "word": "Frog",
         "image": "images/words/frog.webp",
-        "audio": "audio/words/frog.m4a"
+        "audio": "audio/words/frog.m4a",
+        "picture": "page_animals_frog"
       }
     ]
   },

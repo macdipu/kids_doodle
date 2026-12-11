@@ -17,12 +17,14 @@
       {
         "word": "Yo-yo",
         "image": "images/words/yo-yo.webp",
-        "audio": "audio/words/yo-yo.m4a"
+        "audio": "audio/words/yo-yo.m4a",
+        "picture": "page_things_yoyo"
       },
       {
         "word": "Yak",
         "image": "images/words/yak.webp",
-        "audio": "audio/words/yak.m4a"
+        "audio": "audio/words/yak.m4a",
+        "picture": "page_meet_yak"
       }
     ]
   },

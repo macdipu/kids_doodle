@@ -17,12 +17,14 @@
    {
     "word": "Jam",
     "image": "images/words/jam.webp",
-    "audio": "audio/words/jam.m4a"
+    "audio": "audio/words/jam.m4a",
+    "picture": "page_meet_jam"
    },
    {
     "word": "Jellyfish",
     "image": "images/words/jellyfish.webp",
-    "audio": "audio/words/jellyfish.m4a"
+    "audio": "audio/words/jellyfish.m4a",
+    "picture": "page_animals_jellyfish"
    }
   ]
  },

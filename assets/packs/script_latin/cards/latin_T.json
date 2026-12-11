@@ -5,8 +5,8 @@
   "sounds": {"en": "audio/letters/t_sound.m4a"},
   "pictureWordsByLocale": {
     "en": [
-      {"word": "Tree", "image": "images/words/tree.webp", "audio": "audio/words/tree.m4a"},
-      {"word": "Turtle", "image": "images/words/turtle.webp", "audio": "audio/words/turtle.m4a"}
+      {"word": "Tree", "image": "images/words/tree.webp", "audio": "audio/words/tree.m4a", "picture": "page_meet_tree"},
+      {"word": "Turtle", "image": "images/words/turtle.webp", "audio": "audio/words/turtle.m4a", "picture": "page_meet_turtle"}
     ]
   },
   "strokeSetId": "latin_T", "coloringPageId": "page_latin_T",

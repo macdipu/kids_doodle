@@ -16,7 +16,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PictureWord {
 
- String get word; String get image; String get audio;
+ String get word; String get image; String get audio;/// The coloring page drawn, fully coloured, as the word's picture in
+/// the Meet step (`page_fruits_apple`, `page_meet_ball`). Null when no
+/// picture exists yet: Meet then shows a quiet speaker (ADR-056).
+ String? get picture;
 /// Create a copy of PictureWord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +33,20 @@ $PictureWordCopyWith<PictureWord> get copyWith => _$PictureWordCopyWithImpl<Pict
 @override
 bool operator ==(Object other) {
   final _this = this as PictureWord;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PictureWord&&(identical(other.word, _this.word) || other.word == _this.word)&&(identical(other.image, _this.image) || other.image == _this.image)&&(identical(other.audio, _this.audio) || other.audio == _this.audio));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PictureWord&&(identical(other.word, _this.word) || other.word == _this.word)&&(identical(other.image, _this.image) || other.image == _this.image)&&(identical(other.audio, _this.audio) || other.audio == _this.audio)&&(identical(other.picture, _this.picture) || other.picture == _this.picture));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PictureWord;
-  return Object.hash(runtimeType,_this.word,_this.image,_this.audio);
+  return Object.hash(runtimeType,_this.word,_this.image,_this.audio,_this.picture);
 }
 
 @override
 String toString() {
   final _this = this as PictureWord;
-  return 'PictureWord(word: ${_this.word}, image: ${_this.image}, audio: ${_this.audio})';
+  return 'PictureWord(word: ${_this.word}, image: ${_this.image}, audio: ${_this.audio}, picture: ${_this.picture})';
 }
 
 
@@ -54,7 +57,7 @@ abstract mixin class $PictureWordCopyWith<$Res>  {
   factory $PictureWordCopyWith(PictureWord value, $Res Function(PictureWord) _then) = _$PictureWordCopyWithImpl;
 @useResult
 $Res call({
- String word, String image, String audio
+ String word, String image, String audio, String? picture
 });
 
 
@@ -71,12 +74,13 @@ class _$PictureWordCopyWithImpl<$Res>
 
 /// Create a copy of PictureWord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? word = null,Object? image = null,Object? audio = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? word = null,Object? image = null,Object? audio = null,Object? picture = freezed,}) {
   return _then(PictureWord(
 word: null == word ? _self.word : word // ignore: cast_nullable_to_non_nullable
 as String,image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as String,audio: null == audio ? _self.audio : audio // ignore: cast_nullable_to_non_nullable
-as String,
+as String,picture: freezed == picture ? _self.picture : picture // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -161,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String word,  String image,  String audio)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String word,  String image,  String audio,  String? picture)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PictureWord() when $default != null:
-return $default(_that.word,_that.image,_that.audio);case _:
+return $default(_that.word,_that.image,_that.audio,_that.picture);case _:
   return orElse();
 
 }
@@ -182,10 +186,10 @@ return $default(_that.word,_that.image,_that.audio);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String word,  String image,  String audio)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String word,  String image,  String audio,  String? picture)  $default,) {final _that = this;
 switch (_that) {
 case _PictureWord():
-return $default(_that.word,_that.image,_that.audio);case _:
+return $default(_that.word,_that.image,_that.audio,_that.picture);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +206,10 @@ return $default(_that.word,_that.image,_that.audio);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String word,  String image,  String audio)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String word,  String image,  String audio,  String? picture)?  $default,) {final _that = this;
 switch (_that) {
 case _PictureWord() when $default != null:
-return $default(_that.word,_that.image,_that.audio);case _:
+return $default(_that.word,_that.image,_that.audio,_that.picture);case _:
   return null;
 
 }
@@ -217,12 +221,16 @@ return $default(_that.word,_that.image,_that.audio);case _:
 @JsonSerializable()
 
 class _PictureWord implements PictureWord {
-  const _PictureWord({required this.word, required this.image, required this.audio});
+  const _PictureWord({required this.word, required this.image, required this.audio, this.picture});
   factory _PictureWord.fromJson(Map<String, dynamic> json) => _$PictureWordFromJson(json);
 
 @override final  String word;
 @override final  String image;
 @override final  String audio;
+/// The coloring page drawn, fully coloured, as the word's picture in
+/// the Meet step (`page_fruits_apple`, `page_meet_ball`). Null when no
+/// picture exists yet: Meet then shows a quiet speaker (ADR-056).
+@override final  String? picture;
 
 /// Create a copy of PictureWord
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PictureWord&&(identical(other.word, word) || other.word == word)&&(identical(other.image, image) || other.image == image)&&(identical(other.audio, audio) || other.audio == audio));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PictureWord&&(identical(other.word, word) || other.word == word)&&(identical(other.image, image) || other.image == image)&&(identical(other.audio, audio) || other.audio == audio)&&(identical(other.picture, picture) || other.picture == picture));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,word,image,audio);
+    return Object.hash(runtimeType,word,image,audio,picture);
 }
 
 @override
 String toString() {
-    return 'PictureWord(word: $word, image: $image, audio: $audio)';
+    return 'PictureWord(word: $word, image: $image, audio: $audio, picture: $picture)';
 }
 
 
@@ -259,7 +267,7 @@ abstract mixin class _$PictureWordCopyWith<$Res> implements $PictureWordCopyWith
   factory _$PictureWordCopyWith(_PictureWord value, $Res Function(_PictureWord) _then) = __$PictureWordCopyWithImpl;
 @override @useResult
 $Res call({
- String word, String image, String audio
+ String word, String image, String audio, String? picture
 });
 
 
@@ -276,12 +284,13 @@ class __$PictureWordCopyWithImpl<$Res>
 
 /// Create a copy of PictureWord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? word = null,Object? image = null,Object? audio = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? word = null,Object? image = null,Object? audio = null,Object? picture = freezed,}) {
   return _then(_PictureWord(
 word: null == word ? _self.word : word // ignore: cast_nullable_to_non_nullable
 as String,image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as String,audio: null == audio ? _self.audio : audio // ignore: cast_nullable_to_non_nullable
-as String,
+as String,picture: freezed == picture ? _self.picture : picture // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

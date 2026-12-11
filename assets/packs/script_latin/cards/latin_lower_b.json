@@ -17,12 +17,14 @@
       {
         "word": "Ball",
         "image": "images/words/ball.webp",
-        "audio": "audio/words/ball.m4a"
+        "audio": "audio/words/ball.m4a",
+        "picture": "page_meet_ball"
       },
       {
         "word": "Bear",
         "image": "images/words/bear.webp",
-        "audio": "audio/words/bear.m4a"
+        "audio": "audio/words/bear.m4a",
+        "picture": "page_animals_bear"
       }
     ]
   },

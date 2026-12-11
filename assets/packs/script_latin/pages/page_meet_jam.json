@@ -1,0 +1,39 @@
+{
+  "id": "page_meet_jam",
+  "theme": "pictures",
+  "width": 1024,
+  "height": 1024,
+  "outlinePath": "M 340 300 L 684 300 L 684 380 L 340 380 Z M 330 380 L 694 380 L 734 440 L 734 800 L 694 840 L 330 840 L 290 800 L 290 440 Z",
+  "regions": [
+    {
+      "id": "r1",
+      "path": "M 340 300 L 684 300 L 684 380 L 340 380 Z",
+      "targetColor": 1,
+      "label": "lid"
+    },
+    {
+      "id": "r2",
+      "path": "M 330 380 L 694 380 L 734 440 L 734 800 L 694 840 L 330 840 L 290 800 L 290 440 Z",
+      "targetColor": 0,
+      "label": "jar"
+    },
+    {
+      "id": "r3",
+      "path": "M 290 520 L 734 520 L 734 720 L 290 720 Z",
+      "targetColor": 2,
+      "label": "label"
+    },
+    {
+      "id": "r4",
+      "path": "M 562 620 C 562 647.6 539.6 670 512 670 C 484.4 670 462 647.6 462 620 C 462 592.4 484.4 570 512 570 C 539.6 570 562 592.4 562 620 Z",
+      "targetColor": 3,
+      "label": "berry"
+    }
+  ],
+  "palette": [
+    "#C62828",
+    "#FFB300",
+    "#FFF8E1",
+    "#E53935"
+  ]
+}

@@ -5,8 +5,8 @@
   "sounds": {"en": "audio/letters/a_sound.m4a"},
   "pictureWordsByLocale": {
     "en": [
-      {"word": "Apple", "image": "images/words/apple.webp", "audio": "audio/words/apple.m4a"},
-      {"word": "Ant", "image": "images/words/ant.webp", "audio": "audio/words/ant.m4a"}
+      {"word": "Apple", "image": "images/words/apple.webp", "audio": "audio/words/apple.m4a", "picture": "page_fruits_apple"},
+      {"word": "Ant", "image": "images/words/ant.webp", "audio": "audio/words/ant.m4a", "picture": "page_meet_ant"}
     ]
   },
   "strokeSetId": "latin_A", "coloringPageId": "page_latin_A",

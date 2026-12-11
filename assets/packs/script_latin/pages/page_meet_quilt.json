@@ -1,0 +1,69 @@
+{
+  "id": "page_meet_quilt",
+  "theme": "pictures",
+  "width": 1024,
+  "height": 1024,
+  "outlinePath": "M 212 212 L 412 212 L 412 412 L 212 412 Z M 212 412 L 412 412 L 412 612 L 212 612 Z M 212 612 L 412 612 L 412 812 L 212 812 Z M 412 212 L 612 212 L 612 412 L 412 412 Z M 412 412 L 612 412 L 612 612 L 412 612 Z M 412 612 L 612 612 L 612 812 L 412 812 Z M 612 212 L 812 212 L 812 412 L 612 412 Z M 612 412 L 812 412 L 812 612 L 612 612 Z M 612 612 L 812 612 L 812 812 L 612 812 Z",
+  "regions": [
+    {
+      "id": "r1",
+      "path": "M 212 212 L 412 212 L 412 412 L 212 412 Z",
+      "targetColor": 0,
+      "label": "patch"
+    },
+    {
+      "id": "r2",
+      "path": "M 212 412 L 412 412 L 412 612 L 212 612 Z",
+      "targetColor": 2,
+      "label": "patch"
+    },
+    {
+      "id": "r3",
+      "path": "M 212 612 L 412 612 L 412 812 L 212 812 Z",
+      "targetColor": 0,
+      "label": "patch"
+    },
+    {
+      "id": "r4",
+      "path": "M 412 212 L 612 212 L 612 412 L 412 412 Z",
+      "targetColor": 1,
+      "label": "patch"
+    },
+    {
+      "id": "r5",
+      "path": "M 412 412 L 612 412 L 612 612 L 412 612 Z",
+      "targetColor": 3,
+      "label": "patch"
+    },
+    {
+      "id": "r6",
+      "path": "M 412 612 L 612 612 L 612 812 L 412 812 Z",
+      "targetColor": 1,
+      "label": "patch"
+    },
+    {
+      "id": "r7",
+      "path": "M 612 212 L 812 212 L 812 412 L 612 412 Z",
+      "targetColor": 2,
+      "label": "patch"
+    },
+    {
+      "id": "r8",
+      "path": "M 612 412 L 812 412 L 812 612 L 612 612 Z",
+      "targetColor": 0,
+      "label": "patch"
+    },
+    {
+      "id": "r9",
+      "path": "M 612 612 L 812 612 L 812 812 L 612 812 Z",
+      "targetColor": 2,
+      "label": "patch"
+    }
+  ],
+  "palette": [
+    "#F48FB1",
+    "#FFF59D",
+    "#81D4FA",
+    "#A5D6A7"
+  ]
+}

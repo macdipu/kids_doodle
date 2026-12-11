@@ -5,8 +5,8 @@
   "sounds": {"en": "audio/letters/b_sound.m4a"},
   "pictureWordsByLocale": {
     "en": [
-      {"word": "Ball", "image": "images/words/ball.webp", "audio": "audio/words/ball.m4a"},
-      {"word": "Bear", "image": "images/words/bear.webp", "audio": "audio/words/bear.m4a"}
+      {"word": "Ball", "image": "images/words/ball.webp", "audio": "audio/words/ball.m4a", "picture": "page_meet_ball"},
+      {"word": "Bear", "image": "images/words/bear.webp", "audio": "audio/words/bear.m4a", "picture": "page_animals_bear"}
     ]
   },
   "strokeSetId": "latin_B", "coloringPageId": "page_latin_B",

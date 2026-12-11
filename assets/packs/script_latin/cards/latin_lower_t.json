@@ -17,12 +17,14 @@
       {
         "word": "Tree",
         "image": "images/words/tree.webp",
-        "audio": "audio/words/tree.m4a"
+        "audio": "audio/words/tree.m4a",
+        "picture": "page_meet_tree"
       },
       {
         "word": "Turtle",
         "image": "images/words/turtle.webp",
-        "audio": "audio/words/turtle.m4a"
+        "audio": "audio/words/turtle.m4a",
+        "picture": "page_meet_turtle"
       }
     ]
   },

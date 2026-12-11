@@ -17,12 +17,14 @@
       {
         "word": "Xylophone",
         "image": "images/words/xylophone.webp",
-        "audio": "audio/words/xylophone.m4a"
+        "audio": "audio/words/xylophone.m4a",
+        "picture": "page_things_xylophone"
       },
       {
         "word": "Box",
         "image": "images/words/box.webp",
-        "audio": "audio/words/box.m4a"
+        "audio": "audio/words/box.m4a",
+        "picture": "page_meet_box"
       }
     ]
   },

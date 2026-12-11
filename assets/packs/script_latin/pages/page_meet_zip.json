@@ -1,0 +1,92 @@
+{
+  "id": "page_meet_zip",
+  "theme": "pictures",
+  "width": 1024,
+  "height": 1024,
+  "outlinePath": "M 480 150 L 544 150 L 544 260 L 480 260 Z M 430 260 L 594 260 L 560 380 L 464 380 Z M 372 380 L 512 380 L 512 900 L 372 900 Z M 512 380 L 652 380 L 652 900 L 512 900 Z",
+  "regions": [
+    {
+      "id": "r1",
+      "path": "M 480 150 L 544 150 L 544 260 L 480 260 Z",
+      "targetColor": 2,
+      "label": "pull"
+    },
+    {
+      "id": "r2",
+      "path": "M 430 260 L 594 260 L 560 380 L 464 380 Z",
+      "targetColor": 2,
+      "label": "slider"
+    },
+    {
+      "id": "r3",
+      "path": "M 372 380 L 512 380 L 512 900 L 372 900 Z",
+      "targetColor": 0,
+      "label": "tape"
+    },
+    {
+      "id": "r4",
+      "path": "M 512 380 L 652 380 L 652 900 L 512 900 Z",
+      "targetColor": 0,
+      "label": "tape"
+    },
+    {
+      "id": "r5",
+      "path": "M 464 400 L 512 400 L 512 446 L 464 446 Z",
+      "targetColor": 1,
+      "label": "tooth"
+    },
+    {
+      "id": "r6",
+      "path": "M 512 455 L 560 455 L 560 501 L 512 501 Z",
+      "targetColor": 1,
+      "label": "tooth"
+    },
+    {
+      "id": "r7",
+      "path": "M 464 510 L 512 510 L 512 556 L 464 556 Z",
+      "targetColor": 1,
+      "label": "tooth"
+    },
+    {
+      "id": "r8",
+      "path": "M 512 565 L 560 565 L 560 611 L 512 611 Z",
+      "targetColor": 1,
+      "label": "tooth"
+    },
+    {
+      "id": "r9",
+      "path": "M 464 620 L 512 620 L 512 666 L 464 666 Z",
+      "targetColor": 1,
+      "label": "tooth"
+    },
+    {
+      "id": "r10",
+      "path": "M 512 675 L 560 675 L 560 721 L 512 721 Z",
+      "targetColor": 1,
+      "label": "tooth"
+    },
+    {
+      "id": "r11",
+      "path": "M 464 730 L 512 730 L 512 776 L 464 776 Z",
+      "targetColor": 1,
+      "label": "tooth"
+    },
+    {
+      "id": "r12",
+      "path": "M 512 785 L 560 785 L 560 831 L 512 831 Z",
+      "targetColor": 1,
+      "label": "tooth"
+    },
+    {
+      "id": "r13",
+      "path": "M 464 840 L 512 840 L 512 886 L 464 886 Z",
+      "targetColor": 1,
+      "label": "tooth"
+    }
+  ],
+  "palette": [
+    "#1E88E5",
+    "#BDBDBD",
+    "#757575"
+  ]
+}

@@ -5,8 +5,8 @@
   "sounds": {"en": "audio/letters/e_sound.m4a"},
   "pictureWordsByLocale": {
     "en": [
-      {"word": "Egg", "image": "images/words/egg.webp", "audio": "audio/words/egg.m4a"},
-      {"word": "Elephant", "image": "images/words/elephant.webp", "audio": "audio/words/elephant.m4a"}
+      {"word": "Egg", "image": "images/words/egg.webp", "audio": "audio/words/egg.m4a", "picture": "page_meet_egg"},
+      {"word": "Elephant", "image": "images/words/elephant.webp", "audio": "audio/words/elephant.m4a", "picture": "page_meet_elephant"}
     ]
   },
   "strokeSetId": "latin_E", "coloringPageId": "page_latin_E",

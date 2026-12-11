@@ -17,12 +17,14 @@
       {
         "word": "Cat",
         "image": "images/words/cat.webp",
-        "audio": "audio/words/cat.m4a"
+        "audio": "audio/words/cat.m4a",
+        "picture": "page_animals_cat"
       },
       {
         "word": "Cow",
         "image": "images/words/cow.webp",
-        "audio": "audio/words/cow.m4a"
+        "audio": "audio/words/cow.m4a",
+        "picture": "page_meet_cow"
       }
     ]
   },

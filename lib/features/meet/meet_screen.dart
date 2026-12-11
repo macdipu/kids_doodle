@@ -15,13 +15,14 @@ import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
+import 'package:smart_kids_doodle/core/widgets/page_picture.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
 import 'package:smart_kids_doodle/features/item_hub/step_recorder.dart';
 
 /// Step 1 (FR-TRC-01): the letter says its name; tapping the letter or a
-/// picture word says it again. Picture art is a placeholder until the image
-/// pack exists.
+/// picture word says it again. A picture word shows the coloring page it
+/// names, fully coloured (ADR-056); without one, a speaker.
 class MeetScreen extends ConsumerStatefulWidget {
   const MeetScreen({required this.cardId, super.key});
 
@@ -100,11 +101,17 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
                                 height: 120,
                                 color: GameColors.white,
                                 onPressed: () => unawaited(audio.speak(w.word)),
-                                // Placeholder until picture-word art exists.
-                                child: const Icon(
-                                  Icons.image_rounded,
-                                  size: 64,
-                                  color: GameColors.grey,
+                                child: PagePicture(
+                                  w.picture,
+                                  key: Key('word_picture_${w.word}'),
+                                  size: 96,
+                                  // No picture yet: a speaker, since a tap
+                                  // still says the word.
+                                  fallback: const Icon(
+                                    Icons.volume_up_rounded,
+                                    size: 64,
+                                    color: GameColors.blue,
+                                  ),
                                 ),
                               ),
                           ],

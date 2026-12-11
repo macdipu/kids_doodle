@@ -17,12 +17,14 @@
       {
         "word": "Hat",
         "image": "images/words/hat.webp",
-        "audio": "audio/words/hat.m4a"
+        "audio": "audio/words/hat.m4a",
+        "picture": "page_meet_hat"
       },
       {
         "word": "House",
         "image": "images/words/house.webp",
-        "audio": "audio/words/house.m4a"
+        "audio": "audio/words/house.m4a",
+        "picture": "page_meet_house"
       }
     ]
   },
