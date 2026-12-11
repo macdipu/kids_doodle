@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
@@ -44,7 +45,10 @@ class ActivityMenuScreen extends ConsumerWidget {
                     runSpacing: 24,
                     alignment: WrapAlignment.center,
                     children: [
-                      for (final (i, step) in StepType.values.indexed)
+                      for (final (i, step)
+                          in StepType.values
+                              .where(ref.watch(ageRulesProvider).allowsStep)
+                              .indexed)
                         PopIn(
                           delay: 80 * i,
                           child: GameButton(

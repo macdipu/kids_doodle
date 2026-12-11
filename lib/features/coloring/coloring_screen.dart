@@ -270,6 +270,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     return Scaffold(
       body: GameScene(
         animated: false,
+        scaleForAge: false,
         child: SafeArea(
           child: Stack(
             children: [

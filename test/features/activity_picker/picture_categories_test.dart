@@ -46,7 +46,7 @@ void main() {
     final child = (await tester.runAsync(
       () => container
           .read(profileRepositoryProvider)
-          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.kinder),
     ))!;
     await tester.runAsync(
       () => container.read(activeProfileProvider.notifier).select(child),

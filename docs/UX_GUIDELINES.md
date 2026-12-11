@@ -14,6 +14,7 @@ Built for children who cannot read: big targets, pictures instead of words, soun
 - Every screen has a way back; no dead ends
 - Rewards celebrate effort: minimum 1 star for any completion
 - No streaks, no loss of rewards for missed days
+- Screens follow the child's age band (ADR-029): 2–3 sees everything 20 % bigger, livelier motion, pictures first, dot tracing only and a repeated spoken hint when idle on home; 3–4 has today's look without words or free trace; 4–6 gets everything with calmer motion. The parent's difficulty override counts as the age band
 
 ## Design tokens
 

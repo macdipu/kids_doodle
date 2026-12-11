@@ -90,7 +90,8 @@ void main() {
     expect(isEnabled(tester, 'step_meet'), isTrue);
     expect(isEnabled(tester, 'step_watch'), isTrue);
     expect(isEnabled(tester, 'step_dotTrace'), isFalse);
-    expect(isEnabled(tester, 'step_freeTrace'), isFalse);
+    // A 3–4 child traces with dots only: no free trace step (ADR-029).
+    expect(find.byKey(const Key('step_freeTrace')), findsNothing);
     expect(isEnabled(tester, 'step_color'), isFalse);
     expect(isEnabled(tester, 'step_play'), isFalse);
 
@@ -111,7 +112,7 @@ void main() {
     await tester.tap(find.byKey(const Key('next_button')));
     await settle(tester);
     expect(isEnabled(tester, 'step_dotTrace'), isTrue);
-    expect(isEnabled(tester, 'step_freeTrace'), isFalse);
+    expect(find.byKey(const Key('step_freeTrace')), findsNothing);
 
     final rows = (await tester.runAsync(
       () => db.select(db.cardProgress).get(),

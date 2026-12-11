@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 
 part 'activity_journey.g.dart';
@@ -27,13 +28,17 @@ class ActivityJourney extends _$ActivityJourney {
 /// that group after the last card. Otherwise the card's hub.
 String afterStepRoute(WidgetRef ref, String cardId, StepType step) {
   if (ref.read(activityJourneyProvider) != step) return '/card/$cardId';
+  final rules = ref.read(ageRulesProvider);
   final repo = ref.read(contentRepositoryProvider).value;
   final current = repo?.card(cardId);
   if (repo == null || current == null) return '/activities/${step.name}';
   final cards = [
     for (final w in WorldId.values)
       for (final c in repo.cardsFor(w))
-        if (c.group == current.group && stepRoute(c, step) != null) c,
+        if (rules.showsCard(c) &&
+            c.group == current.group &&
+            stepRoute(c, step, rules: rules) != null)
+          c,
   ];
   final i = cards.indexWhere((c) => c.id == cardId);
   if (i < 0 || i + 1 >= cards.length) {

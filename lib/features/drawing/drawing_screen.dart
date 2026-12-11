@@ -110,6 +110,7 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
     return Scaffold(
       body: GameScene(
         animated: false,
+        scaleForAge: false,
         child: SafeArea(
           child: Column(
             children: [
