@@ -21,6 +21,9 @@ final ThemeData _theme = () {
     borderRadius: BorderRadius.circular(20),
   );
   return ThemeData(
+    // Bundled in assets/fonts (ADR-065): the web build would otherwise
+    // download Roboto from fonts.gstatic.com.
+    fontFamily: 'Roboto',
     colorScheme: scheme,
     scaffoldBackgroundColor: const Color(0xFFFFF8EC),
     appBarTheme: const AppBarTheme(

@@ -34,7 +34,9 @@ lib/
     splash/ profile_select/ home_map/ world/ item_picker/ item_hub/
     meet/ watch/ trace/ coloring/ drawing_pad/ game_host/ games/
     reward/ sticker_book/ gallery/ wardrobe/ parent_gate/ parent_zone/ time_up/
-tool/                       # validate_content.dart, svg_to_page.dart, stroke_editor/
+tool/                       # validate_content.dart, svg_to_page.dart, stroke_editor/,
+                            # build_web.dart + drift_worker.dart (web build, ADR-065)
+web/                        # index.html, flutter_bootstrap.js, sqlite3.wasm, drift_worker.js
 test/  integration_test/
 ```
 
@@ -45,7 +47,7 @@ test/  integration_test/
 | State | flutter_riverpod, riverpod_annotation, riverpod_generator |
 | Navigation | go_router |
 | Models | freezed, json_serializable |
-| Database | drift, drift_flutter (sqlite3 WASM on web) |
+| Database | drift, drift_flutter (sqlite3 WASM on web; `web/sqlite3.wasm` + `web/drift_worker.js`, ADR-065) |
 | SVG / paths | flutter_svg, path_drawing |
 | Games | flame |
 | Animation | rive, lottie |

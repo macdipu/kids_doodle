@@ -76,6 +76,8 @@ dev_dependencies:
   drift_dev: ^2.36.0
   very_good_analysis: ^11.1.0
   mocktail: ^1.0.5
+  # sha256 of web/sqlite3.wasm in tool/web_offline.dart (ADR-065). Pure Dart.
+  crypto: ^3.0.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -102,6 +104,22 @@ flutter:
     - assets/wardrobe/
     - assets/packs/voice_en/
     - assets/packs/voice_en/strings/
+    - assets/fonts/roboto/LICENSE.txt
+
+  # Roboto from the Flutter SDK's material_fonts (Apache 2.0, licence in
+  # assets/fonts/roboto/LICENSE.txt). Bundled so the web build never fetches
+  # it from fonts.gstatic.com (hard rule 1, ADR-065). Family must be
+  # "Roboto": the web engine downloads Roboto unless an asset font has that name.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/roboto/Roboto-Regular.ttf
+        - asset: assets/fonts/roboto/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/roboto/Roboto-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/roboto/Roboto-Black.ttf
+          weight: 900
 
   # To add assets to your application, add an assets section, like this:
   # assets:

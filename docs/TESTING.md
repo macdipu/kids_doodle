@@ -63,6 +63,23 @@ flutter drive --profile --no-dds --driver=test_driver/perf_driver.dart \
 
 Windows desktop: the project has no `windows/` folder, so `-d windows` cannot run. Web: `flutter test integration_test -d chrome` is not supported by Flutter ("Web devices are not supported for integration tests yet"); `flutter drive -d chrome` needs a chromedriver on port 4444. Both test files compile for the web.
 
+## Web build (offline)
+
+Release command (ADR-065; hard rule 1, NFR-06/07): never build the web app without `--no-web-resources-cdn`, or CanvasKit/skwasm load from `www.gstatic.com`.
+
+```bash
+dart run tool/build_web.dart          # flutter build web --release --no-web-resources-cdn, then checks
+dart run tool/build_web.dart --wasm   # same with --wasm
+dart run tool/build_web.dart --db-only  # recompile web/drift_worker.js after a drift upgrade
+dart run tool/build_web.dart --check  # only check web/ and an existing build/web
+```
+
+The script checks `web/sqlite3.wasm` against the pinned sha256 and the `sqlite3` version in `pubspec.lock`, recompiles `web/drift_worker.js` from `tool/drift_worker.dart`, builds, and fails if `build/web` would fetch anything from Google: CanvasKit not local, no local `fontFallbackBaseUrl`, no bundled Roboto, or any gstatic/googleapis URL other than the two dead defaults in Flutter's loader and engine. It downloads nothing. `test/tool/web_offline_test.dart` runs the same checks in `flutter test` (the `build/web` scan only when a build exists).
+
+`web/sqlite3.wasm` source: `https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.9.3/sqlite3.wasm`, sha256 `e7451780e78c56ff864fe9317a0fbcd6aeb2e8de3beba7f5efd963202f7ec3d9`. When `sqlite3` is upgraded, take `sqlite3.wasm` from the release with the new version's tag and update `tool/web_offline.dart` and ADR-065.
+
+Checked 2026-12-11 (wasm build, headless Chrome 158, served from localhost with COOP/COEP headers, every other host made unresolvable with `--host-resolver-rules`): the app loaded, the splash play button led to the home map, drift opened the database with OPFS + locks (`drift_db` in OPFS) after loading `drift_worker.js` and `sqlite3.wasm`, and the server saw no request for a missing file. The JS-only build and other browsers (Safari, Firefox) were not opened; no browser was taken offline after a first visit.
+
 ## Measurements 2026-12-11
 
 **Indicative only.** Everything below ran on an Android emulator (`sdk_gphone16k_x86_64`, API 36, Impeller on OpenGL ES through the emulator's host GPU) on a Windows desktop, and on the desktop's own browser toolchain. It is **not** the reference 2 GB low-end phone: the CPU and GPU are far faster, and graphics memory is accounted differently. No NFR is marked done on these numbers.
@@ -85,8 +102,8 @@ Windows desktop: the project has no `windows/` folder, so `-d windows` cannot ru
 Other findings from these runs:
 
 - The trace board stayed empty when the trace screen opened before the content packs had loaded (fixed; only reachable by direct navigation, since home and hub load the packs first). `ColoringController` and `GameHostController` read the packs the same way once, at build; they were not changed because nothing in the app opens them before the packs are loaded.
-- Web: `AppDatabase.open()` calls `driftDatabase(name: …)` without `web:` options, which throws `ArgumentError` on the web, and `web/` has no `sqlite3.wasm` or drift worker. The web build therefore has no database. Not fixed here (needs the drift web assets added to `web/`).
-- Web: by default the Flutter web build loads CanvasKit from `www.gstatic.com` and fallback fonts from `fonts.gstatic.com`. That is network traffic to Google (hard rule 1, NFR-06/07). Build with `--no-web-resources-cdn` and bundle the fonts; the sizes above are of the files in `build/web`, which are the same either way.
+- Web: `AppDatabase.open()` calls `driftDatabase(name: …)` without `web:` options, which throws `ArgumentError` on the web, and `web/` has no `sqlite3.wasm` or drift worker. The web build therefore has no database. Fixed by ADR-065 (see Web build below).
+- Web: by default the Flutter web build loads CanvasKit from `www.gstatic.com` and fallback fonts from `fonts.gstatic.com`. That is network traffic to Google (hard rule 1, NFR-06/07). Build with `--no-web-resources-cdn` and bundle the fonts; the sizes above are of the files in `build/web`, which are the same either way. Fixed by ADR-065 (see Web build below).
 - `flutter build web` reports that `flutter_tts` 4.2.5 is not WebAssembly-clean (JS interop casts); the `--wasm` build still compiles and falls back to JS where needed.
 - The integration test logs `Music failed (ignored): Connection aborted` / `Loading interrupted` when screens change faster than a music track loads; just_audio cancels the old load. Harmless and silent, as intended.
 - The engine put no frame events in the VM timeline on this emulator (Impeller), so the `traceAction` timeline (`build/perf/tracing_timeline.timeline.json`) has only Dart and GC events; frame times come from `FrameTiming`.
