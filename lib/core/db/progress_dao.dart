@@ -183,6 +183,41 @@ class ProgressDao extends DatabaseAccessor<AppDatabase>
             ..where((t) => t.profileId.equals(profileId) & t.kind.equals(kind)))
           .get();
 
+  /// Opens the daily gift for local [day] (`yyyyMMdd`): adds [stars] and
+  /// stores the day. Returns false, changing nothing, if [day] was already
+  /// stored (FR-RWD-04).
+  Future<bool> openDailyGift({
+    required String profileId,
+    required int day,
+    required int stars,
+  }) {
+    return transaction(() async {
+      final reward = await rewardsFor(profileId);
+      if (reward == null) {
+        await into(rewards).insert(
+          RewardsCompanion.insert(
+            profileId: profileId,
+            totalStars: Value(stars),
+            spendableStars: Value(stars),
+            lastDailyGift: Value(day),
+          ),
+        );
+        return true;
+      }
+      if (reward.lastDailyGift == day) return false;
+      await (update(
+        rewards,
+      )..where((t) => t.profileId.equals(profileId))).write(
+        RewardsCompanion(
+          totalStars: Value(reward.totalStars + stars),
+          spendableStars: Value(reward.spendableStars + stars),
+          lastDailyGift: Value(day),
+        ),
+      );
+      return true;
+    });
+  }
+
   Future<Reward?> rewardsFor(String profileId) => (select(
     rewards,
   )..where((t) => t.profileId.equals(profileId))).getSingleOrNull();

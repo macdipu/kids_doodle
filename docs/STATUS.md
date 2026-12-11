@@ -69,7 +69,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-RWD-01 | Done | Best stars kept per card and step |
 | FR-RWD-02 | Done | Sticker is granted on the first finished free trace or Play, whichever comes first (ADR-013) |
 | FR-RWD-03 | Not started | Wardrobe |
-| FR-RWD-04 | Not started | Daily gift |
+| FR-RWD-04 | Done | Once per local calendar day per child, a bouncing present (80 dp) sits beside the avatar on the home map. A tap wiggles it, it bursts into 3 stars, the voice says "A present for you! 3 shiny stars!", and it is gone until the next local day, also after a restart. `ProgressService.openDailyGift` adds the stars and stores the day in `rewards.last_daily_gift` in one transaction; a second open that day returns nothing and changes nothing (ADR-048). If the app stays open past midnight the new gift shows the next time the home map reloads. Not tried on a device |
 | FR-RWD-05 | Done | Gallery shows saved coloring pages and drawings (newest first); tap continues. Delete and export are parent-side (FR-PAR-05) |
 | FR-PAR-01 | Done | 3 wrong answers lock for 60 s; the lockout is saved (`app_meta`) so restarting the app does not clear it (ADR-014). The 5-minute pass window is still in memory |
 | FR-PAR-02 | Done | Parent Zone → child → Progress report: stars, stickers, cards tried, minutes per day (7 days), steps finished, cards needing practice (1-star trace/play), recent activity. Time comes from the activity log (the `screen_time` table is not written yet) |

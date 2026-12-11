@@ -146,3 +146,47 @@ final class TotalStarsProvider
 }
 
 String _$totalStarsHash() => r'fe54dd52ce4d3ee262f4bd2f52fcc191ec135917';
+
+/// True when the active child can open today's gift on the home map
+/// (FR-RWD-04). False with no child, or if it cannot be read: a child never
+/// sees an error, the gift just waits.
+
+@ProviderFor(dailyGiftReady)
+final dailyGiftReadyProvider = DailyGiftReadyProvider._();
+
+/// True when the active child can open today's gift on the home map
+/// (FR-RWD-04). False with no child, or if it cannot be read: a child never
+/// sees an error, the gift just waits.
+
+final class DailyGiftReadyProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// True when the active child can open today's gift on the home map
+  /// (FR-RWD-04). False with no child, or if it cannot be read: a child never
+  /// sees an error, the gift just waits.
+  DailyGiftReadyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dailyGiftReadyProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$dailyGiftReadyHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    return dailyGiftReady(ref);
+  }
+}
+
+String _$dailyGiftReadyHash() => r'710e2f9129e560a136c5a9fa0d45024426f1bccc';
