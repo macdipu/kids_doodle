@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_a",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 27,
+  "display": "a",
+  "buddyAnimal": "ant",
+  "names": {
+    "en": "audio/letters/a_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/a_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Apple",
+        "image": "images/words/apple.webp",
+        "audio": "audio/words/apple.m4a"
+      },
+      {
+        "word": "Ant",
+        "image": "images/words/ant.webp",
+        "audio": "audio/words/ant.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_a",
+  "coloringPageId": "page_latin_lower_a",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "feed_monster",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards"
+  ]
+}

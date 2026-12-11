@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_s",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 45,
+  "display": "s",
+  "buddyAnimal": "snake",
+  "names": {
+    "en": "audio/letters/s_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/s_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Sun",
+        "image": "images/words/sun.webp",
+        "audio": "audio/words/sun.m4a"
+      },
+      {
+        "word": "Star",
+        "image": "images/words/star.webp",
+        "audio": "audio/words/star.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_s",
+  "coloringPageId": "page_latin_lower_s",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "feed_monster",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match"
+  ]
+}

@@ -70,6 +70,31 @@ void main() {
     );
   });
 
+  test('loads lowercase a–z after the uppercase, each paired with its '
+      'uppercase card', () {
+    final cards = repo.cardsFor(WorldId.abcForest, type: CardType.letterLower);
+    expect(cards.map((c) => c.id), [
+      for (var i = 0; i < 26; i++) 'latin_lower_${String.fromCharCode(97 + i)}',
+    ]);
+    for (final (i, c) in cards.indexed) {
+      final upper = repo.card('latin_${String.fromCharCode(65 + i)}')!;
+      expect(c.order, 27 + i);
+      expect(c.display, String.fromCharCode(97 + i));
+      expect(c.group, 'letters');
+      expect(c.gameIds, upper.gameIds, reason: c.id);
+      expect(repo.pictureWords(c.id), repo.pictureWords(upper.id));
+      expect(repo.traceSets(c.id).single.id, c.id);
+    }
+    // i and j end with their dot.
+    for (final id in ['latin_lower_i', 'latin_lower_j']) {
+      expect(repo.strokes(id)!.strokes.last.isDot, isTrue, reason: id);
+    }
+    // The ABC world lists A–Z, then a–z, then the words.
+    final all = repo.cardsFor(WorldId.abcForest).map((c) => c.id).toList();
+    expect(all.indexOf('latin_lower_a'), all.indexOf('latin_Z') + 1);
+    expect(all.indexOf('words_cat'), greaterThan(all.indexOf('latin_lower_z')));
+  });
+
   test('every card resolves its stroke set and coloring page', () {
     for (final c in repo.cardsFor(WorldId.abcForest)) {
       // A word has no stroke set of its own: one per letter.

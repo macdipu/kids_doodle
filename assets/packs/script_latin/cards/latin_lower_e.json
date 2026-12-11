@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_e",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 31,
+  "display": "e",
+  "buddyAnimal": "elephant",
+  "names": {
+    "en": "audio/letters/e_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/e_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Egg",
+        "image": "images/words/egg.webp",
+        "audio": "audio/words/egg.m4a"
+      },
+      {
+        "word": "Elephant",
+        "image": "images/words/elephant.webp",
+        "audio": "audio/words/elephant.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_e",
+  "coloringPageId": "page_latin_lower_e",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "feed_monster",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "size_order"
+  ]
+}

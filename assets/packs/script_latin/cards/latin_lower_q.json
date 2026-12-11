@@ -1,0 +1,44 @@
+{
+  "id": "latin_lower_q",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 43,
+  "display": "q",
+  "buddyAnimal": "quail",
+  "names": {
+    "en": "audio/letters/q_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/q_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Queen",
+        "image": "images/words/queen.webp",
+        "audio": "audio/words/queen.m4a"
+      },
+      {
+        "word": "Quilt",
+        "image": "images/words/quilt.webp",
+        "audio": "audio/words/quilt.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_q",
+  "coloringPageId": "page_latin_lower_q",
+  "gameIds": [
+    "size_order",
+    "missing_letter",
+    "balloon_pop",
+    "feed_monster",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards"
+  ]
+}

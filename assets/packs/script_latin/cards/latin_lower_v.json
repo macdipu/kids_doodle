@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_v",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 48,
+  "display": "v",
+  "buddyAnimal": "vulture",
+  "names": {
+    "en": "audio/letters/v_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/v_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Violin",
+        "image": "images/words/violin.webp",
+        "audio": "audio/words/violin.m4a"
+      },
+      {
+        "word": "Van",
+        "image": "images/words/van.webp",
+        "audio": "audio/words/van.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_v",
+  "coloringPageId": "page_latin_lower_v",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "feed_monster",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train"
+  ]
+}

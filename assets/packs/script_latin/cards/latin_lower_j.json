@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_j",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 36,
+  "display": "j",
+  "buddyAnimal": "jaguar",
+  "names": {
+    "en": "audio/letters/j_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/j_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Jam",
+        "image": "images/words/jam.webp",
+        "audio": "audio/words/jam.m4a"
+      },
+      {
+        "word": "Jellyfish",
+        "image": "images/words/jellyfish.webp",
+        "audio": "audio/words/jellyfish.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_j",
+  "coloringPageId": "page_latin_lower_j",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "feed_monster",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter"
+  ]
+}

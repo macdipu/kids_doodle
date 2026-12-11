@@ -531,7 +531,7 @@ void main() {
       final pages = [
         for (final c in paged(repo)) repo.page(c.coloringPageId!)!,
       ];
-      expect(pages, hasLength(26 + 21 + 59));
+      expect(pages, hasLength(26 + 26 + 21 + 59));
       for (final pg in pages) {
         final geo = PageGeometry.fromPage(pg);
         for (final r in geo.regions) {

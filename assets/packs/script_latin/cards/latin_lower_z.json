@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_z",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 52,
+  "display": "z",
+  "buddyAnimal": "zebra",
+  "names": {
+    "en": "audio/letters/z_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/z_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Zebra",
+        "image": "images/words/zebra.webp",
+        "audio": "audio/words/zebra.m4a"
+      },
+      {
+        "word": "Zip",
+        "image": "images/words/zip.webp",
+        "audio": "audio/words/zip.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_z",
+  "coloringPageId": "page_latin_lower_z",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "feed_monster",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture",
+    "memory_cards",
+    "shape_sorter"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "latin_lower_h",
+  "type": "letterLower",
+  "script": "latin",
+  "world": "abcForest",
+  "order": 34,
+  "display": "h",
+  "buddyAnimal": "horse",
+  "names": {
+    "en": "audio/letters/h_name.m4a"
+  },
+  "sounds": {
+    "en": "audio/letters/h_sound.m4a"
+  },
+  "pictureWordsByLocale": {
+    "en": [
+      {
+        "word": "Hat",
+        "image": "images/words/hat.webp",
+        "audio": "audio/words/hat.m4a"
+      },
+      {
+        "word": "House",
+        "image": "images/words/house.webp",
+        "audio": "audio/words/house.m4a"
+      }
+    ]
+  },
+  "strokeSetId": "latin_lower_h",
+  "coloringPageId": "page_latin_lower_h",
+  "gameIds": [
+    "letter_picture",
+    "missing_letter",
+    "balloon_pop",
+    "feed_monster",
+    "memory_cards",
+    "shape_sorter",
+    "shadow_match",
+    "color_sort",
+    "size_order",
+    "number_train",
+    "count_drop",
+    "build_picture"
+  ]
+}
