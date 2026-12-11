@@ -184,6 +184,65 @@ void main() {
     expect(at(done, const Offset(950, 250)), blue);
   });
 
+  group('pattern fills (FR-COL-06)', () {
+    test('save and load; an unknown pattern is dropped', () {
+      const fill = PatternFill(Color(0xFF1E88E5), PatternKind.checks);
+      final back = ColoringDocument.fromJson(
+        const ColoringDocument().withFill('a', fill).toJson(),
+      );
+      expect(back.fills['a'], fill);
+      expect(
+        Fill.fromJson({'type': 'pattern', 'kind': 'zebra', 'color': 0}),
+        isNull,
+      );
+      expect(
+        fill,
+        isNot(const PatternFill(Color(0xFF1E88E5), PatternKind.dots)),
+      );
+    });
+
+    test('each pattern shows its colour over a pale tint', () async {
+      final geo = PageGeometry.fromPage(
+        page(const [Region(id: 'a', path: 'M0 0 L1000 0 L1000 500 L0 500 Z')]),
+      );
+      const blue = Color(0xFF1E88E5);
+      final tint = Color.lerp(blue, const Color(0xFFFFFFFF), 0.75)!;
+      int close(Color a, Color b) =>
+          ((a.r - b.r).abs() + (a.g - b.g).abs() + (a.b - b.b).abs()) < 0.03
+          ? 1
+          : 0;
+      for (final kind in PatternKind.values) {
+        final recorder = PictureRecorder();
+        paintColoringPage(
+          Canvas(recorder),
+          const Size(400, 200),
+          geo,
+          const ColoringDocument().withFill('a', PatternFill(blue, kind)),
+        );
+        final image = await recorder.endRecording().toImage(400, 200);
+        final d = (await image.toByteData())!;
+        var ink = 0;
+        var pale = 0;
+        // Sample the middle, away from the outline.
+        for (var y = 60; y < 140; y += 3) {
+          for (var x = 100; x < 300; x += 3) {
+            final i = (y * 400 + x) * 4;
+            final c = Color.fromARGB(
+              255,
+              d.getUint8(i),
+              d.getUint8(i + 1),
+              d.getUint8(i + 2),
+            );
+            ink += close(c, blue);
+            pale += close(c, tint);
+          }
+        }
+        expect(ink, greaterThan(100), reason: '$kind ink');
+        expect(pale, greaterThan(100), reason: '$kind tint');
+      }
+    });
+  });
+
   group('rainbow and glitter fills (FR-COL-07)', () {
     test('save and load; glitter keeps its seed', () {
       final doc = const ColoringDocument()

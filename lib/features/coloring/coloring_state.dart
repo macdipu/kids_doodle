@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 
 part 'coloring_state.freezed.dart';
 
@@ -45,6 +46,10 @@ abstract class ColoringViewState with _$ColoringViewState {
 
     /// The last mix; selectable as `ColoringController.mixedIndex`.
     Color? mixed,
+
+    /// The pattern swatch's pattern (FR-COL-06); tapping it again when
+    /// chosen moves to the next one.
+    @Default(PatternKind.stripes) PatternKind pattern,
     @Default(ColoringTool.fill) ColoringTool tool,
     @Default(false) bool canUndo,
     @Default(false) bool complete,

@@ -81,6 +81,12 @@ void paintFill(Canvas canvas, RegionShape region, Fill? fill) {
       canvas.drawPath(region.path, Paint()..color = const Color(0xFFFFFFFF));
     case SolidFill(:final color):
       canvas.drawPath(region.path, Paint()..color = color);
+    case PatternFill(:final color, :final kind):
+      canvas
+        ..save()
+        ..clipPath(region.path);
+      paintPattern(canvas, region.bounds, kind, color);
+      canvas.restore();
     case RainbowFill():
       final b = region.bounds;
       // Hard bands, not a blur: each colour is clearly there.
@@ -234,6 +240,105 @@ void paintRipple(
     ..drawPath(region.path, _edge)
     ..drawPath(geometry.outline, _outline)
     ..restore();
+}
+
+/// Size of one pattern repeat in page units, the same on every region so
+/// neighbouring regions with the same pattern line up.
+const patternCell = 40.0;
+
+/// Fills [area] with a pale tint of [color] and [kind] drawn over it in
+/// [color] (FR-COL-06). The grid is anchored at the origin, not at [area],
+/// so a pattern continues across regions. Also draws the pattern swatch.
+void paintPattern(
+  Canvas canvas,
+  Rect area,
+  PatternKind kind,
+  Color color, {
+  double cell = patternCell,
+}) {
+  canvas.drawRect(
+    area,
+    Paint()..color = Color.lerp(color, const Color(0xFFFFFFFF), 0.75)!,
+  );
+  final ink = Paint()..color = color;
+  final x0 = (area.left / cell).floor() - 1;
+  final x1 = (area.right / cell).ceil() + 1;
+  final y0 = (area.top / cell).floor() - 1;
+  final y1 = (area.bottom / cell).ceil() + 1;
+  switch (kind) {
+    case PatternKind.stripes:
+      // Diagonal bands, half a cell wide.
+      final band = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = cell * 0.35;
+      final span = area.height + cell * 2;
+      for (var x = x0 - (span / cell).ceil(); x <= x1; x++) {
+        final start = Offset(x * cell, y0 * cell);
+        canvas.drawLine(
+          start,
+          start + Offset((y1 - y0) * cell, (y1 - y0) * cell),
+          band,
+        );
+      }
+    case PatternKind.dots:
+      for (var y = y0; y <= y1; y++) {
+        // Every other row shifted by half a cell.
+        final shift = y.isOdd ? cell / 2 : 0.0;
+        for (var x = x0; x <= x1; x++) {
+          canvas.drawCircle(
+            Offset(x * cell + cell / 2 + shift, y * cell + cell / 2),
+            cell * 0.2,
+            ink,
+          );
+        }
+      }
+    case PatternKind.checks:
+      for (var y = y0; y <= y1; y++) {
+        for (var x = x0; x <= x1; x++) {
+          if ((x + y).isEven) {
+            canvas.drawRect(
+              Rect.fromLTWH(x * cell, y * cell, cell / 2, cell / 2),
+              ink,
+            );
+            canvas.drawRect(
+              Rect.fromLTWH(
+                x * cell + cell / 2,
+                y * cell + cell / 2,
+                cell / 2,
+                cell / 2,
+              ),
+              ink,
+            );
+          }
+        }
+      }
+    case PatternKind.waves:
+      final wave = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = cell * 0.18;
+      for (var y = y0; y <= y1; y++) {
+        final path = Path()..moveTo(x0 * cell, y * cell + cell / 2);
+        for (var x = x0; x < x1; x++) {
+          path
+            ..quadraticBezierTo(
+              x * cell + cell / 4,
+              y * cell + cell * 0.2,
+              x * cell + cell / 2,
+              y * cell + cell / 2,
+            )
+            ..quadraticBezierTo(
+              x * cell + cell * 3 / 4,
+              y * cell + cell * 0.8,
+              (x + 1) * cell,
+              y * cell + cell / 2,
+            );
+        }
+        canvas.drawPath(path, wave);
+      }
+  }
 }
 
 /// Magic reveal (FR-COL-05): a starry cover over the page with every rub

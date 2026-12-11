@@ -1,7 +1,7 @@
 import 'dart:ui';
 
-/// How a region is filled: a solid colour, a rainbow or glitter (FR-COL-07).
-/// Pattern fills (FR-COL-06) will extend this sealed type.
+/// How a region is filled: a solid colour, a rainbow or glitter (FR-COL-07),
+/// or a pattern (FR-COL-06).
 sealed class Fill {
   const Fill();
 
@@ -16,6 +16,11 @@ sealed class Fill {
       Color(json['color'] as int),
       json['seed'] as int,
     ),
+    'pattern' when json['color'] is int => switch (PatternKind.values
+        .asNameMap()[json['kind']]) {
+      final kind? => PatternFill(Color(json['color'] as int), kind),
+      null => null,
+    },
     _ => null,
   };
 }
@@ -72,6 +77,31 @@ class GlitterFill extends Fill {
 
   @override
   int get hashCode => color.hashCode;
+}
+
+/// The patterns a region can be filled with (FR-COL-06).
+enum PatternKind { stripes, dots, checks, waves }
+
+/// A pattern in [color] over a pale tint of it.
+class PatternFill extends Fill {
+  const PatternFill(this.color, this.kind);
+
+  final Color color;
+  final PatternKind kind;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'type': 'pattern',
+    'kind': kind.name,
+    'color': color.toARGB32(),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is PatternFill && other.color == color && other.kind == kind;
+
+  @override
+  int get hashCode => Object.hash(color, kind);
 }
 
 /// A brush stroke (FR-COL-02, FR-COL-03). Points and width are in page

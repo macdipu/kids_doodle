@@ -60,7 +60,9 @@ Mixing pot (FR-COL-08), as built: `mixColors` in `mixing.dart` (pure Dart) follo
 
 Magic reveal (FR-COL-05), as built: a fifth tool (magic wand). `RevealMask` (pure Dart) keeps the rubs in page units and counts revealed cells on a 64 × 64 grid, only cells whose centre is inside a region; the rub radius is 7 % of the page's shorter side. The picture under the cover is the page filled with each region's `targetColor` from `palette` (kid colours by index where missing), so no reveal image is needed. At 90 % `ColoringSession.reveal` makes the picture the page in one undoable step, the cover fades over 600 ms and the fill tool comes back; with a card the step then saves as a finished page. Leaving the tool drops the cover; it is not saved.
 
-Not built: pattern fills, stickers.
+Pattern fills (FR-COL-06), as built: `PatternFill(color, kind)` with `PatternKind` stripes, dots, checks and waves, saved as `{"type":"pattern","kind":…,"color":…}` (an unknown kind loads as unfilled). `paintPattern` draws a 75 % white tint of the colour, then the pattern in the colour on a 40-page-unit grid anchored at the page origin, so the same pattern continues across neighbouring regions; the swatch uses the same function. The swatch (index 15) paints in the last plain colour (one of the 12 or the mix); tapping it again when chosen moves to the next pattern. Fill only, like rainbow and glitter. On a 360 × 640 phone the extra swatch adds a palette row and the picture shrinks to about 184 dp.
+
+Not built: stickers.
 
 ## Drawing pad (`lib/core/drawing/`)
 

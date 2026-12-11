@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
@@ -144,10 +145,10 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     );
     double heightFor(int items) =>
         (items / perRow).ceil() * (swatch + gap) - gap;
-    // Fill mode is the fullest: 12 colours, rainbow, glitter and the pot. In
-    // landscape the tools (and then the pot) stand in a side column when it
-    // has the room; otherwise they join the palette.
-    const colours = 12 + 2;
+    // Fill mode is the fullest: 12 colours, rainbow, glitter, pattern and
+    // the pot. In landscape the tools (and then the pot) stand in a side
+    // column when it has the room; otherwise they join the palette.
+    const colours = 12 + 3;
     final sideHeight = size.height - 96 - 16;
     bool sideFits(int items, int paletteItems) =>
         landscape &&
@@ -226,6 +227,14 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
             icon: Icons.auto_awesome_rounded,
             onTap: () =>
                 controller.selectColor(ColoringController.glitterIndex),
+          ),
+          _PatternSwatch(
+            key: const Key('swatch_pattern'),
+            kind: state.pattern,
+            color: controller.patternColor,
+            selected: state.selectedColor == ColoringController.patternIndex,
+            onTap: () =>
+                controller.selectColor(ColoringController.patternIndex),
           ),
         ],
         if (!potInColumn && showPot) pot,
@@ -581,4 +590,55 @@ class _PotSwatch extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The pattern swatch: the chosen pattern in the colour it will paint.
+/// Tapping it when chosen moves to the next pattern.
+class _PatternSwatch extends StatelessWidget {
+  const _PatternSwatch({
+    required this.kind,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final PatternKind kind;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkResponse(
+    onTap: onTap,
+    child: Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected ? const Color(0xFF212121) : const Color(0xFFBDBDBD),
+          width: selected ? 6 : 2,
+        ),
+      ),
+      child: ClipOval(
+        child: CustomPaint(painter: _PatternPainter(kind, color)),
+      ),
+    ),
+  );
+}
+
+class _PatternPainter extends CustomPainter {
+  const _PatternPainter(this.kind, this.color);
+
+  final PatternKind kind;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      paintPattern(canvas, Offset.zero & size, kind, color, cell: 18);
+
+  @override
+  bool shouldRepaint(_PatternPainter old) =>
+      old.kind != kind || old.color != color;
 }

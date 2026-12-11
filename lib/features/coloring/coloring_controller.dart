@@ -45,6 +45,10 @@ class ColoringController extends _$ColoringController {
   /// The mixing pot's colour (FR-COL-08).
   static const mixedIndex = 14;
 
+  /// The pattern swatch (FR-COL-06): the chosen pattern in the last plain
+  /// colour; fill only.
+  static const patternIndex = 15;
+
   final _random = math.Random();
   int _lastPlain = 0;
 
@@ -163,18 +167,29 @@ class ColoringController extends _$ColoringController {
   /// Picks a swatch. While the pot is open a plain colour goes into the pot
   /// instead; the second one makes the mix (FR-COL-08).
   void selectColor(int index) {
-    if (index < 0 || index > mixedIndex) return;
+    if (index < 0 || index > patternIndex) return;
     if (index == mixedIndex && state.mixed == null) return;
     if (state.mixing && index < kidPalette.length) {
       _addToPot(kidPalette[index]);
       return;
     }
     if (index < kidPalette.length || index == mixedIndex) _lastPlain = index;
-    state = state.copyWith(selectedColor: index, mixing: false, pot: const []);
+    // Tapping the chosen pattern again moves to the next one.
+    const patterns = PatternKind.values;
+    final pattern = index == patternIndex && state.selectedColor == patternIndex
+        ? patterns[(state.pattern.index + 1) % patterns.length]
+        : state.pattern;
+    state = state.copyWith(
+      selectedColor: index,
+      mixing: false,
+      pot: const [],
+      pattern: pattern,
+    );
     final name = switch (index) {
       rainbowIndex => 'Rainbow',
       glitterIndex => 'Glitter',
       mixedIndex => _mixedName,
+      patternIndex => _patternNames[pattern]!,
       _ => kidPalette[index].name,
     };
     unawaited(ref.read(audioServiceProvider).speak(name));
@@ -213,6 +228,16 @@ class ColoringController extends _$ColoringController {
 
   String _mixedName = '';
 
+  static const Map<PatternKind, String> _patternNames = {
+    PatternKind.stripes: 'Stripes',
+    PatternKind.dots: 'Dots',
+    PatternKind.checks: 'Checks',
+    PatternKind.waves: 'Waves',
+  };
+
+  /// The colour the pattern swatch paints with: the last plain colour.
+  Color get patternColor => _plainColor(_lastPlain);
+
   /// A plain colour: one of the 12 or the pot's mix.
   Color _plainColor(int index) => index == mixedIndex
       ? state.mixed ?? kidPalette.first.color
@@ -221,6 +246,7 @@ class ColoringController extends _$ColoringController {
   Fill _fillFor(int index) => switch (index) {
     rainbowIndex => const RainbowFill(),
     glitterIndex => GlitterFill(glitterColor, _random.nextInt(1 << 30)),
+    patternIndex => PatternFill(patternColor, state.pattern),
     _ => SolidFill(_plainColor(index)),
   };
 
@@ -299,8 +325,8 @@ class ColoringController extends _$ColoringController {
         : null;
     _revealed = null;
     repaint.value++;
-    // Rainbow and glitter are fills only: a brush takes the last plain
-    // colour, and the ring moves back to it.
+    // Rainbow, glitter and patterns are fills only: a brush takes the last
+    // plain colour, and the ring moves back to it.
     final plain = tool == ColoringTool.brush || tool == ColoringTool.paint;
     state = state.copyWith(
       tool: tool,
@@ -309,7 +335,8 @@ class ColoringController extends _$ColoringController {
       selectedColor:
           plain &&
               (state.selectedColor == rainbowIndex ||
-                  state.selectedColor == glitterIndex)
+                  state.selectedColor == glitterIndex ||
+                  state.selectedColor == patternIndex)
           ? _lastPlain
           : state.selectedColor,
     );

@@ -241,6 +241,41 @@ void main() {
     expect(container.read(provider).selectedColor, 4);
   });
 
+  testWidgets(
+    'pattern swatch: stripes in the last colour, tap again for dots',
+    (tester) async {
+      final (:ctrl, :pointIn, :audio, :container, db: _) = await _open(tester);
+      final session = ctrl.session!;
+      final provider = coloringControllerProvider('page_latin_A', 'latin_A');
+      final red = kidPalette[0].color;
+
+      await tester.tap(find.byKey(const Key('swatch_0')));
+      await tester.tap(find.byKey(const Key('swatch_pattern')));
+      await tester.pump();
+      expect(audio.spoken.last, 'Stripes');
+      await tester.tapAt(pointIn('r1'));
+      await tester.pump();
+      expect(
+        session.document.fills['r1'],
+        PatternFill(red, PatternKind.stripes),
+      );
+
+      // Tapping the chosen pattern again moves to the next one.
+      await tester.tap(find.byKey(const Key('swatch_pattern')));
+      await tester.pump();
+      expect(audio.spoken.last, 'Dots');
+      await tester.tapAt(pointIn('r2'));
+      await tester.pump();
+      expect(session.document.fills['r2'], PatternFill(red, PatternKind.dots));
+
+      // Patterns are fills only: a brush rings the last plain colour again.
+      await tester.tap(find.byKey(const Key('tool_brush')));
+      await tester.pump();
+      expect(find.byKey(const Key('swatch_pattern')), findsNothing);
+      expect(container.read(provider).selectedColor, 0);
+    },
+  );
+
   testWidgets('mixing pot: red and yellow make orange, used to fill', (
     tester,
   ) async {
