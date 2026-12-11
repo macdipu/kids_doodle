@@ -278,27 +278,51 @@ void validateGame(File f, Map<String, dynamic> j) {
   if (id == 'missing_letter' || id == 'missing_number') {
     // Cards in order (checked once all packs are read); a level's run must
     // fit in the sequence and leave enough letters for the choices.
-    final sequence = (j['sequence'] as List?) ?? const [];
-    for (final s in sequence) {
-      if (s is String) {
-        cardFaces.add((f.path, s));
-      } else {
-        err('${f.path}: sequence lists card ids');
+    // One `sequence`, or named `sequences` (A–Z, a–z); each is checked.
+    final sequences = [
+      if (j['sequences'] case final Map<String, dynamic> named)
+        for (final s in named.values) (s as List?) ?? const []
+      else
+        (j['sequence'] as List?) ?? const [],
+    ];
+    for (final sequence in sequences) {
+      for (final s in sequence) {
+        if (s is String) {
+          cardFaces.add((f.path, s));
+        } else {
+          err('${f.path}: sequence lists card ids');
+        }
+      }
+      if (sequence.toSet().length != sequence.length) {
+        err('${f.path}: a card appears twice in the sequence');
+      }
+      for (final l in levels) {
+        final level = l as Map;
+        final shown = level['shown'];
+        final choices = level['choices'];
+        if (shown is! int || shown < 2 || shown > sequence.length) {
+          err('${f.path}: "shown" must be 2 to ${sequence.length}');
+        } else if (choices is! int ||
+            choices < 2 ||
+            choices - 1 > sequence.length - shown) {
+          err(
+            '${f.path}: "choices" must be 2 to '
+            '${sequence.length - shown + 1}',
+          );
+        }
       }
     }
-    if (sequence.toSet().length != sequence.length) {
-      err('${f.path}: a card appears twice in the sequence');
-    }
-    for (final l in levels) {
-      final level = l as Map;
-      final shown = level['shown'];
-      final choices = level['choices'];
-      if (shown is! int || shown < 2 || shown > sequence.length) {
-        err('${f.path}: "shown" must be 2 to ${sequence.length}');
-      } else if (choices is! int ||
-          choices < 2 ||
-          choices - 1 > sequence.length - shown) {
-        err('${f.path}: "choices" must be 2 to ${sequence.length - shown + 1}');
+  }
+  if (id == 'letter_picture') {
+    // A lowercase card may play its capital's pairs.
+    final alias = (j['alias'] as Map?) ?? const {};
+    final words = {
+      for (final p in (j['pairs'] as List?) ?? const []) (p as Map)['word'],
+    };
+    for (final e in alias.entries) {
+      cardFaces.add((f.path, e.key as String));
+      if (!words.contains(e.value)) {
+        err('${f.path}: alias ${e.key} names ${e.value}, which has no pairs');
       }
     }
   }

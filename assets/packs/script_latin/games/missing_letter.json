@@ -2,16 +2,79 @@
   "id": "missing_letter",
   "skill": "sequence",
   "roundsPerSession": 3,
-  "sequence": [
-    "latin_A", "latin_B", "latin_C", "latin_D", "latin_E", "latin_F",
-    "latin_G", "latin_H", "latin_I", "latin_J", "latin_K", "latin_L",
-    "latin_M", "latin_N", "latin_O", "latin_P", "latin_Q", "latin_R",
-    "latin_S", "latin_T", "latin_U", "latin_V", "latin_W", "latin_X",
-    "latin_Y", "latin_Z"
-  ],
+  "sequences": {
+    "upper": [
+      "latin_A",
+      "latin_B",
+      "latin_C",
+      "latin_D",
+      "latin_E",
+      "latin_F",
+      "latin_G",
+      "latin_H",
+      "latin_I",
+      "latin_J",
+      "latin_K",
+      "latin_L",
+      "latin_M",
+      "latin_N",
+      "latin_O",
+      "latin_P",
+      "latin_Q",
+      "latin_R",
+      "latin_S",
+      "latin_T",
+      "latin_U",
+      "latin_V",
+      "latin_W",
+      "latin_X",
+      "latin_Y",
+      "latin_Z"
+    ],
+    "lower": [
+      "latin_lower_a",
+      "latin_lower_b",
+      "latin_lower_c",
+      "latin_lower_d",
+      "latin_lower_e",
+      "latin_lower_f",
+      "latin_lower_g",
+      "latin_lower_h",
+      "latin_lower_i",
+      "latin_lower_j",
+      "latin_lower_k",
+      "latin_lower_l",
+      "latin_lower_m",
+      "latin_lower_n",
+      "latin_lower_o",
+      "latin_lower_p",
+      "latin_lower_q",
+      "latin_lower_r",
+      "latin_lower_s",
+      "latin_lower_t",
+      "latin_lower_u",
+      "latin_lower_v",
+      "latin_lower_w",
+      "latin_lower_x",
+      "latin_lower_y",
+      "latin_lower_z"
+    ]
+  },
   "levels": [
-    {"level": 1, "shown": 3, "choices": 2},
-    {"level": 2, "shown": 3, "choices": 3},
-    {"level": 3, "shown": 4, "choices": 4}
+    {
+      "level": 1,
+      "shown": 3,
+      "choices": 2
+    },
+    {
+      "level": 2,
+      "shown": 3,
+      "choices": 3
+    },
+    {
+      "level": 3,
+      "shown": 4,
+      "choices": 4
+    }
   ]
 }

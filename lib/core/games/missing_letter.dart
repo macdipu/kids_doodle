@@ -28,10 +28,20 @@ class MissingLetterGame extends GameDefinition {
     Random rng,
     Size board,
   ) {
-    final sequence = (data.extra['sequence'] as List).cast<String>();
+    // One `sequence`, or several `sequences` (A–Z and a–z): the one holding
+    // the played card, else a random one.
+    final sequences = [
+      if (data.extra['sequences'] case final Map<String, dynamic> named)
+        for (final s in named.values) (s as List).cast<String>()
+      else
+        (data.extra['sequence'] as List).cast<String>(),
+    ];
     final spec = data.level(level);
-    final shown = min(spec['shown'] as int, sequence.length);
     final card = spec['card'];
+    final sequence =
+        sequences.where((s) => s.contains(card)).firstOrNull ??
+        sequences[rng.nextInt(sequences.length)];
+    final shown = min(spec['shown'] as int, sequence.length);
     final at = sequence.contains(card)
         ? sequence.indexOf(card as String)
         : rng.nextInt(sequence.length);

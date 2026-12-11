@@ -120,13 +120,18 @@ class WordPictureGame extends GameDefinition {
           in (data.extra['pairs'] as List).cast<Map<String, dynamic>>())
         (p['word'] as String, p['picture'] as String),
     ];
+    // `alias` (optional) lets a card play another card's pairs: a lowercase
+    // letter plays its capital's pictures, and the letter shown is its own.
+    final alias = (data.extra['alias'] as Map?)?.cast<String, String>();
     final card = data.level(level)['card'];
+    final key = alias?[card] ?? card;
     final mine = [
       for (final p in pairs)
-        if (p.$1 == card) p,
+        if (p.$1 == key) p,
     ];
     final from = mine.isEmpty ? pairs : mine;
     final (word, picture) = from[rng.nextInt(from.length)];
+    final shownWord = mine.isNotEmpty && key != card ? card as String : word;
     final others = {
       for (final (w, pic) in pairs)
         if (w != word) pic,
@@ -153,7 +158,7 @@ class WordPictureGame extends GameDefinition {
       top + (i ~/ cols) * (size + gap) + size / 2,
     );
     return WordPictureRound(
-      word: word,
+      word: shownWord,
       answer: picture,
       wordRect: wordRect,
       choices: [
