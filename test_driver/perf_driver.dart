@@ -1,5 +1,6 @@
-// Host side of integration_test/perf_test.dart: writes the frame timing
-// summaries the test reports to build/perf/ (NFR-01).
+// Host side of integration_test/perf_test.dart and transition_test.dart:
+// writes the frame timing and transition summaries the tests report to
+// build/perf/ (perf_summary.json, transition_summary.json; NFR-01, NFR-03).
 //
 //   flutter drive --profile --driver=test_driver/perf_driver.dart \
 //     --target=integration_test/perf_test.dart -d <device>
@@ -39,7 +40,10 @@ Future<void> main() => integrationDriver(
         summary[entry.key] = entry.value;
       }
     }
-    final out = File('${dir.path}/perf_summary.json');
+    final name = data.containsKey('transitions')
+        ? 'transition_summary.json'
+        : 'perf_summary.json';
+    final out = File('${dir.path}/$name');
     await out.writeAsString(encoder.convert(summary));
     stdout.writeln('Wrote ${out.path}');
   },

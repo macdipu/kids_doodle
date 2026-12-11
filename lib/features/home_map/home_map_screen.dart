@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -129,7 +130,15 @@ class HomeMapScreen extends ConsumerWidget {
                       final width =
                           (box.maxWidth - side * 2 - gap * (columns - 1)) /
                           columns;
-                      final tileWidth = width.clamp(140.0, 280.0);
+                      // A phone in landscape leaves about 200 dp between
+                      // the top and bottom bars: keep a whole tile in view
+                      // (smaller tiles, more a row) instead of showing only
+                      // the tops of 280 dp tiles (FR-HOME-01).
+                      final fitsHeight = (box.maxHeight - 16) / 1.05;
+                      final tileWidth = math.min<double>(
+                        width.clamp(140.0, 280.0),
+                        math.max<double>(fitsHeight, 120),
+                      );
                       final grid = Center(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.symmetric(
