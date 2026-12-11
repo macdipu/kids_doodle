@@ -120,6 +120,11 @@ class ProgressService {
   Future<int> totalStars(String profileId) async =>
       (await _dao.rewardsFor(profileId))?.totalStars ?? 0;
 
+  /// Stars the child can still spend in the wardrobe (FR-RWD-03): the total
+  /// earned minus what was spent. This is the count children see.
+  Future<int> spendableStars(String profileId) async =>
+      (await _dao.rewardsFor(profileId))?.spendableStars ?? 0;
+
   /// How many times the child finished [step] on [cardId] (0 if never).
   /// The Play step uses it to take turns between a card's games.
   Future<int> timesDone(String profileId, String cardId, StepType step) async {

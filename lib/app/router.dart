@@ -28,6 +28,7 @@ import 'package:smart_kids_doodle/features/splash/splash_screen.dart';
 import 'package:smart_kids_doodle/features/sticker_book/sticker_book_screen.dart';
 import 'package:smart_kids_doodle/features/times_up/times_up_screen.dart';
 import 'package:smart_kids_doodle/features/trace/trace_screen.dart';
+import 'package:smart_kids_doodle/features/wardrobe/wardrobe_screen.dart';
 import 'package:smart_kids_doodle/features/watch/watch_screen.dart';
 
 const _openRoutes = {'/', '/profiles', '/gate'};
@@ -138,6 +139,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/stickers',
         builder: (context, state) => const StickerBookScreen(),
+      ),
+      GoRoute(
+        path: '/wardrobe',
+        builder: (context, state) => const WardrobeScreen(),
       ),
       GoRoute(
         path: '/world/:worldId/items',

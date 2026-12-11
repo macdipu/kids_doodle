@@ -822,6 +822,10 @@ void main(List<String> args) {
   for (final (path, face) in cardFaces) {
     if (!cardIds.contains(face)) err('$path: face "$face" is not a card id');
   }
+  // The wardrobe sits beside the packs (assets/wardrobe/).
+  final wardrobe = validateWardrobe(
+    File('${root.parent.path}/wardrobe/wardrobe.json'),
+  );
   if (warnings.isNotEmpty)
     stdout.writeln('${warnings.length} warnings (e.g. ${warnings.first})');
   if (errors.isNotEmpty) {
@@ -830,5 +834,69 @@ void main(List<String> args) {
     }
     exit(1);
   }
-  stdout.writeln('Content OK: ${cardIds.length} cards');
+  stdout.writeln(
+    'Content OK: ${cardIds.length} cards, $wardrobe wardrobe items',
+  );
+}
+
+/// Wardrobe styles and slots the app can draw; keep in step with
+/// `WardrobeStyle` and `WardrobeSlot` (lib/core/wardrobe/wardrobe_item.dart).
+const wardrobeStyles = {
+  'partyHat': 'head',
+  'flower': 'head',
+  'cap': 'head',
+  'crown': 'head',
+  'roundGlasses': 'eyes',
+  'sunglasses': 'eyes',
+  'bowTie': 'neck',
+  'scarf': 'neck',
+};
+
+/// Checks the buddy wardrobe (FR-RWD-03, CONTENT_SPEC → Wardrobe). Returns
+/// the number of items.
+int validateWardrobe(File f) {
+  if (!f.existsSync()) {
+    err('${f.path}: missing wardrobe file');
+    return 0;
+  }
+  final j = readJson(f);
+  final items = j?['items'];
+  if (items is! List || items.isEmpty) {
+    err('${f.path}: needs a non-empty "items" list');
+    return 0;
+  }
+  final ids = <String>{};
+  for (final i in items) {
+    if (i is! Map<String, dynamic>) {
+      err('${f.path}: every item must be an object');
+      continue;
+    }
+    final id = i['id'];
+    final where = '${f.path}: item $id';
+    if (id is! String || !id.startsWith('wardrobe_')) {
+      err('$where: id must start with "wardrobe_"');
+    } else if (!ids.add(id)) {
+      err('$where: duplicate id');
+    }
+    final style = i['style'];
+    if (!wardrobeStyles.containsKey(style)) {
+      err('$where: unknown style $style');
+    } else if (i['slot'] != wardrobeStyles[style]) {
+      err('$where: a $style is worn on "${wardrobeStyles[style]}"');
+    }
+    final rgb = i['rgb'];
+    if (rgb is! String || !RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(rgb)) {
+      err('$where: rgb must be #RRGGBB');
+    }
+    // Prices are shown as star pips, so keep them few enough to count.
+    final price = i['price'];
+    if (price is! int || price < 1 || price > 6) {
+      err('$where: price must be a whole number 1-6');
+    }
+    final name = i['name'];
+    if (name is! String || name.trim().isEmpty) {
+      err('$where: needs a spoken "name"');
+    }
+  }
+  return ids.length;
 }

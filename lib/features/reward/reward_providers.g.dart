@@ -147,6 +147,47 @@ final class TotalStarsProvider
 
 String _$totalStarsHash() => r'fe54dd52ce4d3ee262f4bd2f52fcc191ec135917';
 
+/// Stars the active child can spend: the count on the home map, sticker
+/// book and wardrobe (FR-RWD-03). Buying in the wardrobe lowers it.
+
+@ProviderFor(spendableStars)
+final spendableStarsProvider = SpendableStarsProvider._();
+
+/// Stars the active child can spend: the count on the home map, sticker
+/// book and wardrobe (FR-RWD-03). Buying in the wardrobe lowers it.
+
+final class SpendableStarsProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
+    with $FutureModifier<int>, $FutureProvider<int> {
+  /// Stars the active child can spend: the count on the home map, sticker
+  /// book and wardrobe (FR-RWD-03). Buying in the wardrobe lowers it.
+  SpendableStarsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'spendableStarsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$spendableStarsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int> create(Ref ref) {
+    return spendableStars(ref);
+  }
+}
+
+String _$spendableStarsHash() => r'7573fc36d6b02c30cafcc0fa29e0bf4fac63b61b';
+
 /// True when the active child can open today's gift on the home map
 /// (FR-RWD-04). False with no child, or if it cannot be read: a child never
 /// sees an error, the gift just waits.

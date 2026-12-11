@@ -12,6 +12,7 @@ assets/
       cards/*.json  strokes/*.json  pages/*.json  games/*.json
       audio/**.m4a  images/**.webp  fonts/*.ttf
   audio/common/{sfx,music}/*.m4a
+  wardrobe/wardrobe.json     (buddy wardrobe, FR-RWD-03; not a pack)
   rive/*.riv  lottie/*.json
 ```
 
@@ -145,6 +146,20 @@ Colours (`colors_red`, `colors_blue`, `colors_yellow`, `colors_green`, `colors_o
 
 `nature` ships 59 picture cards in world `natureGarden`: animals (cat, dog, pig, bear, fish, frog, rabbit, mouse, lion, panda), birds (chick, owl, duck, parrot, penguin, robin, hen, swan, toucan, peacock) and fruits (apple, orange, strawberry, pear, grapes, watermelon, banana, cherries, pineapple, lemon) and vegetables (carrot, tomato, corn, pumpkin, eggplant, broccoli, peas, mushroom, potato, onion; lines inside a shape such as corn kernels are drawn as outline-only `Part.detail`s, so the child fills one big region) and vehicles (car, bus, truck, train, boat, plane, rocket, submarine, tractor, balloon; also in world `natureGarden` until vehicles get a world of their own; and the van), things (ice cream, kite, nest, umbrella, xylophone, yo-yo) the jellyfish and the zebra, drawn so every letter but Q has a picture for letter to picture, each with a coloring page, and `picture_memory`. The pack is generated: edit `tool/gen_pictures.dart` and run it, never the JSON by hand.
 
+## Wardrobe
+
+`assets/wardrobe/wardrobe.json` lists what Doodle can wear (FR-RWD-03, ADR-052). It sits beside the packs, not in one, because it belongs to the app rather than to a script or a world.
+
+```json
+{
+  "items": [
+    { "id": "wardrobe_crown", "slot": "head", "style": "crown", "rgb": "#FFC800", "price": 5, "name": "crown" }
+  ]
+}
+```
+
+`slot` is `head`, `eyes` or `neck` (one item worn per slot). `style` picks how the item is painted in code and must match its slot: `partyHat`, `flower`, `cap`, `crown` (head), `roundGlasses`, `sunglasses` (eyes), `bowTie`, `scarf` (neck). `rgb` tints it. `price` is the stars it costs, 1–6, shown to the child as star pips. `name` is only spoken. Items are shown in file order. A new style needs painter code (`lib/core/widgets/wearable_painter.dart`) and an entry in the validator's `wardrobeStyles`; a new colour or price of an existing style is a data change only. Ships 8 items: party hat, flower, cap, crown, round glasses, sunglasses, bow tie, scarf (2–5 stars).
+
 ## Path data rules
 
 Coloring-page paths (`outlinePath` and every region `path`) use **absolute `M L C Q Z` commands only**: no `H`/`V`, lowercase, arcs or `S`/`T`. Extra number pairs after `M` or `L` are read as implicit line-tos. Holes (the counter of O, P, R) are a second subpath wound in the opposite direction. Later regions in the list are drawn and hit-tested on top of earlier ones, so a region that overlaps another (such as the white counters in B and D) must come after it. The parser is `lib/core/coloring/svg_path_parser.dart`.
@@ -164,6 +179,7 @@ Coloring-page paths (`outlinePath` and every region `path`) use **absolute `M L 
 - Pages: regions closed; area ≥ 44² px; `targetColor` exists in palette
 - Audio: a card needs an `en` name entry; the file itself may be missing (warning only, since voice is TTS). A missing phonic clip is also a warning
 - Games: `id` matches the file name, at least one level, shape names known, no duplicate shape in a level. Color sort: at least 2 colours with unique names and `#RRGGBB` values, `itemsPerColor` 1–3, at most 9 items per level; `cardColors` keys are card ids, each with a name and `#RRGGBB`. Picture sort: a colour's optional `card` is a card id. Colour memory: `pairs` 2–6, unique faces that are card ids. Size order: `count` 2–5, `minScale` 0.3–1. Number train: integers, 0–20, 2–6 cars that fit in from..to, `missing` 1 to cars. Count and drop: 1 ≤ min ≤ max ≤ 10, at most 9 items left to drag; `take` needs 1 ≤ min ≤ max, 1 ≤ removeMin ≤ removeMax and at most 9 items in the basket at the start. Memory cards: `pairs` 2–6, unique faces, at least `pairs` faces, each a known shape or one or two characters. Build a picture: known shapes, 2–6 parts, x, y and size inside 0–1, levels name known pictures. A `gameIds` entry with no data file is a warning (once per game)
+- Wardrobe (`assets/wardrobe/wardrobe.json`): a non-empty `items` list; ids start with `wardrobe_` and are unique; `style` is a known style worn on its own `slot`; `rgb` is `#RRGGBB`; `price` is a whole number 1–6; a spoken `name`
 - Card ids start with the script (`latin_`), with the category for picture and word cards (`animals_`, `words_`), and with `shapes_` for shape cards and `colors_` for colour cards, which have no `script` and need a coloring page; a colour card has no stroke set or `letters`
 - Card ids identical across locales so progress carries over
 - `numericValue` consistent across scripts

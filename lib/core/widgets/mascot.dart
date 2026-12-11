@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/wardrobe/wardrobe_item.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_motion.dart';
+import 'package:smart_kids_doodle/core/widgets/wearable_painter.dart';
 
 /// How the mascot looks.
 enum MascotMood {
@@ -25,6 +28,7 @@ class Mascot extends StatefulWidget {
     this.size = 140,
     this.mood = MascotMood.happy,
     this.onTap,
+    this.wearing = const [],
     super.key,
   });
 
@@ -32,6 +36,9 @@ class Mascot extends StatefulWidget {
   final double size;
   final MascotMood mood;
   final VoidCallback? onTap;
+
+  /// Wardrobe items Doodle has on (FR-RWD-03), at most one per slot.
+  final List<WardrobeItem> wearing;
 
   @override
   State<Mascot> createState() => _MascotState();
@@ -81,7 +88,12 @@ class _MascotState extends State<Mascot> with TickerProviderStateMixin {
           width: widget.size,
           height: widget.size * 1.2,
           child: CustomPaint(
-            painter: _MascotPainter(mood: widget.mood, idle: _idle, hop: _hop),
+            painter: _MascotPainter(
+              mood: widget.mood,
+              wearing: widget.wearing,
+              idle: _idle,
+              hop: _hop,
+            ),
           ),
         ),
       ),
@@ -90,10 +102,15 @@ class _MascotState extends State<Mascot> with TickerProviderStateMixin {
 }
 
 class _MascotPainter extends CustomPainter {
-  _MascotPainter({required this.mood, required this.idle, required this.hop})
-    : super(repaint: Listenable.merge([idle, hop]));
+  _MascotPainter({
+    required this.mood,
+    required this.wearing,
+    required this.idle,
+    required this.hop,
+  }) : super(repaint: Listenable.merge([idle, hop]));
 
   final MascotMood mood;
+  final List<WardrobeItem> wearing;
   final Animation<double> idle;
   final Animation<double> hop;
 
@@ -162,27 +179,30 @@ class _MascotPainter extends CustomPainter {
         ..restore();
     }
 
-    // Antenna with a crayon tip.
+    // Antenna with a crayon tip; a hat or flower takes its place.
+    final hatOn = wearing.any((i) => i.slot == WardrobeSlot.head);
     final tipBase = c + Offset(r * 0.18, -r * 1.35);
-    canvas
-      ..drawLine(
-        c + Offset(0, -r * 0.9),
-        tipBase,
-        Paint()
-          ..color = dark
-          ..strokeWidth = r * 0.09
-          ..strokeCap = StrokeCap.round,
-      )
-      ..drawPath(
-        Path()
-          ..moveTo(tipBase.dx - r * 0.13, tipBase.dy)
-          ..lineTo(tipBase.dx + r * 0.13, tipBase.dy)
-          ..lineTo(tipBase.dx + r * 0.13, tipBase.dy - r * 0.18)
-          ..lineTo(tipBase.dx, tipBase.dy - r * 0.38)
-          ..lineTo(tipBase.dx - r * 0.13, tipBase.dy - r * 0.18)
-          ..close(),
-        Paint()..color = GameColors.pink,
-      );
+    if (!hatOn) {
+      canvas
+        ..drawLine(
+          c + Offset(0, -r * 0.9),
+          tipBase,
+          Paint()
+            ..color = dark
+            ..strokeWidth = r * 0.09
+            ..strokeCap = StrokeCap.round,
+        )
+        ..drawPath(
+          Path()
+            ..moveTo(tipBase.dx - r * 0.13, tipBase.dy)
+            ..lineTo(tipBase.dx + r * 0.13, tipBase.dy)
+            ..lineTo(tipBase.dx + r * 0.13, tipBase.dy - r * 0.18)
+            ..lineTo(tipBase.dx, tipBase.dy - r * 0.38)
+            ..lineTo(tipBase.dx - r * 0.13, tipBase.dy - r * 0.18)
+            ..close(),
+          Paint()..color = GameColors.pink,
+        );
+    }
 
     // Body with a soft highlight and belly.
     final bodyRect = Rect.fromCircle(center: c, radius: r);
@@ -280,8 +300,14 @@ class _MascotPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
+
+    // Wardrobe items last, over the face and belly (FR-RWD-03).
+    for (final item in wearing) {
+      paintWearable(canvas, item.style, wearableColor(item.rgb), c, r);
+    }
   }
 
   @override
-  bool shouldRepaint(_MascotPainter old) => old.mood != mood;
+  bool shouldRepaint(_MascotPainter old) =>
+      old.mood != mood || !listEquals(old.wearing, wearing);
 }
