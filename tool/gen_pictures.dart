@@ -78,6 +78,30 @@ String ellipse(num cx, num cy, num rx, num ry, {num rot = 0}) {
 
 String circle(num cx, num cy, num r) => ellipse(cx, cy, r, r);
 
+/// An eyebrow where an eye would be: a thin arc along the top of the
+/// ellipse ([cx], [cy], [rx], [ry]), inside the face under it. Animals and
+/// birds have brows, not eyes, so pictures of living things stay minimal
+/// (ADR-026). Used as a [Part.detail]: drawn with the outline, which makes
+/// it one dark line, and never a region to fill.
+String brow(num cx, num cy, num rx, num ry) {
+  final x = cx.toDouble();
+  final y = cy.toDouble();
+  final a = rx.toDouble();
+  final b = ry.toDouble();
+  const steps = 8;
+  final outer = <String>[];
+  final inner = <String>[];
+  for (var i = 0; i <= steps; i++) {
+    final t = math.pi * (1.2 + 0.6 * i / steps);
+    final ox = x + a * 0.9 * math.cos(t);
+    final oy = y + b * 0.9 * math.sin(t);
+    outer.add(_p(ox, oy));
+    inner.add(_p(ox, oy + 6));
+  }
+  return 'M ${outer.first} L ${outer.skip(1).join(' L ')}'
+      ' L ${inner.reversed.join(' L ')} Z';
+}
+
 /// Lower half of a disc centred on ([cx], [cy]): a watermelon slice layer.
 String halfDisc(num cx, num cy, num r) {
   const k = 0.5523;
@@ -91,7 +115,14 @@ String halfDisc(num cx, num cy, num r) {
 }
 
 class Part {
-  const Part(this.label, this.path, this.color, {this.outline = false});
+  const Part(this.label, this.path, this.color, {this.outline = false})
+    : detail = false;
+
+  /// A line drawn with the outline but never a region to fill (a brow).
+  const Part.detail(this.label, this.path)
+    : color = 0,
+      outline = false,
+      detail = true;
 
   final String label;
   final String path;
@@ -101,6 +132,9 @@ class Part {
 
   /// Part of the bold outer outline (the big shapes, not details).
   final bool outline;
+
+  /// Drawn with the outline only; not a region.
+  final bool detail;
 }
 
 class Picture {
@@ -172,10 +206,8 @@ final pictures = <Picture>[
         ]),
         1,
       ),
-      Part('eye', ellipse(420, 530, 44, 58), 2),
-      Part('eye', ellipse(604, 530, 44, 58), 2),
-      Part('pupil', ellipse(420, 540, 22, 38), 3),
-      Part('pupil', ellipse(604, 540, 22, 38), 3),
+      Part.detail('brow', brow(420, 530, 44, 58)),
+      Part.detail('brow', brow(604, 530, 44, 58)),
       Part(
         'nose',
         poly([
@@ -225,8 +257,8 @@ final pictures = <Picture>[
       ),
       Part('spot', ellipse(615, 460, 85, 75), 1),
       Part('muzzle', ellipse(512, 640, 150, 105), 2),
-      Part('eye', circle(420, 470, 30), 3),
-      Part('eye', circle(612, 470, 30), 3),
+      Part.detail('brow', brow(420, 470, 30, 30)),
+      Part.detail('brow', brow(612, 470, 30, 30)),
       Part('nose', ellipse(512, 590, 52, 36), 3),
       Part('tongue', ellipse(512, 700, 40, 30), 4),
     ],
@@ -264,8 +296,8 @@ final pictures = <Picture>[
       Part('snout', ellipse(512, 600, 125, 88), 1),
       Part('nostril', ellipse(468, 600, 24, 38), 2),
       Part('nostril', ellipse(556, 600, 24, 38), 2),
-      Part('eye', ellipse(410, 465, 26, 36), 3),
-      Part('eye', ellipse(614, 465, 26, 36), 3),
+      Part.detail('brow', brow(410, 465, 26, 36)),
+      Part.detail('brow', brow(614, 465, 26, 36)),
     ],
   ),
   Picture(
@@ -305,8 +337,8 @@ final pictures = <Picture>[
       Part('ear', circle(300, 285, 42), 1),
       Part('muzzle', ellipse(512, 625, 135, 105), 1),
       Part('nose', ellipse(512, 580, 50, 36), 2),
-      Part('eye', ellipse(418, 478, 28, 36), 2),
-      Part('eye', ellipse(606, 478, 28, 36), 2),
+      Part.detail('brow', brow(418, 478, 28, 36)),
+      Part.detail('brow', brow(606, 478, 28, 36)),
     ],
   ),
   Picture(
@@ -349,8 +381,7 @@ final pictures = <Picture>[
         1,
       ),
       Part('fin', ellipse(520, 512, 62, 112), 1),
-      Part('eye', circle(320, 480, 44), 2),
-      Part('pupil', circle(328, 486, 24), 3),
+      Part.detail('brow', brow(320, 480, 44, 44)),
     ],
   ),
   Picture(
@@ -384,10 +415,8 @@ final pictures = <Picture>[
         0,
         outline: true,
       ),
-      Part('eye', circle(722, 330, 56), 1),
-      Part('eye', circle(302, 330, 56), 1),
-      Part('pupil', circle(722, 342, 28), 2),
-      Part('pupil', circle(302, 342, 28), 2),
+      Part.detail('brow', brow(722, 330, 56, 56)),
+      Part.detail('brow', brow(302, 330, 56, 56)),
       Part('cheek', ellipse(290, 565, 46, 34), 3),
       Part('cheek', ellipse(734, 565, 46, 34), 3),
       Part(
@@ -465,8 +494,8 @@ final pictures = <Picture>[
         ]),
         1,
       ),
-      Part('eye', circle(448, 330, 24), 2),
-      Part('eye', circle(576, 330, 24), 2),
+      Part.detail('brow', brow(448, 330, 24, 24)),
+      Part.detail('brow', brow(576, 330, 24, 24)),
       Part('wing', ellipse(355, 640, 58, 100, rot: 15), 3),
       Part('wing', ellipse(669, 640, 58, 100, rot: -15), 3),
     ],
@@ -501,10 +530,8 @@ final pictures = <Picture>[
         0,
         outline: true,
       ),
-      Part('eye', circle(422, 380, 78), 1),
-      Part('eye', circle(602, 380, 78), 1),
-      Part('pupil', circle(422, 390, 38), 2),
-      Part('pupil', circle(602, 390, 38), 2),
+      Part.detail('brow', brow(422, 380, 78, 78)),
+      Part.detail('brow', brow(602, 380, 78, 78)),
       Part(
         'beak',
         poly([
@@ -561,7 +588,7 @@ final pictures = <Picture>[
         0,
         outline: true,
       ),
-      Part('eye', circle(398, 310, 24), 2),
+      Part.detail('brow', brow(398, 310, 24, 24)),
       Part(
         'wing',
         smooth([
@@ -618,8 +645,7 @@ final pictures = <Picture>[
         0,
         outline: true,
       ),
-      Part('eye', circle(522, 300, 34), 3),
-      Part('pupil', circle(526, 304, 22), 4),
+      Part.detail('brow', brow(522, 300, 34, 34)),
       Part(
         'wing',
         smooth([
@@ -692,10 +718,8 @@ final pictures = <Picture>[
         ]),
         1,
       ),
-      Part('eye', circle(458, 290, 30), 1),
-      Part('eye', circle(566, 290, 30), 1),
-      Part('pupil', circle(462, 294, 22), 3),
-      Part('pupil', circle(562, 294, 22), 3),
+      Part.detail('brow', brow(458, 290, 30, 30)),
+      Part.detail('brow', brow(566, 290, 30, 30)),
       Part(
         'beak',
         poly([
@@ -759,7 +783,7 @@ final pictures = <Picture>[
         ]),
         1,
       ),
-      Part('eye', circle(675, 392, 24), 3),
+      Part.detail('brow', brow(675, 392, 24, 24)),
       Part(
         'wing',
         smooth([
@@ -1071,8 +1095,8 @@ final moreAnimals = <Picture>[
         ),
         1,
       ),
-      Part('eye', ellipse(430, 560, 26, 36), 2),
-      Part('eye', ellipse(594, 560, 26, 36), 2),
+      Part.detail('brow', brow(430, 560, 26, 36)),
+      Part.detail('brow', brow(594, 560, 26, 36)),
       Part('nose', ellipse(512, 650, 36, 26), 1),
     ],
   ),
@@ -1114,8 +1138,8 @@ final moreAnimals = <Picture>[
       ),
       Part('ear', circle(775, 290, 52), 1),
       Part('ear', circle(249, 290, 52), 1),
-      Part('eye', ellipse(440, 480, 24, 32), 2),
-      Part('eye', ellipse(584, 480, 24, 32), 2),
+      Part.detail('brow', brow(440, 480, 24, 32)),
+      Part.detail('brow', brow(584, 480, 24, 32)),
       Part('cheek', ellipse(392, 590, 36, 26), 1),
       Part('cheek', ellipse(632, 590, 36, 26), 1),
       Part('nose', circle(512, 730, 26), 2),
@@ -1141,8 +1165,8 @@ final moreAnimals = <Picture>[
       ),
       Part('face', circle(512, 540, 220), 1),
       Part('muzzle', ellipse(512, 625, 110, 80), 2),
-      Part('eye', ellipse(440, 490, 24, 32), 3),
-      Part('eye', ellipse(584, 490, 24, 32), 3),
+      Part.detail('brow', brow(440, 490, 24, 32)),
+      Part.detail('brow', brow(584, 490, 24, 32)),
       Part(
         'nose',
         poly([
@@ -1165,8 +1189,8 @@ final moreAnimals = <Picture>[
       Part('ear', circle(300, 285, 42), 1),
       Part('patch', ellipse(422, 485, 55, 72, rot: 30), 1),
       Part('patch', ellipse(602, 485, 55, 72, rot: -30), 1),
-      Part('eye', circle(428, 475, 22), 0),
-      Part('eye', circle(596, 475, 22), 0),
+      Part.detail('brow', brow(428, 475, 22, 22)),
+      Part.detail('brow', brow(596, 475, 22, 22)),
       Part('nose', ellipse(512, 610, 44, 30), 1),
     ],
   ),
@@ -1237,7 +1261,7 @@ final moreBirds = <Picture>[
         outline: true,
       ),
       Part('wattle', ellipse(745, 412, 22, 30), 1),
-      Part('eye', circle(705, 300, 22), 3),
+      Part.detail('brow', brow(705, 300, 22, 22)),
       Part(
         'wing',
         smooth([
@@ -1299,7 +1323,7 @@ final moreBirds = <Picture>[
         0,
         outline: true,
       ),
-      Part('eye', circle(352, 250, 22), 2),
+      Part.detail('brow', brow(352, 250, 22, 22)),
       Part(
         'wing',
         smooth([
@@ -1369,8 +1393,7 @@ final moreBirds = <Picture>[
         ]),
         1,
       ),
-      Part('eye', circle(560, 318, 36), 3),
-      Part('pupil', circle(562, 320, 22), 4),
+      Part.detail('brow', brow(560, 318, 36, 36)),
     ],
   ),
   Picture(
@@ -1429,7 +1452,7 @@ final moreBirds = <Picture>[
         ]),
         3,
       ),
-      Part('eye', circle(520, 375, 22), 4),
+      Part.detail('brow', brow(520, 375, 22, 22)),
     ],
   ),
 ];
@@ -1605,6 +1628,11 @@ void main(List<String> args) {
   var order = 0;
   for (final pic in pictures) {
     order++;
+    final regions = pic.parts.where((p) => !p.detail).toList();
+    // Only colours some region uses, so colour by number never shows a
+    // swatch with nothing to fill; targets are renumbered to match.
+    final used = {for (final p in regions) p.color}.toList()..sort();
+    final remap = {for (final (i, c) in used.indexed) c: i};
     final page = {
       'id': 'page_${pic.id}',
       'theme': pic.category,
@@ -1612,18 +1640,18 @@ void main(List<String> args) {
       'height': 1024,
       'outlinePath': [
         for (final p in pic.parts)
-          if (p.outline) p.path,
+          if (p.outline || p.detail) p.path,
       ].join(' '),
       'regions': [
-        for (final (i, p) in pic.parts.indexed)
+        for (final (i, p) in regions.indexed)
           {
             'id': 'r${i + 1}',
             'path': p.path,
-            'targetColor': p.color,
+            'targetColor': remap[p.color],
             'label': p.label,
           },
       ],
-      'palette': pic.palette,
+      'palette': [for (final c in used) pic.palette[c]],
     };
     File('$root/pages/page_${pic.id}.json')
         .writeAsStringSync('${enc.convert(page)}\n');
