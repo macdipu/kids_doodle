@@ -3,14 +3,14 @@
   "type": "picture",
   "category": "things",
   "world": "natureGarden",
-  "order": 58,
+  "order": 59,
   "display": "Yo-yo",
   "names": {
     "en": "audio/things/yoyo.m4a"
   },
   "coloringPageId": "page_things_yoyo",
   "gameIds": [
-    "picture_sort",
-    "picture_memory"
+    "picture_memory",
+    "picture_sort"
   ]
 }

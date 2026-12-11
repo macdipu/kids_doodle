@@ -3,14 +3,14 @@
   "type": "picture",
   "category": "animals",
   "world": "natureGarden",
-  "order": 52,
+  "order": 53,
   "display": "Jellyfish",
   "names": {
     "en": "audio/animals/jellyfish.m4a"
   },
   "coloringPageId": "page_animals_jellyfish",
   "gameIds": [
-    "picture_sort",
-    "picture_memory"
+    "picture_memory",
+    "picture_sort"
   ]
 }

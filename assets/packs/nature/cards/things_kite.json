@@ -3,14 +3,14 @@
   "type": "picture",
   "category": "things",
   "world": "natureGarden",
-  "order": 53,
+  "order": 54,
   "display": "Kite",
   "names": {
     "en": "audio/things/kite.m4a"
   },
   "coloringPageId": "page_things_kite",
   "gameIds": [
-    "picture_memory",
-    "picture_sort"
+    "picture_sort",
+    "picture_memory"
   ]
 }
