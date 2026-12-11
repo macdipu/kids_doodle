@@ -44,20 +44,37 @@ Voice voice(Ref ref) => Voice(
     ref.read(activeProfileProvider).value?.settings.voiceLocale ??
         const ProfileSettings().voiceLocale,
   ),
-  // Recorded clips obey the same per-child voice switch as speech.
+  // Recorded clips play at the child's voice level and duck the music like
+  // speech (ADR-063).
   clips: GatedClipPlayer(
     ref.watch(clipPlayerProvider),
-    () => ref.read(activeProfileProvider).value?.settings.voiceOn ?? true,
+    () => voiceLevel(ref.read(activeProfileProvider).value?.settings),
+    onPlaying: ({required playing}) =>
+        ref.read(musicDirectorProvider).setClipPlaying(playing: playing),
   ),
 );
 
-/// Recorded voice clips from the packs (ADR-059): just_audio where the app
-/// ships, none on desktop hosts (tests). No clip ships yet, so every
-/// caller falls back to text-to-speech. Tests may override it with a fake.
+/// The level recorded voice clips play at, 0 to 1 (ADR-063). There is no
+/// voice volume setting: text-to-speech plays at the engine's full volume
+/// and the parent can only switch the voice on or off (FR-PAR-03), so clips
+/// play at full volume while it is on and not at all while it is off. A
+/// voice slider would change this one function (and set the TTS volume).
+double voiceLevel(ProfileSettings? settings) =>
+    (settings ?? const ProfileSettings()).voiceOn ? 1 : 0;
+
+/// Recorded voice clips from the packs (ADR-059, ADR-063): just_audio where
+/// the app ships, none on desktop hosts (tests). No clip ships yet, so
+/// every caller falls back to text-to-speech. Tests may override it with a
+/// fake.
 @Riverpod(keepAlive: true)
-ClipPlayer clipPlayer(Ref ref) => kIsWeb || Platform.isAndroid || Platform.isIOS
-    ? JustAudioClipPlayer()
-    : const NoClipPlayer();
+ClipPlayer clipPlayer(Ref ref) {
+  if (!kIsWeb && !Platform.isAndroid && !Platform.isIOS) {
+    return const NoClipPlayer();
+  }
+  final player = JustAudioClipPlayer();
+  ref.onDispose(player.dispose);
+  return player;
+}
 
 /// The music output: just_audio on the platforms the app ships on (Android,
 /// iOS, web); silence elsewhere, such as the desktop hosts tests run on,

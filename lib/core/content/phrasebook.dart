@@ -79,9 +79,23 @@ class Phrasebook {
   /// The text of [card]'s name, for building a longer phrase.
   String cardName(String cardId) => card(cardId)?.text ?? cardId;
 
+  /// The pack-relative path of [cardId]'s recorded name (`names`) in the
+  /// child's locale; the English one only when the locale has no
+  /// `card.<id>` string, so the name would be said in English anyway. Null
+  /// if there is none. The file itself may not ship (ADR-063).
+  String? nameClip(String cardId) {
+    final repo = _repo;
+    final names = repo?.card(cardId)?.names;
+    if (repo == null || names == null) return null;
+    if (names[locale] case final own?) return own;
+    if (repo.strings(locale).containsKey('card.$cardId')) return null;
+    return names[fallbackLocale];
+  }
+
   /// The pack-relative path of [cardId]'s recorded sound (a letter's
-  /// phonic, `sounds`) in the child's locale, then English; null if the
-  /// card lists none. The file itself may not ship (ADR-059).
+  /// phonic, an animal's call: `sounds`) in the child's locale, then
+  /// English; null if the card lists none. The file itself may not ship
+  /// (ADR-059).
   String? soundClip(String cardId) {
     final sounds = _repo?.card(cardId)?.sounds;
     return sounds?[locale] ?? sounds?[fallbackLocale];

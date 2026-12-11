@@ -49,7 +49,12 @@ class MusicDirector implements AudioPrimer {
   /// The track playing now (an asset path), or null for silence.
   String? get track => _track;
 
-  double get volume => _level * baseVolume * (_speaking ? duck : 1);
+  var _clip = false;
+
+  /// Speech or a recorded voice clip is playing (ADR-063).
+  bool get _ducked => _speaking || _clip;
+
+  double get volume => _level * baseVolume * (_ducked ? duck : 1);
 
   /// The track for a route: one per world inside a world or card, a home
   /// tune on the child's menus, art music while drawing or colouring, and
@@ -91,8 +96,19 @@ class MusicDirector implements AudioPrimer {
   /// The voice started or stopped speaking.
   void setSpeaking({required bool speaking}) {
     if (_speaking == speaking) return;
+    final was = volume;
     _speaking = speaking;
-    if (_track != null) unawaited(_player.setVolume(volume));
+    if (_track != null && volume != was) unawaited(_player.setVolume(volume));
+  }
+
+  /// A recorded voice clip started or stopped (ADR-063). Music stays ducked
+  /// while either speech or a clip plays, so speech cut short by a clip
+  /// does not bring the music back up under it.
+  void setClipPlaying({required bool playing}) {
+    if (_clip == playing) return;
+    final was = volume;
+    _clip = playing;
+    if (_track != null && volume != was) unawaited(_player.setVolume(volume));
   }
 
   void _apply() {

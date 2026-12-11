@@ -36,6 +36,30 @@ final wordPictures = <(String, String, String?)>[];
 String? sid0(Map<String, dynamic> card) =>
     card['strokeSetId'] == null ? null : card['id'] as String;
 
+/// The asset folders `pubspec.yaml` declares (`assets/packs/nature/`), read
+/// once; null when the validator runs away from the project root.
+final Set<String>? declaredAssetDirs = () {
+  final pubspec = File('pubspec.yaml');
+  if (!pubspec.existsSync()) return null;
+  final line = RegExp(r'^\s*-\s*(assets/\S*/)\s*$');
+  return {
+    for (final l in pubspec.readAsLinesSync())
+      if (line.firstMatch(l) case final m?) m.group(1)!,
+  };
+}();
+
+/// A recorded clip that ships (ADR-063) must sit in a folder pubspec.yaml
+/// declares, else Flutter leaves it out of the app and the child hears
+/// text-to-speech instead: [path] is relative to [pack].
+void checkClipDeclared(File card, Directory pack, Object? path) {
+  final declared = declaredAssetDirs;
+  final full = '${pack.path}/$path'.replaceAll(r'\', '/');
+  if (declared == null || !full.startsWith('assets/')) return;
+  final dir = full.substring(0, full.lastIndexOf('/') + 1);
+  if (!declared.contains(dir))
+    err('${card.path}: clip $path ships but pubspec.yaml lacks "- $dir"');
+}
+
 void err(String m) => errors.add(m);
 void warn(String m) => warnings.add(m);
 
@@ -1030,8 +1054,28 @@ void main(List<String> args) {
         err('${f.path}: missing "en" name clip');
       // Voice is on-device TTS at v1, so absent audio files are warnings only.
       for (final p in ((j['names'] as Map?)?.values ?? const <dynamic>[])) {
-        if (!File('${pack.path}/$p').existsSync())
+        if (!File('${pack.path}/$p').existsSync()) {
           warn('${f.path}: audio $p not found (TTS fallback)');
+        } else {
+          checkClipDeclared(f, pack, p);
+        }
+      }
+      // `sounds` (ADR-059, ADR-063): letters list placeholder phonics, so a
+      // missing one is a warning. A picture card lists its call (moo) only
+      // when the recording is added, so a listed file must exist.
+      final sounds = j['sounds'];
+      if (sounds != null && sounds is! Map)
+        err('${f.path}: "sounds" must map a locale to a clip path');
+      for (final p in ((sounds as Map?)?.values ?? const <dynamic>[])) {
+        if (p is! String || !p.startsWith('audio/')) {
+          err('${f.path}: sound clip $p must be a path under audio/');
+        } else if (File('${pack.path}/$p').existsSync()) {
+          checkClipDeclared(f, pack, p);
+        } else if (j['type'] == 'picture') {
+          err('${f.path}: sound clip $p not found');
+        } else {
+          warn('${f.path}: sound clip $p not found (TTS fallback)');
+        }
       }
       final words = ((j['pictureWordsByLocale'] as Map?)?['en'] as List?) ?? [];
       if (words.isEmpty &&
@@ -1043,6 +1087,10 @@ void main(List<String> args) {
       final byLocale = (j['pictureWordsByLocale'] as Map?) ?? const {};
       for (final list in byLocale.values) {
         for (final w in (list as List).cast<Map<String, dynamic>>()) {
+          if (w['audio'] case final String a
+              when File('${pack.path}/$a').existsSync()) {
+            checkClipDeclared(f, pack, a);
+          }
           final picture = w['picture'];
           if (picture != null && picture is! String)
             err(

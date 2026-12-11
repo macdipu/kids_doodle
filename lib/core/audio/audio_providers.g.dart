@@ -99,25 +99,28 @@ final class VoiceProvider extends $FunctionalProvider<Voice, Voice, Voice>
   }
 }
 
-String _$voiceHash() => r'e38c3b8e2da8134c9eb4a17b2fdc1d7ebd7c2cff';
+String _$voiceHash() => r'591047a3430c2f22c89ebf873835a078ab06b01a';
 
-/// Recorded voice clips from the packs (ADR-059): just_audio where the app
-/// ships, none on desktop hosts (tests). No clip ships yet, so every
-/// caller falls back to text-to-speech. Tests may override it with a fake.
+/// Recorded voice clips from the packs (ADR-059, ADR-063): just_audio where
+/// the app ships, none on desktop hosts (tests). No clip ships yet, so
+/// every caller falls back to text-to-speech. Tests may override it with a
+/// fake.
 
 @ProviderFor(clipPlayer)
 final clipPlayerProvider = ClipPlayerProvider._();
 
-/// Recorded voice clips from the packs (ADR-059): just_audio where the app
-/// ships, none on desktop hosts (tests). No clip ships yet, so every
-/// caller falls back to text-to-speech. Tests may override it with a fake.
+/// Recorded voice clips from the packs (ADR-059, ADR-063): just_audio where
+/// the app ships, none on desktop hosts (tests). No clip ships yet, so
+/// every caller falls back to text-to-speech. Tests may override it with a
+/// fake.
 
 final class ClipPlayerProvider
     extends $FunctionalProvider<ClipPlayer, ClipPlayer, ClipPlayer>
     with $Provider<ClipPlayer> {
-  /// Recorded voice clips from the packs (ADR-059): just_audio where the app
-  /// ships, none on desktop hosts (tests). No clip ships yet, so every
-  /// caller falls back to text-to-speech. Tests may override it with a fake.
+  /// Recorded voice clips from the packs (ADR-059, ADR-063): just_audio where
+  /// the app ships, none on desktop hosts (tests). No clip ships yet, so
+  /// every caller falls back to text-to-speech. Tests may override it with a
+  /// fake.
   ClipPlayerProvider._()
     : super(
         from: null,
