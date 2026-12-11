@@ -26,6 +26,7 @@ class ColoringPainter extends CustomPainter {
     required this.geometry,
     required this.session,
     required this.liveStroke,
+    required this.liveStickers,
     required this.numbers,
     required this.wiggleRegion,
     required this.wiggle,
@@ -48,6 +49,9 @@ class ColoringPainter extends CustomPainter {
   final PageGeometry geometry;
   final ColoringSession session;
   final PaintStroke? Function() liveStroke;
+
+  /// The stickers while one is held (FR-COL-06); null otherwise.
+  final List<StickerPlacement>? Function() liveStickers;
 
   /// Region id → number to show; empty outside colour by number.
   final Map<String, RegionNumber> Function() numbers;
@@ -82,6 +86,7 @@ class ColoringPainter extends CustomPainter {
       geometry,
       session.document,
       live: liveStroke(),
+      stickers: liveStickers(),
     );
     final r = ripple();
     if (r != null) {

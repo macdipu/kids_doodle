@@ -12,7 +12,7 @@ Both store vector data (fills and strokes), not only pixels, so undo, re-edit, r
 | Fill | sealed: SolidFill, RainbowFill, GlitterFill, PatternFill |
 | PaintStroke | brush, color, width, points, clipRegionId? |
 | ColoringController | Applies actions per mode, undo stack, autosave, completion |
-| ColoringPainter | background → fills → paint (clipped) → stickers → outline on top |
+| ColoringPainter | background → fills → paint (clipped) → edges → outline → stickers on top |
 | RevealController | Mask erase; revealed % on 64×64 grid |
 
 ### Actions and undo
@@ -62,7 +62,7 @@ Magic reveal (FR-COL-05), as built: a fifth tool (magic wand). `RevealMask` (pur
 
 Pattern fills (FR-COL-06), as built: `PatternFill(color, kind)` with `PatternKind` stripes, dots, checks and waves, saved as `{"type":"pattern","kind":…,"color":…}` (an unknown kind loads as unfilled). `paintPattern` draws a 75 % white tint of the colour, then the pattern in the colour on a 40-page-unit grid anchored at the page origin, so the same pattern continues across neighbouring regions; the swatch uses the same function. The swatch (index 15) paints in the last plain colour (one of the 12 or the mix); tapping it again when chosen moves to the next pattern. Fill only, like rainbow and glitter. On a 360 × 640 phone the extra swatch adds a palette row and the picture shrinks to about 184 dp.
 
-Not built: stickers.
+Stickers (FR-COL-06), as built: `StickerPlacement(shape, center, size, rotation)` in page units, saved under `stickers` (a malformed one is dropped on load). The six shapes are `stickerShapes` in `lib/core/shapes/shape_paths.dart`, drawn in their `shapeColors` with a white border. The sticker tool puts the chosen sticker down where the finger lands (20 % of the page's shorter side), and the same touch can drag it; a finger on a placed sticker picks it up instead. `StickerGesture` (pure Dart) moves it with one finger and pinches and turns it about the midpoint of two, between 6 % and 70 % of the shorter side; a finger joining or lifting restarts from where the sticker is, so it never jumps. Letting go with its centre off the page removes it. Each gesture is one undo step (`placeSticker`, `updateSticker`, `removeSticker`). Stickers are drawn last, over the outline, so they look stuck on top (the design first had the outline over them). Magic reveal replaces the page, stickers included.
 
 ## Drawing pad (`lib/core/drawing/`)
 

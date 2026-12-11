@@ -77,7 +77,7 @@ final class ColoringControllerProvider
 }
 
 String _$coloringControllerHash() =>
-    r'4bcbcef0d4a26c2606ec00b661d30fb836061859';
+    r'95f58ee24e1ac5b3e7fd7bfbee0043b2250078dd';
 
 /// Coloring for one page: tap fill (FR-COL-01/07/09) and a brush that stays
 /// inside the region where the stroke started (FR-COL-02). Work is

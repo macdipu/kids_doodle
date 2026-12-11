@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
+import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_controller.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_state.dart';
@@ -125,6 +126,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
         (ColoringTool.paint, Icons.gesture_rounded),
         (ColoringTool.numbers, Icons.onetwothree_rounded),
         (ColoringTool.reveal, Icons.auto_fix_high_rounded),
+        (ColoringTool.stickers, Icons.emoji_emotions_rounded),
       ])
         _ToolButton(
           key: Key('tool_${tool.name}'),
@@ -162,9 +164,11 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     // Magic reveal (FR-COL-05) uses no colours, and undo, clear and done
     // wait until the cover is gone.
     final revealing = state.tool == ColoringTool.reveal;
+    final stickering = state.tool == ColoringTool.stickers;
     // The mixing pot (FR-COL-08): not in colour by number, which uses the
     // page's own colours.
-    final showPot = state.tool != ColoringTool.numbers && !revealing;
+    final showPot =
+        state.tool != ColoringTool.numbers && !revealing && !stickering;
     final pot = _PotSwatch(
       key: const Key('pot'),
       mixing: state.mixing,
@@ -192,6 +196,14 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
               onTap: () => controller.selectNumber(i),
             )
         // Magic reveal needs no colours: only the tools stay.
+        else if (stickering)
+          for (var i = 0; i < stickerShapes.length; i++)
+            _StickerSwatch(
+              key: Key('sticker_$i'),
+              shape: stickerShapes[i],
+              selected: i == state.selectedSticker,
+              onTap: () => controller.selectSticker(i),
+            )
         else if (!revealing)
           for (var i = 0; i < kidPalette.length; i++)
             InkResponse(
@@ -287,6 +299,8 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                                             session: session,
                                             liveStroke: () =>
                                                 controller.liveStroke,
+                                            liveStickers: () =>
+                                                controller.liveStickers,
                                             numbers: () => _numbers(controller),
                                             wiggleRegion: () =>
                                                 ref.read(provider).wrongRegion,
@@ -641,4 +655,55 @@ class _PatternPainter extends CustomPainter {
   @override
   bool shouldRepaint(_PatternPainter old) =>
       old.kind != kind || old.color != color;
+}
+
+/// A sticker to put down: the sticker itself, ringed when chosen.
+class _StickerSwatch extends StatelessWidget {
+  const _StickerSwatch({
+    required this.shape,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final String shape;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkResponse(
+    onTap: onTap,
+    child: Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected ? const Color(0xFF212121) : const Color(0xFFBDBDBD),
+          width: selected ? 6 : 2,
+        ),
+      ),
+      child: CustomPaint(painter: _StickerPainter(shape)),
+    ),
+  );
+}
+
+class _StickerPainter extends CustomPainter {
+  const _StickerPainter(this.shape);
+
+  final String shape;
+
+  @override
+  void paint(Canvas canvas, Size size) => paintSticker(
+    canvas,
+    StickerPlacement(
+      shape: shape,
+      center: size.center(Offset.zero),
+      size: size.shortestSide * 0.62,
+    ),
+  );
+
+  @override
+  bool shouldRepaint(_StickerPainter old) => old.shape != shape;
 }

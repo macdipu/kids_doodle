@@ -5,9 +5,11 @@ import 'dart:ui';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 import 'package:smart_kids_doodle/core/coloring/reveal_mask.dart';
+import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 
 /// Draws a coloring page: fills, brush strokes (clipped to their regions,
-/// free paint to the page), region edges, then the outline on top. Shared by
+/// free paint to the page), region edges, the outline, then stickers on top.
+/// Shared by
 /// the on-screen painter and the thumbnail renderer so a saved preview
 /// always matches what the child saw. [live] is a stroke still being drawn.
 void paintColoringPage(
@@ -16,6 +18,7 @@ void paintColoringPage(
   PageGeometry geometry,
   ColoringDocument document, {
   PaintStroke? live,
+  List<StickerPlacement>? stickers,
 }) {
   final fit = geometry.fit(size);
   canvas
@@ -57,9 +60,47 @@ void paintColoringPage(
   for (final r in geometry.regions) {
     canvas.drawPath(r.path, _edge);
   }
+  // Stickers (FR-COL-06) go on last, over the outline like real stickers,
+  // clipped to the page. [stickers] replaces the document's while one is
+  // being moved.
   canvas
     ..drawPath(geometry.outline, _outline)
-    ..restore();
+    ..clipRect(page);
+  for (final s in stickers ?? document.stickers) {
+    paintSticker(canvas, s);
+  }
+  canvas.restore();
+}
+
+/// One sticker in page units: its shape in its colour with a white border,
+/// like a peeled sticker.
+void paintSticker(Canvas canvas, StickerPlacement s) {
+  final path = shapePath(
+    s.shape,
+    Rect.fromCenter(center: s.center, width: s.size, height: s.size),
+    rotation: s.rotation,
+  );
+  canvas
+    ..drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = s.size * 0.12
+        ..color = const Color(0xFFFFFFFF),
+    )
+    ..drawPath(
+      path,
+      Paint()..color = shapeColors[s.shape] ?? const Color(0xFF9E9E9E),
+    )
+    ..drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = s.size * 0.025
+        ..color = const Color(0x55000000),
+    );
 }
 
 /// Rainbow bands, red to violet.

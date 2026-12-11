@@ -9,8 +9,8 @@ part 'coloring_state.freezed.dart';
 /// region the stroke started in (FR-COL-01, FR-COL-02), or paint freely
 /// with the outline staying on top (FR-COL-03), or color by number with the
 /// page's own palette (FR-COL-04), or rub a cover off the finished
-/// picture (FR-COL-05).
-enum ColoringTool { fill, brush, paint, numbers, reveal }
+/// picture (FR-COL-05), or place stickers (FR-COL-06).
+enum ColoringTool { fill, brush, paint, numbers, reveal, stickers }
 
 /// Coarse UI state; fills and strokes live in the session and the painter
 /// repaints from the controller's listenable.
@@ -50,6 +50,9 @@ abstract class ColoringViewState with _$ColoringViewState {
     /// The pattern swatch's pattern (FR-COL-06); tapping it again when
     /// chosen moves to the next one.
     @Default(PatternKind.stripes) PatternKind pattern,
+
+    /// The sticker the sticker tool places: an index into `stickerShapes`.
+    @Default(0) int selectedSticker,
     @Default(ColoringTool.fill) ColoringTool tool,
     @Default(false) bool canUndo,
     @Default(false) bool complete,

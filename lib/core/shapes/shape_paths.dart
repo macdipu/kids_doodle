@@ -26,6 +26,17 @@ const stampShapes = [
   'diamond',
 ];
 
+/// The stickers the coloring sticker tool offers (FR-COL-06), each drawn in
+/// its [shapeColors] colour.
+const stickerShapes = [
+  'star',
+  'heart',
+  'circle',
+  'triangle',
+  'diamond',
+  'hexagon',
+];
+
 /// Outline of a named shape that fits inside [r], rotated by [rotation]
 /// radians about its centre. Unknown names draw as a circle.
 Path shapePath(String name, Rect r, {double rotation = 0}) {

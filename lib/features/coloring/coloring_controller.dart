@@ -13,9 +13,11 @@ import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/coloring/reveal_mask.dart';
+import 'package:smart_kids_doodle/core/coloring/sticker_gesture.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_state.dart';
 import 'package:smart_kids_doodle/features/reward/save_completion.dart';
 
@@ -351,6 +353,10 @@ class ColoringController extends _$ColoringController {
       tap(canvasPoint);
       return;
     }
+    if (state.tool == ColoringTool.stickers) {
+      _stickerDown(pointer, canvasPoint);
+      return;
+    }
     final g = _geometry;
     final size = _size;
     if (g == null || size == null || _livePointer != null) return;
@@ -384,6 +390,12 @@ class ColoringController extends _$ColoringController {
   void pointerMove(int pointer, Offset canvasPoint) {
     final g = _geometry;
     final size = _size;
+    if (_sticker case final gesture? when gesture.has(pointer)) {
+      if (g == null || size == null) return;
+      gesture.move(pointer, g.fit(size).toPage(canvasPoint));
+      repaint.value++;
+      return;
+    }
     if (_reveal case final mask? when pointer == _livePointer) {
       if (g == null || size == null || mask.rubs.isEmpty) return;
       final fit = g.fit(size);
@@ -408,7 +420,111 @@ class ColoringController extends _$ColoringController {
 
   /// Lifting (or a cancelled pointer) keeps what was drawn.
   void pointerUp(int pointer) {
+    if (_sticker case final gesture? when gesture.has(pointer)) {
+      gesture.remove(pointer);
+      if (!gesture.isActive) _endSticker();
+      return;
+    }
     if (pointer == _livePointer) _endStroke();
+  }
+
+  /// Sticker size when placed, and its limits, as fractions of the page's
+  /// shorter side.
+  static const stickerSizeFraction = 0.2;
+  static const stickerMinFraction = 0.06;
+  static const stickerMaxFraction = 0.7;
+
+  StickerGesture? _sticker;
+
+  /// Index of the sticker being moved; null while a new one is held.
+  int? _stickerIndex;
+
+  /// The stickers to paint: the document's, with the one under the fingers
+  /// where it is now; null when no sticker is held.
+  List<StickerPlacement>? get liveStickers {
+    final gesture = _sticker;
+    final s = _session;
+    if (gesture == null || s == null) return null;
+    final index = _stickerIndex;
+    return index == null
+        ? [...s.document.stickers, gesture.sticker]
+        : ([...s.document.stickers]..[index] = gesture.sticker);
+  }
+
+  /// Sticker tool: a finger on a sticker picks it up; anywhere else on the
+  /// page puts down the chosen sticker, held so the same touch can drag it.
+  /// A second finger anywhere joins the gesture to pinch and turn it.
+  void _stickerDown(int pointer, Offset canvasPoint) {
+    final g = _geometry;
+    final s = _session;
+    final size = _size;
+    if (g == null || s == null || size == null) return;
+    final p = g.fit(size).toPage(canvasPoint);
+    if (_sticker case final gesture?) {
+      gesture.add(pointer, p);
+      return;
+    }
+    final side = g.pageSize.shortestSide;
+    final stickers = s.document.stickers;
+    int? hit;
+    for (var i = stickers.length - 1; i >= 0; i--) {
+      if ((stickers[i].center - p).distance <= stickers[i].size * 0.55) {
+        hit = i;
+        break;
+      }
+    }
+    if (hit == null && !(Offset.zero & g.pageSize).contains(p)) return;
+    if (!_clock.isRunning) _clock.start();
+    _stickerIndex = hit;
+    _sticker = StickerGesture(
+      hit != null
+          ? stickers[hit]
+          : StickerPlacement(
+              shape: stickerShapes[state.selectedSticker],
+              center: p,
+              size: side * stickerSizeFraction,
+            ),
+      minSize: side * stickerMinFraction,
+      maxSize: side * stickerMaxFraction,
+    )..add(pointer, p);
+    repaint.value++;
+  }
+
+  /// The last finger lifted (or the tool changed): a sticker let go off the
+  /// page is taken away; otherwise the move is one undo step.
+  void _endSticker() {
+    final gesture = _sticker;
+    final s = _session;
+    final g = _geometry;
+    final index = _stickerIndex;
+    _sticker = null;
+    _stickerIndex = null;
+    if (gesture == null || s == null || g == null) return;
+    final placed = gesture.sticker;
+    final onPage = (Offset.zero & g.pageSize).contains(placed.center);
+    final changed = switch ((index, onPage)) {
+      (null, true) => s.placeSticker(placed),
+      (null, false) => false,
+      (final i?, true) => s.updateSticker(i, placed),
+      (final i?, false) => s.removeSticker(i),
+    };
+    if (changed) {
+      _changed();
+    } else {
+      repaint.value++;
+    }
+  }
+
+  /// Picks the sticker the sticker tool puts down, and says its name.
+  void selectSticker(int index) {
+    if (index < 0 || index >= stickerShapes.length) return;
+    state = state.copyWith(selectedSticker: index);
+    final name = stickerShapes[index];
+    unawaited(
+      ref
+          .read(audioServiceProvider)
+          .speak('${name[0].toUpperCase()}${name.substring(1)}'),
+    );
   }
 
   /// After each rub: once enough is uncovered the picture becomes the page
@@ -433,6 +549,7 @@ class ColoringController extends _$ColoringController {
   }
 
   void _endStroke() {
+    if (_sticker != null) _endSticker();
     final live = _live;
     _live = null;
     _livePointer = null;

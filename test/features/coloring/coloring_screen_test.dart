@@ -327,6 +327,67 @@ void main() {
     expect(session.document.strokes.single.color, kid('Orange'));
   });
 
+  testWidgets('stickers: put down, drag, pinch, drag off to remove', (
+    tester,
+  ) async {
+    final (:ctrl, :audio, container: _, db: _, pointIn: _) = await _open(
+      tester,
+    );
+    final session = ctrl.session!;
+    final geo = ctrl.geometry!;
+    final canvas = tester.getRect(find.byKey(coloringCanvasKey));
+    final fit = geo.fit(canvas.size);
+    Offset toPage(Offset global) => fit.toPage(global - canvas.topLeft);
+
+    await tester.tap(find.byKey(const Key('tool_stickers')));
+    await tester.pump();
+    expect(find.byKey(const Key('swatch_0')), findsNothing);
+    expect(find.byKey(const Key('pot')), findsNothing);
+    await tester.tap(find.byKey(const Key('sticker_1')));
+    await tester.pump();
+    expect(audio.spoken.last, 'Heart');
+
+    // A tap puts the chosen sticker down where the finger was.
+    final spot = canvas.center + const Offset(-40, -40);
+    await tester.tapAt(spot);
+    await tester.pump();
+    final placed = session.document.stickers.single;
+    expect(placed.shape, 'heart');
+    expect((placed.center - toPage(spot)).distance, lessThan(1));
+    expect(find.byKey(const Key('done_button')), findsOneWidget);
+
+    // One finger on it drags it.
+    await tester.dragFrom(spot, const Offset(60, 20));
+    await tester.pump();
+    final dragged = session.document.stickers.single;
+    expect(dragged.center.dx, greaterThan(placed.center.dx + 20));
+    expect(session.document.stickers, hasLength(1));
+
+    // Two fingers spread it bigger.
+    final at = fit.toCanvas(dragged.center) + canvas.topLeft;
+    final a = await tester.startGesture(at - const Offset(10, 0), pointer: 1);
+    final b = await tester.startGesture(at + const Offset(30, 0), pointer: 2);
+    for (var i = 1; i <= 5; i++) {
+      await a.moveTo(at - Offset(10 + i * 6.0, 0));
+      await b.moveTo(at + Offset(30 + i * 6.0, 0));
+      await tester.pump();
+    }
+    await a.up();
+    await b.up();
+    await tester.pump();
+    final pinched = session.document.stickers.single;
+    expect(pinched.size, greaterThan(dragged.size * 1.3));
+
+    // Dragged off the page, it is taken away; undo brings it back.
+    final now = fit.toCanvas(pinched.center) + canvas.topLeft;
+    await tester.dragFrom(now, Offset(0, canvas.bottom - now.dy + 40));
+    await tester.pump();
+    expect(session.document.stickers, isEmpty);
+    await tester.tap(find.byKey(const Key('undo_button')));
+    await tester.pump();
+    expect(session.document.stickers.single, pinched);
+  });
+
   testWidgets(
     'magic reveal: rub the cover off, the picture finishes the page',
     (tester) async {
