@@ -203,7 +203,7 @@ Coloring-page paths (`outlinePath` and every region `path`) use **absolute `M L 
 - Card ids identical across locales so progress carries over
 - `numericValue` consistent across scripts
 
-The validator checks structure only. It does not check that a stroke set matches its page or a font. The unit tests additionally parse every page and confirm each region has a tappable area, and replay traces over every stroke set.
+The validator checks structure only. It does not check that a stroke set matches its page or a font; for the capitals a unit test does (`test/tool/uppercase_fit_test.dart`, ADR-058). The unit tests additionally parse every page and confirm each region has a tappable area, and replay traces over every stroke set.
 
 ## Tools
 
@@ -213,6 +213,7 @@ The validator checks structure only. It does not check that a stroke set matches
 | `tool/svg_to_page.dart` | Artist SVG → page JSON (**not written yet**; pages are authored directly as JSON) |
 | `tool/gen_numbers.dart` | Writes the number cards 0–20, digit stroke sets and pages into `script_latin` (ADR-036) |
 | `tool/gen_shapes.dart` | Writes the 12 shape cards, stroke sets and pages into `script_latin` (ADR-042) |
+| `tool/gen_uppercase_fit.dart` | Writes the uppercase stroke sets A–Z from the centre lines of their coloring-page glyphs (`--preview <dir>` draws a PNG per letter; ADR-058) |
 | `tool/gen_colors.dart` | Writes the 10 colour cards, their pages and `color_memory.json` into `script_latin` (ADR-043) |
 | `tool/gen_pictures.dart` | Writes the `nature` pack (picture pages and cards) from shapes: smooth outlines, ellipses, polygons. A detail must sit fully inside the part under it or only touch its neighbours, since every region edge is drawn on top |
 | `tool/stroke_editor/` | Small Flutter app: draw strokes over a font glyph, set order/direction, export JSON (**not written yet**) |
