@@ -28,7 +28,7 @@ lib/
     content/                # ContentRepository, PackManager, parsers
     audio/                  # AudioService, TTS fallback
     tracing/ coloring/ drawing/ drag_game/ games/
-    progress/ rewards/ backup/ parent_gate/ screen_time/
+    progress/ rewards/ backup/ parent_gate/ screen_time/ print/
     widgets/                # shared kid widgets
   features/
     splash/ profile_select/ home_map/ world/ item_picker/ item_hub/
@@ -51,7 +51,7 @@ test/  integration_test/
 | Animation | rive, lottie |
 | Audio | just_audio, audio_session, flutter_tts |
 | Files | path_provider, archive, file_picker, share_plus, gal |
-| PDF (v1.x) | pdf, printing |
+| PDF | pdf (tracing sheets, ADR-051; not `printing`, which depends on `http`) |
 | Device | wakelock_plus |
 
 ## Services
@@ -67,6 +67,7 @@ test/  integration_test/
 | ScreenTimeService | tick, remainingToday, limitReached stream |
 | ParentGateService | **Built:** newChallenge, verify, isLockedOut, lockoutRemaining, isFresh, revoke (in-memory state, ADR-014) |
 | BackupService | export, import, lastBackupAt |
+| Tracing sheets (`core/print/`) | **Built:** `tracingSheetGlyphs(content, set)`, `layoutTracingSheets(request)` (pure marks in points), `buildTracingSheetPdf(request)` (PDF bytes); handed out through `BackupFiles.save` (ADR-051) |
 | ArtworkRepository | save, list, load, delete, exportToGallery |
 | SettingsService | profileSettings, update |
 
@@ -119,6 +120,7 @@ test/  integration_test/
 | `/wardrobe` | BuddyWardrobe | profile |
 | `/gate?next=` | ParentGate (only `/parent` targets are accepted) | — |
 | `/parent` (tabs under `/parent/*` later) | ParentZone | gate within 5 min; no child needed |
+| `/parent/print` | PrintSheets (FR-PAR-06) | same as `/parent` |
 | `/timeup` | TimeUp | redirect at limit |
 
 **Redirect order:** no profile → `/profiles`; `/parent/*` without fresh gate → `/gate`; limit reached → `/timeup`; locked step → item hub. Android back: activity → item hub; home map → no exit without gate.
