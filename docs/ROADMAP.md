@@ -10,6 +10,25 @@ Estimates for one developer plus outsourced art and voice. No backend work in an
 | 3 — v1.x growth | After launch | Bangla pack, guided draw, books, all 12 mini-games, trace my name, PDF worksheets, more pages | — |
 | 4 — v2 | Later | Hindi pack, more Asian languages, RTL (Urdu) | — |
 
+## Release target: v1.0 on Google Play by 2027-02-28
+
+Set on 2026-12-11 (ADR-035). Android only; iOS and the web PWA follow after launch. Play review for apps in the Families program can take one to two weeks, so the build goes in by 2027-02-14.
+
+| By | Milestone |
+| --- | --- |
+| 2026-12-20 | Numbers 0–20 (cards, strokes, pages); balloon pop |
+| 2026-12-27 | Bubble count, dot-to-dot, feed the monster |
+| 2027-01-03 | Lowercase a–z |
+| 2027-01-10 | Shapes and Colors worlds; release signing; first build on a real low-end Android phone (≥ 55 fps on tracing and drawing) |
+| 2027-01-17 | Play closed test track live (Families policy check); privacy policy reviewed |
+| 2027-01-24 | Recorded voice (letter names and sounds, prompts); sound safari |
+| 2027-01-31 | Playtest with 3–5 children; fixes. Feature freeze |
+| 2027-02-07 | Store listing, screenshots, content rating, data safety form; release candidate |
+| 2027-02-14 | Submit to Play for review |
+| 2027-02-28 | v1.0 public on Google Play |
+
+If a milestone slips by more than a week, cut scope rather than move the date: Shapes and Colors worlds and the 60+ coloring pages (FR-COL-10) are the first candidates to trim, with a note in STATUS.md.
+
 ## Progress (2026-12-10)
 
 Phase 0 engine work is done and Phase 1 has started, but nothing has been tried on a device and no playtest has happened. The phase gates are therefore not yet passed. See `STATUS.md` for details.

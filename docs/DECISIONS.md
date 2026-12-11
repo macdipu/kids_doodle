@@ -200,3 +200,9 @@ Record each significant decision. Newest at the bottom. Format: context → deci
 - **Context:** FR-GAM-01's third mini-game. Missing letter shows A _ C and asks for B: the same tap-the-right-one round as word to picture, with a different top row.
 - **Decision:** `WordPictureRound` gets an optional `sequence` (card ids with one null). The board then shows those letters on tiles with an empty gold-rimmed slot, which the answer fills when the round is done. The host speaks the run with "..." for the gap ("A, ..., C"). `MissingLetterGame` reads `sequence` (A to Z, data in the script_latin pack). Played from a letter, that letter is the gap, and the run stays inside the alphabet. Choices are letters outside the run. Every letter lists it second in `gameIds`, so with Play taking turns (ADR-032) it is the second game a letter plays.
 - **Consequences:** No new board or controller path; three games now share the word-to-picture board. The pause is whatever the text-to-speech engine makes of "..."; recorded audio would do better. Lowercase and numbers can reuse the game with their own sequences once that content exists.
+
+## ADR-035 — Release target: v1.0 on Google Play by 2027-02-28 (2026-12-11)
+
+- **Context:** The roadmap gave weeks, not dates, and no phase gate has been passed. The owner asked for a release target and chose one public release with no early test track.
+- **Decision:** v1.0 goes public on Google Play by 2027-02-28 and is submitted by 2027-02-14. It ships on Android only; iOS and the offline web PWA (roadmap phase 2) come after launch. A closed test track is still used from 2027-01-17 for the Families policy check. Weekly milestones are in ROADMAP.md.
+- **Consequences:** About 11 weeks for 5 mini-games, numbers, lowercase, two worlds, recorded voice, device testing and a playtest. If a milestone slips by more than a week, scope is cut (Shapes and Colors worlds and some coloring pages first) instead of moving the date.
