@@ -494,7 +494,7 @@ void main() {
     setUpAll(() async => repo = await ContentRepository.load(DiskPackAssets()));
 
     test('every region has a number spot inside its visible part', () {
-      for (final c in repo.cardsFor(WorldId.abcForest)) {
+      for (final c in paged(repo)) {
         final pg = repo.page(c.coloringPageId!)!;
         final geo = PageGeometry.fromPage(pg);
         final spots = geo.labelSpots();
@@ -503,8 +503,10 @@ void main() {
           expect(geo.hit(spot.center), r.id, reason: '${pg.id} ${r.id}');
           expect(spot.radius, greaterThan(5), reason: '${pg.id} ${r.id}');
         }
-        // The ground is a long bar: its number sits near the middle.
-        final ground = pg.regions.firstWhere((r) => r.label == 'ground');
+        // The ground (letter pages) is a long bar: its number sits near the
+        // middle.
+        final ground = pg.regions.where((r) => r.label == 'ground').firstOrNull;
+        if (ground == null) continue;
         final bar = geo.regions.firstWhere((r) => r.id == ground.id).bounds;
         expect(
           (spots[ground.id]!.center.dx - bar.center.dx).abs(),
@@ -518,7 +520,7 @@ void main() {
       expect(colorName(parseHexColor('#90CAF9')!), 'Sky blue');
       expect(colorName(parseHexColor('#E53935')!), 'Red');
       expect(parseHexColor('red'), isNull);
-      for (final c in repo.cardsFor(WorldId.abcForest)) {
+      for (final c in paged(repo)) {
         for (final hex in repo.page(c.coloringPageId!)!.palette) {
           expect(parseHexColor(hex), isNotNull, reason: hex);
         }
@@ -527,10 +529,9 @@ void main() {
 
     test('every page parses and every region can be tapped', () {
       final pages = [
-        for (final c in repo.cardsFor(WorldId.abcForest))
-          repo.page(c.coloringPageId!)!,
+        for (final c in paged(repo)) repo.page(c.coloringPageId!)!,
       ];
-      expect(pages, hasLength(26));
+      expect(pages, hasLength(26 + 18));
       for (final pg in pages) {
         final geo = PageGeometry.fromPage(pg);
         for (final r in geo.regions) {
@@ -551,3 +552,9 @@ void main() {
     });
   });
 }
+
+/// Cards with a shipped coloring page: the letters and the picture cards.
+List<ContentCard> paged(ContentRepository repo) => [
+  ...repo.cardsFor(WorldId.abcForest),
+  ...repo.cardsFor(WorldId.natureGarden),
+];

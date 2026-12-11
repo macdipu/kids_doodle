@@ -1,0 +1,13 @@
+{
+  "id": "birds_robin",
+  "type": "picture",
+  "category": "birds",
+  "world": "natureGarden",
+  "order": 12,
+  "display": "Robin",
+  "names": {
+    "en": "audio/birds/robin.m4a"
+  },
+  "coloringPageId": "page_birds_robin",
+  "gameIds": []
+}

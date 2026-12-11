@@ -1,0 +1,9 @@
+{
+  "id": "nature",
+  "type": "pictures",
+  "version": 1,
+  "minAppVersion": "1.0.0",
+  "worlds": [
+    "natureGarden"
+  ]
+}

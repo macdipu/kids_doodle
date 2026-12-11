@@ -64,8 +64,14 @@ class ItemHubData {
 
   Set<StepType> get completed => stepStars.keys.toSet();
 
-  bool isUnlocked(StepType step) =>
-      const UnlockPolicy().isUnlocked(step, completed, unlockAll: unlockAll);
+  /// [available]: the steps this card has (see `stepRoute`).
+  bool isUnlocked(StepType step, Set<StepType> available) =>
+      const UnlockPolicy().isUnlocked(
+        step,
+        completed,
+        unlockAll: unlockAll,
+        available: available,
+      );
 }
 
 @riverpod

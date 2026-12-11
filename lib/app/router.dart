@@ -152,6 +152,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           step:
               StepType.values.asNameMap()[state.pathParameters['step']] ??
               StepType.dotTrace,
+          group: state.uri.queryParameters['group'],
         ),
       ),
       GoRoute(

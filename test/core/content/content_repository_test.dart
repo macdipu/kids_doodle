@@ -97,7 +97,7 @@ void main() {
     await pm.ensureBundledInstalled();
     await pm.ensureBundledInstalled();
     final installed = await pm.installed();
-    expect(installed.map((p) => p.packId), ['script_latin']);
-    expect(pm.available(), hasLength(1));
+    expect(installed.map((p) => p.packId), ['nature', 'script_latin']);
+    expect(pm.available(), hasLength(2));
   });
 }

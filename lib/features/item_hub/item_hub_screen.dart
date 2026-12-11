@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
-import 'package:smart_kids_doodle/core/widgets/big_glyph.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
+import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
@@ -25,9 +25,27 @@ const stepIcons = <StepType, (IconData, Color)>{
   StepType.play: (Icons.sports_esports_rounded, GameColors.purple),
 };
 
+/// Steps that need a stroke set; a picture card has none, so it skips them.
+const Set<StepType> strokeSteps = {
+  StepType.watch,
+  StepType.dotTrace,
+  StepType.freeTrace,
+};
+
 /// Steps that have a screen today. Play appears locked when none of the
 /// card's games is implemented, so the hub never leads to a dead end.
-String? stepRoute(ContentCard card, StepType step) => switch (step) {
+String? stepRoute(ContentCard card, StepType step) {
+  if (strokeSteps.contains(step) && card.strokeSetId == null) return null;
+  return _route(card, step);
+}
+
+/// The steps [card] can open.
+Set<StepType> availableSteps(ContentCard card) => {
+  for (final s in StepType.values)
+    if (stepRoute(card, s) != null) s,
+};
+
+String? _route(ContentCard card, StepType step) => switch (step) {
   StepType.meet => '/card/${card.id}/meet',
   StepType.watch => '/card/${card.id}/watch',
   StepType.dotTrace => '/card/${card.id}/trace?mode=dotGuide',
@@ -51,8 +69,17 @@ class ItemHubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hub = ref.watch(itemHubProvider(cardId)).value;
+    final available = hub == null
+        ? const <StepType>{}
+        : availableSteps(hub.card);
     bool open(StepType s) =>
-        hub != null && stepRoute(hub.card, s) != null && hub.isUnlocked(s);
+        hub != null && available.contains(s) && hub.isUnlocked(s, available);
+    // Tracing steps are hidden for cards without strokes; Play stays (shown
+    // locked) so the row keeps its shape.
+    final shown = [
+      for (final s in StepType.values)
+        if (!strokeSteps.contains(s) || available.contains(s)) s,
+    ];
     // The step to do next: the first open one not yet done. It bounces and
     // a hand points at it, so a child who cannot read knows where to go.
     final next = hub == null
@@ -73,8 +100,8 @@ class ItemHubScreen extends ConsumerWidget {
                       children: [
                         PopIn(
                           child: Bobbing(
-                            child: BigGlyph(
-                              hub.card.display,
+                            child: CardFace(
+                              hub.card,
                               glyphKey: const Key('hub_glyph'),
                             ),
                           ),
@@ -85,7 +112,7 @@ class ItemHubScreen extends ConsumerWidget {
                           runSpacing: 16,
                           alignment: WrapAlignment.center,
                           children: [
-                            for (final (i, step) in StepType.values.indexed)
+                            for (final (i, step) in shown.indexed)
                               _StepButton(
                                 delay: 80 * i,
                                 step: step,

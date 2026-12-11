@@ -1,0 +1,141 @@
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/app/app.dart';
+import 'package:smart_kids_doodle/app/router.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/content/content_repository.dart';
+import 'package:smart_kids_doodle/core/db/app_database.dart';
+import 'package:smart_kids_doodle/core/db/db_providers.dart';
+import 'package:smart_kids_doodle/core/domain/content_models.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/features/activity_picker/activity_items_screen.dart';
+import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
+import 'package:smart_kids_doodle/features/meet/meet_screen.dart';
+
+import '../../core/content/content_repository_test.dart' show DiskPackAssets;
+import '../child_flow/child_flow_test.dart' show FakeAudio, isEnabled, settle;
+
+void main() {
+  late ContentRepository repo;
+  late AppDatabase db;
+  late FakeAudio audio;
+  late ProviderContainer container;
+
+  Future<void> start(WidgetTester tester, String path) async {
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    audio = FakeAudio();
+    container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        audioServiceProvider.overrideWithValue(audio),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+    final child = (await tester.runAsync(
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+    ))!;
+    await tester.runAsync(
+      () => container.read(activeProfileProvider.notifier).select(child),
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    container.read(routerProvider).go(path);
+    await settle(tester);
+  }
+
+  test('picture cards have no tracing steps', () async {
+    final repo = await ContentRepository.load(DiskPackAssets());
+    final cat = repo.card('animals_cat')!;
+    expect(cat.isPicture, isTrue);
+    expect(cat.group, 'animals');
+    expect(availableSteps(cat), {StepType.meet, StepType.color});
+    expect(repo.card('latin_A')!.group, 'letters');
+  });
+
+  testWidgets('color picker: category row switches letters to animals', (
+    tester,
+  ) async {
+    await start(tester, '/activities/color');
+
+    for (final g in ['letters', 'animals', 'birds', 'fruits']) {
+      expect(find.byKey(Key('group_$g')), findsOneWidget, reason: g);
+    }
+    // Letters first.
+    expect(find.byKey(const Key('pick_latin_A')), findsOneWidget);
+    expect(find.byKey(const Key('pick_animals_cat')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('group_animals')));
+    await settle(tester);
+    expect(audio.spoken, contains('Animals'));
+    expect(find.byKey(const Key('pick_latin_A')), findsNothing);
+    expect(find.byKey(const Key('pick_animals_cat')), findsOneWidget);
+    expect(find.byKey(const Key('pick_birds_owl')), findsNothing);
+  });
+
+  testWidgets('trace picker has no category row (letters only)', (
+    tester,
+  ) async {
+    await start(tester, '/activities/dotTrace');
+    expect(find.byKey(const Key('group_letters')), findsNothing);
+    expect(find.byKey(const Key('pick_animals_cat')), findsNothing);
+    expect(find.byKey(const Key('pick_latin_A')), findsOneWidget);
+  });
+
+  testWidgets('meet journey stays in its group and returns to it at the end', (
+    tester,
+  ) async {
+    await start(tester, '/activities/meet?group=birds');
+    await tester.tap(find.byKey(const Key('pick_birds_penguin')));
+    await settle(tester);
+    expect(
+      tester.widget<MeetScreen>(find.byType(MeetScreen)).cardId,
+      'birds_penguin',
+    );
+    expect(audio.spoken, contains('Penguin'));
+
+    await tester.tap(find.byKey(const Key('next_button')));
+    await settle(tester);
+    expect(
+      tester.widget<MeetScreen>(find.byType(MeetScreen)).cardId,
+      'birds_robin',
+    );
+
+    // Robin is the last bird: back to the meet picker on birds, not on to
+    // the fruits.
+    await tester.tap(find.byKey(const Key('next_button')));
+    await settle(tester);
+    final picker = tester.widget<ActivityItemsScreen>(
+      find.byType(ActivityItemsScreen),
+    );
+    expect(picker.step, StepType.meet);
+    expect(picker.group, 'birds');
+    expect(find.byKey(const Key('pick_birds_owl')), findsOneWidget);
+  });
+
+  testWidgets('picture hub: no tracing steps, color opens after meet', (
+    tester,
+  ) async {
+    await start(tester, '/card/fruits_apple');
+    expect(find.byKey(const Key('hub_glyph')), findsOneWidget);
+    expect(find.byKey(const Key('step_watch')), findsNothing);
+    expect(find.byKey(const Key('step_dotTrace')), findsNothing);
+    expect(find.byKey(const Key('step_freeTrace')), findsNothing);
+    expect(isEnabled(tester, 'step_meet'), isTrue);
+    // Meet and color are the card's first two steps, so both are open.
+    expect(isEnabled(tester, 'step_color'), isTrue);
+    expect(isEnabled(tester, 'step_play'), isFalse);
+  });
+}

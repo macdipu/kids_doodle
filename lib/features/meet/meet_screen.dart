@@ -5,9 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
-import 'package:smart_kids_doodle/core/widgets/big_glyph.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
+import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
@@ -66,7 +67,10 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
                           onTap: () => unawaited(audio.speak(card.display)),
                           child: PopIn(
                             child: Bobbing(
-                              child: BigGlyph(card.display, size: 200),
+                              child: CardFace(
+                                card,
+                                size: card.isPicture ? 280 : 200,
+                              ),
                             ),
                           ),
                         ),

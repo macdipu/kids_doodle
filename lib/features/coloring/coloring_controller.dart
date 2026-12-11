@@ -8,6 +8,7 @@ import 'package:smart_kids_doodle/core/artwork/artwork_providers.dart';
 import 'package:smart_kids_doodle/core/artwork/artwork_repository.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
+import 'package:smart_kids_doodle/core/coloring/finished_picture.dart';
 import 'package:smart_kids_doodle/core/coloring/mixing.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
@@ -128,15 +129,8 @@ class ColoringController extends _$ColoringController {
               r.id: t,
         };
         _labelSpots = _geometry!.labelSpots();
-        final regions = _geometry!.regions;
-        _revealFills = {
-          for (var i = 0; i < regions.length; i++)
-            regions[i].id: SolidFill(switch (_targets[regions[i].id]) {
-              final t? => _numberColors[t],
-              null => kidPalette[i % kidPalette.length].color,
-            }),
-        };
-        _revealPicture = ColoringDocument(_revealFills);
+        _revealPicture = finishedPicture(page, _geometry!);
+        _revealFills = _revealPicture.fills;
         _session = ColoringSession(
           regionIds: [for (final r in _geometry!.regions) r.id],
         );

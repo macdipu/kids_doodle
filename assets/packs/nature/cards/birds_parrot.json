@@ -1,0 +1,13 @@
+{
+  "id": "birds_parrot",
+  "type": "picture",
+  "category": "birds",
+  "world": "natureGarden",
+  "order": 10,
+  "display": "Parrot",
+  "names": {
+    "en": "audio/birds/parrot.m4a"
+  },
+  "coloringPageId": "page_birds_parrot",
+  "gameIds": []
+}

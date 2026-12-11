@@ -1,0 +1,13 @@
+{
+  "id": "fruits_strawberry",
+  "type": "picture",
+  "category": "fruits",
+  "world": "natureGarden",
+  "order": 15,
+  "display": "Strawberry",
+  "names": {
+    "en": "audio/fruits/strawberry.m4a"
+  },
+  "coloringPageId": "page_fruits_strawberry",
+  "gameIds": []
+}
