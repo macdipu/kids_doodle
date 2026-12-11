@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -7,7 +8,7 @@ import 'package:smart_kids_doodle/core/widgets/game_motion.dart';
 
 /// The app's logo, as on the app icon: three chunky crayons fanned over a
 /// scribble on warm cream. The splash screen plays it in: the crayons
-/// spring up and fan out, the scribble draws itself, then the crayons sway
+/// spring up and fan out, the scribble draws itself, then each crayon rocks
 /// gently. With reduced motion it shows the finished logo at once.
 ///
 /// `tool/gen_app_icon.dart` draws the launcher icons with the same
@@ -26,12 +27,13 @@ class CrayonLogo extends StatefulWidget {
 class _CrayonLogoState extends State<CrayonLogo> with TickerProviderStateMixin {
   late final AnimationController _intro = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1900),
+    duration: const Duration(milliseconds: 2600),
   );
   late final AnimationController _idle = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2800),
   );
+  Timer? _start;
 
   @override
   void didChangeDependencies() {
@@ -41,7 +43,13 @@ class _CrayonLogoState extends State<CrayonLogo> with TickerProviderStateMixin {
       _idle.stop();
       return;
     }
-    if (_intro.isDismissed) _intro.forward();
+    // A short pause first, so the intro is not lost while the first frames
+    // are still busy starting the app.
+    if (_intro.isDismissed) {
+      _start ??= Timer(const Duration(milliseconds: 400), () {
+        if (mounted) _intro.forward();
+      });
+    }
     if (useAmbientMotion(context)) {
       if (!_idle.isAnimating) _idle.repeat();
     } else {
@@ -51,6 +59,7 @@ class _CrayonLogoState extends State<CrayonLogo> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _start?.cancel();
     _intro.dispose();
     _idle.dispose();
     super.dispose();
@@ -106,7 +115,7 @@ class _LogoPainter extends CustomPainter {
     canvas,
     size,
     intro.value,
-    sway: math.sin(idle.value * 2 * math.pi),
+    wobble: idle.isAnimating ? idle.value : null,
   );
 
   @override
@@ -118,13 +127,13 @@ class _LogoPainter extends CustomPainter {
 const _crayonTimes = [(0.0, 0.42), (0.1, 0.52), (0.2, 0.62)];
 
 /// The whole logo tile on [size] at moment [t] (0–1) of its intro, with the
-/// idle [sway] (−1 to 1): the crayons spring up one by one, then the
-/// scribble draws itself.
+/// idle [wobble] phase (0–1, null when still): the crayons spring up one
+/// by one, then the scribble draws itself.
 void paintCrayonLogoFrame(
   Canvas canvas,
   Size size,
   double t, {
-  double sway = 0,
+  double? wobble,
 }) {
   final all = Offset.zero & size;
   paintCrayonLogoBackground(canvas, all, all);
@@ -137,7 +146,7 @@ void paintCrayonLogoFrame(
       for (final (start, end) in _crayonTimes)
         Curves.easeOutBack.transform(Interval(start, end).transform(t)),
     ],
-    sway: sway,
+    wobble: wobble,
   );
 }
 
@@ -198,13 +207,14 @@ void paintCrayonLogoBackground(ui.Canvas canvas, ui.Rect all, ui.Rect view) {
 /// The crayons and scribble fitted into the square [box]. For the splash
 /// animation, [scribble] is how much of the scribble is drawn (0–1),
 /// [crayons] how far each crayon (blue, green, pink) has sprung up (0–1,
-/// may overshoot), and [sway] tilts the fan a little (−1 to 1).
+/// may overshoot), and [wobble] is the idle phase (0–1) at which each crayon
+/// rocks on its own; null keeps them still (the launcher icons).
 void paintCrayonLogo(
   ui.Canvas canvas,
   ui.Rect box, {
   double scribble = 1,
   List<double> crayons = const [1, 1, 1],
-  double sway = 0,
+  double? wobble,
 }) {
   final b = box.width;
   ui.Offset p(double x, double y) => box.center + ui.Offset(x * b, y * b);
@@ -255,7 +265,10 @@ void paintCrayonLogo(
     final up = crayons[i];
     if (up <= 0) continue;
     // Rises from below the tile and fans out from upright as it arrives.
-    final a = angle * up.clamp(0.0, 1.2) + sway * 0.04 * (i - 1);
+    final rock = wobble == null
+        ? 0.0
+        : 0.09 * math.sin(2 * math.pi * (wobble + i / 3));
+    final a = angle * up.clamp(0.0, 1.2) + rock;
     paintCrayon(
       canvas,
       foot + ui.Offset(math.sin(angle) * b * 0.08 * up, (1 - up) * b * 0.9),
