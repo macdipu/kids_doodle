@@ -158,7 +158,7 @@ Points the owner should be aware of (OWNER, confirm the answer above still holds
 ## Still to do by the owner
 
 - Fill `[DEVELOPER NAME]`, `[CONTACT EMAIL]` and `[EFFECTIVE DATE]` in `PRIVACY_POLICY.md`; set GitHub Pages Source to "GitHub Actions" (repo Settings → Pages) once so the `privacy-policy` workflow publishes it at `https://macdipu.github.io/kids_doodle/privacy-policy/`; paste that URL in the listing
-- Create the upload key and `android/key.properties` (`RELEASE.md`)
+- Back up the upload key (`android/app/kids_doodle.jks`, created 2026-12-11) and its passwords outside the repository (`RELEASE.md`)
 - 512 px icon, feature graphic and screenshots
 - Fill the target audience, content rating and data safety forms in Play Console using the answers above
 - Recruit at least 12 closed testers if the developer account is a personal one created after 13 Nov 2023 (`RELEASE.md`)

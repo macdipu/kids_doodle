@@ -49,7 +49,7 @@ android {
                 fun prop(name: String): String =
                     keystoreProperties.getProperty(name)
                         ?: throw GradleException("android/key.properties is missing '$name' (docs/RELEASE.md)")
-                storeFile = rootProject.file(prop("storeFile"))
+                storeFile = file(prop("storeFile")) // relative to android/app, or absolute
                 storePassword = prop("storePassword")
                 keyAlias = prop("keyAlias")
                 keyPassword = prop("keyPassword")

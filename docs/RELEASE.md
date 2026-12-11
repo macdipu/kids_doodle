@@ -20,18 +20,20 @@ Google Play uses **Play App Signing**: Google keeps the key that signs what user
 
 ### 1. Create the upload key (once, by the owner)
 
-Run on your own computer, not in the repository. `keytool` comes with the JDK (Android Studio bundles one in `jbr/bin`).
+**Done 2026-12-11** for this project: `android/app/kids_doodle.jks` (JKS, RSA 2048, valid 10000 days, alias `kids_doodle`), with `android/key.properties` in the owner's checkout. Neither is in git. Upload certificate SHA-256: `B2:58:27:A1:90:61:2C:5C:18:6C:7C:6B:6C:F2:7F:E9:38:64:41:D3:A4:FC:57:93:BD:B8:8F:F9:52:9B:05:9A`. Back up the `.jks` and its passwords outside the repository now: a lost upload key can be reset through Play support, but that takes days. The steps below are for recreating the key or setting up another machine.
+
+Run from the repository root (the key lands in `android/app/`, which git ignores). `keytool` comes with the JDK (Android Studio bundles one in `jbr/bin`).
 
 Windows:
 
 ```
-keytool -genkey -v -keystore %USERPROFILE%\upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+keytool -genkey -v -keystore android\app\kids_doodle.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias kids_doodle
 ```
 
 macOS / Linux:
 
 ```
-keytool -genkey -v -keystore ~/upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+keytool -genkey -v -keystore android/app/kids_doodle.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias kids_doodle
 ```
 
 It asks for a keystore password, a key password (pressing Enter makes it the same) and a name/organisation for the certificate. Keep the `.jks` file and both passwords in a password manager and a second safe place. **Never commit them**: `.gitignore` and `android/.gitignore` ignore `key.properties`, `*.jks` and `*.keystore`.
@@ -43,11 +45,11 @@ Create `android/key.properties` (ignored by git):
 ```
 storePassword=<keystore password>
 keyPassword=<key password>
-keyAlias=upload
-storeFile=C:/Users/<you>/upload-keystore.jks
+keyAlias=kids_doodle
+storeFile=kids_doodle.jks
 ```
 
-`storeFile` is an absolute path, or a path relative to `android/`. Use forward slashes on Windows. A missing entry stops the build with a message naming it.
+`storeFile` is relative to `android/app` (here the key sits at `android/app/kids_doodle.jks`), or an absolute path. Use forward slashes on Windows. A missing entry stops the build with a message naming it.
 
 Without `android/key.properties` the release build is signed with the **debug** key and Gradle prints `WARNING: android/key.properties not found ...`. That keeps CI and local release builds working, but Play refuses a debug-signed upload.
 
@@ -63,7 +65,7 @@ The bundle is `build/app/outputs/bundle/release/app-release.aab`. Check that it 
 keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
 ```
 
-The certificate owner should be the name you gave in step 1, not `CN=Android Debug`.
+The owner should be `CN=Smart Kids Doodle` and the SHA-256 the one in step 1, not `CN=Android Debug`.
 
 ### 4. First upload and Play App Signing
 
@@ -97,7 +99,8 @@ One-time setup by the owner: repo Settings → Pages → Build and deployment �
 
 ## What the owner must do
 
-- [ ] Create the upload key and `android/key.properties` (above); keep both safe
+- [x] Create the upload key and `android/key.properties` (done 2026-12-11; a release bundle built with them carries the SHA-256 above)
+- [ ] Back up `android/app/kids_doodle.jks` and its passwords outside the repository
 - [ ] Fill `[DEVELOPER NAME]`, `[CONTACT EMAIL]` and `[EFFECTIVE DATE]` in `docs/PRIVACY_POLICY.md` and have it reviewed
 - [ ] Set GitHub Pages Source to "GitHub Actions" once and check the policy is live at the URL above
 - [ ] Create the app in Play Console, accept Play App Signing on the first upload
