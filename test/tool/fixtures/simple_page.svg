@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A small region SVG for test/tool/svg_to_page_test.dart: every kind of
+     shape and path command tool/svg_to_page.dart converts. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="unused"><stop offset="0" stop-color="#000"/></linearGradient>
+  </defs>
+  <title>Fixture</title>
+  <rect id="sky" x="0" y="0" width="200" height="150" fill="#9cf"/>
+  <g id="layer1">
+    <!-- A square letter with a square hole wound the other way. -->
+    <path id="letter" d="M60 30 h80 v100 h-80 z M80 50 V110 H120 V50 Z" fill="#E53935"/>
+    <circle id="ball_1" cx="170" cy="170" r="20" style="stroke:#000;fill:#43a047"/>
+    <path id="leaf" data-label="leaf" d="M10 190 q 10 -30 30 -20 t 0 20 c -5 5 -10 5 -15 0 s -10 -5 -15 0 Z" fill="#43A047"/>
+    <path id="sun" d="M150 30 a 20 20 0 1 0 40 0 a20 20 0 1 0 -40 0z" fill="#FDD835"/>
+    <polygon id="roof" points="20,60 50,20 80,60" fill="#8E24AA"/>
+  </g>
+</svg>
