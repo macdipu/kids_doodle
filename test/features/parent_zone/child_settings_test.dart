@@ -43,7 +43,7 @@ void main() {
     createdAt: DateTime.utc(2026),
   );
 
-  testWidgets('toggles and age save through the repository', (tester) async {
+  testWidgets('every setting saves through the repository', (tester) async {
     tester.view.physicalSize = const Size(900, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -65,24 +65,50 @@ void main() {
     await tester.pump();
     expect(repo.settings.last.voiceOn, isFalse);
 
+    Slider slider(String key) => tester.widget<Slider>(
+      find.descendant(of: find.byKey(Key(key)), matching: find.byType(Slider)),
+    );
     await tester.ensureVisible(find.byKey(const Key('setting_music')));
-    await tester.tap(find.byKey(const Key('setting_music')));
+    expect(slider('setting_music').value, 0.6);
+    slider('setting_music').onChanged!(0);
     await tester.pump();
     expect(repo.settings.last.musicVolume, 0);
+    // A drag that stays on the same step writes nothing.
+    final writes = repo.settings.length;
+    slider('setting_music').onChanged!(0.6);
+    expect(repo.settings.length, writes);
 
     await tester.ensureVisible(find.byKey(const Key('setting_sfx')));
-    await tester.tap(find.byKey(const Key('setting_sfx')));
+    slider('setting_sfx').onChanged!(0.4);
     await tester.pump();
-    expect(repo.settings.last.sfxVolume, 0);
+    expect(repo.settings.last.sfxVolume, 0.4);
 
+    await tester.ensureVisible(find.byKey(const Key('setting_left_handed')));
+    await tester.tap(find.byKey(const Key('setting_left_handed')));
+    await tester.pump();
+    expect(repo.settings.last.leftHanded, isTrue);
+
+    await tester.ensureVisible(find.byKey(const Key('setting_reduce_motion')));
+    await tester.tap(find.byKey(const Key('setting_reduce_motion')));
+    await tester.pump();
+    expect(repo.settings.last.reduceMotion, isTrue);
+
+    await tester.ensureVisible(find.byKey(const Key('setting_ink_glitter')));
+    await tester.tap(find.byKey(const Key('setting_ink_glitter')));
+    await tester.pump();
+    expect(repo.settings.last.traceBrush, BrushType.glitter);
+
+    await tester.ensureVisible(find.byKey(const Key('setting_unlock_all')));
     await tester.tap(find.byKey(const Key('setting_unlock_all')));
     await tester.pump();
     expect(repo.settings.last.unlockAll, isTrue);
 
+    await tester.ensureVisible(find.text('30 min'));
     await tester.tap(find.text('30 min'));
     await tester.pump();
     expect(repo.settings.last.dailyLimitMin, 30);
 
+    await tester.ensureVisible(find.text('4-6'));
     await tester.tap(find.text('4-6'));
     await tester.pump();
     expect(repo.bands, [AgeBand.kinder]);

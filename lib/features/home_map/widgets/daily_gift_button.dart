@@ -55,7 +55,12 @@ class _DailyGiftButtonState extends ConsumerState<DailyGiftButton>
             .read(audioServiceProvider)
             .speak('A present for you! $stars shiny stars!'),
       );
-      await _open.forward();
+      // With reduce motion the present opens at once (FR-PAR-03).
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _open.value = 1;
+      } else {
+        await _open.forward();
+      }
       if (!mounted) return;
     }
     // Gone until tomorrow; the star count picks up the new stars. The faded
