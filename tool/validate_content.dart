@@ -13,6 +13,7 @@ const knownCategories = {
   'fruits',
   'vegetables',
   'vehicles',
+  'things',
   'words',
 };
 

@@ -113,6 +113,7 @@ void main() {
       'fruits',
       'vegetables',
       'vehicles',
+      'things',
     ]) {
       final forGroup = data.forGroup(group);
       for (var level = 1; level <= data.maxLevel; level++) {

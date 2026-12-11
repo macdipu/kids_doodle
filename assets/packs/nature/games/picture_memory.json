@@ -28,7 +28,8 @@
         "animals_rabbit",
         "animals_mouse",
         "animals_lion",
-        "animals_panda"
+        "animals_panda",
+        "animals_jellyfish"
       ]
     },
     "birds": {
@@ -84,7 +85,18 @@
         "vehicles_rocket",
         "vehicles_submarine",
         "vehicles_tractor",
-        "vehicles_balloon"
+        "vehicles_balloon",
+        "vehicles_van"
+      ]
+    },
+    "things": {
+      "faces": [
+        "things_icecream",
+        "things_kite",
+        "things_nest",
+        "things_umbrella",
+        "things_xylophone",
+        "things_yoyo"
       ]
     }
   }

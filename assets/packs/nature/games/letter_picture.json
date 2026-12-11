@@ -216,6 +216,38 @@
     {
       "word": "latin_B",
       "picture": "vehicles_balloon"
+    },
+    {
+      "word": "latin_I",
+      "picture": "things_icecream"
+    },
+    {
+      "word": "latin_J",
+      "picture": "animals_jellyfish"
+    },
+    {
+      "word": "latin_K",
+      "picture": "things_kite"
+    },
+    {
+      "word": "latin_N",
+      "picture": "things_nest"
+    },
+    {
+      "word": "latin_U",
+      "picture": "things_umbrella"
+    },
+    {
+      "word": "latin_V",
+      "picture": "vehicles_van"
+    },
+    {
+      "word": "latin_X",
+      "picture": "things_xylophone"
+    },
+    {
+      "word": "latin_Y",
+      "picture": "things_yoyo"
     }
   ]
 }

@@ -31,6 +31,7 @@ const groupNames = <String, String>{
   'fruits': 'Fruits',
   'vegetables': 'Vegetables',
   'vehicles': 'Vehicles',
+  'things': 'Things',
   'words': 'Words',
 };
 
