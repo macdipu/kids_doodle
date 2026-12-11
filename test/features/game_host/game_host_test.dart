@@ -13,11 +13,13 @@ import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/games/bubble_count.dart';
+import 'package:smart_kids_doodle/core/games/dot_to_dot.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/balloon_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/bubble_board_view.dart';
+import 'package:smart_kids_doodle/features/game_host/widgets/dot_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/memory_board_view.dart';
 
@@ -468,6 +470,70 @@ void main() {
     expect(round.isComplete, isTrue);
     expect(audio.spoken.last, '3');
     await tester.pump(const Duration(milliseconds: 500));
+  });
+
+  testWidgets('dot-to-dot on 4: touching the dots in order says 1, 2, 3...; '
+      'the last names the shape and the round ends', (tester) async {
+    const card = 'latin_4';
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final audio = FakeAudio();
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        audioServiceProvider.overrideWithValue(audio),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+    final child = (await tester.runAsync(
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+    ))!;
+    await tester.runAsync(() async {
+      await container.read(activeProfileProvider.notifier).select(child);
+      await playedBefore(db, child.id, card, repo, 'dot_to_dot');
+    });
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    container.read(routerProvider).go('/card/$card/play');
+    await settle(tester);
+    final controller = container.read(
+      gameHostControllerProvider(card).notifier,
+    );
+    expect(controller.gameId, 'dot_to_dot');
+    final round = controller.dots!;
+    expect(audio.spoken.last, DotToDotGame.prompt);
+    final origin = tester.getTopLeft(find.byKey(dotBoardKey));
+
+    // The last dot first is a miss.
+    await tester.tapAt(origin + round.dots.last);
+    await tester.pump();
+    expect(round.joined, 0);
+    expect(controller.session!.totalMisses, 1);
+
+    for (var i = 0; i < round.dots.length; i++) {
+      await tester.tapAt(origin + round.dots[i]);
+      await tester.pump();
+      expect(round.joined, i + 1);
+    }
+    expect(round.isComplete, isTrue);
+    expect(audio.spoken.last, round.name);
+    expect(audio.spoken[audio.spoken.length - 2], '${round.dots.length}');
+    expect(container.read(gameHostControllerProvider(card)).round, 0);
+    await tester.pump(GameHostController.dotsDoneDelay);
+    expect(container.read(gameHostControllerProvider(card)).round, 1);
   });
 }
 

@@ -121,6 +121,8 @@ Produced from an artist SVG by `tool/svg_to_page.dart`.
   {"level":3,"targets":2,"distractors":5,"speed":80,"balloons":16}]}
 ```
 
+Dot-to-dot (`dot_to_dot.json`, script_latin pack) lists `pictures` once at the top (`{"name", "rgb", "points": [[x, y], ...]}`, 4–20 points as fractions of a square, in drawing order; the name is spoken when the shape is finished) and gives `pictures` (names) and `guided` (ring the next dot) per level.
+
 Bubble count (`bubble_count.json`, script_latin pack) lists `numbers` (number card ids in order, index = value, up to at least max + 2); each level gives `min` and `max` (1–10 bubbles) and `choices` (2–4). Played from a number 1–10, that many bubbles.
 
 Balloon pop (`balloon_pop.json`, script_latin pack) lists `pools` (name to card ids: letters A–Z, numbers 0–20); each level gives `balloons` (2–12), `targets` (balloons with the called card) and `speed` (board heights per second, up to 0.5). Played from a card in a pool, that card is called and the other balloons come from its pool.

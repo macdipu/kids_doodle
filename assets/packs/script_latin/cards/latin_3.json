@@ -13,6 +13,7 @@
   "coloringPageId": "page_latin_3",
   "gameIds": [
     "bubble_count",
+    "dot_to_dot",
     "number_train",
     "missing_number",
     "count_drop",

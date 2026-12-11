@@ -12,6 +12,7 @@ import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
 import 'package:smart_kids_doodle/core/games/balloon_pop.dart';
 import 'package:smart_kids_doodle/core/games/bubble_count.dart';
+import 'package:smart_kids_doodle/core/games/dot_to_dot.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/games/game_session.dart';
@@ -94,6 +95,12 @@ class GameHostController extends _$GameHostController {
     final BubbleCountRound r => r,
     _ => null,
   };
+
+  /// The dot-to-dot round, or null in another game.
+  DotToDotRound? get dots => switch (_round) {
+    final DotToDotRound r => r,
+    _ => null,
+  };
   DragBoard? get board => _board;
   GameSession? get session => _session;
   String? get gameId => _session?.definition.id;
@@ -103,6 +110,7 @@ class GameHostController extends _$GameHostController {
     ref.onDispose(() {
       _timer?.cancel();
       _flipBack?.cancel();
+      _dotsDone?.cancel();
       repaint.dispose();
       lastDrop.dispose();
     });
@@ -297,6 +305,7 @@ class GameHostController extends _$GameHostController {
   /// Says the word being read again (a tap on it, and at round start).
   void sayWord() {
     if (balloons case final b?) return _say(_name(b.target));
+    if (dots != null) return _say(DotToDotGame.prompt);
     if (bubbles case final b?) {
       return _say(
         b.counted ? BubbleCountGame.countPrompt : BubbleCountGame.popPrompt,
@@ -368,6 +377,43 @@ class GameHostController extends _$GameHostController {
         _say(_name(b.choices[index].cardId));
     }
     repaint.value++;
+  }
+
+  /// How long a finished dot-to-dot shape shows before the next round.
+  static const dotsDoneDelay = Duration(milliseconds: 1200);
+  Timer? _dotsDone;
+
+  /// Dot-to-dot: a touch at [p] on the board. The next dot says its number
+  /// and joins the line; the last also names the shape and, after a moment
+  /// to see it filled, ends the round. Another dot counts as a miss (the
+  /// second in a round rings the next dot). Returns what happened.
+  DotTap touchDots(Offset p) {
+    final d = dots;
+    final s = _session;
+    if (d == null || s == null || state.done || d.isComplete) {
+      return DotTap.ignored;
+    }
+    final i = d.dotAt(p);
+    final result = d.tap(i);
+    switch (result) {
+      case DotTap.ignored:
+        return result;
+      case DotTap.correct:
+        s.correct();
+        _say('${i + 1}');
+        if (d.isComplete) {
+          _say(d.name);
+          _dotsDone?.cancel();
+          _dotsDone = Timer(dotsDoneDelay, () {
+            if (ref.mounted && identical(dots, d)) _roundDone();
+          });
+        }
+      case DotTap.wrong:
+        s.wrong('dot_${d.next}');
+        _say('${i + 1}');
+    }
+    repaint.value++;
+    return result;
   }
 
   /// A card's spoken name, or [id] when the card is missing.
