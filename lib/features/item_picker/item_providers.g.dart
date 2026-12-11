@@ -8,6 +8,55 @@ part of 'item_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Whether the active child sees a card: old enough for it (ADR-029) and
+/// in one of the child's alphabets (FR-LOC-01, ADR-057).
+
+@ProviderFor(showsCard)
+final showsCardProvider = ShowsCardProvider._();
+
+/// Whether the active child sees a card: old enough for it (ADR-029) and
+/// in one of the child's alphabets (FR-LOC-01, ADR-057).
+
+final class ShowsCardProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<bool Function(ContentCard)>,
+          bool Function(ContentCard),
+          FutureOr<bool Function(ContentCard)>
+        >
+    with
+        $FutureModifier<bool Function(ContentCard)>,
+        $FutureProvider<bool Function(ContentCard)> {
+  /// Whether the active child sees a card: old enough for it (ADR-029) and
+  /// in one of the child's alphabets (FR-LOC-01, ADR-057).
+  ShowsCardProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'showsCardProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$showsCardHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool Function(ContentCard)> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool Function(ContentCard)> create(Ref ref) {
+    return showsCard(ref);
+  }
+}
+
+String _$showsCardHash() => r'a175a87a48abaa75cef2419483e35ac127e80f22';
+
 /// Worlds that have at least one card the active child sees, in map order
 /// (pictures first for 2–3; ADR-029).
 
@@ -53,14 +102,16 @@ final class AvailableWorldsProvider
   }
 }
 
-String _$availableWorldsHash() => r'685350778ddb7258451a5cd21f76c5728288bc4b';
+String _$availableWorldsHash() => r'ea87e3c56dd446d82e7cf462dc2ef42d445f4748';
 
-/// A world's cards the active child sees (no words below 4–6).
+/// A world's cards the active child sees (no words below 4–6, only the
+/// child's alphabets).
 
 @ProviderFor(worldCards)
 final worldCardsProvider = WorldCardsFamily._();
 
-/// A world's cards the active child sees (no words below 4–6).
+/// A world's cards the active child sees (no words below 4–6, only the
+/// child's alphabets).
 
 final class WorldCardsProvider
     extends
@@ -72,7 +123,8 @@ final class WorldCardsProvider
     with
         $FutureModifier<List<ContentCard>>,
         $FutureProvider<List<ContentCard>> {
-  /// A world's cards the active child sees (no words below 4–6).
+  /// A world's cards the active child sees (no words below 4–6, only the
+  /// child's alphabets).
   WorldCardsProvider._({
     required WorldCardsFamily super.from,
     required WorldId super.argument,
@@ -117,9 +169,10 @@ final class WorldCardsProvider
   }
 }
 
-String _$worldCardsHash() => r'41783dbccb9d65806365fa42959c9f14956f9fdb';
+String _$worldCardsHash() => r'9b15de1723a64cdcd4bb5016a2af7cc59e29d5c6';
 
-/// A world's cards the active child sees (no words below 4–6).
+/// A world's cards the active child sees (no words below 4–6, only the
+/// child's alphabets).
 
 final class WorldCardsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<ContentCard>>, WorldId> {
@@ -132,7 +185,8 @@ final class WorldCardsFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// A world's cards the active child sees (no words below 4–6).
+  /// A world's cards the active child sees (no words below 4–6, only the
+  /// child's alphabets).
 
   WorldCardsProvider call(WorldId world) =>
       WorldCardsProvider._(argument: world, from: this);
@@ -188,7 +242,7 @@ final class AllCardsProvider
   }
 }
 
-String _$allCardsHash() => r'c54f1f0c80da9303a452d8578184bca4a2c1ec39';
+String _$allCardsHash() => r'f9a4db5a20f2402c6a4245bcd7bd49f8e4497ed3';
 
 /// 0-3 stars per card for one step, for the active child.
 

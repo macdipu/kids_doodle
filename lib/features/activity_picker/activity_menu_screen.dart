@@ -12,8 +12,9 @@ import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 
-/// What each activity is called aloud, so a child who cannot read hears
-/// what a button does.
+/// Accessibility labels of the activities. What a child hears (so one who
+/// cannot read knows what a button does) comes from the voice pack
+/// (`activity.<step>`, FR-LOC-01).
 const activityNames = <StepType, String>{
   StepType.meet: 'Say hello',
   StepType.watch: 'Watch',
@@ -31,7 +32,7 @@ class ActivityMenuScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final audio = ref.read(audioServiceProvider);
+    final voice = ref.read(voiceProvider);
     return Scaffold(
       body: GameScene(
         child: SafeArea(
@@ -60,7 +61,7 @@ class ActivityMenuScreen extends ConsumerWidget {
                             icon: stepIcons[step]!.$1,
                             semanticLabel: activityNames[step],
                             onPressed: () {
-                              unawaited(audio.speak(activityNames[step]!));
+                              unawaited(voice.line('activity.${step.name}'));
                               unawaited(
                                 context.push('/activities/${step.name}'),
                               );

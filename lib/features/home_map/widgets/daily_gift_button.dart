@@ -52,8 +52,8 @@ class _DailyGiftButtonState extends ConsumerState<DailyGiftButton>
     if (stars != null) {
       unawaited(
         ref
-            .read(audioServiceProvider)
-            .speak('A present for you! $stars shiny stars!'),
+            .read(voiceProvider)
+            .line('prompt.daily_gift', args: {'stars': stars}),
       );
       // With reduce motion the present opens at once (FR-PAR-03).
       if (MediaQuery.disableAnimationsOf(context)) {

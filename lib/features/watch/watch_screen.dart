@@ -43,8 +43,11 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
   WordAnimator? _animator;
   Size? _size;
 
-  /// A word's letters as shown and spoken; empty for a single letter.
+  /// A word's letters as shown; empty for a single letter.
   List<String> _letters = const [];
+
+  /// The letter cards of [_letters], whose names are spoken.
+  List<String> _letterIds = const [];
 
   /// Letter on the board; the letter count once the word is finished.
   int _letter = -1;
@@ -62,6 +65,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
     final sets = repo?.traceSets(widget.cardId) ?? const [];
     if (card == null || sets.isEmpty) return; // card hidden: fail silently
     _size = size;
+    _letterIds = card.letters;
     _letters = card.letters.isEmpty
         ? const []
         : [for (final id in card.letters) repo!.card(id)?.display ?? ''];
@@ -90,7 +94,7 @@ class _WatchScreenState extends ConsumerState<WatchScreen>
     if (next == _letter) return;
     _letter = next;
     if (next < _letters.length) {
-      unawaited(ref.read(audioServiceProvider).speak(_letters[next]));
+      unawaited(ref.read(voiceProvider).card(_letterIds[next]));
     }
     // Called from the layout pass on the first build; mark after it.
     if (SchedulerBinding.instance.schedulerPhase ==

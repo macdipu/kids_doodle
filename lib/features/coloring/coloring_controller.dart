@@ -188,7 +188,7 @@ class ColoringController extends _$ColoringController {
       patternIndex => _patternNames[pattern]!,
       _ => kidPalette[index].name,
     };
-    unawaited(ref.read(audioServiceProvider).speak(name));
+    unawaited(ref.read(voiceProvider).word(name));
   }
 
   /// The pot: opens it for a new mix, or (holding a mix that is not the
@@ -207,7 +207,7 @@ class ColoringController extends _$ColoringController {
     final pot = [...state.pot, c.color];
     if (pot.length < 2) {
       state = state.copyWith(pot: pot);
-      unawaited(ref.read(audioServiceProvider).speak(c.name));
+      unawaited(ref.read(voiceProvider).word(c.name));
       return;
     }
     final mix = mixColors(pot[0], pot[1]);
@@ -219,7 +219,7 @@ class ColoringController extends _$ColoringController {
       mixed: mix.color,
       selectedColor: mixedIndex,
     );
-    unawaited(ref.read(audioServiceProvider).speak(mix.name));
+    unawaited(ref.read(voiceProvider).word(mix.name));
   }
 
   String _mixedName = '';
@@ -250,9 +250,7 @@ class ColoringController extends _$ColoringController {
   void selectNumber(int index) {
     if (index < 0 || index >= _numberColors.length) return;
     state = state.copyWith(selectedNumber: index, hintNumber: null);
-    unawaited(
-      ref.read(audioServiceProvider).speak(colorName(_numberColors[index])),
-    );
+    unawaited(ref.read(voiceProvider).word(colorName(_numberColors[index])));
   }
 
   /// A tap at [canvasPoint] fills the region under it with the chosen
@@ -284,9 +282,7 @@ class ColoringController extends _$ColoringController {
       wrongRegion: id,
       wrongCount: state.wrongCount + 1,
     );
-    unawaited(
-      ref.read(audioServiceProvider).speak(colorName(_numberColors[target])),
-    );
+    unawaited(ref.read(voiceProvider).word(colorName(_numberColors[target])));
   }
 
   /// Fills and starts the ripple from where the finger touched (FR-COL-01).
@@ -516,8 +512,8 @@ class ColoringController extends _$ColoringController {
     final name = stickerShapes[index];
     unawaited(
       ref
-          .read(audioServiceProvider)
-          .speak('${name[0].toUpperCase()}${name.substring(1)}'),
+          .read(voiceProvider)
+          .word('${name[0].toUpperCase()}${name.substring(1)}'),
     );
   }
 

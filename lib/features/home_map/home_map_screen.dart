@@ -60,14 +60,12 @@ class HomeMapScreen extends ConsumerWidget {
     final stars = ref.watch(spendableStarsProvider).value ?? 0;
     // What Doodle wears, bought in the wardrobe (FR-RWD-03).
     final worn = ref.watch(wornItemsProvider).value ?? const <WardrobeItem>[];
-    final audio = ref.read(audioServiceProvider);
-    final hello = child == null
-        ? 'Pick a game to play!'
-        : 'Hi ${child.nickname}! Pick a game to play!';
+    final voice = ref.read(voiceProvider);
+    Future<void> hello() => child == null
+        ? voice.line('prompt.hello')
+        : voice.line('prompt.hello_child', args: {'name': child.nickname});
     if (child != null && _greeted.add(child.id)) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => unawaited(audio.speak(hello)),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(hello()));
     }
     // FR-HOME-02: paw prints lead to the world of the next activity and end
     // in a go button that opens it (ADR-046). For a first-time player they
@@ -113,7 +111,7 @@ class HomeMapScreen extends ConsumerWidget {
       body: _IdlePrompt(
         // 2–3: Doodle says the hint again after a quiet spell (ADR-029).
         enabled: ref.watch(ageRulesProvider).idlePrompts,
-        onIdle: () => unawaited(audio.speak(hello)),
+        onIdle: () => unawaited(hello()),
         child: GameScene(
           child: SafeArea(
             child: Stack(
@@ -263,7 +261,7 @@ class HomeMapScreen extends ConsumerWidget {
                             key: const Key('mascot'),
                             size: 96,
                             wearing: worn,
-                            onTap: () => unawaited(audio.speak(hello)),
+                            onTap: () => unawaited(hello()),
                           ),
                         ),
                       ),

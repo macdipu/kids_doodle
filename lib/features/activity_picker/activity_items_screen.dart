@@ -20,7 +20,8 @@ import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
 
-/// Spoken names of card groups (FR-HOME-07).
+/// Accessibility labels of card groups (FR-HOME-07). What a child hears
+/// comes from the voice pack (`group.<id>`, FR-LOC-01).
 const groupNames = <String, String>{
   'letters': 'Letters',
   'numbers': 'Numbers',
@@ -83,7 +84,7 @@ class _ActivityItemsScreenState extends ConsumerState<ActivityItemsScreen> {
     ];
     final next = cards.indexWhere((c) => (stars[c.id] ?? 0) == 0);
     final (icon, color) = stepIcons[step]!;
-    final audio = ref.read(audioServiceProvider);
+    final voice = ref.read(voiceProvider);
     final showGroups = groups.length > 1;
     return Scaffold(
       body: GameScene(
@@ -115,7 +116,7 @@ class _ActivityItemsScreenState extends ConsumerState<ActivityItemsScreen> {
                                   face: firstOfGroup[g]!,
                                   selected: g == group,
                                   onTap: () {
-                                    unawaited(audio.speak(groupNames[g] ?? g));
+                                    unawaited(voice.line('group.$g'));
                                     setState(() => _group = g);
                                   },
                                 ),
@@ -138,7 +139,7 @@ class _ActivityItemsScreenState extends ConsumerState<ActivityItemsScreen> {
                                 isNext: i == next,
                                 onTap: () async {
                                   if (card.showsPicture) {
-                                    unawaited(audio.speak(card.display));
+                                    unawaited(voice.card(card.id));
                                   }
                                   // Finishing this card moves on to the next
                                   // card of its group in the same activity.

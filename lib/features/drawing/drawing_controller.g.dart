@@ -67,7 +67,7 @@ final class DrawingControllerProvider
   }
 }
 
-String _$drawingControllerHash() => r'e37ad0397a381f54d9668d9d2cc9f5d7b3713665';
+String _$drawingControllerHash() => r'c6f47f42542b67f120312a8a5f7a59129d10fb34';
 
 /// Owns one drawing: pointer handling, tools, undo/redo, replay and
 /// autosave (FR-DRW-01..06). Strokes repaint through [repaint]; [state]

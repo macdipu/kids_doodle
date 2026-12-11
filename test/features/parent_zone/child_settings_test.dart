@@ -2,11 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_service.dart';
+import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/profile_repository.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/parent_zone/child_settings_screen.dart';
+
+import '../../core/content/locale_packs_test.dart' show FixturePackAssets;
 
 class RecordingRepo implements ProfileRepository {
   final settings = <ProfileSettings>[];
@@ -28,7 +32,7 @@ class CountingAudio implements AudioService {
   int spoken = 0;
 
   @override
-  Future<void> speak(String text) async => spoken++;
+  Future<void> speak(String text, {String? language}) async => spoken++;
 
   @override
   Future<void> stop() async {}
@@ -112,6 +116,54 @@ void main() {
     await tester.tap(find.text('4-6'));
     await tester.pump();
     expect(repo.bands, [AgeBand.kinder]);
+  });
+
+  testWidgets('voice language and alphabets list only installed packs '
+      '(FR-LOC-01)', (tester) async {
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final content = (await tester.runAsync(
+      () => ContentRepository.load(FixturePackAssets()),
+    ))!;
+    final repo = RecordingRepo();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          profilesProvider.overrideWith((ref) => Stream.value([kid])),
+          profileRepositoryProvider.overrideWithValue(repo),
+          contentRepositoryProvider.overrideWith((ref) => content),
+        ],
+        child: const MaterialApp(home: ChildSettingsScreen(profileId: 'p1')),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // English and the test language; Latin and the test alphabet.
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Zedish (test)'), findsOneWidget);
+    expect(find.text('Latin (A-Z)'), findsOneWidget);
+    expect(find.text('Bengali (test)'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('setting_locale_zz')));
+    await tester.tap(find.byKey(const Key('setting_locale_zz')));
+    await tester.pump();
+    expect(repo.settings.last.voiceLocale, 'zz');
+
+    await tester.ensureVisible(find.byKey(const Key('setting_script_bengali')));
+    await tester.tap(find.byKey(const Key('setting_script_bengali')));
+    await tester.pump();
+    expect(repo.settings.last.alphabetPacks, [
+      ScriptId.latin,
+      ScriptId.bengali,
+    ]);
+
+    // Turning off the only alphabet is refused: a child always has letters.
+    final writes = repo.settings.length;
+    await tester.tap(find.byKey(const Key('setting_script_latin')));
+    await tester.pump();
+    expect(repo.settings.length, writes);
   });
 
   test('VoiceGate mutes speech while the voice setting is off', () async {

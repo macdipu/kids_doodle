@@ -38,11 +38,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        unawaited(
-          ref
-              .read(audioServiceProvider)
-              .speak('Dress up Doodle! Use your stars.'),
-        );
+        unawaited(ref.read(voiceProvider).line('prompt.wardrobe'));
       }
     });
   }
@@ -51,16 +47,14 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     if (_busy) return;
     final profile = ref.read(activeProfileProvider).value;
     if (profile == null) return;
-    final audio = ref.read(audioServiceProvider);
+    final voice = ref.read(voiceProvider);
     final sfx = ref.read(sfxProvider);
     final owned = state.owned.contains(item.id);
     if (!owned && state.stars < item.price) {
       // Locked: a soft spring and a hint, never a scolding (rule 5).
       sfx.play(Sfx.boing);
       unawaited(
-        audio.speak(
-          'The ${item.name} needs more stars. Play a game to win stars!',
-        ),
+        voice.line('prompt.wardrobe_locked', args: {'item': item.name}),
       );
       return;
     }
@@ -70,12 +64,14 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
       if (owned) {
         final on = await service.toggle(profile.id, item);
         sfx.play(on ? Sfx.sparkle : Sfx.pop);
-        if (on) unawaited(audio.speak(item.name));
+        if (on) unawaited(voice.word(item.name));
       } else {
         final result = await service.buy(profile.id, item);
         if (result == BuyResult.bought) {
           sfx.play(Sfx.sparkle);
-          unawaited(audio.speak('You got the ${item.name}!'));
+          unawaited(
+            voice.line('prompt.wardrobe_got', args: {'item': item.name}),
+          );
         }
       }
     } on Object catch (e) {
@@ -99,7 +95,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     final worn = state == null
         ? const <WardrobeItem>[]
         : ref.watch(wornItemsProvider).value ?? const <WardrobeItem>[];
-    final audio = ref.read(audioServiceProvider);
+    final voice = ref.read(voiceProvider);
 
     final doodle = FittedBox(
       fit: BoxFit.scaleDown,
@@ -107,7 +103,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
         key: const Key('wardrobe_mascot'),
         size: 180,
         wearing: worn,
-        onTap: () => unawaited(audio.speak('Look at me!')),
+        onTap: () => unawaited(voice.line('prompt.look_at_me')),
       ),
     );
     final grid = state == null

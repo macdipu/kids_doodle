@@ -5,8 +5,9 @@ import 'package:smart_kids_doodle/core/audio/audio_primer.dart';
 /// Voice output. v1 uses on-device text-to-speech only (decided 2026-12-10);
 /// recorded clips can be added later behind the same interface.
 abstract class AudioService {
-  /// Speaks [text]. Never throws: a child must not see audio errors.
-  Future<void> speak(String text);
+  /// Speaks [text], in TTS [language] (`en-US`) when given; null keeps the
+  /// current one. Never throws: a child must not see audio errors.
+  Future<void> speak(String text, {String? language});
 
   Future<void> stop();
 }
@@ -27,8 +28,8 @@ class VoiceGate implements AudioService, AudioPrimer {
   }
 
   @override
-  Future<void> speak(String text) async {
-    if (isOn()) await _inner.speak(text);
+  Future<void> speak(String text, {String? language}) async {
+    if (isOn()) await _inner.speak(text, language: language);
   }
 
   @override
@@ -58,6 +59,9 @@ class TtsAudioService implements AudioService, AudioPrimer {
   final bool _unlockOnPrime;
   var _primed = false;
 
+  /// The language last set on the engine; null until the first one.
+  String? _language;
+
   /// On the web, speaks a blank utterance from the tap so the browser lets
   /// later speech through (FR-ONB-01, ADR-054). Elsewhere the engine needs
   /// no gesture, so nothing happens. Never ducks music for long: the blank
@@ -77,15 +81,28 @@ class TtsAudioService implements AudioService, AudioPrimer {
   void _said({required bool speaking}) => onSpeaking?.call(speaking: speaking);
 
   @override
-  Future<void> speak(String text) async {
+  Future<void> speak(String text, {String? language}) async {
     try {
       await _tts.stop();
+      await _setLanguage(language);
       // Duck at once rather than wait for the engine's start event.
       _said(speaking: true);
       await _tts.speak(text);
     } on Object catch (e) {
       _said(speaking: false);
       debugPrint('TTS failed (ignored): $e');
+    }
+  }
+
+  /// Switches the engine to [language] when it changes (FR-LOC-01). A
+  /// language the device lacks keeps the current voice: never an error.
+  Future<void> _setLanguage(String? language) async {
+    if (language == null || language == _language) return;
+    _language = language;
+    try {
+      await _tts.setLanguage(language);
+    } on Object catch (e) {
+      debugPrint('TTS language $language failed (ignored): $e');
     }
   }
 

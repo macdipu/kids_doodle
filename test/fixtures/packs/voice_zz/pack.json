@@ -1,0 +1,8 @@
+{
+  "id": "voice_zz",
+  "type": "voice",
+  "version": 1,
+  "name": "Zedish (test)",
+  "locale": "zz",
+  "ttsLanguage": "zz-ZZ"
+}

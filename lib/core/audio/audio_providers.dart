@@ -8,7 +8,9 @@ import 'package:smart_kids_doodle/core/audio/audio_unlock.dart';
 import 'package:smart_kids_doodle/core/audio/just_audio_music_player.dart';
 import 'package:smart_kids_doodle/core/audio/music_director.dart';
 import 'package:smart_kids_doodle/core/audio/sfx.dart';
+import 'package:smart_kids_doodle/core/audio/voice.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/content/phrasebook.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 
@@ -29,6 +31,19 @@ AudioService audioService(Ref ref) {
     () => ref.read(activeProfileProvider).value?.settings.voiceOn ?? true,
   );
 }
+
+/// What the app says, in the active child's voice language (FR-LOC-01).
+/// Content and the child are read at each call, so a new language applies
+/// at once. Before content loads, fixed lines are silent.
+@Riverpod(keepAlive: true)
+Voice voice(Ref ref) => Voice(
+  ref.watch(audioServiceProvider),
+  () => Phrasebook(
+    ref.read(contentRepositoryProvider).value,
+    ref.read(activeProfileProvider).value?.settings.voiceLocale ??
+        const ProfileSettings().voiceLocale,
+  ),
+);
 
 /// The music output: just_audio on the platforms the app ships on (Android,
 /// iOS, web); silence elsewhere, such as the desktop hosts tests run on,

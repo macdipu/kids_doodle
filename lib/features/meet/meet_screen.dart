@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/content/phrasebook.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/widgets/big_glyph.dart';
@@ -36,10 +37,10 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
   final _clock = Stopwatch()..start();
   bool _greeted = false;
 
-  void _greet(String text) {
+  void _greet() {
     if (_greeted) return;
     _greeted = true;
-    unawaited(ref.read(audioServiceProvider).speak(text));
+    unawaited(ref.read(voiceProvider).card(widget.cardId));
   }
 
   @override
@@ -47,10 +48,11 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
     final repo = ref.watch(contentRepositoryProvider).value;
     final card = repo?.card(widget.cardId);
     if (card != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _greet(card.display));
+      WidgetsBinding.instance.addPostFrameCallback((_) => _greet());
     }
-    final words = repo?.pictureWords(widget.cardId) ?? const [];
-    final audio = ref.read(audioServiceProvider);
+    final voice = ref.read(voiceProvider);
+    // Picture words in the child's voice language, or English (FR-LOC-01).
+    final (words, wordsLanguage) = voice.book.pictureWords(widget.cardId);
 
     return Scaffold(
       body: GameScene(
@@ -66,7 +68,7 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
                         GestureDetector(
                           key: const Key('meet_glyph'),
                           behavior: HitTestBehavior.opaque,
-                          onTap: () => unawaited(audio.speak(card.display)),
+                          onTap: () => unawaited(voice.card(card.id)),
                           child: PopIn(
                             child: Bobbing(
                               child: CardFace(
@@ -84,7 +86,8 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
                           GestureDetector(
                             key: const Key('meet_word'),
                             behavior: HitTestBehavior.opaque,
-                            onTap: () => unawaited(audio.speak(spell(card))),
+                            onTap: () =>
+                                unawaited(voice.say(spell(voice.book, card))),
                             child: PopIn(
                               delay: 200,
                               child: BigGlyph(card.display, size: 120),
@@ -100,7 +103,9 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
                                 width: 120,
                                 height: 120,
                                 color: GameColors.white,
-                                onPressed: () => unawaited(audio.speak(w.word)),
+                                onPressed: () => unawaited(
+                                  voice.say(Phrase(w.word, wordsLanguage)),
+                                ),
                                 child: PagePicture(
                                   w.picture,
                                   key: Key('word_picture_${w.word}'),
@@ -150,9 +155,19 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
 }
 
 /// What Meet says when a word is tapped: its letters one by one, then the
-/// word ("C, A, T. Cat!").
-String spell(ContentCard word) {
-  final text = word.display;
-  final name = text[0].toUpperCase() + text.substring(1).toLowerCase();
-  return '${text.toUpperCase().split('').join(', ')}. $name!';
+/// word ("C, A, T. Cat!"), from the `prompt.spell` line of the child's
+/// voice language.
+Phrase? spell(Phrasebook book, ContentCard word) {
+  final letters = word.letters.isEmpty
+      ? word.display.split('')
+      : [for (final id in word.letters) book.cardName(id)];
+  var name = book.cardName(word.id);
+  // An all-capitals display ("CAT") is read as a word, not spelled.
+  if (name.length > 1 && name == name.toUpperCase()) {
+    name = name[0] + name.substring(1).toLowerCase();
+  }
+  return book.line(
+    'prompt.spell',
+    args: {'letters': letters.join(', '), 'word': name},
+  );
 }

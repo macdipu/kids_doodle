@@ -726,6 +726,48 @@ void validateGame(File f, Map<String, dynamic> j) {
   }
 }
 
+/// Locales with a voice pack, and every strings file's locale; checked
+/// once every pack is read (a string locale needs a voice pack, ADR-057).
+final voiceLocales = <String>{};
+final stringLocales = <(String, String)>[];
+
+/// A pack's `pack.json`: voice packs name their locale and TTS language,
+/// script packs their script (FR-LOC-01).
+void validatePackInfo(File f, Map<String, dynamic> j) {
+  if (j['type'] == 'voice') {
+    final locale = j['locale'];
+    if (locale is! String || locale.isEmpty) {
+      err('${f.path}: a voice pack needs a "locale"');
+    } else if (!voiceLocales.add(locale)) {
+      err('${f.path}: a second voice pack for locale $locale');
+    }
+    if (j['ttsLanguage'] is! String)
+      err('${f.path}: a voice pack needs a "ttsLanguage"');
+    if (j['name'] is! String) err('${f.path}: a voice pack needs a "name"');
+  }
+  if (j['type'] == 'script' && j['script'] is! String)
+    err('${f.path}: a script pack needs a "script"');
+}
+
+/// `strings/*.json`: `{"locale": "en", "strings": {key: text}}`.
+void validateStrings(File f, Map<String, dynamic> j) {
+  final locale = j['locale'];
+  if (locale is! String || locale.isEmpty) {
+    err('${f.path}: strings need a "locale"');
+  } else {
+    stringLocales.add((f.path, locale));
+  }
+  final strings = j['strings'];
+  if (strings is! Map) {
+    err('${f.path}: "strings" must be an object');
+    return;
+  }
+  for (final MapEntry(:key, :value) in strings.entries) {
+    if (value is! String || value.trim().isEmpty)
+      err('${f.path}: string "$key" must be non-empty text');
+  }
+}
+
 void main(List<String> args) {
   final root = Directory(args.isNotEmpty ? args.first : 'assets/packs');
   if (!root.existsSync()) {
@@ -740,7 +782,11 @@ void main(List<String> args) {
       err('${pack.path}: missing pack.json');
       continue;
     }
-    readJson(packFile);
+    if (readJson(packFile) case final info?) validatePackInfo(packFile, info);
+    for (final f in jsonFiles(Directory('${pack.path}/strings'))) {
+      final j = readJson(f);
+      if (j != null) validateStrings(f, j);
+    }
 
     final strokeIds = <String>{};
     for (final f in jsonFiles(Directory('${pack.path}/strokes'))) {
@@ -857,6 +903,11 @@ void main(List<String> args) {
         }
       }
     }
+  }
+  if (!voiceLocales.contains('en')) err('${root.path}: no "en" voice pack');
+  for (final (path, locale) in stringLocales) {
+    if (!voiceLocales.contains(locale))
+      err('$path: no voice pack for locale $locale');
   }
   for (final (path, letter) in wordLetters) {
     if (!tracedCards.contains(letter))

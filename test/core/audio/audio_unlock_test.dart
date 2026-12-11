@@ -27,7 +27,7 @@ class ThrowingPrimer implements AudioPrimer {
 
 class PlainAudio implements AudioService {
   @override
-  Future<void> speak(String text) async {}
+  Future<void> speak(String text, {String? language}) async {}
 
   @override
   Future<void> stop() async {}

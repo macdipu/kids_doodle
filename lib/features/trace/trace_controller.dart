@@ -305,7 +305,7 @@ class TraceController extends _$TraceController {
     state = state.copyWith(ink: pick, inkPickerOpen: false);
     repaint.value++;
     _armIdle();
-    unawaited(ref.read(audioServiceProvider).speak(pick.name));
+    unawaited(ref.read(voiceProvider).word(pick.name));
 
     final profile = ref.read(activeProfileProvider).value;
     if (profile == null || profile.settings.traceBrush == pick) return;

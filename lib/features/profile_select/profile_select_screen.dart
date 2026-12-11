@@ -71,8 +71,8 @@ class ProfileSelectScreen extends ConsumerWidget {
                                       // (FR-ONB-03).
                                       unawaited(
                                         ref
-                                            .read(audioServiceProvider)
-                                            .speak(p.nickname),
+                                            .read(voiceProvider)
+                                            .text(p.nickname),
                                       );
                                       await ref
                                           .read(activeProfileProvider.notifier)
