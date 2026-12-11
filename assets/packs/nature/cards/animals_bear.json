@@ -1,0 +1,13 @@
+{
+  "id": "animals_bear",
+  "type": "picture",
+  "category": "animals",
+  "world": "natureGarden",
+  "order": 4,
+  "display": "Bear",
+  "names": {
+    "en": "audio/animals/bear.m4a"
+  },
+  "coloringPageId": "page_animals_bear",
+  "gameIds": []
+}

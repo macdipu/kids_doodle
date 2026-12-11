@@ -1,0 +1,13 @@
+{
+  "id": "animals_cat",
+  "type": "picture",
+  "category": "animals",
+  "world": "natureGarden",
+  "order": 1,
+  "display": "Cat",
+  "names": {
+    "en": "audio/animals/cat.m4a"
+  },
+  "coloringPageId": "page_animals_cat",
+  "gameIds": []
+}

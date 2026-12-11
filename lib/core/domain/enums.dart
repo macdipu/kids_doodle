@@ -1,4 +1,4 @@
-enum CardType { letterUpper, letterLower, number, shape, color }
+enum CardType { letterUpper, letterLower, number, shape, color, picture }
 
 enum ScriptId {
   latin,
@@ -13,7 +13,14 @@ enum ScriptId {
   han,
 }
 
-enum WorldId { abcForest, beach123, shapeMountain, colorLake, artStudio }
+enum WorldId {
+  abcForest,
+  beach123,
+  shapeMountain,
+  colorLake,
+  natureGarden,
+  artStudio,
+}
 
 enum AgeBand { toddler, preK, kinder }
 

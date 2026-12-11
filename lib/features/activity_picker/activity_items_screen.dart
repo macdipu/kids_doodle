@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
+import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
@@ -15,26 +19,66 @@ import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
 
-/// Second half of the activity-first journey: every card that has this
-/// [step] (letters today; numbers and shapes once their packs ship), with
+/// Spoken names of card groups (FR-HOME-07).
+const groupNames = <String, String>{
+  'letters': 'Letters',
+  'numbers': 'Numbers',
+  'shapes': 'Shapes',
+  'colors': 'Colors',
+  'animals': 'Animals',
+  'birds': 'Birds',
+  'fruits': 'Fruits',
+};
+
+/// Second half of the activity-first journey: the cards that have this
+/// [step], one group at a time (letters, animals, birds, fruits…), with
 /// the stars earned in this step. A tap goes straight into the activity.
-class ActivityItemsScreen extends ConsumerWidget {
-  const ActivityItemsScreen({required this.step, super.key});
+class ActivityItemsScreen extends ConsumerStatefulWidget {
+  const ActivityItemsScreen({required this.step, this.group, super.key});
 
   final StepType step;
 
+  /// Group to open on (the one just finished, when coming back).
+  final String? group;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ActivityItemsScreen> createState() =>
+      _ActivityItemsScreenState();
+}
+
+class _ActivityItemsScreenState extends ConsumerState<ActivityItemsScreen> {
+  String? _group;
+
+  @override
+  Widget build(BuildContext context) {
+    final step = widget.step;
     final all = ref.watch(allCardsProvider).value;
     final starsAsync = ref.watch(stepCardStarsProvider(step));
     final stars = starsAsync.value ?? const {};
     // Only cards this activity can open, so no tile leads nowhere.
-    final cards = [
+    final usable = [
       for (final c in all ?? const <ContentCard>[])
         if (stepRoute(c, step) != null) c,
     ];
+    // Groups in content order, each shown by its first card.
+    final firstOfGroup = <String, ContentCard>{};
+    for (final c in usable) {
+      firstOfGroup.putIfAbsent(c.group, () => c);
+    }
+    final groups = firstOfGroup.keys.toList();
+    final group = groups.contains(_group)
+        ? _group!
+        : groups.contains(widget.group)
+        ? widget.group!
+        : groups.firstOrNull;
+    final cards = [
+      for (final c in usable)
+        if (c.group == group) c,
+    ];
     final next = cards.indexWhere((c) => (stars[c.id] ?? 0) == 0);
     final (icon, color) = stepIcons[step]!;
+    final audio = ref.read(audioServiceProvider);
+    final showGroups = groups.length > 1;
     return Scaffold(
       body: GameScene(
         sun: false,
@@ -43,7 +87,13 @@ class ActivityItemsScreen extends ConsumerWidget {
             children: [
               if (all != null && starsAsync.hasValue)
                 SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 104, 16, 32),
+                  key: ValueKey(group),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    showGroups ? 196 : 104,
+                    16,
+                    32,
+                  ),
                   child: Center(
                     child: Wrap(
                       spacing: 20,
@@ -54,15 +104,17 @@ class ActivityItemsScreen extends ConsumerWidget {
                           PopIn(
                             delay: 30 * i,
                             child: _Tile(
-                              label: card.display,
-                              buttonKey: Key('pick_${card.id}'),
+                              card: card,
                               color:
                                   GameColors.cycle[i % GameColors.cycle.length],
                               stars: stars[card.id] ?? 0,
                               isNext: i == next,
                               onTap: () async {
+                                if (card.isPicture) {
+                                  unawaited(audio.speak(card.display));
+                                }
                                 // Finishing this card moves on to the next
-                                // card in the same activity.
+                                // card of its group in the same activity.
                                 ref
                                     .read(activityJourneyProvider.notifier)
                                     .start(step);
@@ -77,9 +129,37 @@ class ActivityItemsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              if (showGroups)
+                Positioned(
+                  top: 100,
+                  left: 0,
+                  right: 0,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final g in groups)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: _GroupButton(
+                              group: g,
+                              face: firstOfGroup[g]!,
+                              selected: g == group,
+                              onTap: () {
+                                unawaited(audio.speak(groupNames[g] ?? g));
+                                setState(() => _group = g);
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               const Positioned(top: 16, left: 16, child: HomeButton()),
               // The chosen activity stays in view so the child remembers
-              // what the letters are for.
+              // what the cards are for.
               Positioned(
                 top: 12,
                 left: 0,
@@ -114,18 +194,59 @@ class ActivityItemsScreen extends ConsumerWidget {
   }
 }
 
+/// One group in the category row, drawn as its first card (A for letters,
+/// the cat for animals). The chosen one is raised with a gold ring.
+class _GroupButton extends StatelessWidget {
+  const _GroupButton({
+    required this.group,
+    required this.face,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String group;
+  final ContentCard face;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: selected ? 1.1 : 0.9,
+      duration: const Duration(milliseconds: 150),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: selected ? GameColors.gold : Colors.transparent,
+            width: 5,
+          ),
+        ),
+        child: GameButton(
+          key: Key('group_$group'),
+          circle: true,
+          width: 76,
+          height: 80,
+          color: face.isPicture ? GameColors.white : GameColors.blue,
+          semanticLabel: groupNames[group] ?? group,
+          onPressed: onTap,
+          child: CardFace(face, size: face.isPicture ? 60 : 40, plain: true),
+        ),
+      ),
+    );
+  }
+}
+
 class _Tile extends StatelessWidget {
   const _Tile({
-    required this.label,
-    required this.buttonKey,
+    required this.card,
     required this.color,
     required this.stars,
     required this.isNext,
     required this.onTap,
   });
 
-  final String label;
-  final Key buttonKey;
+  final ContentCard card;
   final Color color;
   final int stars;
   final bool isNext;
@@ -134,24 +255,13 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final button = GameButton(
-      key: buttonKey,
+      key: Key('pick_${card.id}'),
       circle: true,
       width: 96,
       height: 104,
-      color: color,
+      color: card.isPicture ? GameColors.white : color,
       onPressed: onTap,
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 52,
-          fontWeight: FontWeight.w900,
-          color: Colors.white,
-          height: 1,
-          shadows: [
-            Shadow(color: GameColors.darken(color), offset: const Offset(0, 4)),
-          ],
-        ),
-      ),
+      child: CardFace(card, size: card.isPicture ? 76 : 52, plain: true),
     );
     return SizedBox(
       width: 112,

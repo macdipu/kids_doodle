@@ -292,7 +292,9 @@ as String,
 /// @nodoc
 mixin _$ContentCard {
 
- String get id; CardType get type; ScriptId get script; WorldId get world; int get order; String get display; Map<String, String> get names; Map<String, List<PictureWord>> get pictureWordsByLocale; int? get numericValue; String? get glyphGroup; Map<String, String>? get sounds; String? get strokeSetId; String? get coloringPageId; List<String> get gameIds; String? get buddyAnimal;
+ String get id; CardType get type; WorldId get world; int get order; String get display; Map<String, String> get names; ScriptId? get script; Map<String, List<PictureWord>> get pictureWordsByLocale;/// Picture cards: `animals`, `birds`, `fruits`. Other cards are grouped
+/// by [type] (see `cardCategory`).
+ String? get category; int? get numericValue; String? get glyphGroup; Map<String, String>? get sounds; String? get strokeSetId; String? get coloringPageId; List<String> get gameIds; String? get buddyAnimal;
 /// Create a copy of ContentCard
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -306,20 +308,20 @@ $ContentCardCopyWith<ContentCard> get copyWith => _$ContentCardCopyWithImpl<Cont
 @override
 bool operator ==(Object other) {
   final _this = this as ContentCard;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContentCard&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.script, _this.script) || other.script == _this.script)&&(identical(other.world, _this.world) || other.world == _this.world)&&(identical(other.order, _this.order) || other.order == _this.order)&&(identical(other.display, _this.display) || other.display == _this.display)&&const DeepCollectionEquality().equals(other.names, _this.names)&&const DeepCollectionEquality().equals(other.pictureWordsByLocale, _this.pictureWordsByLocale)&&(identical(other.numericValue, _this.numericValue) || other.numericValue == _this.numericValue)&&(identical(other.glyphGroup, _this.glyphGroup) || other.glyphGroup == _this.glyphGroup)&&const DeepCollectionEquality().equals(other.sounds, _this.sounds)&&(identical(other.strokeSetId, _this.strokeSetId) || other.strokeSetId == _this.strokeSetId)&&(identical(other.coloringPageId, _this.coloringPageId) || other.coloringPageId == _this.coloringPageId)&&const DeepCollectionEquality().equals(other.gameIds, _this.gameIds)&&(identical(other.buddyAnimal, _this.buddyAnimal) || other.buddyAnimal == _this.buddyAnimal));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContentCard&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.world, _this.world) || other.world == _this.world)&&(identical(other.order, _this.order) || other.order == _this.order)&&(identical(other.display, _this.display) || other.display == _this.display)&&const DeepCollectionEquality().equals(other.names, _this.names)&&(identical(other.script, _this.script) || other.script == _this.script)&&const DeepCollectionEquality().equals(other.pictureWordsByLocale, _this.pictureWordsByLocale)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.numericValue, _this.numericValue) || other.numericValue == _this.numericValue)&&(identical(other.glyphGroup, _this.glyphGroup) || other.glyphGroup == _this.glyphGroup)&&const DeepCollectionEquality().equals(other.sounds, _this.sounds)&&(identical(other.strokeSetId, _this.strokeSetId) || other.strokeSetId == _this.strokeSetId)&&(identical(other.coloringPageId, _this.coloringPageId) || other.coloringPageId == _this.coloringPageId)&&const DeepCollectionEquality().equals(other.gameIds, _this.gameIds)&&(identical(other.buddyAnimal, _this.buddyAnimal) || other.buddyAnimal == _this.buddyAnimal));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ContentCard;
-  return Object.hash(runtimeType,_this.id,_this.type,_this.script,_this.world,_this.order,_this.display,const DeepCollectionEquality().hash(_this.names),const DeepCollectionEquality().hash(_this.pictureWordsByLocale),_this.numericValue,_this.glyphGroup,const DeepCollectionEquality().hash(_this.sounds),_this.strokeSetId,_this.coloringPageId,const DeepCollectionEquality().hash(_this.gameIds),_this.buddyAnimal);
+  return Object.hash(runtimeType,_this.id,_this.type,_this.world,_this.order,_this.display,const DeepCollectionEquality().hash(_this.names),_this.script,const DeepCollectionEquality().hash(_this.pictureWordsByLocale),_this.category,_this.numericValue,_this.glyphGroup,const DeepCollectionEquality().hash(_this.sounds),_this.strokeSetId,_this.coloringPageId,const DeepCollectionEquality().hash(_this.gameIds),_this.buddyAnimal);
 }
 
 @override
 String toString() {
   final _this = this as ContentCard;
-  return 'ContentCard(id: ${_this.id}, type: ${_this.type}, script: ${_this.script}, world: ${_this.world}, order: ${_this.order}, display: ${_this.display}, names: ${_this.names}, pictureWordsByLocale: ${_this.pictureWordsByLocale}, numericValue: ${_this.numericValue}, glyphGroup: ${_this.glyphGroup}, sounds: ${_this.sounds}, strokeSetId: ${_this.strokeSetId}, coloringPageId: ${_this.coloringPageId}, gameIds: ${_this.gameIds}, buddyAnimal: ${_this.buddyAnimal})';
+  return 'ContentCard(id: ${_this.id}, type: ${_this.type}, world: ${_this.world}, order: ${_this.order}, display: ${_this.display}, names: ${_this.names}, script: ${_this.script}, pictureWordsByLocale: ${_this.pictureWordsByLocale}, category: ${_this.category}, numericValue: ${_this.numericValue}, glyphGroup: ${_this.glyphGroup}, sounds: ${_this.sounds}, strokeSetId: ${_this.strokeSetId}, coloringPageId: ${_this.coloringPageId}, gameIds: ${_this.gameIds}, buddyAnimal: ${_this.buddyAnimal})';
 }
 
 
@@ -330,7 +332,7 @@ abstract mixin class $ContentCardCopyWith<$Res>  {
   factory $ContentCardCopyWith(ContentCard value, $Res Function(ContentCard) _then) = _$ContentCardCopyWithImpl;
 @useResult
 $Res call({
- String id, CardType type, ScriptId script, WorldId world, int order, String display, Map<String, String> names, Map<String, List<PictureWord>> pictureWordsByLocale, int? numericValue, String? glyphGroup, Map<String, String>? sounds, String? strokeSetId, String? coloringPageId, List<String> gameIds, String? buddyAnimal
+ String id, CardType type, WorldId world, int order, String display, Map<String, String> names, ScriptId? script, Map<String, List<PictureWord>> pictureWordsByLocale, String? category, int? numericValue, String? glyphGroup, Map<String, String>? sounds, String? strokeSetId, String? coloringPageId, List<String> gameIds, String? buddyAnimal
 });
 
 
@@ -347,17 +349,18 @@ class _$ContentCardCopyWithImpl<$Res>
 
 /// Create a copy of ContentCard
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? script = null,Object? world = null,Object? order = null,Object? display = null,Object? names = null,Object? pictureWordsByLocale = null,Object? numericValue = freezed,Object? glyphGroup = freezed,Object? sounds = freezed,Object? strokeSetId = freezed,Object? coloringPageId = freezed,Object? gameIds = null,Object? buddyAnimal = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? world = null,Object? order = null,Object? display = null,Object? names = null,Object? script = freezed,Object? pictureWordsByLocale = null,Object? category = freezed,Object? numericValue = freezed,Object? glyphGroup = freezed,Object? sounds = freezed,Object? strokeSetId = freezed,Object? coloringPageId = freezed,Object? gameIds = null,Object? buddyAnimal = freezed,}) {
   return _then(ContentCard(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as CardType,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
-as ScriptId,world: null == world ? _self.world : world // ignore: cast_nullable_to_non_nullable
+as CardType,world: null == world ? _self.world : world // ignore: cast_nullable_to_non_nullable
 as WorldId,order: null == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
 as int,display: null == display ? _self.display : display // ignore: cast_nullable_to_non_nullable
 as String,names: null == names ? _self.names : names // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,pictureWordsByLocale: null == pictureWordsByLocale ? _self.pictureWordsByLocale : pictureWordsByLocale // ignore: cast_nullable_to_non_nullable
-as Map<String, List<PictureWord>>,numericValue: freezed == numericValue ? _self.numericValue : numericValue // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,script: freezed == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
+as ScriptId?,pictureWordsByLocale: null == pictureWordsByLocale ? _self.pictureWordsByLocale : pictureWordsByLocale // ignore: cast_nullable_to_non_nullable
+as Map<String, List<PictureWord>>,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as String?,numericValue: freezed == numericValue ? _self.numericValue : numericValue // ignore: cast_nullable_to_non_nullable
 as int?,glyphGroup: freezed == glyphGroup ? _self.glyphGroup : glyphGroup // ignore: cast_nullable_to_non_nullable
 as String?,sounds: freezed == sounds ? _self.sounds : sounds // ignore: cast_nullable_to_non_nullable
 as Map<String, String>?,strokeSetId: freezed == strokeSetId ? _self.strokeSetId : strokeSetId // ignore: cast_nullable_to_non_nullable
@@ -449,10 +452,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  CardType type,  ScriptId script,  WorldId world,  int order,  String display,  Map<String, String> names,  Map<String, List<PictureWord>> pictureWordsByLocale,  int? numericValue,  String? glyphGroup,  Map<String, String>? sounds,  String? strokeSetId,  String? coloringPageId,  List<String> gameIds,  String? buddyAnimal)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  CardType type,  WorldId world,  int order,  String display,  Map<String, String> names,  ScriptId? script,  Map<String, List<PictureWord>> pictureWordsByLocale,  String? category,  int? numericValue,  String? glyphGroup,  Map<String, String>? sounds,  String? strokeSetId,  String? coloringPageId,  List<String> gameIds,  String? buddyAnimal)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ContentCard() when $default != null:
-return $default(_that.id,_that.type,_that.script,_that.world,_that.order,_that.display,_that.names,_that.pictureWordsByLocale,_that.numericValue,_that.glyphGroup,_that.sounds,_that.strokeSetId,_that.coloringPageId,_that.gameIds,_that.buddyAnimal);case _:
+return $default(_that.id,_that.type,_that.world,_that.order,_that.display,_that.names,_that.script,_that.pictureWordsByLocale,_that.category,_that.numericValue,_that.glyphGroup,_that.sounds,_that.strokeSetId,_that.coloringPageId,_that.gameIds,_that.buddyAnimal);case _:
   return orElse();
 
 }
@@ -470,10 +473,10 @@ return $default(_that.id,_that.type,_that.script,_that.world,_that.order,_that.d
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  CardType type,  ScriptId script,  WorldId world,  int order,  String display,  Map<String, String> names,  Map<String, List<PictureWord>> pictureWordsByLocale,  int? numericValue,  String? glyphGroup,  Map<String, String>? sounds,  String? strokeSetId,  String? coloringPageId,  List<String> gameIds,  String? buddyAnimal)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  CardType type,  WorldId world,  int order,  String display,  Map<String, String> names,  ScriptId? script,  Map<String, List<PictureWord>> pictureWordsByLocale,  String? category,  int? numericValue,  String? glyphGroup,  Map<String, String>? sounds,  String? strokeSetId,  String? coloringPageId,  List<String> gameIds,  String? buddyAnimal)  $default,) {final _that = this;
 switch (_that) {
 case _ContentCard():
-return $default(_that.id,_that.type,_that.script,_that.world,_that.order,_that.display,_that.names,_that.pictureWordsByLocale,_that.numericValue,_that.glyphGroup,_that.sounds,_that.strokeSetId,_that.coloringPageId,_that.gameIds,_that.buddyAnimal);case _:
+return $default(_that.id,_that.type,_that.world,_that.order,_that.display,_that.names,_that.script,_that.pictureWordsByLocale,_that.category,_that.numericValue,_that.glyphGroup,_that.sounds,_that.strokeSetId,_that.coloringPageId,_that.gameIds,_that.buddyAnimal);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -490,10 +493,10 @@ return $default(_that.id,_that.type,_that.script,_that.world,_that.order,_that.d
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  CardType type,  ScriptId script,  WorldId world,  int order,  String display,  Map<String, String> names,  Map<String, List<PictureWord>> pictureWordsByLocale,  int? numericValue,  String? glyphGroup,  Map<String, String>? sounds,  String? strokeSetId,  String? coloringPageId,  List<String> gameIds,  String? buddyAnimal)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  CardType type,  WorldId world,  int order,  String display,  Map<String, String> names,  ScriptId? script,  Map<String, List<PictureWord>> pictureWordsByLocale,  String? category,  int? numericValue,  String? glyphGroup,  Map<String, String>? sounds,  String? strokeSetId,  String? coloringPageId,  List<String> gameIds,  String? buddyAnimal)?  $default,) {final _that = this;
 switch (_that) {
 case _ContentCard() when $default != null:
-return $default(_that.id,_that.type,_that.script,_that.world,_that.order,_that.display,_that.names,_that.pictureWordsByLocale,_that.numericValue,_that.glyphGroup,_that.sounds,_that.strokeSetId,_that.coloringPageId,_that.gameIds,_that.buddyAnimal);case _:
+return $default(_that.id,_that.type,_that.world,_that.order,_that.display,_that.names,_that.script,_that.pictureWordsByLocale,_that.category,_that.numericValue,_that.glyphGroup,_that.sounds,_that.strokeSetId,_that.coloringPageId,_that.gameIds,_that.buddyAnimal);case _:
   return null;
 
 }
@@ -505,12 +508,11 @@ return $default(_that.id,_that.type,_that.script,_that.world,_that.order,_that.d
 @JsonSerializable()
 
 class _ContentCard implements ContentCard {
-  const _ContentCard({required this.id, required this.type, required this.script, required this.world, required this.order, required this.display, required  Map<String, String> names, required  Map<String, List<PictureWord>> pictureWordsByLocale, this.numericValue, this.glyphGroup,  Map<String, String>? sounds, this.strokeSetId, this.coloringPageId,  List<String> gameIds = const [], this.buddyAnimal}): _names = names,_pictureWordsByLocale = pictureWordsByLocale,_sounds = sounds,_gameIds = gameIds;
+  const _ContentCard({required this.id, required this.type, required this.world, required this.order, required this.display, required  Map<String, String> names, this.script,  Map<String, List<PictureWord>> pictureWordsByLocale = const {}, this.category, this.numericValue, this.glyphGroup,  Map<String, String>? sounds, this.strokeSetId, this.coloringPageId,  List<String> gameIds = const [], this.buddyAnimal}): _names = names,_pictureWordsByLocale = pictureWordsByLocale,_sounds = sounds,_gameIds = gameIds;
   factory _ContentCard.fromJson(Map<String, dynamic> json) => _$ContentCardFromJson(json);
 
 @override final  String id;
 @override final  CardType type;
-@override final  ScriptId script;
 @override final  WorldId world;
 @override final  int order;
 @override final  String display;
@@ -521,13 +523,17 @@ class _ContentCard implements ContentCard {
   return EqualUnmodifiableMapView(_names);
 }
 
+@override final  ScriptId? script;
  final  Map<String, List<PictureWord>> _pictureWordsByLocale;
-@override Map<String, List<PictureWord>> get pictureWordsByLocale {
+@override@JsonKey() Map<String, List<PictureWord>> get pictureWordsByLocale {
   if (_pictureWordsByLocale is EqualUnmodifiableMapView) return _pictureWordsByLocale;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableMapView(_pictureWordsByLocale);
 }
 
+/// Picture cards: `animals`, `birds`, `fruits`. Other cards are grouped
+/// by [type] (see `cardCategory`).
+@override final  String? category;
 @override final  int? numericValue;
 @override final  String? glyphGroup;
  final  Map<String, String>? _sounds;
@@ -563,18 +569,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContentCard&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.script, script) || other.script == script)&&(identical(other.world, world) || other.world == world)&&(identical(other.order, order) || other.order == order)&&(identical(other.display, display) || other.display == display)&&const DeepCollectionEquality().equals(other.names, _names)&&const DeepCollectionEquality().equals(other.pictureWordsByLocale, _pictureWordsByLocale)&&(identical(other.numericValue, numericValue) || other.numericValue == numericValue)&&(identical(other.glyphGroup, glyphGroup) || other.glyphGroup == glyphGroup)&&const DeepCollectionEquality().equals(other.sounds, _sounds)&&(identical(other.strokeSetId, strokeSetId) || other.strokeSetId == strokeSetId)&&(identical(other.coloringPageId, coloringPageId) || other.coloringPageId == coloringPageId)&&const DeepCollectionEquality().equals(other.gameIds, _gameIds)&&(identical(other.buddyAnimal, buddyAnimal) || other.buddyAnimal == buddyAnimal));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContentCard&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.world, world) || other.world == world)&&(identical(other.order, order) || other.order == order)&&(identical(other.display, display) || other.display == display)&&const DeepCollectionEquality().equals(other.names, _names)&&(identical(other.script, script) || other.script == script)&&const DeepCollectionEquality().equals(other.pictureWordsByLocale, _pictureWordsByLocale)&&(identical(other.category, category) || other.category == category)&&(identical(other.numericValue, numericValue) || other.numericValue == numericValue)&&(identical(other.glyphGroup, glyphGroup) || other.glyphGroup == glyphGroup)&&const DeepCollectionEquality().equals(other.sounds, _sounds)&&(identical(other.strokeSetId, strokeSetId) || other.strokeSetId == strokeSetId)&&(identical(other.coloringPageId, coloringPageId) || other.coloringPageId == coloringPageId)&&const DeepCollectionEquality().equals(other.gameIds, _gameIds)&&(identical(other.buddyAnimal, buddyAnimal) || other.buddyAnimal == buddyAnimal));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,type,script,world,order,display,const DeepCollectionEquality().hash(_names),const DeepCollectionEquality().hash(_pictureWordsByLocale),numericValue,glyphGroup,const DeepCollectionEquality().hash(_sounds),strokeSetId,coloringPageId,const DeepCollectionEquality().hash(_gameIds),buddyAnimal);
+    return Object.hash(runtimeType,id,type,world,order,display,const DeepCollectionEquality().hash(_names),script,const DeepCollectionEquality().hash(_pictureWordsByLocale),category,numericValue,glyphGroup,const DeepCollectionEquality().hash(_sounds),strokeSetId,coloringPageId,const DeepCollectionEquality().hash(_gameIds),buddyAnimal);
 }
 
 @override
 String toString() {
-    return 'ContentCard(id: $id, type: $type, script: $script, world: $world, order: $order, display: $display, names: $names, pictureWordsByLocale: $pictureWordsByLocale, numericValue: $numericValue, glyphGroup: $glyphGroup, sounds: $sounds, strokeSetId: $strokeSetId, coloringPageId: $coloringPageId, gameIds: $gameIds, buddyAnimal: $buddyAnimal)';
+    return 'ContentCard(id: $id, type: $type, world: $world, order: $order, display: $display, names: $names, script: $script, pictureWordsByLocale: $pictureWordsByLocale, category: $category, numericValue: $numericValue, glyphGroup: $glyphGroup, sounds: $sounds, strokeSetId: $strokeSetId, coloringPageId: $coloringPageId, gameIds: $gameIds, buddyAnimal: $buddyAnimal)';
 }
 
 
@@ -585,7 +591,7 @@ abstract mixin class _$ContentCardCopyWith<$Res> implements $ContentCardCopyWith
   factory _$ContentCardCopyWith(_ContentCard value, $Res Function(_ContentCard) _then) = __$ContentCardCopyWithImpl;
 @override @useResult
 $Res call({
- String id, CardType type, ScriptId script, WorldId world, int order, String display, Map<String, String> names, Map<String, List<PictureWord>> pictureWordsByLocale, int? numericValue, String? glyphGroup, Map<String, String>? sounds, String? strokeSetId, String? coloringPageId, List<String> gameIds, String? buddyAnimal
+ String id, CardType type, WorldId world, int order, String display, Map<String, String> names, ScriptId? script, Map<String, List<PictureWord>> pictureWordsByLocale, String? category, int? numericValue, String? glyphGroup, Map<String, String>? sounds, String? strokeSetId, String? coloringPageId, List<String> gameIds, String? buddyAnimal
 });
 
 
@@ -602,17 +608,18 @@ class __$ContentCardCopyWithImpl<$Res>
 
 /// Create a copy of ContentCard
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? script = null,Object? world = null,Object? order = null,Object? display = null,Object? names = null,Object? pictureWordsByLocale = null,Object? numericValue = freezed,Object? glyphGroup = freezed,Object? sounds = freezed,Object? strokeSetId = freezed,Object? coloringPageId = freezed,Object? gameIds = null,Object? buddyAnimal = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? world = null,Object? order = null,Object? display = null,Object? names = null,Object? script = freezed,Object? pictureWordsByLocale = null,Object? category = freezed,Object? numericValue = freezed,Object? glyphGroup = freezed,Object? sounds = freezed,Object? strokeSetId = freezed,Object? coloringPageId = freezed,Object? gameIds = null,Object? buddyAnimal = freezed,}) {
   return _then(_ContentCard(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as CardType,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
-as ScriptId,world: null == world ? _self.world : world // ignore: cast_nullable_to_non_nullable
+as CardType,world: null == world ? _self.world : world // ignore: cast_nullable_to_non_nullable
 as WorldId,order: null == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
 as int,display: null == display ? _self.display : display // ignore: cast_nullable_to_non_nullable
 as String,names: null == names ? _self._names : names // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,pictureWordsByLocale: null == pictureWordsByLocale ? _self._pictureWordsByLocale : pictureWordsByLocale // ignore: cast_nullable_to_non_nullable
-as Map<String, List<PictureWord>>,numericValue: freezed == numericValue ? _self.numericValue : numericValue // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,script: freezed == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
+as ScriptId?,pictureWordsByLocale: null == pictureWordsByLocale ? _self._pictureWordsByLocale : pictureWordsByLocale // ignore: cast_nullable_to_non_nullable
+as Map<String, List<PictureWord>>,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as String?,numericValue: freezed == numericValue ? _self.numericValue : numericValue // ignore: cast_nullable_to_non_nullable
 as int?,glyphGroup: freezed == glyphGroup ? _self.glyphGroup : glyphGroup // ignore: cast_nullable_to_non_nullable
 as String?,sounds: freezed == sounds ? _self._sounds : sounds // ignore: cast_nullable_to_non_nullable
 as Map<String, String>?,strokeSetId: freezed == strokeSetId ? _self.strokeSetId : strokeSetId // ignore: cast_nullable_to_non_nullable

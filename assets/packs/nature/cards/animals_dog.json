@@ -1,0 +1,13 @@
+{
+  "id": "animals_dog",
+  "type": "picture",
+  "category": "animals",
+  "world": "natureGarden",
+  "order": 2,
+  "display": "Dog",
+  "names": {
+    "en": "audio/animals/dog.m4a"
+  },
+  "coloringPageId": "page_animals_dog",
+  "gameIds": []
+}

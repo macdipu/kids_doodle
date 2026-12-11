@@ -1,0 +1,13 @@
+{
+  "id": "animals_pig",
+  "type": "picture",
+  "category": "animals",
+  "world": "natureGarden",
+  "order": 3,
+  "display": "Pig",
+  "names": {
+    "en": "audio/animals/pig.m4a"
+  },
+  "coloringPageId": "page_animals_pig",
+  "gameIds": []
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fruits_apple",
+  "type": "picture",
+  "category": "fruits",
+  "world": "natureGarden",
+  "order": 13,
+  "display": "Apple",
+  "names": {
+    "en": "audio/fruits/apple.m4a"
+  },
+  "coloringPageId": "page_fruits_apple",
+  "gameIds": []
+}

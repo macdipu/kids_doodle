@@ -47,21 +47,21 @@ assets/
 }
 ```
 
-### Planned card types (FR-CNT, not built)
+### Picture and word cards (FR-CNT)
 
-Picture cards (animals, birds, fruits…) and word cards follow the same shape. The validator and `CardType` do not accept them yet.
+Picture cards (`"type": "picture"`: animals, birds, fruits) are built; word cards are planned and the app does not read them yet. A picture card has no `script` and no picture words. Its picture is its coloring page drawn fully coloured (each region in its `targetColor`), so it needs a `coloringPageId`. `display` is spoken, never shown. A shipped card:
 
 ```json
 {
-  "id": "pic_animals_cat", "type": "picture", "category": "animals",
-  "world": "natureGarden", "order": 1, "display": "cat",
-  "image": "images/animals/cat.webp",
-  "names":  {"en": "audio/animals/cat_name.m4a"},
-  "sounds": {"en": "audio/animals/cat_sound.m4a"},
+  "id": "animals_cat", "type": "picture", "category": "animals",
+  "world": "natureGarden", "order": 1, "display": "Cat",
+  "names": {"en": "audio/animals/cat.m4a"},
   "coloringPageId": "page_animals_cat",
-  "gameIds": ["memory_cards"]
+  "gameIds": []
 }
 ```
+
+A planned word card:
 
 ```json
 {
@@ -76,7 +76,7 @@ Picture cards (animals, birds, fruits…) and word cards follow the same shape. 
 - `category` groups cards in the activity picker (FR-HOME-07): `letters`, `numbers`, `words`, `animals`, `birds`, `fruits`, later `vegetables`, `vehicles`.
 - A word card has no stroke set of its own; tracing walks the stroke sets of `letters` in order on one board.
 - A picture card has no stroke set, so the trace steps are hidden for it. Its coloring page is the same picture split into regions.
-- Ids: `pic_<category>_<name>` and `word_<locale>_<WORD>`. A word is locale-bound, so the locale is part of the id (rule 8's script prefix becomes a locale prefix).
+- Picture ids: `<category>_<name>` (`animals_cat`), checked by the validator; categories are `animals`, `birds`, `fruits`. Word ids (planned): `word_<locale>_<WORD>` and `word_<locale>_<WORD>`. A word is locale-bound, so the locale is part of the id (rule 8's script prefix becomes a locale prefix).
 
 ## Stroke set
 
@@ -125,6 +125,8 @@ Each game defines its own level keys; `id`, `roundsPerSession` (default 3) and a
 
 `script_latin` ships seven drag games, `shape_sorter`, `shadow_match`, `color_sort`, `size_order`, `number_train`, `count_drop` and `build_picture`, and 26 uppercase cards (`latin_A`–`latin_Z`, world `abcForest`), each with a stroke set and a coloring page. There is no `voice_en` pack, no audio and no picture-word images: voice is text-to-speech (ADR-011), so the `names`, `sounds` and picture-word `audio`/`image` paths are placeholders. Lowercase, numbers, shapes and colors are not authored yet.
 
+`nature` ships 18 picture cards in world `natureGarden`: animals (cat, dog, pig, bear, fish, frog), birds (chick, owl, duck, parrot, penguin, robin) and fruits (apple, orange, strawberry, pear, grapes, watermelon), each with a coloring page. The pack is generated: edit `tool/gen_pictures.dart` and run it, never the JSON by hand.
+
 ## Path data rules
 
 Coloring-page paths (`outlinePath` and every region `path`) use **absolute `M L C Q Z` commands only**: no `H`/`V`, lowercase, arcs or `S`/`T`. Extra number pairs after `M` or `L` are read as implicit line-tos. Holes (the counter of O, P, R) are a second subpath wound in the opposite direction. Later regions in the list are drawn and hit-tested on top of earlier ones, so a region that overlaps another (such as the white counters in B and D) must come after it. The parser is `lib/core/coloring/svg_path_parser.dart`.
@@ -155,4 +157,5 @@ The validator checks structure only. It does not check that a stroke set matches
 | --- | --- |
 | `tool/validate_content.dart` | CI validator |
 | `tool/svg_to_page.dart` | Artist SVG → page JSON (**not written yet**; pages are authored directly as JSON) |
+| `tool/gen_pictures.dart` | Writes the `nature` pack (picture pages and cards) from shapes: smooth outlines, ellipses, polygons. A detail must sit fully inside the part under it or only touch its neighbours, since every region edge is drawn on top |
 | `tool/stroke_editor/` | Small Flutter app: draw strokes over a font glyph, set order/direction, export JSON (**not written yet**) |

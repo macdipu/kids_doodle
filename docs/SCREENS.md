@@ -20,11 +20,11 @@ Second way in (activity first, FR-HOME-06): the child picks what to do, then wha
 ```
 HOME MAP → Activities island → Activity menu (6 activities)
                                    │
-                    Activity picker (category row*, cards with stars)
+                    Activity picker (category row, cards with stars)
                                    │
                     activity on card A → Reward → same activity on B → …
                                        (after the last card → Activity picker)
-* category row (letters, numbers, words, animals, birds, fruits) is FR-HOME-07, not built yet
+category row: letters, animals, birds, fruits (numbers, words… as they ship); hidden when only one group has the activity
 ```
 
 | # | Screen | Main widgets | Events → result |
@@ -50,7 +50,7 @@ HOME MAP → Activities island → Activity menu (6 activities)
 | 19 | Parent Zone | Profiles, Progress, Settings, Screen time, Backup, Export, About | Saves immediately |
 | 20 | Time's up | Sleeping buddy, calm music | Parent gate to extend |
 | 21 | Activity menu | Six activity buttons, name spoken on tap | Tap → activity picker |
-| 22 | Activity picker | Activity badge, category row (planned), card tiles with that activity's stars, hand on next | Tap card → activity; Next/reward continues to the next card |
+| 22 | Activity picker | Activity badge, category row, card tiles with that activity's stars, hand on next | Tap card → activity; Next/reward continues to the next card |
 
 ## Shared kid widgets
 

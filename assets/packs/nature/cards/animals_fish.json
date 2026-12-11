@@ -1,0 +1,13 @@
+{
+  "id": "animals_fish",
+  "type": "picture",
+  "category": "animals",
+  "world": "natureGarden",
+  "order": 5,
+  "display": "Fish",
+  "names": {
+    "en": "audio/animals/fish.m4a"
+  },
+  "coloringPageId": "page_animals_fish",
+  "gameIds": []
+}

@@ -22,20 +22,22 @@ Map<String, dynamic> _$PictureWordToJson(_PictureWord instance) =>
 _ContentCard _$ContentCardFromJson(Map<String, dynamic> json) => _ContentCard(
   id: json['id'] as String,
   type: $enumDecode(_$CardTypeEnumMap, json['type']),
-  script: $enumDecode(_$ScriptIdEnumMap, json['script']),
   world: $enumDecode(_$WorldIdEnumMap, json['world']),
   order: (json['order'] as num).toInt(),
   display: json['display'] as String,
   names: Map<String, String>.from(json['names'] as Map),
-  pictureWordsByLocale: (json['pictureWordsByLocale'] as Map<String, dynamic>)
-      .map(
+  script: $enumDecodeNullable(_$ScriptIdEnumMap, json['script']),
+  pictureWordsByLocale:
+      (json['pictureWordsByLocale'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(
           k,
           (e as List<dynamic>)
               .map((e) => PictureWord.fromJson(e as Map<String, dynamic>))
               .toList(),
         ),
-      ),
+      ) ??
+      const {},
+  category: json['category'] as String?,
   numericValue: (json['numericValue'] as num?)?.toInt(),
   glyphGroup: json['glyphGroup'] as String?,
   sounds: (json['sounds'] as Map<String, dynamic>?)?.map(
@@ -53,12 +55,13 @@ Map<String, dynamic> _$ContentCardToJson(_ContentCard instance) =>
     <String, dynamic>{
       'id': instance.id,
       'type': _$CardTypeEnumMap[instance.type]!,
-      'script': _$ScriptIdEnumMap[instance.script]!,
       'world': _$WorldIdEnumMap[instance.world]!,
       'order': instance.order,
       'display': instance.display,
       'names': instance.names,
+      'script': _$ScriptIdEnumMap[instance.script],
       'pictureWordsByLocale': instance.pictureWordsByLocale,
+      'category': instance.category,
       'numericValue': instance.numericValue,
       'glyphGroup': instance.glyphGroup,
       'sounds': instance.sounds,
@@ -74,6 +77,16 @@ const _$CardTypeEnumMap = {
   CardType.number: 'number',
   CardType.shape: 'shape',
   CardType.color: 'color',
+  CardType.picture: 'picture',
+};
+
+const _$WorldIdEnumMap = {
+  WorldId.abcForest: 'abcForest',
+  WorldId.beach123: 'beach123',
+  WorldId.shapeMountain: 'shapeMountain',
+  WorldId.colorLake: 'colorLake',
+  WorldId.natureGarden: 'natureGarden',
+  WorldId.artStudio: 'artStudio',
 };
 
 const _$ScriptIdEnumMap = {
@@ -87,14 +100,6 @@ const _$ScriptIdEnumMap = {
   ScriptId.hangul: 'hangul',
   ScriptId.kana: 'kana',
   ScriptId.han: 'han',
-};
-
-const _$WorldIdEnumMap = {
-  WorldId.abcForest: 'abcForest',
-  WorldId.beach123: 'beach123',
-  WorldId.shapeMountain: 'shapeMountain',
-  WorldId.colorLake: 'colorLake',
-  WorldId.artStudio: 'artStudio',
 };
 
 _Stroke _$StrokeFromJson(Map<String, dynamic> json) => _Stroke(

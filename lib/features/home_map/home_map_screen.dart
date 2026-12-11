@@ -24,6 +24,7 @@ const _islands = <WorldId, (IconData, Color)>{
   WorldId.beach123: (Icons.beach_access_rounded, GameColors.orange),
   WorldId.shapeMountain: (Icons.change_history_rounded, GameColors.purple),
   WorldId.colorLake: (Icons.palette_rounded, GameColors.blue),
+  WorldId.natureGarden: (Icons.pets_rounded, GameColors.teal),
   WorldId.artStudio: (Icons.brush_rounded, GameColors.red),
 };
 

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 
@@ -21,19 +22,22 @@ class ActivityJourney extends _$ActivityJourney {
 }
 
 /// Where to go once [step] on [cardId] is finished. In the activity-first
-/// journey for [step] that is the same activity on the next card that has
-/// it, or the activity's picker after the last card. Otherwise the card's
-/// hub.
+/// journey for [step] that is the same activity on the next card of the
+/// same group (letters, animals…) that has it, or the activity's picker on
+/// that group after the last card. Otherwise the card's hub.
 String afterStepRoute(WidgetRef ref, String cardId, StepType step) {
   if (ref.read(activityJourneyProvider) != step) return '/card/$cardId';
   final repo = ref.read(contentRepositoryProvider).value;
-  if (repo == null) return '/activities/${step.name}';
+  final current = repo?.card(cardId);
+  if (repo == null || current == null) return '/activities/${step.name}';
   final cards = [
     for (final w in WorldId.values)
       for (final c in repo.cardsFor(w))
-        if (stepRoute(c, step) != null) c,
+        if (c.group == current.group && stepRoute(c, step) != null) c,
   ];
   final i = cards.indexWhere((c) => c.id == cardId);
-  if (i < 0 || i + 1 >= cards.length) return '/activities/${step.name}';
+  if (i < 0 || i + 1 >= cards.length) {
+    return '/activities/${step.name}?group=${current.group}';
+  }
   return stepRoute(cards[i + 1], step)!;
 }

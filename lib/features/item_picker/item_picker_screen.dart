@@ -8,6 +8,7 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/avatar_badge.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
+import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
@@ -166,20 +167,25 @@ class _Stop extends StatelessWidget {
       circle: true,
       width: d,
       height: d + 8,
-      color: color,
+      color: card.isPicture ? GameColors.white : color,
       onPressed: onTap,
-      child: Text(
-        card.display,
-        style: TextStyle(
-          fontSize: d * 0.5,
-          fontWeight: FontWeight.w900,
-          color: Colors.white,
-          height: 1,
-          shadows: [
-            Shadow(color: GameColors.darken(color), offset: const Offset(0, 4)),
-          ],
-        ),
-      ),
+      child: card.isPicture
+          ? CardFace(card, size: d * 0.75)
+          : Text(
+              card.display,
+              style: TextStyle(
+                fontSize: d * 0.5,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+                height: 1,
+                shadows: [
+                  Shadow(
+                    color: GameColors.darken(color),
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+            ),
     );
     return Positioned(
       left: center.dx - 90,

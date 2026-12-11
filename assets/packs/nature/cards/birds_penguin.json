@@ -1,0 +1,13 @@
+{
+  "id": "birds_penguin",
+  "type": "picture",
+  "category": "birds",
+  "world": "natureGarden",
+  "order": 11,
+  "display": "Penguin",
+  "names": {
+    "en": "audio/birds/penguin.m4a"
+  },
+  "coloringPageId": "page_birds_penguin",
+  "gameIds": []
+}

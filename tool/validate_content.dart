@@ -6,6 +6,9 @@ import 'dart:io';
 final errors = <String>[];
 final warnings = <String>[];
 
+/// Picture-card categories (FR-CNT); keep in step with `groupNames`.
+const knownCategories = {'animals', 'birds', 'fruits'};
+
 void err(String m) => errors.add(m);
 void warn(String m) => warnings.add(m);
 
@@ -391,9 +394,20 @@ void main(List<String> args) {
       if (!cardIds.add(id)) err('${f.path}: duplicate card id $id');
       if (f.uri.pathSegments.last != '$id.json')
         err('${f.path}: id must match file name');
-      final script = j['script'] as String;
-      if (!id.startsWith('${script}_'))
-        err('${f.path}: card id must start with "${script}_"');
+      final isPicture = j['type'] == 'picture';
+      // Picture cards have no script; their id starts with the category.
+      final prefix = isPicture ? j['category'] : j['script'];
+      if (prefix is! String) {
+        err(
+          '${f.path}: ${isPicture ? 'picture card needs a "category"' : 'card needs a "script"'}',
+        );
+      } else if (!id.startsWith('${prefix}_')) {
+        err('${f.path}: card id must start with "${prefix}_"');
+      }
+      if (isPicture && !knownCategories.contains(j['category']))
+        err('${f.path}: unknown category ${j['category']}');
+      if (isPicture && j['coloringPageId'] == null)
+        err('${f.path}: a picture card needs a coloring page (its picture)');
       final sid = j['strokeSetId'];
       if (sid != null && !strokeIds.contains(sid))
         err('${f.path}: missing stroke set $sid');
@@ -413,7 +427,7 @@ void main(List<String> args) {
           warn('${f.path}: audio $p not found (TTS fallback)');
       }
       final words = ((j['pictureWordsByLocale'] as Map?)?['en'] as List?) ?? [];
-      if (words.isEmpty)
+      if (words.isEmpty && !isPicture)
         err('${f.path}: needs at least one English picture word');
     }
   }

@@ -20,17 +20,23 @@ abstract class PictureWord with _$PictureWord {
 }
 
 /// A learnable item. Ids include the script: `latin_A`, `bengali_অ`.
+/// Picture cards (animals, birds, fruits) have no script; their ids start
+/// with their category instead: `animals_cat`.
 @freezed
 abstract class ContentCard with _$ContentCard {
   const factory ContentCard({
     required String id,
     required CardType type,
-    required ScriptId script,
     required WorldId world,
     required int order,
     required String display,
     required Map<String, String> names,
-    required Map<String, List<PictureWord>> pictureWordsByLocale,
+    ScriptId? script,
+    @Default({}) Map<String, List<PictureWord>> pictureWordsByLocale,
+
+    /// Picture cards: `animals`, `birds`, `fruits`. Other cards are grouped
+    /// by [type] (see `cardCategory`).
+    String? category,
     int? numericValue,
     String? glyphGroup,
     Map<String, String>? sounds,
@@ -96,4 +102,22 @@ abstract class ColoringPage with _$ColoringPage {
 
   factory ColoringPage.fromJson(Map<String, dynamic> json) =>
       _$ColoringPageFromJson(json);
+}
+
+/// Groups cards for the activity picker (FR-HOME-07).
+extension CardCategory on ContentCard {
+  /// [ContentCard.category] when set, otherwise one derived from the type:
+  /// `letters`, `numbers`, `shapes`, `colors` or `pictures`.
+  String get group =>
+      category ??
+      switch (type) {
+        CardType.letterUpper || CardType.letterLower => 'letters',
+        CardType.number => 'numbers',
+        CardType.shape => 'shapes',
+        CardType.color => 'colors',
+        CardType.picture => 'pictures',
+      };
+
+  /// True when the card shows a picture rather than a glyph.
+  bool get isPicture => type == CardType.picture;
 }

@@ -1,0 +1,13 @@
+{
+  "id": "birds_chick",
+  "type": "picture",
+  "category": "birds",
+  "world": "natureGarden",
+  "order": 7,
+  "display": "Chick",
+  "names": {
+    "en": "audio/birds/chick.m4a"
+  },
+  "coloringPageId": "page_birds_chick",
+  "gameIds": []
+}
