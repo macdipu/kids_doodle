@@ -11,6 +11,7 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
 import 'package:smart_kids_doodle/core/games/balloon_pop.dart';
+import 'package:smart_kids_doodle/core/games/bubble_count.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/games/game_session.dart';
@@ -85,6 +86,12 @@ class GameHostController extends _$GameHostController {
   /// The balloon pop round, or null in another game.
   BalloonPopRound? get balloons => switch (_round) {
     final BalloonPopRound r => r,
+    _ => null,
+  };
+
+  /// The bubble count round, or null in another game.
+  BubbleCountRound? get bubbles => switch (_round) {
+    final BubbleCountRound r => r,
     _ => null,
   };
   DragBoard? get board => _board;
@@ -290,6 +297,11 @@ class GameHostController extends _$GameHostController {
   /// Says the word being read again (a tap on it, and at round start).
   void sayWord() {
     if (balloons case final b?) return _say(_name(b.target));
+    if (bubbles case final b?) {
+      return _say(
+        b.counted ? BubbleCountGame.countPrompt : BubbleCountGame.popPrompt,
+      );
+    }
     final w = wordPicture;
     if (w == null) return;
     final run = w.sequence;
@@ -324,6 +336,38 @@ class GameHostController extends _$GameHostController {
     }
     repaint.value++;
     return result;
+  }
+
+  /// Bubble count: a tap on bubble [index] pops it and says the count so
+  /// far; after the last one the child is asked how many.
+  void tapBubble(int index) {
+    final b = bubbles;
+    if (b == null || state.done) return;
+    if (b.tapBubble(index) == BubbleTap.ignored) return;
+    _say(_name(b.countCard));
+    if (b.counted) _say(BubbleCountGame.countPrompt);
+    repaint.value++;
+  }
+
+  /// Bubble count: a tap on number [index]. The right one says it and
+  /// ends the round; another says its own name, fades and counts as a miss
+  /// (the second in a round makes the right one glow).
+  void tapCount(int index) {
+    final b = bubbles;
+    final s = _session;
+    if (b == null || s == null || state.done) return;
+    switch (b.tapChoice(index)) {
+      case WordTap.ignored:
+        return;
+      case WordTap.correct:
+        s.correct();
+        _say(_name(b.answer));
+        _roundDone();
+      case WordTap.wrong:
+        s.wrong(b.choices[b.answerIndex].id);
+        _say(_name(b.choices[index].cardId));
+    }
+    repaint.value++;
   }
 
   /// A card's spoken name, or [id] when the card is missing.

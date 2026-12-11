@@ -12,9 +12,10 @@
   "strokeSetId": "latin_9",
   "coloringPageId": "page_latin_9",
   "gameIds": [
+    "number_train",
+    "missing_number",
     "count_drop",
     "balloon_pop",
-    "number_train",
-    "missing_number"
+    "bubble_count"
   ]
 }
