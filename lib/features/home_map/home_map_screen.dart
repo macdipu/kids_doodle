@@ -8,6 +8,8 @@ import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/wardrobe/wardrobe_item.dart';
+import 'package:smart_kids_doodle/core/wardrobe/wardrobe_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/avatar_badge.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
 import 'package:smart_kids_doodle/core/widgets/card_face.dart';
@@ -40,11 +42,12 @@ const _worlds = <WorldId, (IconData, Color)>{
 final _greeted = <String>{};
 
 /// Home (FR-HOME-01): a grid of big candy tiles, one per world that has
-/// content, then the activity-first way in and the drawing pad. Each tile
-/// shows what is inside (the first letters, a picture from each group, the
-/// activity icons), never a word. The child's avatar (switch child) and
-/// star count sit at the top like a game's HUD; sticker book, gallery,
-/// Doodle and the grown-ups lock along the bottom.
+/// content, then the activity-first way in, the drawing pad and the
+/// wardrobe. Each tile shows what is inside (the first letters, a picture
+/// from each group, the activity icons), never a word. The child's avatar
+/// (switch child) and star count sit at the top like a game's HUD; sticker
+/// book, gallery, Doodle (in whatever the child dressed it) and the
+/// grown-ups lock along the bottom.
 class HomeMapScreen extends ConsumerWidget {
   const HomeMapScreen({super.key});
 
@@ -54,7 +57,9 @@ class HomeMapScreen extends ConsumerWidget {
     final worldsAsync = ref.watch(availableWorldsProvider);
     final worlds = worldsAsync.value ?? const <WorldId>[];
     final child = ref.watch(activeProfileProvider).value;
-    final stars = ref.watch(totalStarsProvider).value ?? 0;
+    final stars = ref.watch(spendableStarsProvider).value ?? 0;
+    // What Doodle wears, bought in the wardrobe (FR-RWD-03).
+    final worn = ref.watch(wornItemsProvider).value ?? const <WardrobeItem>[];
     final audio = ref.read(audioServiceProvider);
     final hello = child == null
         ? 'Pick a game to play!'
@@ -93,6 +98,13 @@ class HomeMapScreen extends ConsumerWidget {
           color: GameColors.pink,
           preview: const _DrawPreview(),
           onTap: () => context.push('/draw/new'),
+        ),
+        // Buddy wardrobe: spend stars to dress Doodle (FR-RWD-03, ADR-055).
+        _TileSpec(
+          key: const Key('wardrobe_button'),
+          color: GameColors.orange,
+          preview: const _WardrobePreview(),
+          onTap: () => context.push('/wardrobe'),
         ),
       ],
     ];
@@ -250,6 +262,7 @@ class HomeMapScreen extends ConsumerWidget {
                           child: Mascot(
                             key: const Key('mascot'),
                             size: 96,
+                            wearing: worn,
                             onTap: () => unawaited(audio.speak(hello)),
                           ),
                         ),
@@ -550,6 +563,57 @@ class _DrawPreview extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The wardrobe tile: a coat hanger over three stars, since things there
+/// are bought with stars.
+class _WardrobePreview extends StatelessWidget {
+  const _WardrobePreview();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final s = box.maxWidth;
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            Align(
+              alignment: const Alignment(0, -0.5),
+              child: Icon(
+                Icons.checkroom_rounded,
+                size: s * 0.66,
+                color: Colors.white,
+                shadows: [
+                  Shadow(
+                    color: GameColors.darken(GameColors.orange),
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+            ),
+            Align(
+              alignment: const Alignment(0, 0.95),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < 3; i++)
+                    Icon(
+                      Icons.star_rounded,
+                      size: s * 0.24,
+                      color: GameColors.yellow,
+                      shadows: const [
+                        Shadow(color: Color(0xFFE08E00), offset: Offset(0, 2)),
+                      ],
+                    ),
+                ],
               ),
             ),
           ],

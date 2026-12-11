@@ -1,0 +1,12 @@
+{
+  "items": [
+    { "id": "wardrobe_party_hat", "slot": "head", "style": "partyHat", "rgb": "#FF6FAE", "price": 2, "name": "party hat" },
+    { "id": "wardrobe_flower", "slot": "head", "style": "flower", "rgb": "#FF4B4B", "price": 2, "name": "flower" },
+    { "id": "wardrobe_cap", "slot": "head", "style": "cap", "rgb": "#1CB0F6", "price": 3, "name": "cap" },
+    { "id": "wardrobe_crown", "slot": "head", "style": "crown", "rgb": "#FFC800", "price": 5, "name": "crown" },
+    { "id": "wardrobe_round_glasses", "slot": "eyes", "style": "roundGlasses", "rgb": "#FF9600", "price": 3, "name": "round glasses" },
+    { "id": "wardrobe_sunglasses", "slot": "eyes", "style": "sunglasses", "rgb": "#3C3C3C", "price": 4, "name": "sunglasses" },
+    { "id": "wardrobe_bow_tie", "slot": "neck", "style": "bowTie", "rgb": "#FF4B4B", "price": 2, "name": "bow tie" },
+    { "id": "wardrobe_scarf", "slot": "neck", "style": "scarf", "rgb": "#58CC02", "price": 3, "name": "scarf" }
+  ]
+}

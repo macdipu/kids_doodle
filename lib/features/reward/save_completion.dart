@@ -47,7 +47,8 @@ Future<void> saveCompletion(
         ..invalidate(cardStarsProvider)
         ..invalidate(stepCardStarsProvider)
         ..invalidate(ownedStickersProvider)
-        ..invalidate(totalStarsProvider);
+        ..invalidate(totalStarsProvider)
+        ..invalidate(spendableStarsProvider);
       ref
           .read(lastCompletionProvider.notifier)
           .set(

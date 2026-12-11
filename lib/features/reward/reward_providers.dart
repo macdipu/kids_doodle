@@ -46,6 +46,15 @@ Future<int> totalStars(Ref ref) async {
   return await ref.watch(progressServiceProvider).totalStars(profile.id);
 }
 
+/// Stars the active child can spend: the count on the home map, sticker
+/// book and wardrobe (FR-RWD-03). Buying in the wardrobe lowers it.
+@riverpod
+Future<int> spendableStars(Ref ref) async {
+  final profile = ref.watch(activeProfileProvider).value;
+  if (profile == null) return 0;
+  return await ref.watch(progressServiceProvider).spendableStars(profile.id);
+}
+
 /// True when the active child can open today's gift on the home map
 /// (FR-RWD-04). False with no child, or if it cannot be read: a child never
 /// sees an error, the gift just waits.

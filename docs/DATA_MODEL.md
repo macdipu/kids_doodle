@@ -163,6 +163,7 @@ class RewardState with _$RewardState {
 - Stickers are `owned_items` rows with `kind = 'sticker'` and `item_id = 'sticker_<cardId>'`.
 - The last used profile is stored in `app_meta` under `last_profile_id`.
 - `rewards.last_daily_gift` is the local calendar day the daily gift was last opened, as an int `yyyyMMdd` (e.g. `20261211`); null means never (FR-RWD-04, ADR-048).
+- Wardrobe items (FR-RWD-03, ADR-055) are `owned_items` rows with `kind = 'wardrobe'` and `item_id` = the item id from `assets/wardrobe/wardrobe.json` (e.g. `wardrobe_crown`). What Doodle wears is `rewards.equipped_json`, a map from slot (`head`, `eyes`, `neck`) to item id, e.g. `{"head":"wardrobe_crown"}`; unreadable values or unknown slots read as nothing worn. Buying takes the price from `spendable_stars` only (`total_stars` keeps everything ever earned) and is one transaction with the owned row and the outfit (`WardrobeService.buy`). Children see `spendable_stars`; the parent report shows `total_stars`. Both travel in backups with the rewards and owned-items rows; no schema change was needed.
 - `ChildProfile.settings` is the `settings_json` column; unknown or missing keys fall back to defaults.
 - Meet and Watch record 1 star; tap-fill coloring records 3 stars on completion.
 

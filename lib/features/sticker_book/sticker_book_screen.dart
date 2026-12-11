@@ -16,7 +16,7 @@ class StickerBookScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final worlds = ref.watch(availableWorldsProvider).value ?? const [];
     final owned = ref.watch(ownedStickersProvider).value ?? const {};
-    final stars = ref.watch(totalStarsProvider).value ?? 0;
+    final stars = ref.watch(spendableStarsProvider).value ?? 0;
     final cards = [
       for (final w in worlds) ...?ref.watch(worldCardsProvider(w)).value,
     ];

@@ -218,6 +218,39 @@ class ProgressDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
+  /// Takes [stars] from the child's spendable stars (the total earned stays).
+  /// Returns false, changing nothing, when there are not enough.
+  Future<bool> spendStars(String profileId, int stars) {
+    return transaction(() async {
+      final reward = await rewardsFor(profileId);
+      if (reward == null || reward.spendableStars < stars) return false;
+      await (update(
+        rewards,
+      )..where((t) => t.profileId.equals(profileId))).write(
+        RewardsCompanion(spendableStars: Value(reward.spendableStars - stars)),
+      );
+      return true;
+    });
+  }
+
+  /// Stores what Doodle wears (`rewards.equipped_json`), creating the
+  /// rewards row if the child has none yet.
+  Future<void> setEquippedJson(String profileId, String json) {
+    return transaction(() async {
+      if (await rewardsFor(profileId) == null) {
+        await into(rewards).insert(
+          RewardsCompanion.insert(
+            profileId: profileId,
+            equippedJson: Value(json),
+          ),
+        );
+        return;
+      }
+      await (update(rewards)..where((t) => t.profileId.equals(profileId)))
+          .write(RewardsCompanion(equippedJson: Value(json)));
+    });
+  }
+
   Future<Reward?> rewardsFor(String profileId) => (select(
     rewards,
   )..where((t) => t.profileId.equals(profileId))).getSingleOrNull();

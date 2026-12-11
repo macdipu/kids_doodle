@@ -67,7 +67,8 @@ class _DailyGiftButtonState extends ConsumerState<DailyGiftButton>
     // last frame stays until the check has reloaded, so nothing flashes.
     ref
       ..invalidate(dailyGiftReadyProvider)
-      ..invalidate(totalStarsProvider);
+      ..invalidate(totalStarsProvider)
+      ..invalidate(spendableStarsProvider);
     try {
       await ref.read(dailyGiftReadyProvider.future);
     } on Object {
