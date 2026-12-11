@@ -76,8 +76,10 @@ void main() {
   group('CrayonLogo', () {
     testWidgets('plays its intro once and then rests', (tester) async {
       await tester.pumpWidget(_host(const CrayonLogo()));
+      // It waits 400 ms, then plays for 2.6 s.
+      await tester.pump(const Duration(milliseconds: 450));
       expect(tester.hasRunningAnimations, isTrue);
-      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(seconds: 3));
       // Looping sway is off in tests (flutter_test_config.dart).
       expect(tester.hasRunningAnimations, isFalse);
     });
