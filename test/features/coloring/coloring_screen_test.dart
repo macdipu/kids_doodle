@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
+import 'package:smart_kids_doodle/core/coloring/reveal_mask.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/db/app_database.dart';
@@ -14,6 +15,7 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_controller.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_screen.dart';
+import 'package:smart_kids_doodle/features/coloring/coloring_state.dart';
 
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
@@ -289,6 +291,67 @@ void main() {
     await tester.pump();
     expect(session.document.strokes.single.color, kid('Orange'));
   });
+
+  testWidgets(
+    'magic reveal: rub the cover off, the picture finishes the page',
+    (tester) async {
+      final (:db, :ctrl, :container, audio: _, pointIn: _) = await _open(
+        tester,
+      );
+      final session = ctrl.session!;
+
+      await tester.tap(find.byKey(const Key('tool_reveal')));
+      await tester.pump();
+      final mask = ctrl.reveal!;
+      expect(mask.revealed, 0);
+      // No colours or pot to pick; undo and clear wait for the reveal.
+      expect(find.byKey(const Key('swatch_0')), findsNothing);
+      expect(find.byKey(const Key('pot')), findsNothing);
+      final undo = tester.widget<IconButton>(
+        find.byKey(const Key('undo_button')),
+      );
+      expect(undo.onPressed, isNull);
+
+      // Rub across the page in rows, top to bottom.
+      final canvas = tester.getRect(find.byKey(coloringCanvasKey));
+      Future<void> rubRow(double y) async {
+        final g = await tester.startGesture(Offset(canvas.left + 2, y));
+        for (var x = canvas.left + 2; x < canvas.right; x += 20) {
+          await g.moveTo(Offset(x, y));
+        }
+        await g.up();
+        await tester.pump();
+      }
+
+      await rubRow(canvas.center.dy);
+      expect(mask.revealed, inExclusiveRange(0, RevealMask.doneAt));
+      expect(ctrl.reveal, same(mask));
+      expect(session.document.isEmpty, isTrue);
+
+      for (var y = canvas.top + 2; y < canvas.bottom; y += 16) {
+        if (ctrl.reveal == null) break;
+        await rubRow(y);
+      }
+      // Revealed: the picture is the page, the fill tool is back, and the
+      // step saves like a filled page.
+      expect(ctrl.reveal, isNull);
+      expect(ctrl.revealed, same(mask));
+      expect(session.isComplete, isTrue);
+      expect(session.document.fills, ctrl.revealPicture.fills);
+      expect(
+        container
+            .read(coloringControllerProvider('page_latin_A', 'latin_A'))
+            .tool,
+        ColoringTool.fill,
+      );
+      await settle(tester, rounds: 8);
+      expect(find.byKey(const Key('reward_stub')), findsOneWidget);
+      final rows = (await tester.runAsync(
+        () => db.select(db.cardProgress).get(),
+      ))!;
+      expect(rows.single.step, StepType.color.name);
+    },
+  );
 }
 
 /// Opens page_latin_A for card latin_A with a fresh child and database.

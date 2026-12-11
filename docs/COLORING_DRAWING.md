@@ -58,7 +58,9 @@ Ripple (FR-COL-01), as built: the fill is applied at once; `paintRipple` then dr
 
 Mixing pot (FR-COL-08), as built: `mixColors` in `mixing.dart` (pure Dart) follows the table above in either order; black darkens by 40% and white (except with red) lightens by 45%, named "Dark …"/"Light …"; a colour with itself stays; any other pair is the RGB average named after the nearest kid colour. The pot is a swatch: tap to open (amber ring), tap two plain colours (the first shows as a drop on the pot), and the mix fills the pot, becomes the selected colour (index 14, usable by fill and both brushes) and is spoken. Tapping the pot when another colour is chosen picks the mix again; tapping it again opens a new mix. Changing tool closes an open pot. The tools stand in a side column only where it fits between the top bar and the palette, the pot below them when there is room; otherwise they join the palette, so nothing overlaps on short screens.
 
-Not built: pattern fills, stickers, reveal.
+Magic reveal (FR-COL-05), as built: a fifth tool (magic wand). `RevealMask` (pure Dart) keeps the rubs in page units and counts revealed cells on a 64 × 64 grid, only cells whose centre is inside a region; the rub radius is 7 % of the page's shorter side. The picture under the cover is the page filled with each region's `targetColor` from `palette` (kid colours by index where missing), so no reveal image is needed. At 90 % `ColoringSession.reveal` makes the picture the page in one undoable step, the cover fades over 600 ms and the fill tool comes back; with a card the step then saves as a finished page. Leaving the tool drops the cover; it is not saved.
+
+Not built: pattern fills, stickers.
 
 ## Drawing pad (`lib/core/drawing/`)
 

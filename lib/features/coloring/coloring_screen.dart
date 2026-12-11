@@ -41,6 +41,12 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     duration: const Duration(milliseconds: 250),
   );
 
+  /// Magic reveal: the last of the cover fades over 600 ms (FR-COL-05).
+  late final _revealFade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  );
+
   String get pageId => widget.pageId;
   String? get cardId => widget.cardId;
 
@@ -55,6 +61,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     WidgetsBinding.instance.removeObserver(this);
     _wiggle.dispose();
     _ripple.dispose();
+    _revealFade.dispose();
     super.dispose();
   }
 
@@ -100,6 +107,10 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
       provider.select((s) => s.rippleCount),
       (_, _) => _ripple.forward(from: 0),
     );
+    ref.listen(
+      provider.select((s) => s.revealCount),
+      (_, _) => _revealFade.forward(from: 0),
+    );
 
     final geometry = controller.geometry;
     final session = controller.session;
@@ -112,6 +123,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
         (ColoringTool.brush, Icons.brush_rounded),
         (ColoringTool.paint, Icons.gesture_rounded),
         (ColoringTool.numbers, Icons.onetwothree_rounded),
+        (ColoringTool.reveal, Icons.auto_fix_high_rounded),
       ])
         _ToolButton(
           key: Key('tool_${tool.name}'),
@@ -146,8 +158,12 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
       (sideTools ? 0 : tools.length) + colours + (potInColumn ? 0 : 1),
     );
 
+    // Magic reveal (FR-COL-05) uses no colours, and undo, clear and done
+    // wait until the cover is gone.
+    final revealing = state.tool == ColoringTool.reveal;
     // The mixing pot (FR-COL-08): not in colour by number, which uses the
     // page's own colours.
+    final showPot = state.tool != ColoringTool.numbers && !revealing;
     final pot = _PotSwatch(
       key: const Key('pot'),
       mixing: state.mixing,
@@ -174,7 +190,8 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
               hinted: i == state.hintNumber,
               onTap: () => controller.selectNumber(i),
             )
-        else
+        // Magic reveal needs no colours: only the tools stay.
+        else if (!revealing)
           for (var i = 0; i < kidPalette.length; i++)
             InkResponse(
               key: Key('swatch_$i'),
@@ -211,7 +228,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                 controller.selectColor(ColoringController.glitterIndex),
           ),
         ],
-        if (!potInColumn && state.tool != ColoringTool.numbers) pot,
+        if (!potInColumn && showPot) pot,
       ],
     );
 
@@ -267,6 +284,11 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                                             wiggle: _wiggle,
                                             ripple: () => controller.ripple,
                                             rippleProgress: _ripple,
+                                            revealPicture:
+                                                controller.revealPicture,
+                                            reveal: () => controller.reveal,
+                                            revealed: () => controller.revealed,
+                                            revealFade: _revealFade,
                                             repaint: controller.repaint,
                                           ),
                                         ),
@@ -300,10 +322,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 8,
-                  children: [
-                    ...tools,
-                    if (potInColumn && state.tool != ColoringTool.numbers) pot,
-                  ],
+                  children: [...tools, if (potInColumn && showPot) pot],
                 ),
               ),
             Positioned(
@@ -317,7 +336,9 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                     child: IconButton.filledTonal(
                       key: const Key('undo_button'),
                       iconSize: 40,
-                      onPressed: state.canUndo ? controller.undo : null,
+                      onPressed: state.canUndo && !revealing
+                          ? controller.undo
+                          : null,
                       icon: const Icon(Icons.undo_rounded),
                     ),
                   ),
@@ -328,7 +349,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                     child: IconButton.filledTonal(
                       key: const Key('clear_button'),
                       iconSize: 40,
-                      onPressed: state.canUndo
+                      onPressed: state.canUndo && !revealing
                           ? () async {
                               final ok = await confirmWithPicture(
                                 context,
@@ -340,7 +361,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                       icon: const Icon(Icons.delete_outline_rounded),
                     ),
                   ),
-                  if (state.canFinish) ...[
+                  if (state.canFinish && !revealing) ...[
                     const SizedBox(width: 12),
                     SizedBox(
                       width: 72,

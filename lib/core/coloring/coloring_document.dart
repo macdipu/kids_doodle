@@ -238,6 +238,16 @@ class ColoringSession {
     return true;
   }
 
+  /// Magic reveal finished: the page becomes [fills] (known regions only),
+  /// replacing what was there; undoable.
+  void reveal(Map<String, Fill> fills) {
+    _push();
+    document = ColoringDocument({
+      for (final e in fills.entries)
+        if (regionIds.contains(e.key)) e.key: e.value,
+    });
+  }
+
   /// Clears every fill and stroke; undoable.
   void clear() {
     if (document.isEmpty) return;

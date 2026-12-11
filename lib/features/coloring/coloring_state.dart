@@ -7,8 +7,9 @@ part 'coloring_state.freezed.dart';
 /// Tap a region to fill it, or paint with a brush that stays inside the
 /// region the stroke started in (FR-COL-01, FR-COL-02), or paint freely
 /// with the outline staying on top (FR-COL-03), or color by number with the
-/// page's own palette (FR-COL-04).
-enum ColoringTool { fill, brush, paint, numbers }
+/// page's own palette (FR-COL-04), or rub a cover off the finished
+/// picture (FR-COL-05).
+enum ColoringTool { fill, brush, paint, numbers, reveal }
 
 /// Coarse UI state; fills and strokes live in the session and the painter
 /// repaints from the controller's listenable.
@@ -32,6 +33,9 @@ abstract class ColoringViewState with _$ColoringViewState {
 
     /// Ticks on every fill so the screen plays the ripple (FR-COL-01).
     @Default(0) int rippleCount,
+
+    /// Ticks when magic reveal finishes so the screen fades the cover.
+    @Default(0) int revealCount,
 
     /// The mixing pot is open: the next two plain colours go into it.
     @Default(false) bool mixing,

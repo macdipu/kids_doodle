@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
+import 'package:smart_kids_doodle/core/coloring/reveal_mask.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_controller.dart';
 
 /// A region's number in colour by number.
@@ -30,8 +31,19 @@ class ColoringPainter extends CustomPainter {
     required this.wiggle,
     required this.ripple,
     required this.rippleProgress,
+    required this.revealPicture,
+    required this.reveal,
+    required this.revealed,
+    required this.revealFade,
     required Listenable repaint,
-  }) : super(repaint: Listenable.merge([repaint, wiggle, rippleProgress]));
+  }) : super(
+         repaint: Listenable.merge([
+           repaint,
+           wiggle,
+           rippleProgress,
+           revealFade,
+         ]),
+       );
 
   final PageGeometry geometry;
   final ColoringSession session;
@@ -50,8 +62,20 @@ class ColoringPainter extends CustomPainter {
   final Ripple? Function() ripple;
   final Animation<double> rippleProgress;
 
+  /// Magic reveal: the picture under the cover, the cover being rubbed and
+  /// the cover fading once rubbed away (over [revealFade], 0 → 1).
+  final ColoringDocument revealPicture;
+  final RevealMask? Function() reveal;
+  final RevealMask? Function() revealed;
+  final Animation<double> revealFade;
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (reveal() case final mask?) {
+      paintColoringPage(canvas, size, geometry, revealPicture);
+      paintRevealCover(canvas, size, geometry, mask);
+      return;
+    }
     paintColoringPage(
       canvas,
       size,
@@ -69,6 +93,15 @@ class ColoringPainter extends CustomPainter {
         center: r.center,
         previous: r.previous,
         t: rippleProgress.value,
+      );
+    }
+    if (revealed() case final mask?) {
+      paintRevealCover(
+        canvas,
+        size,
+        geometry,
+        mask,
+        opacity: 1 - revealFade.value,
       );
     }
     final shown = numbers();

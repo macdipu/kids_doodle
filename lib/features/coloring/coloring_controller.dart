@@ -12,6 +12,7 @@ import 'package:smart_kids_doodle/core/coloring/mixing.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
+import 'package:smart_kids_doodle/core/coloring/reveal_mask.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
@@ -80,6 +81,21 @@ class ColoringController extends _$ColoringController {
   /// Where each region shows its number.
   Map<String, LabelSpot> get labelSpots => _labelSpots;
 
+  Map<String, Fill> _revealFills = const {};
+  ColoringDocument _revealPicture = const ColoringDocument();
+  RevealMask? _reveal;
+  RevealMask? _revealed;
+
+  /// Magic reveal: the finished picture under the cover (each region in its
+  /// colour-by-number colour, or a kid colour where the page has none).
+  ColoringDocument get revealPicture => _revealPicture;
+
+  /// The cover being rubbed away; null outside magic reveal.
+  RevealMask? get reveal => _reveal;
+
+  /// The cover that was just rubbed away, fading out.
+  RevealMask? get revealed => _revealed;
+
   PageGeometry? get geometry => _geometry;
   ColoringSession? get session => _session;
 
@@ -106,6 +122,15 @@ class ColoringController extends _$ColoringController {
               r.id: t,
         };
         _labelSpots = _geometry!.labelSpots();
+        final regions = _geometry!.regions;
+        _revealFills = {
+          for (var i = 0; i < regions.length; i++)
+            regions[i].id: SolidFill(switch (_targets[regions[i].id]) {
+              final t? => _numberColors[t],
+              null => kidPalette[i % kidPalette.length].color,
+            }),
+        };
+        _revealPicture = ColoringDocument(_revealFills);
         _session = ColoringSession(
           regionIds: [for (final r in _geometry!.regions) r.id],
         );
@@ -268,6 +293,12 @@ class ColoringController extends _$ColoringController {
   void selectTool(ColoringTool tool) {
     if (tool == state.tool) return;
     _endStroke();
+    // Magic reveal starts with a fresh cover; leaving it drops the cover.
+    _reveal = tool == ColoringTool.reveal && _geometry != null
+        ? RevealMask(_geometry!)
+        : null;
+    _revealed = null;
+    repaint.value++;
     // Rainbow and glitter are fills only: a brush takes the last plain
     // colour, and the ring moves back to it.
     final plain = tool == ColoringTool.brush || tool == ColoringTool.paint;
@@ -297,6 +328,14 @@ class ColoringController extends _$ColoringController {
     final size = _size;
     if (g == null || size == null || _livePointer != null) return;
     final p = g.fit(size).toPage(canvasPoint);
+    if (_reveal case final mask?) {
+      if (!(Offset.zero & g.pageSize).contains(p)) return;
+      if (!_clock.isRunning) _clock.start();
+      _livePointer = pointer;
+      mask.start(p);
+      _rubbed();
+      return;
+    }
     String? id;
     if (state.tool == ColoringTool.brush) {
       id = g.hit(p);
@@ -316,9 +355,20 @@ class ColoringController extends _$ColoringController {
   }
 
   void pointerMove(int pointer, Offset canvasPoint) {
-    final live = _live;
     final g = _geometry;
     final size = _size;
+    if (_reveal case final mask? when pointer == _livePointer) {
+      if (g == null || size == null || mask.rubs.isEmpty) return;
+      final fit = g.fit(size);
+      final p = fit.toPage(canvasPoint);
+      if ((p - mask.rubs.last.last).distance * fit.scale < minPointStep) {
+        return;
+      }
+      mask.extend(p);
+      _rubbed();
+      return;
+    }
+    final live = _live;
     if (pointer != _livePointer || live == null || g == null || size == null) {
       return;
     }
@@ -332,6 +382,27 @@ class ColoringController extends _$ColoringController {
   /// Lifting (or a cancelled pointer) keeps what was drawn.
   void pointerUp(int pointer) {
     if (pointer == _livePointer) _endStroke();
+  }
+
+  /// After each rub: once enough is uncovered the picture becomes the page
+  /// (undoable), the cover fades and the fill tool comes back. A page with a
+  /// card then finishes like any filled page.
+  void _rubbed() {
+    final mask = _reveal;
+    if (mask == null) return;
+    if (!mask.isDone) {
+      repaint.value++;
+      return;
+    }
+    _reveal = null;
+    _revealed = mask;
+    _livePointer = null;
+    _session?.reveal(_revealFills);
+    state = state.copyWith(
+      tool: ColoringTool.fill,
+      revealCount: state.revealCount + 1,
+    );
+    _changed();
   }
 
   void _endStroke() {

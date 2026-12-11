@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
+import 'package:smart_kids_doodle/core/coloring/reveal_mask.dart';
 
 /// Draws a coloring page: fills, brush strokes (clipped to their regions,
 /// free paint to the page), region edges, then the outline on top. Shared by
@@ -234,6 +235,67 @@ void paintRipple(
     ..drawPath(geometry.outline, _outline)
     ..restore();
 }
+
+/// Magic reveal (FR-COL-05): a starry cover over the page with every rub
+/// cut out of it. [opacity] fades the whole cover once the page is revealed.
+void paintRevealCover(
+  Canvas canvas,
+  Size size,
+  PageGeometry geometry,
+  RevealMask mask, {
+  double opacity = 1,
+}) {
+  if (opacity <= 0) return;
+  final fit = geometry.fit(size);
+  final page = Offset.zero & geometry.pageSize;
+  canvas
+    ..save()
+    ..translate(fit.offset.dx, fit.offset.dy)
+    ..scale(fit.scale)
+    ..saveLayer(
+      page,
+      Paint()..color = Color.fromRGBO(0, 0, 0, opacity.clamp(0.0, 1.0)),
+    )
+    ..drawRect(page, Paint()..color = _coverColor);
+  // Fixed seed: the stars stay put while the child rubs.
+  final rng = math.Random(7);
+  final side = page.shortestSide;
+  final star = Paint()..color = const Color(0xCCFFF59D);
+  for (var i = 0; i < 60; i++) {
+    final at = Offset(
+      rng.nextDouble() * page.width,
+      rng.nextDouble() * page.height,
+    );
+    canvas.drawCircle(at, side * (0.004 + rng.nextDouble() * 0.008), star);
+  }
+  final rub = Paint()
+    ..blendMode = BlendMode.clear
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round
+    ..strokeWidth = mask.radius * 2;
+  for (final points in mask.rubs) {
+    if (points.length == 1) {
+      canvas.drawCircle(
+        points.first,
+        mask.radius,
+        Paint()..blendMode = BlendMode.clear,
+      );
+      continue;
+    }
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (final p in points.skip(1)) {
+      path.lineTo(p.dx, p.dy);
+    }
+    canvas.drawPath(path, rub);
+  }
+  canvas
+    ..restore()
+    ..restore();
+}
+
+/// The reveal cover: deep purple, like a night sky.
+const _coverColor = Color(0xFF4527A0);
 
 /// Grey edge between regions.
 final _edge = Paint()
