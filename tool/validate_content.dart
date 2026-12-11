@@ -275,6 +275,33 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
+  if (id == 'missing_letter') {
+    // Cards in order (checked once all packs are read); a level's run must
+    // fit in the sequence and leave enough letters for the choices.
+    final sequence = (j['sequence'] as List?) ?? const [];
+    for (final s in sequence) {
+      if (s is String) {
+        cardFaces.add((f.path, s));
+      } else {
+        err('${f.path}: sequence lists card ids');
+      }
+    }
+    if (sequence.toSet().length != sequence.length) {
+      err('${f.path}: a card appears twice in the sequence');
+    }
+    for (final l in levels) {
+      final level = l as Map;
+      final shown = level['shown'];
+      final choices = level['choices'];
+      if (shown is! int || shown < 2 || shown > sequence.length) {
+        err('${f.path}: "shown" must be 2 to ${sequence.length}');
+      } else if (choices is! int ||
+          choices < 2 ||
+          choices - 1 > sequence.length - shown) {
+        err('${f.path}: "choices" must be 2 to ${sequence.length - shown + 1}');
+      }
+    }
+  }
   if (id == 'odd_one_out') {
     // Groups of pictures (card ids, checked once all packs are read); every
     // level needs a group with enough pictures and another to take from.

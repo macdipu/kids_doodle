@@ -34,7 +34,14 @@ class WordPictureBoardView extends StatelessWidget {
               key: const Key('word_picture_word'),
               behavior: HitTestBehavior.opaque,
               onTap: controller.sayWord,
-              child: _Word(cardId: round.prompt == null ? round.word : null),
+              child: round.sequence != null
+                  ? _Sequence(
+                      cards: [
+                        for (final c in round.sequence!)
+                          c ?? (round.isComplete ? round.answer : null),
+                      ],
+                    )
+                  : _Word(cardId: round.prompt == null ? round.word : null),
             ),
           ),
           for (var i = 0; i < round.choices.length; i++)
@@ -56,6 +63,59 @@ class WordPictureBoardView extends StatelessWidget {
       );
     },
   );
+}
+
+/// Cards in a row on orange tiles; a gap (null) is an empty white slot.
+class _Sequence extends ConsumerWidget {
+  const _Sequence({required this.cards});
+
+  final List<String?> cards;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final repo = ref.watch(contentRepositoryProvider).value;
+    return Center(
+      child: FittedBox(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, id) in cards.indexed)
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Container(
+                  key: Key('sequence_$i'),
+                  width: 120,
+                  height: 120,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: id == null ? GameColors.white : GameColors.orange,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: id == null ? GameColors.gold : Colors.white,
+                      width: 6,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: GameColors.darken(
+                          id == null ? GameColors.white : GameColors.orange,
+                        ),
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: switch (id == null ? null : repo?.card(id)) {
+                    final card? => FittedBox(
+                      child: CardFace(card, plain: true, size: 72),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The word's letters on an orange pill.

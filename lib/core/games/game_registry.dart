@@ -3,6 +3,7 @@ import 'package:smart_kids_doodle/core/games/color_sort.dart';
 import 'package:smart_kids_doodle/core/games/count_drop.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/memory_cards.dart';
+import 'package:smart_kids_doodle/core/games/missing_letter.dart';
 import 'package:smart_kids_doodle/core/games/number_train.dart';
 import 'package:smart_kids_doodle/core/games/odd_one_out.dart';
 import 'package:smart_kids_doodle/core/games/picture_sort.dart';
@@ -29,6 +30,7 @@ class GameRegistry {
     'word_picture': WordPictureGame(),
     'letter_picture': WordPictureGame(id: 'letter_picture'),
     'odd_one_out': OddOneOutGame(),
+    'missing_letter': MissingLetterGame(),
     'picture_sort': PictureSortGame(),
   };
 
