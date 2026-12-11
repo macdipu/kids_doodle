@@ -57,7 +57,7 @@ Pieces ≥ 72 dp. Wrong drop: float home, target shakes, no penalty. Right drop:
 | Shape sorter | shape == hole | Shapes | 3 → 6 shapes → rotated holes |
 | Shadow match | id == silhouette | Visual matching | 3 → 6 → similar |
 | Build a picture | shape fits slot | Composition | guided → free |
-| Letter to picture | tap the picture whose name starts with the letter (a tap game on the word-to-picture board, ADR-031) | Letter sounds | 2 → 3 → 4 choices → lowercase |
+| Letter to picture | tap the picture whose name starts with the letter (a tap game on the word-to-picture board, ADR-031) | Letter sounds | 2 → 3 → 4 choices → lowercase (a fourth level: the small letter with 4 pictures, ADR-052) |
 | Count and drop | count reached | Counting | 1–5 → 1–10 → add/take |
 | Number train | slot == number | Order | 1–5 → 1–10 → missing |
 | Color sort | color == bucket | Colors | 2 → 4 → shades |

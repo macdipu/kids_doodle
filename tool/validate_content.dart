@@ -185,7 +185,11 @@ void validateGame(File f, Map<String, dynamic> j) {
     err('${f.path}: id "$id" must match file name');
   final levels = (j['levels'] as List?) ?? [];
   if (levels.isEmpty) err('${f.path}: no levels');
-  if (levels.length > 3) warn('${f.path}: more than 3 levels');
+  // Three levels, plus letter to picture's lowercase level (FR-DRG-02).
+  final lowercaseLast =
+      levels.isNotEmpty && (levels.last as Map)['lowercase'] == true;
+  if (levels.length > (lowercaseLast ? 4 : 3))
+    warn('${f.path}: more than 3 levels');
   final rounds = j['roundsPerSession'];
   if (rounds != null && (rounds is! int || rounds < 1))
     err('${f.path}: roundsPerSession must be a positive integer');
@@ -340,6 +344,22 @@ void validateGame(File f, Map<String, dynamic> j) {
       cardFaces.add((f.path, e.key as String));
       if (!words.contains(e.value)) {
         err('${f.path}: alias ${e.key} names ${e.value}, which has no pairs');
+      }
+    }
+    // The lowercase level shows a capital's small letter, found by reading
+    // the alias map backwards, so each capital has at most one small card.
+    if (alias.values.toSet().length != alias.length) {
+      err('${f.path}: two alias entries name the same capital');
+    }
+    for (var i = 0; i < levels.length; i++) {
+      final lowercase = (levels[i] as Map)['lowercase'];
+      if (lowercase == null) continue;
+      if (lowercase is! bool) {
+        err('${f.path}: "lowercase" must be true or false');
+      } else if (lowercase && i != levels.length - 1) {
+        err('${f.path}: only the last level can be lowercase');
+      } else if (lowercase && alias.isEmpty) {
+        err('${f.path}: a lowercase level needs an "alias" map');
       }
     }
   }

@@ -399,6 +399,65 @@ void main() {
     expect(audio.spoken.last, 'B');
   });
 
+  testWidgets('letter to picture on B at the lowercase level: b is shown '
+      'and spoken; a tap on a B picture ends the round', (tester) async {
+    const card = 'latin_B';
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final audio = FakeAudio();
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        audioServiceProvider.overrideWithValue(audio),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+    final child = (await tester.runAsync(
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+    ))!;
+    await tester.runAsync(() async {
+      await container.read(activeProfileProvider.notifier).select(child);
+      await playedBefore(db, child.id, card, repo, 'letter_picture');
+      await container
+          .read(progressServiceProvider)
+          .saveGameLevel(child.id, 'letter_picture', 4);
+    });
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    container.read(routerProvider).go('/card/$card/play');
+    await settle(tester);
+    final controller = container.read(
+      gameHostControllerProvider(card).notifier,
+    );
+    expect(controller.gameId, 'letter_picture');
+    final round = controller.wordPicture!;
+    expect(round.word, 'latin_lower_b');
+    expect(round.choices, hasLength(4));
+    expect(audio.spoken.last, 'b');
+    final shown = tester.widget<CardFace>(
+      find.descendant(
+        of: find.byKey(const Key('word_picture_word')),
+        matching: find.byType(CardFace),
+      ),
+    );
+    expect(shown.card.id, 'latin_lower_b');
+
+    await tester.tap(find.byKey(Key('word_choice_${round.answerIndex}')));
+    await tester.pump();
+    expect(round.isComplete, isTrue);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('balloon pop on B: B is called; a touch on a B balloon pops '
       'it and says B; popping every B ends the round', (tester) async {
     const card = 'latin_B';
