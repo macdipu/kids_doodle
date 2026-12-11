@@ -27,16 +27,35 @@ class VoiceGate implements AudioService {
 }
 
 class TtsAudioService implements AudioService {
-  TtsAudioService([FlutterTts? tts]) : _tts = tts ?? FlutterTts();
+  /// [onSpeaking] hears when the voice starts and stops, so music can duck
+  /// under it (FR-AUD-02).
+  TtsAudioService({FlutterTts? tts, this.onSpeaking})
+    : _tts = tts ?? FlutterTts() {
+    try {
+      _tts
+        ..setStartHandler(() => _said(speaking: true))
+        ..setCompletionHandler(() => _said(speaking: false))
+        ..setCancelHandler(() => _said(speaking: false))
+        ..setErrorHandler((_) => _said(speaking: false));
+    } on Object catch (e) {
+      debugPrint('TTS handlers failed (ignored): $e');
+    }
+  }
 
   final FlutterTts _tts;
+  final void Function({required bool speaking})? onSpeaking;
+
+  void _said({required bool speaking}) => onSpeaking?.call(speaking: speaking);
 
   @override
   Future<void> speak(String text) async {
     try {
       await _tts.stop();
+      // Duck at once rather than wait for the engine's start event.
+      _said(speaking: true);
       await _tts.speak(text);
     } on Object catch (e) {
+      _said(speaking: false);
       debugPrint('TTS failed (ignored): $e');
     }
   }

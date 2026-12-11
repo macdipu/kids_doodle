@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/app/router.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/screen_time/screen_time_providers.dart';
@@ -68,6 +69,16 @@ final ThemeData _theme = () {
   );
 }();
 
+/// Tells the music director where the child is, on every navigation.
+final musicRouteProvider = Provider<void>((ref) {
+  final director = ref.watch(musicDirectorProvider);
+  final delegate = ref.watch(routerProvider).routerDelegate;
+  void sync() => director.setLocation(delegate.currentConfiguration.uri.path);
+  delegate.addListener(sync);
+  ref.onDispose(() => delegate.removeListener(sync));
+  sync();
+});
+
 class App extends ConsumerWidget {
   const App({super.key});
 
@@ -75,6 +86,8 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Starts counting screen time for the active child (FR-PAR-04).
     ref.watch(screenTimeTrackerProvider);
+    // Background music follows the route (FR-AUD-02).
+    ref.watch(musicRouteProvider);
     final reduceMotion =
         ref.watch(activeProfileProvider).value?.settings.reduceMotion ?? false;
     final age = ref.watch(ageRulesProvider);
