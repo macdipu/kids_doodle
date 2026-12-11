@@ -1,0 +1,19 @@
+{
+  "id": "shapes_rectangle",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 8,
+  "display": "Rectangle",
+  "names": {
+    "en": "audio/shapes/rectangle.m4a"
+  },
+  "strokeSetId": "shapes_rectangle",
+  "coloringPageId": "page_shapes_rectangle",
+  "gameIds": [
+    "memory_cards",
+    "size_order",
+    "build_picture",
+    "shape_sorter",
+    "shadow_match"
+  ]
+}

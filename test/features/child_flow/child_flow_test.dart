@@ -74,10 +74,12 @@ void main() {
     container.read(routerProvider).go('/home');
     await settle(tester);
 
-    // Home map shows the worlds that have content: letters and numbers.
+    // Home map shows the worlds that have content: letters, numbers and
+    // shapes.
     expect(find.byKey(const Key('island_abcForest')), findsOneWidget);
     expect(find.byKey(const Key('island_beach123')), findsOneWidget);
-    expect(find.byKey(const Key('island_shapeMountain')), findsNothing);
+    expect(find.byKey(const Key('island_shapeMountain')), findsOneWidget);
+    expect(find.byKey(const Key('island_colorLake')), findsNothing);
     await tester.tap(find.byKey(const Key('island_abcForest')));
     await settle(tester);
 

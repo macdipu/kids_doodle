@@ -678,9 +678,20 @@ void main(List<String> args) {
       if (f.uri.pathSegments.last != '$id.json')
         err('${f.path}: id must match file name');
       final isPicture = j['type'] == 'picture' || j['type'] == 'word';
+      // Shape cards are the same in every script: no script, ids start
+      // with `shapes_`, and their coloring page is their face.
+      final isShape = j['type'] == 'shape';
       // Picture and word cards have no script; their id starts with the
       // category.
-      final prefix = isPicture ? j['category'] : j['script'];
+      final prefix = isShape
+          ? 'shapes'
+          : isPicture
+          ? j['category']
+          : j['script'];
+      if (isShape && j['script'] != null)
+        err('${f.path}: a shape card has no "script"');
+      if (isShape && j['coloringPageId'] == null)
+        err('${f.path}: a shape card needs a coloring page (its face)');
       if (prefix is! String) {
         err(
           '${f.path}: ${isPicture ? 'picture card needs a "category"' : 'card needs a "script"'}',
@@ -719,7 +730,7 @@ void main(List<String> args) {
           warn('${f.path}: audio $p not found (TTS fallback)');
       }
       final words = ((j['pictureWordsByLocale'] as Map?)?['en'] as List?) ?? [];
-      if (words.isEmpty && !isPicture && j['type'] != 'number')
+      if (words.isEmpty && !isPicture && !isShape && j['type'] != 'number')
         err('${f.path}: needs at least one English picture word');
     }
   }

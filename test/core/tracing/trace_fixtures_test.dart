@@ -39,6 +39,21 @@ void main() {
     for (var i = 0; i < 26; i++) 'latin_${String.fromCharCode(65 + i)}',
     for (var i = 0; i < 26; i++) 'latin_lower_${String.fromCharCode(97 + i)}',
     for (var d = 0; d <= 9; d++) 'latin_$d',
+    for (final s in [
+      'circle',
+      'square',
+      'triangle',
+      'star',
+      'heart',
+      'diamond',
+      'oval',
+      'rectangle',
+      'pentagon',
+      'hexagon',
+      'crescent',
+      'cross',
+    ])
+      'shapes_$s',
   ];
 
   for (final id in letters) {

@@ -211,6 +211,9 @@ class _GroupButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Pictures and shapes are drawn in colour on white; letters, numbers
+    // and words in white on blue.
+    final onWhite = face.isPicture || face.isShape;
     return AnimatedScale(
       scale: selected ? 1.1 : 0.9,
       duration: const Duration(milliseconds: 150),
@@ -227,10 +230,10 @@ class _GroupButton extends StatelessWidget {
           circle: true,
           width: 76,
           height: 80,
-          color: face.isPicture ? GameColors.white : GameColors.blue,
+          color: onWhite ? GameColors.white : GameColors.blue,
           semanticLabel: groupNames[group] ?? group,
           onPressed: onTap,
-          child: CardFace(face, size: face.isPicture ? 60 : 40, plain: true),
+          child: CardFace(face, size: onWhite ? 60 : 40, plain: true),
         ),
       ),
     );

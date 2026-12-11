@@ -1,0 +1,19 @@
+{
+  "id": "shapes_crescent",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 11,
+  "display": "Crescent",
+  "names": {
+    "en": "audio/shapes/crescent.m4a"
+  },
+  "strokeSetId": "shapes_crescent",
+  "coloringPageId": "page_shapes_crescent",
+  "gameIds": [
+    "shape_sorter",
+    "shadow_match",
+    "memory_cards",
+    "size_order",
+    "build_picture"
+  ]
+}

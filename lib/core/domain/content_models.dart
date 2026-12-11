@@ -129,8 +129,12 @@ extension CardCategory on ContentCard {
   /// A word card, spelled with [ContentCard.letters].
   bool get isWord => type == CardType.word;
 
-  /// Drawn as its picture (picture and word cards) rather than a glyph.
-  bool get showsPicture => isPicture || isWord;
+  /// A shape card (circle, star…); its face is its coloring page.
+  bool get isShape => type == CardType.shape;
+
+  /// Drawn as its picture (picture, word and shape cards) rather than a
+  /// glyph, so a shape's name is never shown as text.
+  bool get showsPicture => isPicture || isWord || isShape;
 
   /// Has strokes to trace: its own stroke set, or a word's letters.
   bool get canTrace => strokeSetId != null || letters.isNotEmpty;

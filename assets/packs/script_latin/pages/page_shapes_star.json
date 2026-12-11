@@ -1,0 +1,25 @@
+{
+  "id": "page_shapes_star",
+  "theme": "shapes",
+  "width": 1024,
+  "height": 1024,
+  "outlinePath": "M512 110 L610.7 347.3 L866.9 367.8 L671.7 535 L731.3 785 L512 651 L292.7 785 L352.3 535 L157.1 367.8 L413.3 347.3 Z",
+  "regions": [
+    {
+      "id": "r1",
+      "path": "M512 110 L610.7 347.3 L866.9 367.8 L671.7 535 L731.3 785 L512 651 L292.7 785 L352.3 535 L157.1 367.8 L413.3 347.3 Z",
+      "targetColor": 0,
+      "label": "star"
+    },
+    {
+      "id": "r2",
+      "path": "M120 940 L904 940 L904 1000 L120 1000 Z",
+      "targetColor": 1,
+      "label": "ground"
+    }
+  ],
+  "palette": [
+    "#FDD835",
+    "#43A047"
+  ]
+}

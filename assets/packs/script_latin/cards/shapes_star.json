@@ -1,0 +1,19 @@
+{
+  "id": "shapes_star",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 4,
+  "display": "Star",
+  "names": {
+    "en": "audio/shapes/star.m4a"
+  },
+  "strokeSetId": "shapes_star",
+  "coloringPageId": "page_shapes_star",
+  "gameIds": [
+    "size_order",
+    "build_picture",
+    "shape_sorter",
+    "shadow_match",
+    "memory_cards"
+  ]
+}

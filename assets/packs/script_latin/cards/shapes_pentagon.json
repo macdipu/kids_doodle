@@ -1,0 +1,19 @@
+{
+  "id": "shapes_pentagon",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 9,
+  "display": "Pentagon",
+  "names": {
+    "en": "audio/shapes/pentagon.m4a"
+  },
+  "strokeSetId": "shapes_pentagon",
+  "coloringPageId": "page_shapes_pentagon",
+  "gameIds": [
+    "size_order",
+    "build_picture",
+    "shape_sorter",
+    "shadow_match",
+    "memory_cards"
+  ]
+}

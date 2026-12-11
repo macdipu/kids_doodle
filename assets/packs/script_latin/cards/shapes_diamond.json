@@ -1,0 +1,19 @@
+{
+  "id": "shapes_diamond",
+  "type": "shape",
+  "world": "shapeMountain",
+  "order": 6,
+  "display": "Diamond",
+  "names": {
+    "en": "audio/shapes/diamond.m4a"
+  },
+  "strokeSetId": "shapes_diamond",
+  "coloringPageId": "page_shapes_diamond",
+  "gameIds": [
+    "shape_sorter",
+    "shadow_match",
+    "memory_cards",
+    "size_order",
+    "build_picture"
+  ]
+}
