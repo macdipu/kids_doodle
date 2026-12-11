@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/audio/sfx.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
@@ -12,6 +16,7 @@ import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
+import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/pointing_hand.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
@@ -137,6 +142,17 @@ class ItemHubScreen extends ConsumerWidget {
                                   );
                                   ref.invalidate(itemHubProvider(cardId));
                                 },
+                                // A locked step used to do nothing at all;
+                                // now a soft boing and a spoken pointer to
+                                // the step with the hand (UX audit 2026-12).
+                                onLocked: () {
+                                  ref.read(sfxProvider).play(Sfx.boing);
+                                  unawaited(
+                                    ref
+                                        .read(voiceProvider)
+                                        .line('prompt.locked_step'),
+                                  );
+                                },
                               ),
                           ],
                         ),
@@ -145,12 +161,45 @@ class ItemHubScreen extends ConsumerWidget {
                   ),
                 ),
               const Positioned(top: 16, left: 16, child: HomeButton()),
+              // Every step done: the hub was a dead end. A bobbing Next
+              // with the hand goes on to the next card of the same group
+              // on the map (B after A), as the map's own trail would.
+              if (hub != null && next == null)
+                if (_nextCard(ref, hub.card) case final after?)
+                  Positioned(
+                    right: 16,
+                    bottom: 16,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        NextButton(
+                          onPressed: () => context.go('/card/${after.id}'),
+                        ),
+                        const Positioned(
+                          right: -10,
+                          bottom: -24,
+                          child: IgnorePointer(child: PointingHand()),
+                        ),
+                      ],
+                    ),
+                  ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// The card after [card] on its world's map, in the same group, that the
+/// child sees; null after the last one or while the cards load.
+ContentCard? _nextCard(WidgetRef ref, ContentCard card) {
+  final cards = [
+    for (final c in ref.watch(allCardsProvider).value ?? const <ContentCard>[])
+      if (c.world == card.world && c.group == card.group) c,
+  ];
+  final i = cards.indexWhere((c) => c.id == card.id);
+  return i < 0 || i + 1 >= cards.length ? null : cards[i + 1];
 }
 
 class _StepButton extends StatelessWidget {
@@ -161,6 +210,7 @@ class _StepButton extends StatelessWidget {
     required this.isNext,
     required this.stars,
     required this.onTap,
+    required this.onLocked,
   });
 
   final int delay;
@@ -169,6 +219,7 @@ class _StepButton extends StatelessWidget {
   final bool isNext;
   final int? stars;
   final VoidCallback onTap;
+  final VoidCallback onLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -199,13 +250,19 @@ class _StepButton extends StatelessWidget {
                     amplitude: 0,
                     scale: isNext ? 0.07 : 0,
                     period: const Duration(milliseconds: 1300),
-                    child: GameButton(
-                      key: Key('step_${step.name}'),
-                      width: 104,
-                      height: 104,
-                      color: color,
-                      icon: unlocked ? icon : Icons.lock_rounded,
-                      onPressed: unlocked ? onTap : null,
+                    // The locked button stays grey (disabled), so its tap
+                    // reaches this detector instead.
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: unlocked ? null : onLocked,
+                      child: GameButton(
+                        key: Key('step_${step.name}'),
+                        width: 104,
+                        height: 104,
+                        color: color,
+                        icon: unlocked ? icon : Icons.lock_rounded,
+                        onPressed: unlocked ? onTap : null,
+                      ),
                     ),
                   ),
                   if (isNext)

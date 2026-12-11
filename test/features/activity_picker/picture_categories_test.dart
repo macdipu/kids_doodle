@@ -219,7 +219,8 @@ void main() {
     final round = host.wordPicture!;
     expect(find.byKey(const Key('word_picture_word')), findsOneWidget);
     final word = repo.card(round.word)!.display;
-    expect(audio.spoken.last, word);
+    // The round opens with the game's instruction (UX audit 2026-12).
+    expect(audio.spoken.last, 'Find the $word!');
 
     final wrong = round.answerIndex == 0 ? 1 : 0;
     await tester.tap(find.byKey(Key('word_choice_$wrong')));
@@ -267,7 +268,7 @@ void main() {
     final round = host.wordPicture!;
     expect(round.word, 'latin_B');
     expect(find.byKey(const Key('word_picture_word')), findsOneWidget);
-    expect(audio.spoken.last, 'B');
+    expect(audio.spoken.last, 'Which picture starts with B?');
     expect(repo.card(round.answer)!.display, startsWith('B'));
     await tester.tap(find.byKey(Key('word_choice_${round.answerIndex}')));
     await tester.pump();
