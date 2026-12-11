@@ -17,12 +17,14 @@
    {
     "word": "Lion",
     "image": "images/words/lion.webp",
-    "audio": "audio/words/lion.m4a"
+    "audio": "audio/words/lion.m4a",
+    "picture": "page_animals_lion"
    },
    {
     "word": "Lemon",
     "image": "images/words/lemon.webp",
-    "audio": "audio/words/lemon.m4a"
+    "audio": "audio/words/lemon.m4a",
+    "picture": "page_fruits_lemon"
    }
   ]
  },

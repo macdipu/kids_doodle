@@ -17,12 +17,14 @@
    {
     "word": "Moon",
     "image": "images/words/moon.webp",
-    "audio": "audio/words/moon.m4a"
+    "audio": "audio/words/moon.m4a",
+    "picture": "page_meet_moon"
    },
    {
     "word": "Monkey",
     "image": "images/words/monkey.webp",
-    "audio": "audio/words/monkey.m4a"
+    "audio": "audio/words/monkey.m4a",
+    "picture": "page_meet_monkey"
    }
   ]
  },

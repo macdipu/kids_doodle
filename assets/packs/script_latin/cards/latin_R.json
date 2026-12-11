@@ -5,8 +5,8 @@
   "sounds": {"en": "audio/letters/r_sound.m4a"},
   "pictureWordsByLocale": {
     "en": [
-      {"word": "Rainbow", "image": "images/words/rainbow.webp", "audio": "audio/words/rainbow.m4a"},
-      {"word": "Robot", "image": "images/words/robot.webp", "audio": "audio/words/robot.m4a"}
+      {"word": "Rainbow", "image": "images/words/rainbow.webp", "audio": "audio/words/rainbow.m4a", "picture": "page_meet_rainbow"},
+      {"word": "Robot", "image": "images/words/robot.webp", "audio": "audio/words/robot.m4a", "picture": "page_meet_robot"}
     ]
   },
   "strokeSetId": "latin_R", "coloringPageId": "page_latin_R",

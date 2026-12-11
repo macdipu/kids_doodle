@@ -10,6 +10,7 @@ _PictureWord _$PictureWordFromJson(Map<String, dynamic> json) => _PictureWord(
   word: json['word'] as String,
   image: json['image'] as String,
   audio: json['audio'] as String,
+  picture: json['picture'] as String?,
 );
 
 Map<String, dynamic> _$PictureWordToJson(_PictureWord instance) =>
@@ -17,6 +18,7 @@ Map<String, dynamic> _$PictureWordToJson(_PictureWord instance) =>
       'word': instance.word,
       'image': instance.image,
       'audio': instance.audio,
+      'picture': instance.picture,
     };
 
 _ContentCard _$ContentCardFromJson(Map<String, dynamic> json) => _ContentCard(

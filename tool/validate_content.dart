@@ -26,6 +26,13 @@ final cardFaces = <(String, String)>[];
 final wordLetters = <(String, String)>[];
 final tracedCards = <String>{};
 
+/// Every coloring page id in every pack, and the picture words with the
+/// page they name as their Meet picture (file, word, page id or null);
+/// checked once every pack is read, since a letter may borrow a picture
+/// card's page from another pack (ADR-056).
+final allPageIds = <String>{};
+final wordPictures = <(String, String, String?)>[];
+
 String? sid0(Map<String, dynamic> card) =>
     card['strokeSetId'] == null ? null : card['id'] as String;
 
@@ -756,6 +763,7 @@ void main(List<String> args) {
       validatePage(f, j);
       pageIds.add(j['id'] as String);
     }
+    allPageIds.addAll(pageIds);
     for (final f in jsonFiles(Directory('${pack.path}/cards'))) {
       final j = readJson(f);
       if (j == null) continue;
@@ -833,11 +841,35 @@ void main(List<String> args) {
           !isColor &&
           j['type'] != 'number')
         err('${f.path}: needs at least one English picture word');
+      final byLocale = (j['pictureWordsByLocale'] as Map?) ?? const {};
+      for (final list in byLocale.values) {
+        for (final w in (list as List).cast<Map<String, dynamic>>()) {
+          final picture = w['picture'];
+          if (picture != null && picture is! String)
+            err(
+              '${f.path}: picture word "${w['word']}" picture must be a page id',
+            );
+          wordPictures.add((
+            f.path,
+            w['word'] as String,
+            picture is String ? picture : null,
+          ));
+        }
+      }
     }
   }
   for (final (path, letter) in wordLetters) {
     if (!tracedCards.contains(letter))
       err('$path: letter "$letter" is not a card with strokes');
+  }
+  // A picture word without a picture shows a quiet speaker in Meet, so it
+  // is only a warning; one naming a page that does not exist is an error.
+  for (final (path, word, picture) in wordPictures) {
+    if (picture == null) {
+      warn('$path: picture word "$word" has no picture (Meet shows a speaker)');
+    } else if (!allPageIds.contains(picture)) {
+      err('$path: picture word "$word" names missing page $picture');
+    }
   }
   for (final (path, face) in cardFaces) {
     if (!cardIds.contains(face)) err('$path: face "$face" is not a card id');

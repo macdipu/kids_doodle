@@ -17,12 +17,14 @@
       {
         "word": "Kite",
         "image": "images/words/kite.webp",
-        "audio": "audio/words/kite.m4a"
+        "audio": "audio/words/kite.m4a",
+        "picture": "page_things_kite"
       },
       {
         "word": "Key",
         "image": "images/words/key.webp",
-        "audio": "audio/words/key.m4a"
+        "audio": "audio/words/key.m4a",
+        "picture": "page_meet_key"
       }
     ]
   },

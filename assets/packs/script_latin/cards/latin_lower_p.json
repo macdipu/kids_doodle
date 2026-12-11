@@ -17,12 +17,14 @@
       {
         "word": "Pig",
         "image": "images/words/pig.webp",
-        "audio": "audio/words/pig.m4a"
+        "audio": "audio/words/pig.m4a",
+        "picture": "page_animals_pig"
       },
       {
         "word": "Panda",
         "image": "images/words/panda.webp",
-        "audio": "audio/words/panda.m4a"
+        "audio": "audio/words/panda.m4a",
+        "picture": "page_animals_panda"
       }
     ]
   },

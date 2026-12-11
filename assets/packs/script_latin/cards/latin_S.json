@@ -5,8 +5,8 @@
   "sounds": {"en": "audio/letters/s_sound.m4a"},
   "pictureWordsByLocale": {
     "en": [
-      {"word": "Sun", "image": "images/words/sun.webp", "audio": "audio/words/sun.m4a"},
-      {"word": "Star", "image": "images/words/star.webp", "audio": "audio/words/star.m4a"}
+      {"word": "Sun", "image": "images/words/sun.webp", "audio": "audio/words/sun.m4a", "picture": "page_colors_yellow"},
+      {"word": "Star", "image": "images/words/star.webp", "audio": "audio/words/star.m4a", "picture": "page_meet_star"}
     ]
   },
   "strokeSetId": "latin_S", "coloringPageId": "page_latin_S",

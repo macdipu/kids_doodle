@@ -17,12 +17,14 @@
       {
         "word": "Dog",
         "image": "images/words/dog.webp",
-        "audio": "audio/words/dog.m4a"
+        "audio": "audio/words/dog.m4a",
+        "picture": "page_animals_dog"
       },
       {
         "word": "Duck",
         "image": "images/words/duck.webp",
-        "audio": "audio/words/duck.m4a"
+        "audio": "audio/words/duck.m4a",
+        "picture": "page_birds_duck"
       }
     ]
   },

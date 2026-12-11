@@ -17,12 +17,14 @@
    {
     "word": "Goat",
     "image": "images/words/goat.webp",
-    "audio": "audio/words/goat.m4a"
+    "audio": "audio/words/goat.m4a",
+    "picture": "page_meet_goat"
    },
    {
     "word": "Grapes",
     "image": "images/words/grapes.webp",
-    "audio": "audio/words/grapes.m4a"
+    "audio": "audio/words/grapes.m4a",
+    "picture": "page_fruits_grapes"
    }
   ]
  },

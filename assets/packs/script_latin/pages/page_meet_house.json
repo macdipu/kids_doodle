@@ -1,0 +1,51 @@
+{
+  "id": "page_meet_house",
+  "theme": "pictures",
+  "width": 1024,
+  "height": 1024,
+  "outlinePath": "M 620 296.9 L 620 200 L 680 200 L 680 350.8 Z M 200 480 L 512 200 L 824 480 Z M 250 480 L 774 480 L 774 820 L 250 820 Z M 345 540 L 355 540 L 355 640 L 345 640 Z M 669 540 L 679 540 L 679 640 L 669 640 Z M 300 587 L 400 587 L 400 593 L 300 593 Z M 624 587 L 724 587 L 724 593 L 624 593 Z M 560 730 C 560 735.5 555.5 740 550 740 C 544.5 740 540 735.5 540 730 C 540 724.5 544.5 720 550 720 C 555.5 720 560 724.5 560 730 Z",
+  "regions": [
+    {
+      "id": "r1",
+      "path": "M 620 296.9 L 620 200 L 680 200 L 680 350.8 Z",
+      "targetColor": 2,
+      "label": "chimney"
+    },
+    {
+      "id": "r2",
+      "path": "M 200 480 L 512 200 L 824 480 Z",
+      "targetColor": 1,
+      "label": "roof"
+    },
+    {
+      "id": "r3",
+      "path": "M 250 480 L 774 480 L 774 820 L 250 820 Z",
+      "targetColor": 0,
+      "label": "wall"
+    },
+    {
+      "id": "r4",
+      "path": "M 450 640 L 574 640 L 574 820 L 450 820 Z",
+      "targetColor": 2,
+      "label": "door"
+    },
+    {
+      "id": "r5",
+      "path": "M 300 540 L 400 540 L 400 640 L 300 640 Z",
+      "targetColor": 3,
+      "label": "window"
+    },
+    {
+      "id": "r6",
+      "path": "M 624 540 L 724 540 L 724 640 L 624 640 Z",
+      "targetColor": 3,
+      "label": "window"
+    }
+  ],
+  "palette": [
+    "#FFCC80",
+    "#E53935",
+    "#8D6E63",
+    "#81D4FA"
+  ]
+}

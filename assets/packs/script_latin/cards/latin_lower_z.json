@@ -17,12 +17,14 @@
       {
         "word": "Zebra",
         "image": "images/words/zebra.webp",
-        "audio": "audio/words/zebra.m4a"
+        "audio": "audio/words/zebra.m4a",
+        "picture": "page_animals_zebra"
       },
       {
         "word": "Zip",
         "image": "images/words/zip.webp",
-        "audio": "audio/words/zip.m4a"
+        "audio": "audio/words/zip.m4a",
+        "picture": "page_meet_zip"
       }
     ]
   },

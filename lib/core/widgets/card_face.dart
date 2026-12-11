@@ -4,10 +4,10 @@ import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/finished_picture.dart';
 import 'package:smart_kids_doodle/core/coloring/page_geometry.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
-import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/widgets/big_glyph.dart';
+import 'package:smart_kids_doodle/core/widgets/page_picture.dart';
 
 /// What a card looks like to a child: its glyph (A, 3), or for a picture,
 /// shape or colour card its coloring page fully coloured, so no word is
@@ -52,19 +52,16 @@ class CardFace extends ConsumerWidget {
       );
     }
     if (card.showsPicture) {
-      final page = switch (card.coloringPageId) {
-        final id? => ref.watch(contentRepositoryProvider).value?.page(id),
-        null => null,
-      };
-      final picture = page == null ? null : CardPicture.of(page);
-      return SizedBox(
+      return PagePicture(
+        card.coloringPageId,
         key: glyphKey,
-        width: size,
-        height: size,
-        child: picture == null
-            // Missing art: a quiet placeholder, never an error.
-            ? Icon(Icons.image_rounded, size: size * 0.6, color: Colors.white)
-            : CustomPaint(painter: _PicturePainter(picture)),
+        size: size,
+        // Missing art: a quiet placeholder, never an error.
+        fallback: Icon(
+          Icons.image_rounded,
+          size: size * 0.6,
+          color: Colors.white,
+        ),
       );
     }
     if (plain) {
@@ -119,17 +116,4 @@ class CardPicture {
     paintColoringPage(canvas, rect.size, geometry, document);
     canvas.restore();
   }
-}
-
-class _PicturePainter extends CustomPainter {
-  const _PicturePainter(this.picture);
-
-  final CardPicture picture;
-
-  @override
-  void paint(Canvas canvas, Size size) =>
-      paintColoringPage(canvas, size, picture.geometry, picture.document);
-
-  @override
-  bool shouldRepaint(_PicturePainter old) => old.picture != picture;
 }

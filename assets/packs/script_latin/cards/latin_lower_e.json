@@ -17,12 +17,14 @@
       {
         "word": "Egg",
         "image": "images/words/egg.webp",
-        "audio": "audio/words/egg.m4a"
+        "audio": "audio/words/egg.m4a",
+        "picture": "page_meet_egg"
       },
       {
         "word": "Elephant",
         "image": "images/words/elephant.webp",
-        "audio": "audio/words/elephant.m4a"
+        "audio": "audio/words/elephant.m4a",
+        "picture": "page_meet_elephant"
       }
     ]
   },

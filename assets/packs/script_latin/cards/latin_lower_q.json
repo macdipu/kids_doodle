@@ -17,12 +17,14 @@
       {
         "word": "Queen",
         "image": "images/words/queen.webp",
-        "audio": "audio/words/queen.m4a"
+        "audio": "audio/words/queen.m4a",
+        "picture": "page_meet_crown"
       },
       {
         "word": "Quilt",
         "image": "images/words/quilt.webp",
-        "audio": "audio/words/quilt.m4a"
+        "audio": "audio/words/quilt.m4a",
+        "picture": "page_meet_quilt"
       }
     ]
   },

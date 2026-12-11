@@ -17,12 +17,14 @@
       {
         "word": "Watch",
         "image": "images/words/watch.webp",
-        "audio": "audio/words/watch.m4a"
+        "audio": "audio/words/watch.m4a",
+        "picture": "page_meet_watch"
       },
       {
         "word": "Whale",
         "image": "images/words/whale.webp",
-        "audio": "audio/words/whale.m4a"
+        "audio": "audio/words/whale.m4a",
+        "picture": "page_colors_blue"
       }
     ]
   },

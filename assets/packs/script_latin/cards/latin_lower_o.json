@@ -17,12 +17,14 @@
       {
         "word": "Orange",
         "image": "images/words/orange.webp",
-        "audio": "audio/words/orange.m4a"
+        "audio": "audio/words/orange.m4a",
+        "picture": "page_fruits_orange"
       },
       {
         "word": "Owl",
         "image": "images/words/owl.webp",
-        "audio": "audio/words/owl.m4a"
+        "audio": "audio/words/owl.m4a",
+        "picture": "page_birds_owl"
       }
     ]
   },

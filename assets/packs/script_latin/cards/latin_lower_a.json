@@ -17,12 +17,14 @@
       {
         "word": "Apple",
         "image": "images/words/apple.webp",
-        "audio": "audio/words/apple.m4a"
+        "audio": "audio/words/apple.m4a",
+        "picture": "page_fruits_apple"
       },
       {
         "word": "Ant",
         "image": "images/words/ant.webp",
-        "audio": "audio/words/ant.m4a"
+        "audio": "audio/words/ant.m4a",
+        "picture": "page_meet_ant"
       }
     ]
   },

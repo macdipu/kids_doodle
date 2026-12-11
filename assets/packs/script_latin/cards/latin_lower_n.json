@@ -17,7 +17,8 @@
       {
         "word": "Nest",
         "image": "images/words/nest.webp",
-        "audio": "audio/words/nest.m4a"
+        "audio": "audio/words/nest.m4a",
+        "picture": "page_things_nest"
       },
       {
         "word": "Nose",
