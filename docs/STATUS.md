@@ -88,7 +88,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 
 ## Next up
 
-**Release target: v1.0 on Google Play by 2027-02-28** (Android only; submit by 2027-02-14; ADR-035). Weekly milestones are in ROADMAP.md; the items below follow that order.
+**Release target: v1.0 on Google Play by 2027-02-28** (Android only; submit by 2027-02-14; ADR-035). Weekly milestones are in ROADMAP.md; where the list below differs, the milestones win.
 
 Suggested order for the next sessions. Keep this list current: remove items when done, and add the requirement IDs you touch to the commit message.
 
