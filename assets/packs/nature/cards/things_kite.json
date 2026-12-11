@@ -1,0 +1,16 @@
+{
+  "id": "things_kite",
+  "type": "picture",
+  "category": "things",
+  "world": "natureGarden",
+  "order": 53,
+  "display": "Kite",
+  "names": {
+    "en": "audio/things/kite.m4a"
+  },
+  "coloringPageId": "page_things_kite",
+  "gameIds": [
+    "picture_memory",
+    "picture_sort"
+  ]
+}

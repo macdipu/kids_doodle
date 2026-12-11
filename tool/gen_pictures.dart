@@ -1004,6 +1004,7 @@ final pictures = <Picture>[
   ...moreFruits,
   ...moreVegetables,
   ...moreVehicles,
+  ...moreForLetters,
 ];
 
 /// Mirror of [pts] across the page's vertical centre line.
@@ -2402,6 +2403,299 @@ final moreVehicles = <Picture>[
         2,
         outline: true,
       ),
+    ],
+  ),
+];
+
+/// Pictures for letters that had none (I, J, K, N, U, V, X, Y), so letter
+/// to picture works for them: mostly a "things" group, plus the jellyfish
+/// (animals, with brows) and the van (vehicles).
+final moreForLetters = <Picture>[
+  Picture(
+    'things',
+    'icecream',
+    'Ice cream',
+    ['#F8BBD0', '#D7A86E', '#E53935'],
+    [
+      Part(
+        'cone',
+        poly([
+          [352, 500],
+          [672, 500],
+          [512, 900],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part.detail('line', dash(420, 600, 560, 760)),
+      Part.detail('line', dash(604, 600, 464, 760)),
+      Part(
+        'scoop',
+        smooth(
+          [
+            [342, 500],
+            [350, 380],
+            [420, 280],
+            [512, 250],
+            [604, 280],
+            [674, 380],
+            [682, 500],
+          ],
+          corners: {0, 6},
+        ),
+        0,
+        outline: true,
+      ),
+      Part('cherry', circle(512, 206, 40), 2, outline: true),
+    ],
+  ),
+  Picture(
+    'animals',
+    'jellyfish',
+    'Jellyfish',
+    ['#CE93D8', '#F3E5F5'],
+    [
+      Part(
+        'jellyfish',
+        smooth(
+          [
+            [262, 520],
+            [300, 330],
+            [512, 220],
+            [724, 330],
+            [762, 520],
+          ],
+          corners: {0, 4},
+        ),
+        0,
+        outline: true,
+      ),
+      Part.detail('brow', brow(430, 420, 40, 30)),
+      Part.detail('brow', brow(594, 420, 40, 30)),
+      for (final x in [340, 450, 574, 684])
+        Part('tentacle', ellipse(x, 650, 30, 120), 1, outline: true),
+    ],
+  ),
+  Picture(
+    'things',
+    'kite',
+    'Kite',
+    ['#E53935', '#FDD835', '#1E88E5'],
+    [
+      Part(
+        'kite',
+        poly([
+          [512, 150],
+          [720, 420],
+          [512, 420],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'kite',
+        poly([
+          [512, 150],
+          [512, 420],
+          [304, 420],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'kite',
+        poly([
+          [304, 420],
+          [512, 420],
+          [512, 690],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'kite',
+        poly([
+          [512, 420],
+          [720, 420],
+          [512, 690],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part.detail('tail', dash(512, 690, 560, 750)),
+      Part(
+        'bow',
+        poly([
+          [560, 750],
+          [595, 780],
+          [560, 810],
+          [525, 780],
+        ]),
+        2,
+        outline: true,
+      ),
+      Part.detail('tail', dash(560, 810, 480, 860)),
+      Part(
+        'bow',
+        poly([
+          [480, 860],
+          [515, 890],
+          [480, 920],
+          [445, 890],
+        ]),
+        2,
+        outline: true,
+      ),
+    ],
+  ),
+  Picture(
+    'things',
+    'nest',
+    'Nest',
+    ['#8D6E63', '#E3F2FD'],
+    [
+      for (final x in [400, 512, 624])
+        Part('egg', ellipse(x, 480, 56, 80), 1, outline: true),
+      Part('nest', halfDisc(512, 560, 300), 0, outline: true),
+      Part.detail('twig', dash(300, 640, 724, 640)),
+      Part.detail('twig', dash(340, 740, 684, 740)),
+    ],
+  ),
+  Picture(
+    'things',
+    'umbrella',
+    'Umbrella',
+    ['#E53935', '#6D4C41'],
+    [
+      Part(
+        'umbrella',
+        smooth(
+          [
+            [192, 520],
+            [230, 340],
+            [512, 200],
+            [794, 340],
+            [832, 520],
+          ],
+          corners: {0, 4},
+        ),
+        0,
+        outline: true,
+      ),
+      Part.detail('rib', dash(512, 210, 380, 515)),
+      Part.detail('rib', dash(512, 210, 644, 515)),
+      Part(
+        'handle',
+        poly([
+          [490, 520],
+          [534, 520],
+          [534, 800],
+          [490, 800],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'hook',
+        poly([
+          [490, 800],
+          [534, 800],
+          [534, 860],
+          [420, 860],
+          [420, 780],
+          [464, 780],
+          [464, 816],
+          [490, 816],
+        ]),
+        1,
+        outline: true,
+      ),
+    ],
+  ),
+  Picture(
+    'vehicles',
+    'van',
+    'Van',
+    ['#29B6F6', '#E1F5FE', '#424242'],
+    [
+      Part(
+        'van',
+        poly([
+          [150, 640],
+          [874, 640],
+          [874, 420],
+          [760, 300],
+          [150, 300],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'window',
+        poly([
+          [700, 330],
+          [750, 330],
+          [840, 430],
+          [700, 430],
+        ]),
+        1,
+      ),
+      for (final x in [200, 360, 520])
+        Part(
+          'window',
+          poly([
+            [x, 340],
+            [x + 120, 340],
+            [x + 120, 430],
+            [x, 430],
+          ]),
+          1,
+        ),
+      Part('wheel', circle(300, 700, 60), 2, outline: true),
+      Part('wheel', circle(724, 700, 60), 2, outline: true),
+    ],
+  ),
+  Picture(
+    'things',
+    'xylophone',
+    'Xylophone',
+    ['#E53935', '#FB8C00', '#FDD835', '#43A047', '#1E88E5', '#6D4C41'],
+    [
+      for (final (i, h) in [460, 410, 360, 310, 260].indexed)
+        Part(
+          'bar',
+          poly([
+            [180 + i * 110, 500 - h / 2],
+            [270 + i * 110, 500 - h / 2],
+            [270 + i * 110, 500 + h / 2],
+            [180 + i * 110, 500 + h / 2],
+          ]),
+          i,
+          outline: true,
+        ),
+      Part.detail('stick', dash(800, 300, 700, 430)),
+      Part('mallet', circle(830, 262, 44), 5, outline: true),
+    ],
+  ),
+  Picture(
+    'things',
+    'yoyo',
+    'Yo-yo',
+    ['#43A047', '#FDD835'],
+    [
+      Part.detail(
+        'string',
+        poly([
+          [506, 140],
+          [518, 140],
+          [518, 320],
+          [506, 320],
+        ]),
+      ),
+      Part.detail('loop', circle(512, 110, 30)),
+      Part('yoyo', circle(512, 560, 240), 0, outline: true),
+      Part('middle', circle(512, 560, 90), 1),
+      Part.detail('groove', circle(512, 560, 170)),
     ],
   ),
 ];

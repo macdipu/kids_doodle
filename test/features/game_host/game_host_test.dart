@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import 'package:smart_kids_doodle/core/db/app_database.dart';
 import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
+import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
@@ -56,9 +58,10 @@ void main() {
               .read(profileRepositoryProvider)
               .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
         ))!;
-        await tester.runAsync(
-          () => container.read(activeProfileProvider.notifier).select(child),
-        );
+        await tester.runAsync(() async {
+          await container.read(activeProfileProvider.notifier).select(child);
+          await playedBefore(db, child.id, card, repo, game);
+        });
 
         tester.view.physicalSize = const Size(800, 1200);
         tester.view.devicePixelRatio = 1;
@@ -160,9 +163,10 @@ void main() {
             .read(profileRepositoryProvider)
             .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
       ))!;
-      await tester.runAsync(
-        () => container.read(activeProfileProvider.notifier).select(child),
-      );
+      await tester.runAsync(() async {
+        await container.read(activeProfileProvider.notifier).select(child);
+        await playedBefore(db, child.id, card, repo, 'memory_cards');
+      });
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -215,4 +219,84 @@ void main() {
       expect(audio.spoken, contains(m.cards[0].face));
     },
   );
+
+  testWidgets('play takes turns: after one finished Play the card opens '
+      'its next game', (tester) async {
+    const card = 'latin_I'; // letter to picture, then shape sorter
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        audioServiceProvider.overrideWithValue(FakeAudio()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+    final child = (await tester.runAsync(
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+    ))!;
+    await tester.runAsync(() async {
+      await container.read(activeProfileProvider.notifier).select(child);
+      await db
+          .into(db.cardProgress)
+          .insert(
+            CardProgressCompanion.insert(
+              profileId: child.id,
+              cardId: card,
+              step: StepType.play.name,
+              attempts: const Value(1),
+              updatedAt: 0,
+            ),
+          );
+    });
+    final games = repo.card(card)!.gameIds;
+    expect(games.take(2), ['letter_picture', 'shape_sorter']);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    container.read(routerProvider).go('/card/$card/play');
+    await settle(tester);
+    final controller = container.read(
+      gameHostControllerProvider(card).notifier,
+    );
+    expect(controller.gameId, 'shape_sorter');
+  });
+}
+
+/// Records that [card]'s Play step was finished as often as it takes for
+/// the next Play to open [game] (Play takes turns through the card's games).
+Future<void> playedBefore(
+  AppDatabase db,
+  String profileId,
+  String card,
+  ContentRepository repo,
+  String game,
+) async {
+  final games = [
+    for (final g in repo.card(card)!.gameIds)
+      if (GameRegistry.of(g) != null && repo.game(g) != null) g,
+  ];
+  final times = games.indexOf(game);
+  expect(times, greaterThanOrEqualTo(0), reason: '$card has no $game');
+  if (times == 0) return;
+  await db
+      .into(db.cardProgress)
+      .insert(
+        CardProgressCompanion.insert(
+          profileId: profileId,
+          cardId: card,
+          step: StepType.play.name,
+          attempts: Value(times),
+          updatedAt: 0,
+        ),
+      );
 }

@@ -90,6 +90,15 @@ class ProgressService {
   Future<int> totalStars(String profileId) async =>
       (await _dao.rewardsFor(profileId))?.totalStars ?? 0;
 
+  /// How many times the child finished [step] on [cardId] (0 if never).
+  /// The Play step uses it to take turns between a card's games.
+  Future<int> timesDone(String profileId, String cardId, StepType step) async {
+    for (final r in await _dao.progressForCard(profileId, cardId)) {
+      if (r.step == step.name) return r.attempts;
+    }
+    return 0;
+  }
+
   /// Best stars for each step the child has completed on [cardId].
   Future<Map<StepType, int>> stepStars(String profileId, String cardId) async {
     final byName = StepType.values.asNameMap();

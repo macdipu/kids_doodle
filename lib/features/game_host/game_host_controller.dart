@@ -116,13 +116,29 @@ class GameHostController extends _$GameHostController {
   Future<void> _start(Size size) async {
     final repo = ref.read(contentRepositoryProvider).value;
     final card = repo?.card(cardId);
-    final id = card == null ? null : GameRegistry.firstPlayable(card.gameIds);
-    final data = id == null
-        ? null
-        : repo?.game(id)?.forGroup(card!.group).forCard(card.id);
-    final definition = id == null ? null : GameRegistry.of(id);
-    if (data == null || definition == null) return; // hidden: fail silently
     final profile = ref.read(activeProfileProvider).value;
+    // The card's games that exist, in its order; each finished Play moves
+    // on to the next one, so a letter offers letter to picture, then a
+    // drag game, and so on (ADR-032).
+    final games = [
+      for (final g in card?.gameIds ?? const <String>[])
+        if (GameRegistry.of(g) != null && repo?.game(g) != null) g,
+    ];
+    if (card == null || games.isEmpty) return; // hidden: fail silently
+    var done = 0;
+    if (profile != null) {
+      try {
+        done = await ref
+            .read(progressServiceProvider)
+            .timesDone(profile.id, card.id, StepType.play);
+      } on Object catch (e) {
+        debugPrint('Loading play count failed (ignored): $e');
+      }
+    }
+    if (!ref.mounted) return;
+    final id = games[done % games.length];
+    final data = repo!.game(id)!.forGroup(card.group).forCard(card.id);
+    final definition = GameRegistry.of(id)!;
     final band =
         profile?.settings.difficultyOverride ??
         profile?.ageBand ??
@@ -133,7 +149,7 @@ class GameHostController extends _$GameHostController {
       try {
         saved = await ref
             .read(progressServiceProvider)
-            .gameLevel(profile.id, id!);
+            .gameLevel(profile.id, id);
       } on Object catch (e) {
         debugPrint('Loading game level failed (ignored): $e');
       }

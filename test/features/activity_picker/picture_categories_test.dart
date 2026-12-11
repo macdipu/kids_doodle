@@ -81,6 +81,7 @@ void main() {
       'fruits',
       'vegetables',
       'vehicles',
+      'things',
     ]) {
       expect(find.byKey(Key('group_$g')), findsOneWidget, reason: g);
     }

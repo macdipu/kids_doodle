@@ -1,0 +1,50 @@
+{
+  "id": "page_things_kite",
+  "theme": "things",
+  "width": 1024,
+  "height": 1024,
+  "outlinePath": "M 512 150 L 720 420 L 512 420 Z M 512 150 L 512 420 L 304 420 Z M 304 420 L 512 420 L 512 690 Z M 512 420 L 720 420 L 512 690 Z M 512 690 L 560 750 L 560 756 L 512 696 Z M 560 750 L 595 780 L 560 810 L 525 780 Z M 560 810 L 480 860 L 480 866 L 560 816 Z M 480 860 L 515 890 L 480 920 L 445 890 Z",
+  "regions": [
+    {
+      "id": "r1",
+      "path": "M 512 150 L 720 420 L 512 420 Z",
+      "targetColor": 0,
+      "label": "kite"
+    },
+    {
+      "id": "r2",
+      "path": "M 512 150 L 512 420 L 304 420 Z",
+      "targetColor": 1,
+      "label": "kite"
+    },
+    {
+      "id": "r3",
+      "path": "M 304 420 L 512 420 L 512 690 Z",
+      "targetColor": 0,
+      "label": "kite"
+    },
+    {
+      "id": "r4",
+      "path": "M 512 420 L 720 420 L 512 690 Z",
+      "targetColor": 1,
+      "label": "kite"
+    },
+    {
+      "id": "r5",
+      "path": "M 560 750 L 595 780 L 560 810 L 525 780 Z",
+      "targetColor": 2,
+      "label": "bow"
+    },
+    {
+      "id": "r6",
+      "path": "M 480 860 L 515 890 L 480 920 L 445 890 Z",
+      "targetColor": 2,
+      "label": "bow"
+    }
+  ],
+  "palette": [
+    "#E53935",
+    "#FDD835",
+    "#1E88E5"
+  ]
+}

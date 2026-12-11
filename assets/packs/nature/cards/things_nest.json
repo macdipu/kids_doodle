@@ -1,0 +1,16 @@
+{
+  "id": "things_nest",
+  "type": "picture",
+  "category": "things",
+  "world": "natureGarden",
+  "order": 54,
+  "display": "Nest",
+  "names": {
+    "en": "audio/things/nest.m4a"
+  },
+  "coloringPageId": "page_things_nest",
+  "gameIds": [
+    "picture_sort",
+    "picture_memory"
+  ]
+}

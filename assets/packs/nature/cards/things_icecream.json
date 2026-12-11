@@ -1,0 +1,16 @@
+{
+  "id": "things_icecream",
+  "type": "picture",
+  "category": "things",
+  "world": "natureGarden",
+  "order": 51,
+  "display": "Ice cream",
+  "names": {
+    "en": "audio/things/icecream.m4a"
+  },
+  "coloringPageId": "page_things_icecream",
+  "gameIds": [
+    "picture_memory",
+    "picture_sort"
+  ]
+}

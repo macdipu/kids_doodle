@@ -1,0 +1,16 @@
+{
+  "id": "things_xylophone",
+  "type": "picture",
+  "category": "things",
+  "world": "natureGarden",
+  "order": 57,
+  "display": "Xylophone",
+  "names": {
+    "en": "audio/things/xylophone.m4a"
+  },
+  "coloringPageId": "page_things_xylophone",
+  "gameIds": [
+    "picture_memory",
+    "picture_sort"
+  ]
+}

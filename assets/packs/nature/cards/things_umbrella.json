@@ -1,0 +1,16 @@
+{
+  "id": "things_umbrella",
+  "type": "picture",
+  "category": "things",
+  "world": "natureGarden",
+  "order": 55,
+  "display": "Umbrella",
+  "names": {
+    "en": "audio/things/umbrella.m4a"
+  },
+  "coloringPageId": "page_things_umbrella",
+  "gameIds": [
+    "picture_memory",
+    "picture_sort"
+  ]
+}
