@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_vehicles_train",
   "gameIds": [
+    "picture_sort",
     "picture_memory"
   ]
 }

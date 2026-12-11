@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_animals_mouse",
   "gameIds": [
+    "picture_sort",
     "picture_memory"
   ]
 }

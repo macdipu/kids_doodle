@@ -60,6 +60,7 @@ class _DragBoardViewState extends State<DragBoardView>
             lastDrop: () => c.lastDrop.value,
             anim: _anim,
             repaint: c.repaint,
+            pictureOf: c.pictureOf,
           ),
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:smart_kids_doodle/core/games/count_drop.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/memory_cards.dart';
 import 'package:smart_kids_doodle/core/games/number_train.dart';
+import 'package:smart_kids_doodle/core/games/picture_sort.dart';
 import 'package:smart_kids_doodle/core/games/shadow_match.dart';
 import 'package:smart_kids_doodle/core/games/shape_sorter.dart';
 import 'package:smart_kids_doodle/core/games/size_order.dart';
@@ -25,6 +26,7 @@ class GameRegistry {
     'memory_cards': MemoryCardsGame(),
     'picture_memory': MemoryCardsGame(id: 'picture_memory'),
     'word_picture': WordPictureGame(),
+    'picture_sort': PictureSortGame(),
   };
 
   static GameDefinition? of(String id) => games[id];

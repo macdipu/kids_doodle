@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_birds_duck",
   "gameIds": [
-    "picture_memory"
+    "picture_memory",
+    "picture_sort"
   ]
 }

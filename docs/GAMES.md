@@ -61,6 +61,7 @@ Pieces ≥ 72 dp. Wrong drop: float home, target shakes, no penalty. Right drop:
 | Count and drop | count reached | Counting | 1–5 → 1–10 → add/take |
 | Number train | slot == number | Order | 1–5 → 1–10 → missing |
 | Color sort | color == bucket | Colors | 2 → 4 → shades |
+| Picture sort | picture colour == bucket | Colors (picture cards) | 2 → 3 → 4 colours, 2 pictures each |
 | Size order | rank == slot | Comparison | 3 → 5 items |
 
 ## Mini-games

@@ -6,6 +6,7 @@ import 'package:smart_kids_doodle/core/drag_game/drag_models.dart';
 import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
+import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 
 /// Paints a drag-game round: targets (holes, silhouettes or buckets), pieces,
@@ -20,7 +21,13 @@ class DragBoardPainter extends CustomPainter {
     required this.lastDrop,
     required this.anim,
     required Listenable repaint,
+    this.pictureOf = _noPicture,
   }) : super(repaint: Listenable.merge([repaint, anim]));
+
+  static CardPicture? _noPicture(String cardId) => null;
+
+  /// The picture for an [ItemLook.picture] card id (picture sort).
+  final CardPicture? Function(String cardId) pictureOf;
 
   final DragBoard? Function() board;
   final RoundSpec? Function() round;
@@ -187,11 +194,19 @@ class DragBoardPainter extends CustomPainter {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
       );
     }
+    // A picture piece: the picture on a white disc.
+    final picture = switch (look?.picture) {
+      final id? => pictureOf(id),
+      null => null,
+    };
     canvas.drawPath(
       path,
       Paint()
-        ..color = look?.color ?? shapeColors[shape] ?? const Color(0xFFE53935),
+        ..color = picture != null
+            ? const Color(0xFFFFFFFF)
+            : look?.color ?? shapeColors[shape] ?? const Color(0xFFE53935),
     );
+    picture?.paintIn(canvas, rect.deflate(size * 0.16));
     canvas.drawPath(
       path,
       Paint()

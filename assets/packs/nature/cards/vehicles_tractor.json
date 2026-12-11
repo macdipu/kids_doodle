@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_vehicles_tractor",
   "gameIds": [
-    "picture_memory"
+    "picture_memory",
+    "picture_sort"
   ]
 }

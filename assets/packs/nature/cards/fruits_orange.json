@@ -10,6 +10,7 @@
   },
   "coloringPageId": "page_fruits_orange",
   "gameIds": [
+    "picture_sort",
     "picture_memory"
   ]
 }

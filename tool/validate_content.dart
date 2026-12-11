@@ -274,6 +274,40 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
+  if (id == 'picture_sort') {
+    // Colours with their pictures (card ids, checked once all packs are
+    // read); each level needs enough colours with enough pictures.
+    final rgb = RegExp(r'^#[0-9A-Fa-f]{6}$');
+    final colors = (j['colors'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    for (final c in colors) {
+      if (c['name'] is! String) err('${f.path}: each color needs a "name"');
+      if (c['rgb'] is! String || !rgb.hasMatch(c['rgb'] as String)) {
+        err('${f.path}: color ${c['name']} needs "rgb" as #RRGGBB');
+      }
+      for (final p in (c['pictures'] as List?) ?? const []) {
+        if (p is String) {
+          cardFaces.add((f.path, p));
+        } else {
+          err('${f.path}: pictures are card ids');
+        }
+      }
+    }
+    for (final l in levels) {
+      final level = l as Map;
+      final wanted = level['colors'];
+      final per = level['perColor'] ?? 2;
+      if (wanted is! int || wanted < 2) {
+        err('${f.path}: a level needs "colors" of at least 2');
+      } else if (per is! int || per < 1) {
+        err('${f.path}: "perColor" must be at least 1');
+      } else if (colors
+              .where((c) => ((c['pictures'] as List?)?.length ?? 0) >= per)
+              .length <
+          wanted) {
+        err('${f.path}: needs $wanted colors with $per pictures each');
+      }
+    }
+  }
   if (id == 'color_sort') {
     final rgb = RegExp(r'^#[0-9A-Fa-f]{6}$');
     for (final l in levels) {

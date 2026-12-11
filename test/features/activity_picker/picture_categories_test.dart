@@ -11,10 +11,12 @@ import 'package:smart_kids_doodle/core/db/app_database.dart';
 import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/features/activity_picker/activity_items_screen.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
+import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 import 'package:smart_kids_doodle/features/meet/meet_screen.dart';
 
@@ -155,6 +157,29 @@ void main() {
         .toList();
     expect(faces, hasLength(1));
     expect(faces.single.card.group, 'animals');
+  });
+
+  testWidgets('the next picture card plays picture sort: a picture dropped '
+      'in its colour stays there', (tester) async {
+    // Picture cards take turns: the cat plays memory, the dog sorts.
+    await start(tester, '/card/animals_dog/play');
+    expect(find.byKey(dragBoardKey), findsOneWidget);
+    final host = container.read(
+      gameHostControllerProvider('animals_dog').notifier,
+    );
+    final spec = host.round!.spec;
+    final piece = spec.pieces.first;
+    expect(host.round!.looks[piece.id]!.picture, piece.id);
+    expect(host.pictureOf(piece.id), isNotNull);
+    final bucket = spec.targets.firstWhere((t) => spec.matches(piece, t));
+    final origin = tester.getTopLeft(find.byKey(dragBoardKey));
+    final g = await tester.startGesture(origin + piece.home);
+    await g.moveTo(
+      origin + bucket.center + const Offset(0, DragBoard.liftOffset),
+    );
+    await g.up();
+    await tester.pump();
+    expect(host.board!.placedOn(piece)?.id, bucket.id);
   });
 
   testWidgets('picture hub: no tracing steps, color opens after meet', (

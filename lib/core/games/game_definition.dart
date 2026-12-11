@@ -29,6 +29,7 @@ class ItemLook {
     this.style,
     this.scale = 1,
     this.label,
+    this.picture,
   });
 
   /// A name `shapePath` knows (circle, star, bucket, ...).
@@ -48,6 +49,10 @@ class ItemLook {
   /// A numeral drawn on the item (number train). Children's screens show
   /// no words; numerals are content, like letters.
   final String? label;
+
+  /// A picture card id drawn on a white disc instead of a coloured shape
+  /// (picture sort). Missing art falls back to the plain shape.
+  final String? picture;
 }
 
 /// Something drawn on the board that cannot be dragged or dropped on: the
