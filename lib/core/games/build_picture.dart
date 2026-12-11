@@ -11,7 +11,7 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 /// in a unit square, listed once in `games/build_picture.json` under
 /// `pictures`; each level names the pictures it uses and whether it is
 /// `guided`.
-class BuildPictureGame extends GameDefinition {
+class BuildPictureGame extends DragGameDefinition {
   const BuildPictureGame();
 
   static const shadowColor = Color(0xFFB0BEC5);

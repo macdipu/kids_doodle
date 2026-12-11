@@ -53,7 +53,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-DRG-02 | Partial | 7 of 8 drag games, 3 levels each: Shape sorter, Shadow match (silhouettes; level 3 uses look-alike shapes), Color sort (buckets take several items; level 3 is shades of blue), Size order (3 → 4 → 5 sizes), Number train (1–5 → a run inside 1–10 → 2 missing cars), Count and drop (basket number spoken, counted aloud, 2 spares; 1–5 → 3–7 → level 3 mixes "add" (some already in, up to 8) and "take away" (the basket starts with 2–8, the child drags the extra 1–3 to a tray and hears what is left)), Build a picture (2 parts → 3–4 parts, slots outlined → only a grey shadow; 6 pictures). Letters take turns opening them (ADR-020). Not built: Letter to picture (needs picture-word art). |
 | FR-DRG-03 | Done | Wrong drop floats home, shakes the hole, no penalty |
 | FR-DRG-04 | Done | Single pointer; second finger ignored |
-| FR-GAM-01 | Not started | Mini-games (Flame and widget games) |
+| FR-GAM-01 | Partial | 1 of 8: Memory cards (widgets, 3 levels: 3 pairs of shapes, 4 pairs of shapes, 6 pairs of letters). Turn two cards; a match stays up and its face is spoken, a mismatch turns back after 1 s (or at the next tap) and counts as a miss; the second miss glows the first card's partner. Mini-games run in the same game host as the drag games (`GameRound`; a tap game has its own board widget) and take turns with them in the letters' Play step. Rounds are not timed against 60–90 s. The other 7 (balloon pop, bubble count, feed the monster, missing letter, dot-to-dot, odd one out, sound safari) are not started |
 | FR-GAM-02 | Done | Adapts between rounds; the level reached is stored per child and game (`game_levels`) and resumed next time. The streak and miss counters in the table are unused |
 | FR-GAM-03 | Done | Matching piece and hole glow after the 2nd miss in a round |
 | FR-GAM-04 | Done | No fail state; no timers (kinder timers not built) |
@@ -82,13 +82,13 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 Suggested order for the next sessions. Keep this list current: remove items when done, and add the requirement IDs you touch to the commit message.
 
 1. ~~Artwork saving and the gallery~~ — done for coloring pages and drawings (ADR-016) with parent-side export and delete.
-2. ~~Play step and the first drag game~~ — done (ADR-017). Six more drag games added (ADR-020). Left over: Letter to picture (needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
+2. ~~Play step and the first drag game~~ — done (ADR-017). Six more drag games added (ADR-020), and the first mini-game, Memory cards. Left over: 7 mini-games (FR-GAM-01), Letter to picture (needs picture-word art), a letter-specific game for the Play step, (each child's game level is now stored).
 3. **Refit strokes to the tracing font** (FR-TRC-11): pick and bundle the school-style font, then fix the stroke/glyph mismatch on A–F, M, O, P and R, ideally by writing `tool/stroke_editor`. Add recorded real-finger traces to the fixtures.
 4. **Check on a real device and in a browser**: run on a low-end Android phone and Chrome, listen to the text-to-speech, and measure frame rate and input latency against NFR-01 and `TESTING.md`. Nothing has been verified this way yet.
 5. ~~Drawing pad~~ — done (ADR-019). Left over: the rest of coloring (device check of stickers and the other modes), a real-device check of brush frame rate, and a real-stylus check.
 6. **More content**: lowercase, numbers 0–20, shapes, colors (FR-TRC-11, FR-COL-10), and picture-word images for Meet.
 
-Smaller loose ends: the seven drag games have no shape, colour or number cards behind them, so they are attached to the letters' Play step as stand-ins, taking turns by letter (a letter-based game should replace them); their art and sounds are placeholders (shape, colour and number names via text-to-speech; numerals on the train use the default font); the wrong-stroke and off-path cues have no sound yet; memory mode (FR-TRC-06) and trace brushes (FR-TRC-09) are not built.
+Smaller loose ends: the seven drag games and memory cards have no shape, colour or number cards behind them, so they are attached to the letters' Play step as stand-ins, taking turns by letter (a letter-based game should replace them); their art and sounds are placeholders (shape, colour and number names via text-to-speech; numerals on the train use the default font); the wrong-stroke and off-path cues have no sound yet; memory mode (FR-TRC-06) and trace brushes (FR-TRC-09) are not built.
 
 ## Known gaps worth knowing before you build on this
 

@@ -9,7 +9,7 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 /// Each bucket takes several items. Level 1 has 2 colours, level 2 has 4,
 /// level 3 has shades of one colour. Colours, their spoken names and the
 /// item shapes come from `games/color_sort.json`.
-class ColorSortGame extends GameDefinition {
+class ColorSortGame extends DragGameDefinition {
   const ColorSortGame();
 
   @override

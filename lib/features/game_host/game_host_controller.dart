@@ -12,6 +12,7 @@ import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/games/game_session.dart';
+import 'package:smart_kids_doodle/core/games/memory_cards.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/game_host/game_state.dart';
 import 'package:smart_kids_doodle/features/reward/save_completion.dart';
@@ -45,7 +46,7 @@ class GameHostController extends _$GameHostController {
   static const nextRoundDelay = Duration(milliseconds: 900);
 
   GameSession? _session;
-  RoundSpec? _round;
+  GameRound? _round;
   DragBoard? _board;
   Size? _size;
   Timer? _timer;
@@ -59,7 +60,17 @@ class GameHostController extends _$GameHostController {
   /// Last drop, for the return-home / shake animation.
   final lastDrop = ValueNotifier<DropEvent?>(null);
 
-  RoundSpec? get round => _round;
+  /// The drag round, or null in a tap game.
+  RoundSpec? get round => switch (_round) {
+    final RoundSpec r => r,
+    _ => null,
+  };
+
+  /// The memory cards round, or null in a drag game.
+  MemoryRound? get memory => switch (_round) {
+    final MemoryRound r => r,
+    _ => null,
+  };
   DragBoard? get board => _board;
   GameSession? get session => _session;
   String? get gameId => _session?.definition.id;
@@ -68,6 +79,7 @@ class GameHostController extends _$GameHostController {
   GameViewState build(String cardId) {
     ref.onDispose(() {
       _timer?.cancel();
+      _flipBack?.cancel();
       repaint.dispose();
       lastDrop.dispose();
     });
@@ -135,10 +147,13 @@ class GameHostController extends _$GameHostController {
   void _startRound() {
     final s = _session!;
     _round = s.startRound(_size!);
-    _board = DragBoard(_round!.spec);
+    _board = switch (_round) {
+      final RoundSpec r => DragBoard(r.spec),
+      _ => null,
+    };
     lastDrop.value = null;
     repaint.value++;
-    final prompt = _round!.prompt;
+    final prompt = round?.prompt;
     if (prompt != null) _say(prompt);
   }
 
@@ -186,14 +201,48 @@ class GameHostController extends _$GameHostController {
         s.correct();
         final payload = piece.payload;
         final words =
-            _round?.sayOnCorrect?.call(b, piece) ??
+            round?.sayOnCorrect?.call(b, piece) ??
             (payload is String ? payload : null);
         if (words != null) _say(words);
         if (b.isComplete) _roundDone();
       case DropKind.wrong:
-        s.wrong(piece);
+        s.wrong(piece.id);
       case DropKind.none:
         break;
+    }
+    repaint.value++;
+  }
+
+  /// How long two cards that do not match stay face up.
+  static const mismatchDelay = Duration(milliseconds: 1000);
+  Timer? _flipBack;
+
+  /// Memory cards: a tap on card [index]. A match says the face and stays
+  /// up; a mismatch counts as a miss (the second in a round makes the
+  /// first card and its partner glow) and turns back after a moment.
+  void tapCard(int index) {
+    final m = memory;
+    final s = _session;
+    if (m == null || s == null || state.done) return;
+    final result = m.tap(index);
+    switch (result) {
+      case MemoryTap.ignored:
+        return;
+      case MemoryTap.flipped:
+        _flipBack?.cancel();
+      case MemoryTap.match:
+        s.correct();
+        _say(m.cards[index].face);
+        if (m.isComplete) _roundDone();
+      case MemoryTap.mismatch:
+        final first = m.open.first;
+        s.wrong(m.cards[m.partnerOf(first)].id);
+        _flipBack?.cancel();
+        _flipBack = Timer(mismatchDelay, () {
+          if (!ref.mounted) return;
+          m.closeMismatch();
+          repaint.value++;
+        });
     }
     repaint.value++;
   }
@@ -240,7 +289,9 @@ class GameHostController extends _$GameHostController {
     ref,
     cardId: cardId,
     step: StepType.play,
-    activity: ActivityType.dragGame,
+    activity: _round is RoundSpec
+        ? ActivityType.dragGame
+        : ActivityType.miniGame,
     stars: stars,
     gameId: gameId,
     durationSec: _clock.elapsed.inSeconds,

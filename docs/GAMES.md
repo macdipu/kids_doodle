@@ -28,6 +28,8 @@ abstract class GameEvents {
 ```
 
 - `GameRegistry`: id → definition. New game = one class + registration + JSON.
+- As built (differs from the sketch above): `GameDefinition.buildRound(GameData, level, Random, Size board)` returns a `GameRound`. Drag games extend `DragGameDefinition` and return a `RoundSpec` played on the shared drag board. A tap game returns its own round type (`MemoryRound`), and `GameHostScreen` shows that game's board widget (`MemoryBoardView`) instead; `GameHostController` passes taps to the round and reports correct and wrong to `GameSession`, so rounds, hints, difficulty, stars and saving are shared. A mini-game's result is logged as `miniGame`.
+- Memory cards (`memory_cards.json`): each level has `pairs` (2–6, so 12 cards stay at least 72 dp on a small phone) and `faces` (shape names, or letters and numerals of one or two characters). Cards turn on finger down; a mismatch turns back after 1 s or at the next tap.
 - `GameHostController`: loads level, builds rounds, counts, hints on 2nd miss, reward after last round.
 - `DifficultyPolicy`: levels 1–3; 3 correct in a row → +1; 2 misses in a round → −1.
 - Stars: misses ≤ 1 → 3; ≤ 4 → 2; else 1.

@@ -182,6 +182,25 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
+  if (id == 'memory_cards') {
+    for (final l in levels) {
+      final level = l as Map;
+      final pairs = level['pairs'];
+      // 6 pairs is 12 cards: still at least 72 dp each on a small phone.
+      if (pairs is! int || pairs < 2 || pairs > 6)
+        err('${f.path}: pairs must be 2 to 6');
+      final faces = (level['faces'] as List?)?.cast<String>() ?? [];
+      if (faces.toSet().length != faces.length)
+        err('${f.path}: duplicate face in a level');
+      if (pairs is int && faces.length < pairs)
+        err('${f.path}: a level needs at least as many faces as pairs');
+      for (final s in faces) {
+        // A face is a shape, or a letter or numeral of one or two characters.
+        if (!known.contains(s) && (s.isEmpty || s.runes.length > 2))
+          err('${f.path}: unknown face "$s"');
+      }
+    }
+  }
   if (id == 'color_sort') {
     final rgb = RegExp(r'^#[0-9A-Fa-f]{6}$');
     for (final l in levels) {

@@ -12,7 +12,7 @@ import 'package:smart_kids_doodle/core/games/shape_sorter.dart';
 ///
 /// The layout and match rule are the shape sorter's; only the targets look
 /// different, so the round is built by it and then given silhouette looks.
-class ShadowMatchGame extends GameDefinition {
+class ShadowMatchGame extends DragGameDefinition {
   const ShadowMatchGame();
 
   static const silhouetteColor = Color(0xFF37474F);

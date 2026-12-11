@@ -1,7 +1,6 @@
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:smart_kids_doodle/core/drag_game/drag_models.dart';
 import 'package:smart_kids_doodle/core/games/difficulty_policy.dart';
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
@@ -38,7 +37,7 @@ class GameSession {
   bool get isFinished => roundIndex >= rounds;
   int get stars => policy.starsFor(totalMisses);
 
-  RoundSpec startRound(Size board) {
+  GameRound startRound(Size board) {
     _roundMisses = 0;
     hintPieceId = null;
     return definition.buildRound(data, level, rng, board);
@@ -49,12 +48,13 @@ class GameSession {
     hintPieceId = null;
   }
 
-  /// A wrong drop on a target. [piece] is the piece that was dropped.
-  void wrong(Piece piece) {
+  /// A miss: a wrong drop, or two cards that do not match. [hintId] is the
+  /// item to glow (with its match) after the second miss in the round.
+  void wrong(String hintId) {
     _streak = 0;
     _roundMisses++;
     totalMisses++;
-    if (_roundMisses >= 2) hintPieceId = piece.id;
+    if (_roundMisses >= 2) hintPieceId = hintId;
   }
 
   /// Ends the round and adapts the level for the next one.

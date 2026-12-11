@@ -7,11 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_models.dart';
 import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
+import 'package:smart_kids_doodle/core/games/build_picture.dart';
 import 'package:smart_kids_doodle/core/games/color_sort.dart';
 import 'package:smart_kids_doodle/core/games/count_drop.dart';
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
+import 'package:smart_kids_doodle/core/games/number_train.dart';
+import 'package:smart_kids_doodle/core/games/shadow_match.dart';
+import 'package:smart_kids_doodle/core/games/size_order.dart';
 
 /// Rounds are built from the shipped `games/*.json`, so a content change
 /// that breaks a layout fails here (as the tracing fixtures do).
@@ -28,6 +32,8 @@ const boards = [Size(320, 500), Size(400, 700), Size(900, 1100)];
 void main() {
   group('every registered game, every level, every board', () {
     for (final entry in GameRegistry.games.entries) {
+      final game = entry.value;
+      if (game is! DragGameDefinition) continue;
       test(entry.key, () {
         final data = shipped(entry.key);
         for (final board in boards) {
@@ -35,7 +41,7 @@ void main() {
             // Several seeds, so every picture and number range is built.
             for (var seed = 0; seed < 8; seed++) {
               checkRound(
-                entry.value.buildRound(data, level, Random(seed), board),
+                game.buildRound(data, level, Random(seed), board),
                 board,
                 '${entry.key} level $level seed $seed on $board',
               );
@@ -49,7 +55,7 @@ void main() {
   group('ShadowMatchGame', () {
     test('targets are silhouettes of the same shapes, never turned', () {
       final data = shipped('shadow_match');
-      final game = GameRegistry.of('shadow_match')!;
+      const game = ShadowMatchGame();
       for (var level = 1; level <= data.maxLevel; level++) {
         final r = game.buildRound(data, level, Random(7), boards[1]);
         expect(r.targetRotations, isEmpty);
@@ -130,7 +136,7 @@ void main() {
 
   group('SizeOrderGame', () {
     final data = shipped('size_order');
-    final game = GameRegistry.of('size_order')!;
+    const game = SizeOrderGame();
 
     test('3, then 4, then 5 sizes; outlines grow left to right', () {
       for (var level = 1; level <= 3; level++) {
@@ -159,7 +165,7 @@ void main() {
 
   group('NumberTrainGame', () {
     final data = shipped('number_train');
-    final game = GameRegistry.of('number_train')!;
+    const game = NumberTrainGame();
 
     List<int> carNumbers(RoundSpec r) {
       final cars = <(double, int)>[
@@ -205,7 +211,7 @@ void main() {
 
   group('CountDropGame', () {
     final data = shipped('count_drop');
-    final game = GameRegistry.of('count_drop')!;
+    const game = CountDropGame();
 
     test('basket shows and says the number; spares are left over', () {
       for (var seed = 0; seed < 20; seed++) {
@@ -299,7 +305,7 @@ void main() {
 
   group('BuildPictureGame', () {
     final data = shipped('build_picture');
-    final game = GameRegistry.of('build_picture')!;
+    const game = BuildPictureGame();
 
     test('guided levels outline slots; the free level shows a shadow', () {
       for (var level = 1; level <= 3; level++) {

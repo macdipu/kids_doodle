@@ -8,9 +8,10 @@ import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
+import 'package:smart_kids_doodle/features/game_host/widgets/memory_board_view.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
 
-/// Play step: hosts a card's drag game. Icons only (no text for children):
+/// Play step: hosts a card's game (a drag game or memory cards). Icons only (no text for children):
 /// home top-left, round dots top-centre, the board below.
 class GameHostScreen extends ConsumerWidget {
   const GameHostScreen({required this.cardId, super.key});
@@ -39,7 +40,9 @@ class GameHostScreen extends ConsumerWidget {
                   builder: (context, box) {
                     final size = box.biggest;
                     scheduleMicrotask(() => controller.layout(size));
-                    return DragBoardView(controller: controller);
+                    return controller.memory != null
+                        ? MemoryBoardView(controller: controller)
+                        : DragBoardView(controller: controller);
                   },
                 ),
               ),

@@ -14,6 +14,7 @@ import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
+import 'package:smart_kids_doodle/features/game_host/widgets/memory_board_view.dart';
 
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
@@ -132,4 +133,85 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'play step (memory_cards): a miss turns back, 3 rounds reach the reward',
+    (tester) async {
+      const card = 'latin_H';
+      late ContentRepository repo;
+      await tester.runAsync(() async {
+        repo = await ContentRepository.load(DiskPackAssets());
+      });
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final audio = FakeAudio();
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          contentRepositoryProvider.overrideWith((ref) => repo),
+          audioServiceProvider.overrideWithValue(audio),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(contentRepositoryProvider.future);
+      final child = (await tester.runAsync(
+        () => container
+            .read(profileRepositoryProvider)
+            .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+      ))!;
+      await tester.runAsync(
+        () => container.read(activeProfileProvider.notifier).select(child),
+      );
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(container: container, child: const App()),
+      );
+      container.read(routerProvider).go('/card/$card/play');
+      await settle(tester);
+      expect(find.byKey(memoryBoardKey), findsOneWidget);
+      expect(find.byKey(dragBoardKey), findsNothing);
+      final controller = container.read(
+        gameHostControllerProvider(card).notifier,
+      );
+
+      Future<void> tapCard(int i) async {
+        await tester.tap(find.byKey(Key('memory_card_$i')));
+        await tester.pump();
+      }
+
+      // One miss: two cards that differ stay up a moment, then turn back.
+      var m = controller.memory!;
+      final other = m.cards.indexWhere((c) => c.face != m.cards[0].face);
+      await tapCard(0);
+      await tapCard(other);
+      expect(m.open, [0, other]);
+      expect(controller.session!.totalMisses, 1);
+      await tester.pump(GameHostController.mismatchDelay);
+      expect(m.open, isEmpty);
+
+      for (var r = 0; r < 3; r++) {
+        m = controller.memory!;
+        for (var i = 0; i < m.cards.length; i++) {
+          if (m.isFaceUp(i)) continue;
+          await tapCard(i);
+          await tapCard(m.partnerOf(i));
+        }
+        expect(m.isComplete, isTrue);
+        await settle(tester, rounds: 2);
+        await tester.pump(GameHostController.nextRoundDelay);
+      }
+      await settle(tester);
+
+      final stars = await tester.runAsync(
+        () => container.read(progressServiceProvider).stepStars(child.id, card),
+      );
+      expect(stars![StepType.play], 3);
+      expect(find.byKey(const Key('reward_star_on')), findsNWidgets(3));
+      // Each match says its face.
+      expect(audio.spoken, contains(m.cards[0].face));
+    },
+  );
 }

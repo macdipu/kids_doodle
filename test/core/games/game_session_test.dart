@@ -7,6 +7,7 @@ import 'package:smart_kids_doodle/core/drag_game/drag_models.dart';
 import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
 import 'package:smart_kids_doodle/core/games/difficulty_policy.dart';
 import 'package:smart_kids_doodle/core/games/game_data.dart';
+import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_session.dart';
 import 'package:smart_kids_doodle/core/games/shape_sorter.dart';
 
@@ -112,9 +113,9 @@ void main() {
     test('hint after the second miss in a round, cleared on correct', () {
       final s = make()..startRound(board);
       const piece = Piece(id: 'p', home: Offset.zero, size: 80);
-      s.wrong(piece);
+      s.wrong(piece.id);
       expect(s.hintPieceId, isNull);
-      s.wrong(piece);
+      s.wrong(piece.id);
       expect(s.hintPieceId, 'p');
       s.correct();
       expect(s.hintPieceId, isNull);
@@ -129,7 +130,7 @@ void main() {
       )..startRound(board);
       const piece = Piece(id: 'p', home: Offset.zero, size: 80);
       for (var i = 0; i < 9; i++) {
-        s.wrong(piece);
+        s.wrong(piece.id);
       }
       s.roundComplete();
       expect(s.level, 1);
@@ -139,7 +140,7 @@ void main() {
 
     test('a full simulated round through the board completes', () {
       final s = make();
-      final r = s.startRound(board);
+      final r = s.startRound(board) as RoundSpec;
       final b = DragBoard(r.spec);
       var id = 0;
       for (final piece in r.spec.pieces) {

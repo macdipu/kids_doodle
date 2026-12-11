@@ -64,8 +64,14 @@ class BoardDecoration {
   final ItemLook look;
 }
 
+/// One round of any game, laid out for a board of a given size: a drag
+/// round ([RoundSpec]) or a tap game's own round (memory cards).
+abstract class GameRound {
+  const GameRound();
+}
+
 /// One round of a drag game, laid out for a board of a given size.
-class RoundSpec {
+class RoundSpec implements GameRound {
   const RoundSpec({
     required this.spec,
     this.targetRotations = const {},
@@ -95,14 +101,23 @@ class RoundSpec {
   final Map<String, ItemLook> looks;
 }
 
-/// A drag game plugs into `GameHost` by implementing this (docs/GAMES.md).
-/// Pure Dart: the widgets that paint a round live in `features/games`.
+/// A game plugs into `GameHost` by implementing this (docs/GAMES.md). Drag
+/// games return a [RoundSpec]; tap games return their own [GameRound].
+/// Pure Dart: the widgets that paint a round live in `features/game_host`.
 abstract class GameDefinition {
   const GameDefinition();
 
   String get id;
 
   /// Builds a round for [level] (1-based) on a board of [board] dp.
+  GameRound buildRound(GameData data, int level, Random rng, Size board);
+}
+
+/// A drag game: its rounds are [RoundSpec]s played on the drag board.
+abstract class DragGameDefinition extends GameDefinition {
+  const DragGameDefinition();
+
+  @override
   RoundSpec buildRound(GameData data, int level, Random rng, Size board);
 }
 

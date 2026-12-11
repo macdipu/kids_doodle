@@ -9,7 +9,7 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 /// the outline of its size, which run from small (left) to big (right).
 /// Level 1 has 3 sizes, then 4, then 5 (`games/size_order.json`: `count`,
 /// `shapes`, `minScale`).
-class SizeOrderGame extends GameDefinition {
+class SizeOrderGame extends DragGameDefinition {
   const SizeOrderGame();
 
   @override

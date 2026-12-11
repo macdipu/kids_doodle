@@ -1,0 +1,10 @@
+{
+  "id": "memory_cards",
+  "skill": "memory",
+  "roundsPerSession": 3,
+  "levels": [
+    {"level": 1, "pairs": 3, "faces": ["circle", "star", "heart", "square", "triangle"]},
+    {"level": 2, "pairs": 4, "faces": ["circle", "star", "heart", "square", "triangle", "diamond", "oval", "hexagon"]},
+    {"level": 3, "pairs": 6, "faces": ["A", "B", "C", "D", "E", "F", "M", "O", "S", "T"]}
+  ]
+}

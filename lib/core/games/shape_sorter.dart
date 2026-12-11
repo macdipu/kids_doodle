@@ -7,7 +7,7 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 
 /// Shape sorter (docs/GAMES.md): drop each shape into the hole of the same
 /// shape. Level 1 has 3 shapes, level 2 has 6, level 3 turns the holes.
-class ShapeSorterGame extends GameDefinition {
+class ShapeSorterGame extends DragGameDefinition {
   const ShapeSorterGame();
 
   @override

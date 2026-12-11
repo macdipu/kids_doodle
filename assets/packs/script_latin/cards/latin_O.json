@@ -28,15 +28,5 @@
  },
  "strokeSetId": "latin_O",
  "coloringPageId": "page_latin_O",
- "gameIds": [
-  "shape_sorter",
-  "shadow_match",
-  "color_sort",
-  "size_order",
-  "number_train",
-  "count_drop",
-  "build_picture",
-  "balloon_pop",
-  "feed_monster"
- ]
+ "gameIds": ["build_picture", "memory_cards", "shape_sorter", "shadow_match", "color_sort", "size_order", "number_train", "count_drop", "balloon_pop", "feed_monster"]
 }

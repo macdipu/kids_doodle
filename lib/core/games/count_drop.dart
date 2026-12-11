@@ -16,7 +16,7 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 /// plays "take away" in half of its rounds: the basket starts too full and
 /// the child drags items out to a tray until the basket holds the number,
 /// hearing what is left after each one.
-class CountDropGame extends GameDefinition {
+class CountDropGame extends DragGameDefinition {
   const CountDropGame();
 
   static const basketId = 'basket';

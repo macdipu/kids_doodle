@@ -10,7 +10,7 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 /// is a run of numbers from 1–10, level 3 shows most cars filled in and the
 /// child adds the missing ones (`games/number_train.json`: `from`, `to`,
 /// `cars`, `missing`).
-class NumberTrainGame extends GameDefinition {
+class NumberTrainGame extends DragGameDefinition {
   const NumberTrainGame();
 
   static const carColor = Color(0xFFFFB74D);
