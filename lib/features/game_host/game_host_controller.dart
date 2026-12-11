@@ -14,6 +14,7 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/games/game_session.dart';
 import 'package:smart_kids_doodle/core/games/memory_cards.dart';
+import 'package:smart_kids_doodle/core/games/word_picture.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/game_host/game_state.dart';
 import 'package:smart_kids_doodle/features/reward/save_completion.dart';
@@ -70,6 +71,12 @@ class GameHostController extends _$GameHostController {
   /// The memory cards round, or null in a drag game.
   MemoryRound? get memory => switch (_round) {
     final MemoryRound r => r,
+    _ => null,
+  };
+
+  /// The word to picture round, or null in another game.
+  WordPictureRound? get wordPicture => switch (_round) {
+    final WordPictureRound r => r,
     _ => null,
   };
   DragBoard? get board => _board;
@@ -156,6 +163,7 @@ class GameHostController extends _$GameHostController {
     repaint.value++;
     final prompt = round?.prompt;
     if (prompt != null) _say(prompt);
+    sayWord();
   }
 
   /// Speaks [text]; a failure stays silent for the child.
@@ -249,6 +257,38 @@ class GameHostController extends _$GameHostController {
           m.closeMismatch();
           repaint.value++;
         });
+    }
+    repaint.value++;
+  }
+
+  /// Says the word being read again (a tap on it, and at round start).
+  void sayWord() {
+    final w = wordPicture;
+    if (w == null) return;
+    _say(_name(w.word));
+  }
+
+  /// A card's spoken name, or [id] when the card is missing.
+  String _name(String id) =>
+      ref.read(contentRepositoryProvider).value?.card(id)?.display ?? id;
+
+  /// Word to picture: a tap on picture [index]. The right one says the word
+  /// and ends the round; another says its own name, fades and counts as a
+  /// miss (the second in a round makes the right picture glow).
+  void tapChoice(int index) {
+    final w = wordPicture;
+    final s = _session;
+    if (w == null || s == null || state.done) return;
+    switch (w.tap(index)) {
+      case WordTap.ignored:
+        return;
+      case WordTap.correct:
+        s.correct();
+        _say(_name(w.word));
+        _roundDone();
+      case WordTap.wrong:
+        s.wrong(w.choices[w.answerIndex].id);
+        _say(_name(w.choices[index].cardId));
     }
     repaint.value++;
   }

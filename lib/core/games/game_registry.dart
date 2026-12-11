@@ -7,6 +7,7 @@ import 'package:smart_kids_doodle/core/games/number_train.dart';
 import 'package:smart_kids_doodle/core/games/shadow_match.dart';
 import 'package:smart_kids_doodle/core/games/shape_sorter.dart';
 import 'package:smart_kids_doodle/core/games/size_order.dart';
+import 'package:smart_kids_doodle/core/games/word_picture.dart';
 
 /// Game id → definition (drag games and tap games). A new game is one
 /// class, one entry here and one `games/<id>.json` file.
@@ -23,6 +24,7 @@ class GameRegistry {
     'build_picture': BuildPictureGame(),
     'memory_cards': MemoryCardsGame(),
     'picture_memory': MemoryCardsGame(id: 'picture_memory'),
+    'word_picture': WordPictureGame(),
   };
 
   static GameDefinition? of(String id) => games[id];

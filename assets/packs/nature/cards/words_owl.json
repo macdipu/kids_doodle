@@ -14,5 +14,7 @@
     "latin_L"
   ],
   "coloringPageId": "page_birds_owl",
-  "gameIds": []
+  "gameIds": [
+    "word_picture"
+  ]
 }

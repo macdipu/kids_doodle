@@ -15,5 +15,7 @@
     "latin_N"
   ],
   "coloringPageId": "page_animals_lion",
-  "gameIds": []
+  "gameIds": [
+    "word_picture"
+  ]
 }

@@ -15,5 +15,7 @@
     "latin_K"
   ],
   "coloringPageId": "page_birds_duck",
-  "gameIds": []
+  "gameIds": [
+    "word_picture"
+  ]
 }

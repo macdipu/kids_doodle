@@ -14,5 +14,7 @@
     "latin_T"
   ],
   "coloringPageId": "page_animals_cat",
-  "gameIds": []
+  "gameIds": [
+    "word_picture"
+  ]
 }

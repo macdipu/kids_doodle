@@ -13,6 +13,7 @@ import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/memory_board_view.dart';
+import 'package:smart_kids_doodle/features/game_host/widgets/word_picture_board_view.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
 
 /// Play step: hosts a card's game (a drag game or memory cards). Icons only (no text for children):
@@ -54,6 +55,8 @@ class GameHostScreen extends ConsumerWidget {
                         ),
                         child: controller.memory != null
                             ? MemoryBoardView(controller: controller)
+                            : controller.wordPicture != null
+                            ? WordPictureBoardView(controller: controller)
                             : DragBoardView(controller: controller),
                       );
                     },

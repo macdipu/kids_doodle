@@ -14,6 +14,7 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/features/activity_picker/activity_items_screen.dart';
+import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 import 'package:smart_kids_doodle/features/meet/meet_screen.dart';
 
@@ -161,6 +162,30 @@ void main() {
     // Meet and color are the card's first two steps, so both are open.
     expect(isEnabled(tester, 'step_color'), isTrue);
     expect(isEnabled(tester, 'step_play'), isFalse);
+  });
+
+  testWidgets('play a word: the word is spoken, a wrong picture says its '
+      'name, the right one ends the round', (tester) async {
+    await start(tester, '/card/words_cat/play');
+    final host = container.read(
+      gameHostControllerProvider('words_cat').notifier,
+    );
+    final round = host.wordPicture!;
+    expect(find.byKey(const Key('word_picture_word')), findsOneWidget);
+    final word = repo.card(round.word)!.display;
+    expect(audio.spoken.last, word);
+
+    final wrong = round.answerIndex == 0 ? 1 : 0;
+    await tester.tap(find.byKey(Key('word_choice_$wrong')));
+    await tester.pump();
+    expect(audio.spoken.last, repo.card(round.choices[wrong].cardId)!.display);
+    expect(round.isComplete, isFalse);
+
+    await tester.tap(find.byKey(Key('word_choice_${round.answerIndex}')));
+    await tester.pump();
+    expect(round.isComplete, isTrue);
+    expect(audio.spoken.last, word);
+    expect(container.read(gameHostControllerProvider('words_cat')).round, 1);
   });
 
   testWidgets('watch a word: letters written in turn, each one spoken', (

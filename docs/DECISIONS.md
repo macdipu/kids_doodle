@@ -155,3 +155,9 @@ Record each significant decision. Newest at the bottom. Format: context → deci
 - **Context:** The owner asked that pictures of animals and birds have no eyes so the app suits Islamic regions, with a minimal eyebrow shape instead.
 - **Decision:** In `tool/gen_pictures.dart` every eye and pupil is replaced by `brow()`, a thin arc along the top of where the eye was, as a `Part.detail`: it goes into the page's `outlinePath`, so the outline stroke draws it as one dark line, and it is not a region. Palette colours that only eyes used are dropped and targets renumbered, so colour by number never shows a swatch with nothing to fill. Fruits are unchanged.
 - **Consequences:** Brows are never coloured and need no 44 × 44 tap target. Region ids on the 20 animal and bird pages changed, so artwork saved from those pages before this change would not reload its fills (nothing has shipped). Doodle, the sun and other app art still have eyes.
+
+## ADR-028 — Word cards play word to picture (2026-12-11)
+
+- **Context:** Word cards had no Play step (ADR-024). A game that asks the child to read a word and find its picture uses the words and pictures already there.
+- **Decision:** `WordPictureGame` (`lib/core/games/word_picture.dart`, id `word_picture`) is a tap game in the game host. A round shows a word card's letters at the top and speaks the word; below are 2, 3 or 4 pictures (by level), the word's own and others from `word_picture.json`'s `pairs`. A wrong picture says its own name, fades and counts as a miss; after a second miss the right one glows; the right one says the word and ends the round. Three rounds a session, the usual level and star rules. `tool/gen_pictures.dart` writes the pairs from its `words` list and gives every word card `gameIds: ["word_picture"]`.
+- **Consequences:** A new word joins the game by being added to the generator's word list. Rounds pick a word at random, so the card being played is not always the first word shown.

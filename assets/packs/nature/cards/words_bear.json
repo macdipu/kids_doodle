@@ -15,5 +15,7 @@
     "latin_R"
   ],
   "coloringPageId": "page_animals_bear",
-  "gameIds": []
+  "gameIds": [
+    "word_picture"
+  ]
 }

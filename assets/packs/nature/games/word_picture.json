@@ -1,0 +1,61 @@
+{
+  "id": "word_picture",
+  "skill": "reading",
+  "roundsPerSession": 3,
+  "levels": [
+    {
+      "level": 1,
+      "choices": 2
+    },
+    {
+      "level": 2,
+      "choices": 3
+    },
+    {
+      "level": 3,
+      "choices": 4
+    }
+  ],
+  "pairs": [
+    {
+      "word": "words_cat",
+      "picture": "animals_cat"
+    },
+    {
+      "word": "words_dog",
+      "picture": "animals_dog"
+    },
+    {
+      "word": "words_pig",
+      "picture": "animals_pig"
+    },
+    {
+      "word": "words_hen",
+      "picture": "birds_hen"
+    },
+    {
+      "word": "words_owl",
+      "picture": "birds_owl"
+    },
+    {
+      "word": "words_bear",
+      "picture": "animals_bear"
+    },
+    {
+      "word": "words_fish",
+      "picture": "animals_fish"
+    },
+    {
+      "word": "words_frog",
+      "picture": "animals_frog"
+    },
+    {
+      "word": "words_duck",
+      "picture": "birds_duck"
+    },
+    {
+      "word": "words_lion",
+      "picture": "animals_lion"
+    }
+  ]
+}
