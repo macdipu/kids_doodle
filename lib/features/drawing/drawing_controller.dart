@@ -8,9 +8,9 @@ import 'package:smart_kids_doodle/core/artwork/artwork_repository.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
-import 'package:smart_kids_doodle/core/drawing/brush_renderer.dart';
 import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
 import 'package:smart_kids_doodle/core/drawing/drawing_session.dart';
+import 'package:smart_kids_doodle/core/drawing/drawing_thumbnailer.dart';
 import 'package:smart_kids_doodle/core/drawing/replay_player.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_state.dart';
@@ -43,6 +43,12 @@ class DrawingController extends _$DrawingController {
   bool _everSaved = false;
   int? _pointer;
   double _side = 0;
+  final _thumbnailer = DrawingThumbnailer();
+
+  /// Set by the screen: a new handle to its baked stroke image if that
+  /// shows exactly the given drawing, else null. The saved thumbnail is
+  /// scaled down from it instead of redrawing every stroke (ADR-064).
+  Image? Function(DrawingDocument document)? bakedImage;
 
   /// Painter repaint trigger; ticks on every accepted pointer event.
   final repaint = ValueNotifier<int>(0);
@@ -247,7 +253,12 @@ class DrawingController extends _$DrawingController {
         _everSaved = false;
       } else {
         final doc = s.document;
-        final thumb = await renderDrawingPng(doc);
+        // The baked image is taken before the first await, so a save
+        // started while the screen closes still gets it.
+        final thumb = await _thumbnailer.thumbnail(
+          doc,
+          baked: bakedImage?.call(doc),
+        );
         await repo.saveDrawing(
           profileId: profileId,
           id: _id,

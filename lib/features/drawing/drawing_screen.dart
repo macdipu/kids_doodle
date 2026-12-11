@@ -64,6 +64,7 @@ class DrawingScreen extends ConsumerStatefulWidget {
 class _DrawingScreenState extends ConsumerState<DrawingScreen>
     with WidgetsBindingObserver {
   final _cache = StrokeCache();
+  DrawingController? _controller;
 
   @override
   void initState() {
@@ -74,6 +75,13 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    // Save while the baked image still exists, so the thumbnail is scaled
+    // from it (ADR-064); the save takes its own handle synchronously.
+    final controller = _controller;
+    if (controller != null) {
+      unawaited(controller.saveNow());
+      controller.bakedImage = null;
+    }
     _cache.dispose();
     super.dispose();
   }
@@ -105,7 +113,9 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
   Widget build(BuildContext context) {
     final provider = drawingControllerProvider(widget.artworkId);
     final state = ref.watch(provider);
-    final controller = ref.read(provider.notifier);
+    final controller = ref.read(provider.notifier)
+      ..bakedImage = (doc) => _cache.snapshot(doc.background, doc.strokes);
+    _controller = controller;
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
     return Scaffold(

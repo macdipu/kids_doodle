@@ -10,16 +10,19 @@ import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 /// Draws a drawing's background and strokes with `dart:ui` only, so the same
 /// code serves the screen, the saved thumbnail and the parent's export.
 /// Every random detail (glitter, chalk) comes from the stroke's seed, so a
-/// redraw looks exactly like the first time.
+/// redraw looks exactly like the first time. With [texture] false the chalk
+/// dust, crayon grain and glitter sparkles are left out: a cheap, small
+/// preview (ADR-064) where those specks would hardly show anyway.
 void paintDrawing(
   Canvas canvas,
   Size size,
   String background,
-  Iterable<DrawStroke> strokes,
-) {
+  Iterable<DrawStroke> strokes, {
+  bool texture = true,
+}) {
   paintDrawingBackground(canvas, size, background);
   for (final s in strokes) {
-    paintStroke(canvas, size, s);
+    paintStroke(canvas, size, s, texture: texture);
   }
 }
 
@@ -74,12 +77,23 @@ void paintDrawingBackground(Canvas canvas, Size size, String id) {
 }
 
 /// Paints one stroke, and its reflection when mirror mode was on.
-void paintStroke(Canvas canvas, Size size, DrawStroke s) {
-  _paint(canvas, size, s, mirrored: false);
-  if (s.mirror) _paint(canvas, size, s, mirrored: true);
+void paintStroke(
+  Canvas canvas,
+  Size size,
+  DrawStroke s, {
+  bool texture = true,
+}) {
+  _paint(canvas, size, s, mirrored: false, texture: texture);
+  if (s.mirror) _paint(canvas, size, s, mirrored: true, texture: texture);
 }
 
-void _paint(Canvas canvas, Size size, DrawStroke s, {required bool mirrored}) {
+void _paint(
+  Canvas canvas,
+  Size size,
+  DrawStroke s, {
+  required bool mirrored,
+  required bool texture,
+}) {
   if (s.points.isEmpty) return;
   final pts = [
     for (final p in s.points)
@@ -112,8 +126,10 @@ void _paint(Canvas canvas, Size size, DrawStroke s, {required bool mirrored}) {
         canvas,
         pts,
         pressure,
-        _stroke(color.withValues(alpha: 0.35), w * 0.9),
+        // Without its dust the line stands in for it, a little stronger.
+        _stroke(color.withValues(alpha: texture ? 0.35 : 0.6), w * 0.9),
       );
+      if (!texture) return;
       final dust = Paint()..color = color.withValues(alpha: 0.75);
       for (final p in _resample(pts, max(1, w * 0.25))) {
         for (var i = 0; i < 3; i++) {
@@ -124,6 +140,7 @@ void _paint(Canvas canvas, Size size, DrawStroke s, {required bool mirrored}) {
       _rainbow(canvas, pts, w, size.shortestSide);
     case BrushType.glitter:
       _line(canvas, pts, pressure, _stroke(color.withValues(alpha: 0.45), w));
+      if (!texture) return;
       const sparkle = [
         Color(0xFFFFFFFF),
         Color(0xFFFFD54F),
@@ -165,6 +182,7 @@ void _paint(Canvas canvas, Size size, DrawStroke s, {required bool mirrored}) {
     case BrushType.crayon:
     case BrushType.sticker:
       _line(canvas, pts, pressure, _stroke(color.withValues(alpha: 0.9), w));
+      if (!texture) return;
       // Waxy grain: pale specks across the line.
       final grain = Paint()..color = const Color(0x55FFFFFF);
       for (final p in _resample(pts, max(1, w * 0.4))) {
@@ -283,7 +301,9 @@ Offset _jitter(Offset p, double radius, Random rng) {
   return p + Offset(cos(a) * r, sin(a) * r);
 }
 
-/// Renders a drawing to a square PNG (gallery thumbnail by default).
+/// Renders a drawing to a square PNG from its vector data with every texture
+/// speck (the parent's export, FR-PAR-05). The autosaved gallery thumbnail
+/// comes from `DrawingThumbnailer` instead (ADR-064).
 Future<Uint8List> renderDrawingPng(
   DrawingDocument document, {
   int size = 256,

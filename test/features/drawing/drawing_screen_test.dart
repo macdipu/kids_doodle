@@ -189,6 +189,13 @@ void main() {
     await tester.pump();
     expect(controller.session.strokes, hasLength(4));
 
+    // The screen hands the save its baked strokes, so the thumbnail is
+    // scaled from them instead of redrawing every stroke (ADR-064, NFR-05).
+    final baked = controller.bakedImage!(controller.session.document);
+    expect(baked, isNotNull);
+    expect((baked!.width, baked.height), (box.width.ceil(), box.height.ceil()));
+    baked.dispose();
+
     // Save, then reopen by id: strokes and background come back.
     await tester.runAsync(controller.saveNow);
     final saved = await tester.runAsync(() => db.select(db.artworks).get());

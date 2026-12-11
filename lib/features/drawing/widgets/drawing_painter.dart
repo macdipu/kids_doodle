@@ -73,6 +73,20 @@ class StrokeCache {
     }
   }
 
+  /// A new handle to the baked image if it shows exactly [background] and
+  /// [strokes] (no rebuild), else null. The caller must dispose it; the
+  /// thumbnail is scaled down from it (ADR-064).
+  ui.Image? snapshot(String background, List<DrawStroke> strokes) {
+    final image = _image;
+    if (image == null ||
+        background != _background ||
+        strokes.length != _count ||
+        (strokes.isNotEmpty && !identical(strokes.last, _last))) {
+      return null;
+    }
+    return image.clone();
+  }
+
   void dispose() {
     _image?.dispose();
     _image = null;
