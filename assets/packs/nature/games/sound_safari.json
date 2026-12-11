@@ -1,0 +1,157 @@
+{
+  "id": "sound_safari",
+  "skill": "phonics",
+  "roundsPerSession": 3,
+  "levels": [
+    {
+      "level": 1,
+      "choices": 2,
+      "groups": [
+        "animals"
+      ]
+    },
+    {
+      "level": 2,
+      "choices": 3,
+      "groups": [
+        "animals"
+      ]
+    },
+    {
+      "level": 3,
+      "choices": 4,
+      "groups": [
+        "animals",
+        "birds"
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "letter": "latin_C",
+      "picture": "animals_cat",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_D",
+      "picture": "animals_dog",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_P",
+      "picture": "animals_pig",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_B",
+      "picture": "animals_bear",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_F",
+      "picture": "animals_fish",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_F",
+      "picture": "animals_frog",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_R",
+      "picture": "animals_rabbit",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_M",
+      "picture": "animals_mouse",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_L",
+      "picture": "animals_lion",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_P",
+      "picture": "animals_panda",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_C",
+      "picture": "birds_chick",
+      "group": "birds"
+    },
+    {
+      "letter": "latin_O",
+      "picture": "birds_owl",
+      "group": "birds"
+    },
+    {
+      "letter": "latin_D",
+      "picture": "birds_duck",
+      "group": "birds"
+    },
+    {
+      "letter": "latin_P",
+      "picture": "birds_parrot",
+      "group": "birds"
+    },
+    {
+      "letter": "latin_P",
+      "picture": "birds_penguin",
+      "group": "birds"
+    },
+    {
+      "letter": "latin_R",
+      "picture": "birds_robin",
+      "group": "birds"
+    },
+    {
+      "letter": "latin_H",
+      "picture": "birds_hen",
+      "group": "birds"
+    },
+    {
+      "letter": "latin_S",
+      "picture": "birds_swan",
+      "group": "birds"
+    },
+    {
+      "letter": "latin_T",
+      "picture": "birds_toucan",
+      "group": "birds"
+    },
+    {
+      "letter": "latin_P",
+      "picture": "birds_peacock",
+      "group": "birds"
+    },
+    {
+      "letter": "latin_Z",
+      "picture": "animals_zebra",
+      "group": "animals"
+    },
+    {
+      "letter": "latin_J",
+      "picture": "animals_jellyfish",
+      "group": "animals"
+    }
+  ],
+  "alias": {
+    "latin_lower_b": "latin_B",
+    "latin_lower_c": "latin_C",
+    "latin_lower_d": "latin_D",
+    "latin_lower_f": "latin_F",
+    "latin_lower_h": "latin_H",
+    "latin_lower_j": "latin_J",
+    "latin_lower_l": "latin_L",
+    "latin_lower_m": "latin_M",
+    "latin_lower_o": "latin_O",
+    "latin_lower_p": "latin_P",
+    "latin_lower_r": "latin_R",
+    "latin_lower_s": "latin_S",
+    "latin_lower_t": "latin_T",
+    "latin_lower_z": "latin_Z"
+  }
+}

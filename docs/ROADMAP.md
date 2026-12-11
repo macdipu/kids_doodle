@@ -21,7 +21,7 @@ Set on 2026-12-11 (ADR-035). Android only; iOS and the web PWA follow after laun
 | 2027-01-03 | Lowercase a–z — done 2026-12-11 |
 | 2027-01-10 | Shapes world — done 2026-12-11; Colors world — done 2026-12-11; release signing; first build on a real low-end Android phone (≥ 55 fps on tracing and drawing) |
 | 2027-01-17 | Play closed test track live (Families policy check); privacy policy reviewed |
-| 2027-01-24 | Recorded voice (letter names and sounds, prompts); sound safari |
+| 2027-01-24 | Recorded voice (letter names and sounds, prompts); sound safari (built early with text-to-speech, ADR-059; its letter sounds drop in here) |
 | 2027-01-31 | Playtest with 3–5 children; fixes. Feature freeze |
 | 2027-02-07 | Store listing, screenshots, content rating, data safety form; release candidate |
 | 2027-02-14 | Submit to Play for review |

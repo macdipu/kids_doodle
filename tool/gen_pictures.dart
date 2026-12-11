@@ -2929,6 +2929,42 @@ void main(List<String> args) {
       },
     })}\n',
   );
+  // Sound safari (FR-GAM-01, Play for letter cards that have an animal or a
+  // bird): the letter's sound is heard, never shown, and the child taps the
+  // animal whose name starts with it. Levels 1 and 2 use animals only; a
+  // letter with only birds (O, H, S, T) brings its birds in (ADR-059).
+  const safariGroups = ['animals', 'birds'];
+  final safari = [
+    for (final pic in pictures)
+      if (safariGroups.contains(pic.category)) pic,
+  ];
+  File('$root/games/sound_safari.json').writeAsStringSync(
+    '${enc.convert({
+      'id': 'sound_safari',
+      'skill': 'phonics',
+      'roundsPerSession': 3,
+      'levels': [
+        {
+          'level': 1,
+          'choices': 2,
+          'groups': ['animals'],
+        },
+        {
+          'level': 2,
+          'choices': 3,
+          'groups': ['animals'],
+        },
+        {'level': 3, 'choices': 4, 'groups': safariGroups},
+      ],
+      'pairs': [
+        for (final pic in safari) {'letter': 'latin_${pic.display[0].toUpperCase()}', 'picture': pic.id, 'group': pic.category},
+      ],
+      // A lowercase letter plays its capital's animals (ADR-044).
+      'alias': {
+        for (final l in {for (final pic in safari) pic.display[0].toLowerCase()}.toList()..sort()) 'latin_lower_$l': 'latin_${l.toUpperCase()}',
+      },
+    })}\n',
+  );
   // Word to picture (Play for word cards): read the word, tap its picture
   // among 2, 3 or 4.
   File('$root/games/word_picture.json').writeAsStringSync(

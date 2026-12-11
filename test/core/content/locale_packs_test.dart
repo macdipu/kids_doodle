@@ -148,6 +148,8 @@ void main() {
         'prompt.wardrobe_locked',
         'prompt.wardrobe_got',
         'prompt.look_at_me',
+        'prompt.sound_safari',
+        'prompt.sound_safari_found',
         'praise.great_job',
       ];
       for (final key in [

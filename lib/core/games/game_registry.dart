@@ -14,6 +14,7 @@ import 'package:smart_kids_doodle/core/games/picture_sort.dart';
 import 'package:smart_kids_doodle/core/games/shadow_match.dart';
 import 'package:smart_kids_doodle/core/games/shape_sorter.dart';
 import 'package:smart_kids_doodle/core/games/size_order.dart';
+import 'package:smart_kids_doodle/core/games/sound_safari.dart';
 import 'package:smart_kids_doodle/core/games/word_picture.dart';
 
 /// Game id → definition (drag games and tap games). A new game is one
@@ -42,6 +43,7 @@ class GameRegistry {
     'dot_to_dot': DotToDotGame(),
     'feed_monster': FeedMonsterGame(),
     'picture_sort': PictureSortGame(),
+    'sound_safari': SoundSafariGame(),
   };
 
   static GameDefinition? of(String id) => games[id];

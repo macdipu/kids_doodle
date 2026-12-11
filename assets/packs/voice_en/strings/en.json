@@ -11,6 +11,8 @@
     "prompt.wardrobe_locked": "The {item} needs more stars. Play a game to win stars!",
     "prompt.wardrobe_got": "You got the {item}!",
     "prompt.look_at_me": "Look at me!",
+    "prompt.sound_safari": "{letter}! Which one starts with {letter}?",
+    "prompt.sound_safari_found": "{letter} is for {word}!",
     "praise.great_job": "Great job!",
     "activity.meet": "Say hello",
     "activity.watch": "Watch",

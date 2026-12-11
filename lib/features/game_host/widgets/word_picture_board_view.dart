@@ -41,7 +41,11 @@ class WordPictureBoardView extends StatelessWidget {
                           c ?? (round.isComplete ? round.answer : null),
                       ],
                     )
-                  : _Word(cardId: round.prompt == null ? round.word : null),
+                  : _Word(
+                      cardId: round.prompt == null && round.sound == null
+                          ? round.word
+                          : null,
+                    ),
             ),
           ),
           for (var i = 0; i < round.choices.length; i++)

@@ -45,6 +45,7 @@ class WordPictureRound implements GameRound {
     required this.wordRect,
     this.prompt,
     this.sequence,
+    this.sound,
   });
 
   /// The word card being read.
@@ -64,6 +65,11 @@ class WordPictureRound implements GameRound {
   /// Shown instead of the word: cards in order with one gap (null) that
   /// the answer fills (missing letter: A _ C).
   final List<String?>? sequence;
+
+  /// A card whose sound is the question, shown as a speaker (sound safari:
+  /// the letter is heard, never shown). The host plays the card's recorded
+  /// sound, or says a line with its name when there is none (ADR-059).
+  final String? sound;
 
   /// Pictures tapped that were not the word's.
   final Set<int> tried = {};
@@ -153,9 +159,19 @@ class WordPictureGame extends GameDefinition {
     final count = min(data.level(level)['choices'] as int, others.length + 1);
     final shown = [picture, ...others.take(count - 1)]..shuffle(rng);
 
-    // The word across the top third; the pictures in one row below it
-    // (two rows of two when that gives bigger pictures).
-    final wordRect = Rect.fromLTWH(0, 0, board.width, board.height * 0.32);
+    // The word across the top third; the pictures below it.
+    return WordPictureRound(
+      word: shownWord,
+      answer: picture,
+      wordRect: Rect.fromLTWH(0, 0, board.width, board.height * 0.32),
+      choices: layoutChoices(shown, board),
+    );
+  }
+
+  /// Lays [cards] out as pictures below the top third of [board]: one row,
+  /// or two rows of two when that gives bigger pictures.
+  static List<WordChoice> layoutChoices(List<String> cards, Size board) {
+    final count = cards.length;
     final top = board.height * 0.38;
     final cols = count == 4 && board.width < board.height ? 2 : count;
     final rows = (count / cols).ceil();
@@ -167,23 +183,17 @@ class WordPictureGame extends GameDefinition {
       ),
     );
     final left = (board.width - (cols * size + gap * (cols - 1))) / 2;
-    Offset centerOf(int i) => Offset(
-      left + (i % cols) * (size + gap) + size / 2,
-      top + (i ~/ cols) * (size + gap) + size / 2,
-    );
-    return WordPictureRound(
-      word: shownWord,
-      answer: picture,
-      wordRect: wordRect,
-      choices: [
-        for (var i = 0; i < count; i++)
-          WordChoice(
-            id: 'p$i',
-            cardId: shown[i],
-            center: centerOf(i),
-            size: size,
+    return [
+      for (var i = 0; i < count; i++)
+        WordChoice(
+          id: 'p$i',
+          cardId: cards[i],
+          center: Offset(
+            left + (i % cols) * (size + gap) + size / 2,
+            top + (i ~/ cols) * (size + gap) + size / 2,
           ),
-      ],
-    );
+          size: size,
+        ),
+    ];
   }
 }
