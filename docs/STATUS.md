@@ -108,6 +108,6 @@ Smaller loose ends: the seven drag games and memory cards had no shape, colour o
 ## Known gaps worth knowing before you build on this
 
 - **Strokes vs glyphs:** the stroke sets were authored independently of the coloring-page glyphs and do not line up on A, B, C, D, E, F, M, O, P and R. They need refitting once the tracing font is chosen (see `TRACING_ENGINE.md`).
-- **Coloring art:** simple geometric shapes. Q and R have a faint hidden slit joining the hole to the outside.
+- **Coloring art:** simple geometric shapes. Q and R used to join the hole to the outside with a seam (a faint slit); they now draw the hole as its own subpath, and the validator rejects a seam on any page.
 - **No real-device check** of any screen has been done; widget tests, a web build and the Android emulator only.
 - **Audio** has never been listened to.

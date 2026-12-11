@@ -186,6 +186,7 @@ Coloring-page paths (`outlinePath` and every region `path`) use **absolute `M L 
 
 - One big bold-outlined item in the centre, simple related objects around it
 - Outline 4–6 px at 1080p; every region closed
+- A hole (O, Q, R, 8) is its own subpath wound the other way (`… Z M … Z`), never joined to the outside by a seam: a "keyhole" path leaves a thin unfilled slit
 - No region smaller than a fingertip (≥ 44 × 44 px at 1024 base)
 - One SVG path per region; outline as its own layer
 - No text on the page
@@ -194,7 +195,7 @@ Coloring-page paths (`outlinePath` and every region `path`) use **absolute `M L 
 
 - Every referenced file exists; ids unique; every card listed in a pack
 - Strokes: ≥ 2 points, inside 0–1, orders contiguous from 1
-- Pages: regions closed; area ≥ 44² px; `targetColor` exists in palette
+- Pages: regions closed; area ≥ 44² px; `targetColor` exists in palette; no hole joined to the outside by a seam (a ring that passes the same spot twice, splitting into two loops of at least 2000 px² each)
 - Audio: a card needs an `en` name entry; the file itself may be missing (warning only, since voice is TTS). A missing phonic clip is also a warning
 - Games: `id` matches the file name, at least one level, shape names known, no duplicate shape in a level. Color sort: at least 2 colours with unique names and `#RRGGBB` values, `itemsPerColor` 1–3, at most 9 items per level; `cardColors` keys are card ids, each with a name and `#RRGGBB`. Picture sort: a colour's optional `card` is a card id. Colour memory: `pairs` 2–6, unique faces that are card ids. Size order: `count` 2–5, `minScale` 0.3–1. Number train: integers, 0–20, 2–6 cars that fit in from..to, `missing` 1 to cars. Count and drop: 1 ≤ min ≤ max ≤ 10, at most 9 items left to drag; `take` needs 1 ≤ min ≤ max, 1 ≤ removeMin ≤ removeMax and at most 9 items in the basket at the start. Memory cards: `pairs` 2–6, unique faces, at least `pairs` faces, each a known shape or one or two characters. Build a picture: known shapes, 2–6 parts, x, y and size inside 0–1, levels name known pictures. A `gameIds` entry with no data file is a warning (once per game)
 - Wardrobe (`assets/wardrobe/wardrobe.json`): a non-empty `items` list; ids start with `wardrobe_` and are unique; `style` is a known style worn on its own `slot`; `rgb` is `#RRGGBB`; `price` is a whole number 1–6; a spoken `name`

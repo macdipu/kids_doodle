@@ -99,6 +99,78 @@ List<File> jsonFiles(Directory d) => d.existsSync()
   );
 }
 
+/// The end points of each subpath of absolute `M L C Q Z` data (curve
+/// control points skipped). Assumes [pathInfo] accepted [d].
+List<List<(double, double)>> subpathPoints(String d) {
+  final tokens = RegExp(r'[MLCQZ]|-?\d+(?:\.\d+)?')
+      .allMatches(d)
+      .map((m) => m[0]!)
+      .toList();
+  final out = <List<(double, double)>>[];
+  var cmd = '';
+  var i = 0;
+  double n() => double.parse(tokens[i++]);
+  while (i < tokens.length) {
+    if (double.tryParse(tokens[i]) == null) cmd = tokens[i++];
+    if (i >= tokens.length && cmd != 'Z') break;
+    switch (cmd) {
+      case 'M':
+        out.add([(n(), n())]);
+        cmd = 'L';
+      case 'L' when out.isNotEmpty:
+        out.last.add((n(), n()));
+      case 'Q' when out.isNotEmpty:
+        i += 2;
+        out.last.add((n(), n()));
+      case 'C' when out.isNotEmpty:
+        i += 4;
+        out.last.add((n(), n()));
+      default:
+        if (cmd != 'Z') return out;
+    }
+  }
+  return out;
+}
+
+double _polyArea(List<(double, double)> poly) {
+  var a = 0.0;
+  for (var i = 0; i < poly.length; i++) {
+    final (x1, y1) = poly[i];
+    final (x2, y2) = poly[(i + 1) % poly.length];
+    a += x1 * y2 - x2 * y1;
+  }
+  return (a / 2).abs();
+}
+
+/// A hole joined to the outside by a hairline seam ("keyhole"): one ring
+/// passes twice within [gap] px of the same spot, splitting itself into two
+/// loops that each enclose at least [loop] px². The seam shows as a thin
+/// unfilled slit; a hole must be its own subpath instead (as on O and P).
+/// A tight curve or a thin band (a brow) has close vertices too, but one
+/// side of them encloses next to nothing. Returns a description, or null.
+String? keyholeSeam(String d, {double gap = 8, double loop = 2000}) {
+  for (final ring in subpathPoints(d)) {
+    final pts = [
+      for (final (i, p) in ring.indexed)
+        if (i == 0 || p != ring[i - 1]) p,
+    ];
+    if (pts.length > 1 && pts.first == pts.last) pts.removeLast();
+    for (var a = 0; a < pts.length; a++) {
+      for (var b = a + 1; b < pts.length; b++) {
+        final dx = pts[a].$1 - pts[b].$1;
+        final dy = pts[a].$2 - pts[b].$2;
+        if (dx * dx + dy * dy >= gap * gap) continue;
+        final one = _polyArea(pts.sublist(a, b + 1));
+        final other = _polyArea([...pts.sublist(b), ...pts.sublist(0, a + 1)]);
+        if (one >= loop && other >= loop) {
+          return 'ring passes ${pts[a]} and ${pts[b]} twice';
+        }
+      }
+    }
+  }
+  return null;
+}
+
 void checkPath(
   String where,
   String d, {
@@ -112,6 +184,13 @@ void checkPath(
     return;
   }
   if (!info.closed) err('$where: path must end with Z (closed)');
+  final seam = keyholeSeam(d);
+  if (seam != null) {
+    err(
+      '$where: hole joined to the outside by a seam ($seam); '
+      'draw the hole as its own subpath',
+    );
+  }
   if (info.minX < 0 || info.minY < 0 || info.maxX > w || info.maxY > h) {
     err('$where: path outside 0..${w.toInt()} canvas');
   }
