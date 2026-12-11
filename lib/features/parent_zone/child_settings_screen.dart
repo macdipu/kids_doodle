@@ -119,6 +119,24 @@ class ChildSettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 SwitchListTile(
+                  key: const Key('setting_music'),
+                  title: const Text('Music'),
+                  subtitle: const Text(
+                    'Soft background tunes; quieter while the voice speaks',
+                  ),
+                  value: profile.settings.musicVolume > 0,
+                  onChanged: (v) => _save(
+                    ref,
+                    profile.copyWith(
+                      settings: profile.settings.copyWith(
+                        musicVolume: v
+                            ? const ProfileSettings().musicVolume
+                            : 0,
+                      ),
+                    ),
+                  ),
+                ),
+                SwitchListTile(
                   key: const Key('setting_unlock_all'),
                   title: const Text('Unlock every step'),
                   subtitle: const Text(
