@@ -253,5 +253,32 @@
       "word": "latin_Y",
       "picture": "things_yoyo"
     }
-  ]
+  ],
+  "alias": {
+    "latin_lower_a": "latin_A",
+    "latin_lower_b": "latin_B",
+    "latin_lower_c": "latin_C",
+    "latin_lower_d": "latin_D",
+    "latin_lower_e": "latin_E",
+    "latin_lower_f": "latin_F",
+    "latin_lower_g": "latin_G",
+    "latin_lower_h": "latin_H",
+    "latin_lower_i": "latin_I",
+    "latin_lower_j": "latin_J",
+    "latin_lower_k": "latin_K",
+    "latin_lower_l": "latin_L",
+    "latin_lower_m": "latin_M",
+    "latin_lower_n": "latin_N",
+    "latin_lower_o": "latin_O",
+    "latin_lower_p": "latin_P",
+    "latin_lower_r": "latin_R",
+    "latin_lower_s": "latin_S",
+    "latin_lower_t": "latin_T",
+    "latin_lower_u": "latin_U",
+    "latin_lower_v": "latin_V",
+    "latin_lower_w": "latin_W",
+    "latin_lower_x": "latin_X",
+    "latin_lower_y": "latin_Y",
+    "latin_lower_z": "latin_Z"
+  }
 }

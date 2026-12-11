@@ -2920,6 +2920,10 @@ void main(List<String> args) {
       'pairs': [
         for (final pic in pictures) {'word': 'latin_${pic.display[0].toUpperCase()}', 'picture': pic.id},
       ],
+      // A lowercase letter plays its capital's pairs (ADR-044).
+      'alias': {
+        for (final l in {for (final pic in pictures) pic.display[0].toLowerCase()}.toList()..sort()) 'latin_lower_$l': 'latin_${l.toUpperCase()}',
+      },
     })}\n',
   );
   // Word to picture (Play for word cards): read the word, tap its picture

@@ -44,7 +44,10 @@ void main() {
   });
 
   final data = shipped();
-  final sequence = (data.extra['sequence'] as List).cast<String>();
+  final sequences = [
+    for (final s in (data.extra['sequences'] as Map).values)
+      (s as List).cast<String>(),
+  ];
 
   test('every level: a run in order with one gap; the gap is the answer and '
       'is among distinct choices that are not in the run', () {
@@ -58,6 +61,7 @@ void main() {
           expect(run, hasLength(spec['shown']));
           expect(run.where((c) => c == null), hasLength(1));
           final full = [for (final c in run) c ?? r.answer];
+          final sequence = sequences.firstWhere((s) => s.contains(r.answer));
           final start = sequence.indexOf(full.first);
           expect(full, sequence.sublist(start, start + full.length));
 
@@ -67,6 +71,7 @@ void main() {
           expect(ids.where((id) => id == r.answer), hasLength(1));
           for (final id in ids) {
             if (id != r.answer) expect(full, isNot(contains(id)));
+            expect(sequence, contains(id));
           }
           for (final c in r.choices) {
             expect(c.rect.left, greaterThanOrEqualTo(-0.01));
@@ -82,7 +87,14 @@ void main() {
   test('played from a letter, that letter is the gap; A and Z stay inside '
       'the alphabet', () {
     const game = MissingLetterGame();
-    for (final letter in ['latin_A', 'latin_M', 'latin_Z']) {
+    for (final letter in [
+      'latin_A',
+      'latin_M',
+      'latin_Z',
+      'latin_lower_a',
+      'latin_lower_m',
+      'latin_lower_z',
+    ]) {
       for (var seed = 0; seed < 20; seed++) {
         final r = game.buildRound(
           data.forCard(letter),
@@ -92,8 +104,17 @@ void main() {
         );
         expect(r.answer, letter);
         final full = [for (final c in r.sequence!) c ?? r.answer];
-        if (letter == 'latin_A') expect(full.first, 'latin_A');
-        if (letter == 'latin_Z') expect(full.last, 'latin_Z');
+        if (letter.endsWith('A') || letter.endsWith('_a')) {
+          expect(full.first, letter);
+        }
+        if (letter.endsWith('Z') || letter.endsWith('_z')) {
+          expect(full.last, letter);
+        }
+        // Small letters only with small letters, capitals with capitals.
+        final lower = letter.contains('lower');
+        for (final c in [...full, ...r.choices.map((c) => c.cardId)]) {
+          expect(c.contains('lower'), lower);
+        }
       }
     }
   });
