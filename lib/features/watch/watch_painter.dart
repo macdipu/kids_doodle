@@ -1,24 +1,22 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:smart_kids_doodle/core/tracing/stroke_animator.dart';
-import 'package:smart_kids_doodle/core/tracing/stroke_geometry.dart';
+import 'package:smart_kids_doodle/core/tracing/word_animator.dart';
 
-/// Draws the strokes a hand has written so far, plus the hand itself.
+/// Draws the strokes a hand has written so far on the letter being written
+/// (a word's letters take turns on the board), plus the hand itself.
 class WatchPainter extends CustomPainter {
-  WatchPainter({
-    required this.strokes,
-    required this.animator,
-    required this.progress,
-  }) : super(repaint: progress);
+  WatchPainter({required this.animator, required this.progress})
+    : super(repaint: progress);
 
-  final List<StrokeGeometry> strokes;
-  final StrokeAnimator animator;
+  final WordAnimator animator;
 
   /// 0..1 of the animation's total duration.
   final Animation<double> progress;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final frame = animator.frameAt(progress.value * animator.totalSeconds);
+    final word = animator.frameAt(progress.value * animator.totalSeconds);
+    final frame = word.frame;
+    final strokes = animator.letters[word.letter].strokes;
     final ink = Paint()
       ..color = const Color(0xFF43A047)
       ..style = PaintingStyle.stroke
