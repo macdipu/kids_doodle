@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/avatar_badge.dart';
@@ -10,6 +12,8 @@ import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
+import 'package:smart_kids_doodle/core/widgets/mascot.dart';
+import 'package:smart_kids_doodle/core/widgets/pointing_hand.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/star_counter.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
@@ -23,6 +27,10 @@ const _islands = <WorldId, (IconData, Color)>{
   WorldId.artStudio: (Icons.brush_rounded, GameColors.red),
 };
 
+/// Children greeted by Doodle since the app started, so the greeting plays
+/// once per child per run rather than on every return to the map.
+final _greeted = <String>{};
+
 /// Home map (FR-HOME-01): floating islands in a painted sky. Only worlds
 /// that have content are shown, so a child never meets an empty island.
 /// The child's avatar (switch child) and star count sit at the top like a
@@ -35,6 +43,17 @@ class HomeMapScreen extends ConsumerWidget {
     final worlds = ref.watch(availableWorldsProvider).value ?? const [];
     final child = ref.watch(activeProfileProvider).value;
     final stars = ref.watch(totalStarsProvider).value ?? 0;
+    final audio = ref.read(audioServiceProvider);
+    final hello = child == null
+        ? 'Pick an island to play!'
+        : 'Hi ${child.nickname}! Pick an island to play!';
+    if (child != null && _greeted.add(child.id)) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(audio.speak(hello)),
+      );
+    }
+    // A first-time player sees a hand on the island.
+    final firstTime = ref.watch(totalStarsProvider).value == 0;
     return Scaffold(
       body: GameScene(
         child: SafeArea(
@@ -55,12 +74,23 @@ class HomeMapScreen extends ConsumerWidget {
                             child: Bobbing(
                               phase: i * 0.37,
                               amplitude: 8,
-                              child: _Island(
-                                key: Key('island_${w.name}'),
-                                icon: _islands[w]!.$1,
-                                color: _islands[w]!.$2,
-                                onTap: () =>
-                                    context.push('/world/${w.name}/items'),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  _Island(
+                                    key: Key('island_${w.name}'),
+                                    icon: _islands[w]!.$1,
+                                    color: _islands[w]!.$2,
+                                    onTap: () =>
+                                        context.push('/world/${w.name}/items'),
+                                  ),
+                                  if (firstTime && i == 0)
+                                    const Positioned(
+                                      right: 40,
+                                      top: 90,
+                                      child: PointingHand(size: 72),
+                                    ),
+                                ],
                               ),
                             ),
                           ),
@@ -135,6 +165,16 @@ class HomeMapScreen extends ConsumerWidget {
                       ),
                     ),
                   ],
+                ),
+              ),
+              // Doodle stands above the lock; a tap repeats the hint.
+              Positioned(
+                right: 8,
+                bottom: 96,
+                child: Mascot(
+                  key: const Key('mascot'),
+                  size: 120,
+                  onTap: () => unawaited(audio.speak(hello)),
                 ),
               ),
               Positioned(

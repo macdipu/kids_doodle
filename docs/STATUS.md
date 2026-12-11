@@ -17,9 +17,9 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 | FR-ONB-03 | Done | Avatars only; tapping one speaks the nickname (text-to-speech) |
 | FR-ONB-04 | Changed | First run no longer opens the gate: play makes a default child and goes to the map (ADR-021). Setup is still available from the lock button |
 | FR-ONB-05 | Done | The child who played last has a gold ring on profile select; splash → avatar → home is 2 taps |
-| FR-HOME-01 | Partial | Islands (only worlds with content), sticker book, gallery, drawing pad, grown-ups, switch child. No buddy or wardrobe |
+| FR-HOME-01 | Partial | Islands (only worlds with content), sticker book, gallery, drawing pad, grown-ups, switch child (the child's avatar) and a star counter. Doodle, a painted buddy, greets the child by name once per run and repeats the hint when tapped; a pointing hand marks the island until the first star. No wardrobe |
 | FR-HOME-02 | Not started | |
-| FR-HOME-03 | Done | No ABC/abc toggle yet (only uppercase exists) |
+| FR-HOME-03 | Done | A winding road of round stops, one per card, with stars and a tick when started; the child's avatar and a pointing hand stand on the next card and the map opens scrolled to it. No ABC/abc toggle yet (only uppercase exists) |
 | FR-HOME-04 | Done | Play shows locked until games exist |
 | FR-HOME-05 | Done | Home button top-left on every child screen |
 | FR-TRC-01 | Partial | Letter and words spoken; picture-word images are grey placeholders |

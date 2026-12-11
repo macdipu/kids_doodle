@@ -10,6 +10,7 @@ import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
+import 'package:smart_kids_doodle/core/widgets/pointing_hand.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
@@ -49,6 +50,15 @@ class ItemHubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hub = ref.watch(itemHubProvider(cardId)).value;
+    bool open(StepType s) =>
+        hub != null && stepRoute(hub.card, s) != null && hub.isUnlocked(s);
+    // The step to do next: the first open one not yet done. It bounces and
+    // a hand points at it, so a child who cannot read knows where to go.
+    final next = hub == null
+        ? null
+        : StepType.values
+              .where((s) => open(s) && !hub.stepStars.containsKey(s))
+              .firstOrNull;
     return Scaffold(
       body: GameScene(
         child: SafeArea(
@@ -78,9 +88,8 @@ class ItemHubScreen extends ConsumerWidget {
                               _StepButton(
                                 delay: 80 * i,
                                 step: step,
-                                unlocked:
-                                    stepRoute(hub.card, step) != null &&
-                                    hub.isUnlocked(step),
+                                unlocked: open(step),
+                                isNext: step == next,
                                 stars: hub.stepStars[step],
                                 onTap: () async {
                                   await context.push(
@@ -109,6 +118,7 @@ class _StepButton extends StatelessWidget {
     required this.delay,
     required this.step,
     required this.unlocked,
+    required this.isNext,
     required this.stars,
     required this.onTap,
   });
@@ -116,6 +126,7 @@ class _StepButton extends StatelessWidget {
   final int delay;
   final StepType step;
   final bool unlocked;
+  final bool isNext;
   final int? stars;
   final VoidCallback onTap;
 
@@ -128,13 +139,43 @@ class _StepButton extends StatelessWidget {
         width: 112,
         child: Column(
           children: [
-            GameButton(
-              key: Key('step_${step.name}'),
-              width: 104,
-              height: 104,
-              color: color,
-              icon: unlocked ? icon : Icons.lock_rounded,
-              onPressed: unlocked ? onTap : null,
+            SizedBox(
+              width: 112,
+              height: 112,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  if (isNext)
+                    Container(
+                      width: 124,
+                      height: 124,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(40),
+                        color: const Color(0x66FFFFFF),
+                      ),
+                    ),
+                  Bobbing(
+                    amplitude: 0,
+                    scale: isNext ? 0.07 : 0,
+                    period: const Duration(milliseconds: 1300),
+                    child: GameButton(
+                      key: Key('step_${step.name}'),
+                      width: 104,
+                      height: 104,
+                      color: color,
+                      icon: unlocked ? icon : Icons.lock_rounded,
+                      onPressed: unlocked ? onTap : null,
+                    ),
+                  ),
+                  if (isNext)
+                    const Positioned(
+                      right: -14,
+                      bottom: -20,
+                      child: PointingHand(),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 4),
             DecoratedBox(

@@ -7,6 +7,7 @@ import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
+import 'package:smart_kids_doodle/core/widgets/mascot.dart';
 
 /// Calm end-of-play screen (FR-PAR-04). Icons only: a sleeping moon, a
 /// button to switch child and the lock that opens the Parent Zone, where a
@@ -36,11 +37,18 @@ class _TimesUpScreenState extends ConsumerState<TimesUpScreen> {
           child: Stack(
             children: [
               const Center(
-                child: Icon(
-                  Icons.bedtime_rounded,
-                  key: Key('times_up_moon'),
-                  size: 200,
-                  color: Color(0xFFFFF59D),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.bedtime_rounded,
+                      key: Key('times_up_moon'),
+                      size: 120,
+                      color: Color(0xFFFFF59D),
+                    ),
+                    SizedBox(height: 8),
+                    Mascot(size: 170, mood: MascotMood.sleepy),
+                  ],
                 ),
               ),
               Positioned(

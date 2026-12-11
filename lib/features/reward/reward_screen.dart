@@ -10,6 +10,7 @@ import 'package:smart_kids_doodle/core/widgets/confetti_burst.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
+import 'package:smart_kids_doodle/core/widgets/mascot.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/sticker_badge.dart';
@@ -108,6 +109,21 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
                       ),
                     ],
                   ],
+                ),
+              ),
+              Positioned(
+                left: 8,
+                bottom: 8,
+                child: PopIn(
+                  delay: 400,
+                  child: Mascot(
+                    key: const Key('mascot'),
+                    size: 150,
+                    mood: MascotMood.cheer,
+                    onTap: () => unawaited(
+                      ref.read(audioServiceProvider).speak('Great job!'),
+                    ),
+                  ),
                 ),
               ),
               const Positioned.fill(child: ConfettiBurst()),

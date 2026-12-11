@@ -154,7 +154,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();
-    expect(audio.spoken, ['Ada']);
+    expect(audio.spoken.first, 'Ada');
     expect(find.byType(HomeMapScreen), findsOneWidget);
   });
 }

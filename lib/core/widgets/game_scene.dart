@@ -27,15 +27,20 @@ class GameScene extends StatefulWidget {
     required this.child,
     this.kind = SceneKind.day,
     this.animated = true,
+    this.sun = true,
     super.key,
   });
 
   final Widget child;
   final SceneKind kind;
 
-  /// False behind drawing and tracing canvases: the scene is painted once
-  /// and never repaints, so the canvas keeps its frame budget.
+  /// False behind drawing and tracing canvases: the scene is painted once,
+  /// without the sun, and never repaints, so the canvas keeps its frame
+  /// budget.
   final bool animated;
+
+  /// Whether the day sky shows its sun (off where content scrolls over it).
+  final bool sun;
 
   @override
   State<GameScene> createState() => _GameSceneState();
@@ -70,7 +75,13 @@ class _GameSceneState extends State<GameScene>
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
-          child: CustomPaint(painter: _ScenePainter(widget.kind, _clouds)),
+          child: CustomPaint(
+            painter: _ScenePainter(
+              widget.kind,
+              _clouds,
+              sun: widget.animated && widget.sun,
+            ),
+          ),
         ),
         widget.child,
       ],
@@ -126,9 +137,13 @@ const Map<SceneKind, _Palette> _palettes = {
 };
 
 class _ScenePainter extends CustomPainter {
-  _ScenePainter(this.kind, this.t) : super(repaint: t);
+  _ScenePainter(this.kind, this.t, {required this.sun}) : super(repaint: t);
 
   final SceneKind kind;
+
+  /// Off behind activity canvases, where the sun would peek out between
+  /// tool bars and the board.
+  final bool sun;
   final Animation<double> t;
 
   @override
@@ -151,8 +166,16 @@ class _ScenePainter extends CustomPainter {
       _moon(canvas, Offset(size.width * 0.84, unit * 0.18), unit * 0.08);
     } else if (kind == SceneKind.sunset) {
       _sunburst(canvas, Offset(size.width / 2, size.height * 0.45), size);
-    } else if (kind == SceneKind.day) {
-      _sun(canvas, Offset(size.width * 0.7, unit * 0.2), unit * 0.085);
+    } else if (kind == SceneKind.day && sun) {
+      // Kept clear of the top-right corner, where the star counter sits.
+      final portrait = size.height > size.width;
+      _sun(
+        canvas,
+        portrait
+            ? Offset(size.width * 0.5, unit * 0.4)
+            : Offset(size.width * 0.7, unit * 0.2),
+        unit * 0.085,
+      );
     }
     _clouds(canvas, size, unit, p.cloud);
     _hills(canvas, size, p);
@@ -318,5 +341,5 @@ class _ScenePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ScenePainter old) => old.kind != kind;
+  bool shouldRepaint(_ScenePainter old) => old.kind != kind || old.sun != sun;
 }

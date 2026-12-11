@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
+import 'package:smart_kids_doodle/core/widgets/mascot.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/features/profile_select/start_play.dart';
 
@@ -52,6 +56,19 @@ class SplashScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              Align(
+                alignment: const Alignment(0, 0.82),
+                child: PopIn(
+                  delay: 500,
+                  child: Mascot(
+                    key: const Key('mascot'),
+                    size: 150,
+                    onTap: () => unawaited(
+                      ref.read(audioServiceProvider).speak("Let's play!"),
+                    ),
+                  ),
+                ),
+              ),
               Center(
                 child: PopIn(
                   child: Bobbing(
