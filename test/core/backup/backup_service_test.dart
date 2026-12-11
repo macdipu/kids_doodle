@@ -4,11 +4,14 @@ import 'package:archive/archive.dart';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_kids_doodle/core/artwork/artwork_repository.dart';
 import 'package:smart_kids_doodle/core/backup/backup_service.dart';
 import 'package:smart_kids_doodle/core/db/app_database.dart';
+import 'package:smart_kids_doodle/core/db/artwork_dao.dart';
 import 'package:smart_kids_doodle/core/db/progress_dao.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
+import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
 import 'package:smart_kids_doodle/core/progress/progress_service.dart';
 
 AppDatabase memoryDb() => AppDatabase(NativeDatabase.memory());
@@ -106,6 +109,41 @@ void main() {
     expect(art.dataJson, '{"fills":{"r1":3}}');
     expect(art.thumbPng, [137, 80, 78, 71, 0, 255]);
     expect((await dst.select(dst.activityLog).get()).single.id, 'r1');
+  });
+
+  test('drawings keep their canvas shape through a backup (ADR-066)', () async {
+    final src = memoryDb();
+    final dst = memoryDb();
+    addTearDown(src.close);
+    addTearDown(dst.close);
+    await seed(src);
+    final repo = ArtworkRepository(ArtworkDao(src));
+    final thumb = Uint8List.fromList([137, 80, 78, 71]);
+    await repo.saveDrawing(
+      profileId: 'p1',
+      id: 'd_wide',
+      document: const DrawingDocument(background: 'sky', aspect: 1.6),
+      thumbPng: thumb,
+    );
+    // A drawing from an old backup: version 1, no aspect.
+    await src
+        .into(src.artworks)
+        .insert(
+          ArtworksCompanion.insert(
+            id: 'd_old',
+            profileId: 'p1',
+            kind: ArtworkRepository.drawingKind,
+            dataJson: '{"version":1,"background":"sky","strokes":[]}',
+            thumbPng: thumb,
+            createdAt: 5,
+            updatedAt: 6,
+          ),
+        );
+
+    await BackupService(dst).import(await BackupService(src).export());
+    final back = ArtworkRepository(ArtworkDao(dst));
+    expect((await back.loadDrawing('d_wide'))!.aspect, 1.6);
+    expect((await back.loadDrawing('d_old'))!.aspect, 1);
   });
 
   test('import replaces existing children', () async {

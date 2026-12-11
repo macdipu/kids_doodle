@@ -15,6 +15,7 @@ import '../content/content_repository_test.dart' show DiskPackAssets;
 final _png = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10]);
 
 final _doc = DrawingDocument(
+  aspect: 0.75,
   background: 'sky',
   strokes: [
     DrawStroke(
@@ -71,17 +72,20 @@ void main() {
 
       final back = await repo.loadDrawing(id);
       expect(back!.background, 'sky');
+      expect(back.aspect, 0.75); // ADR-066
       expect(back.strokes.single.brush, BrushType.neon);
       expect(back.strokes.single.mirror, isTrue);
       // A coloring-only lookup does not see a drawing, and vice versa.
       expect(await repo.loadColoringById(id), isNull);
       expect(await repo.loadDrawing('missing'), isNull);
 
-      // The parent export renders it large.
+      // The parent export renders it large, in its own shape: 128 px on
+      // the long (vertical) side.
       final content = await ContentRepository.load(DiskPackAssets());
       final png = await renderArtworkPng(repo, content, id, size: 128);
       expect(png, isNotNull);
-      expect(ByteData.sublistView(png!).getUint32(16), 128);
+      expect(ByteData.sublistView(png!).getUint32(16), 96);
+      expect(ByteData.sublistView(png).getUint32(20), 128);
     },
   );
 }

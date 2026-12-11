@@ -17,13 +17,15 @@ class GameBoard extends StatelessWidget {
   final Color color;
 
   static const _radius = 28.0;
-  static const _rimWidth = 6.0;
+
+  /// Width of the coloured rim around [child].
+  static const rimWidth = 6.0;
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(_radius + _rimWidth),
+        borderRadius: BorderRadius.circular(_radius + rimWidth),
         color: rim,
         boxShadow: [
           BoxShadow(color: GameColors.darken(rim), offset: const Offset(0, 7)),
@@ -35,7 +37,7 @@ class GameBoard extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(_rimWidth),
+        padding: const EdgeInsets.all(rimWidth),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(_radius),
           child: ColoredBox(color: color, child: child ?? const SizedBox()),

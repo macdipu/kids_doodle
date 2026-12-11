@@ -13,6 +13,7 @@ class DrawingSession {
     Random? random,
   }) : _random = random ?? Random(),
        _background = document?.background ?? 'white',
+       _aspect = document?.aspect ?? 1,
        _strokes = [...?document?.strokes] {
     _depth = min(_strokes.length, undoLimit);
     final clock = Stopwatch()..start();
@@ -27,6 +28,7 @@ class DrawingSession {
   final Random _random;
   late final int Function() _nowMs;
   String _background;
+  double _aspect;
   final List<DrawStroke> _strokes;
   final List<DrawStroke> _redo = [];
   int _depth = 0;
@@ -35,7 +37,7 @@ class DrawingSession {
   BrushType brush = BrushType.crayon;
   int color = 0xFFE53935;
 
-  /// Fraction of the canvas side.
+  /// Fraction of the canvas width.
   double width = 0.02;
 
   /// Stamp brush shape.
@@ -50,14 +52,21 @@ class DrawingSession {
   int _seed = 0;
 
   String get background => _background;
+
+  /// Canvas width / height (ADR-066). Points run 0..1 across and
+  /// 0..1/[aspect] down.
+  double get aspect => _aspect;
   List<DrawStroke> get strokes => List.unmodifiable(_strokes);
   bool get isDrawing => _points.isNotEmpty;
   bool get canUndo => _depth > 0 && !isDrawing;
   bool get canRedo => _redo.isNotEmpty && !isDrawing;
   bool get isEmpty => _strokes.isEmpty && !isDrawing;
 
-  DrawingDocument get document =>
-      DrawingDocument(background: _background, strokes: strokes);
+  DrawingDocument get document => DrawingDocument(
+    background: _background,
+    strokes: strokes,
+    aspect: _aspect,
+  );
 
   /// The unfinished stroke, for live painting (null when not drawing).
   DrawStroke? get current => _points.isEmpty
@@ -78,7 +87,19 @@ class DrawingSession {
     if (drawingBackgrounds.contains(id)) _background = id;
   }
 
-  /// [p] is in canvas fractions (0..1). [pressure] is only passed for a stylus.
+  /// Takes the shape of the space the canvas has (clamped), but only while
+  /// nothing is drawn and nothing can be redone: strokes keep the aspect
+  /// they were drawn on. Returns whether the aspect changed.
+  bool adoptAspect(double aspect) {
+    if (_strokes.isNotEmpty || _redo.isNotEmpty || isDrawing) return false;
+    final next = clampDrawingAspect(aspect);
+    if (next == _aspect) return false;
+    _aspect = next;
+    return true;
+  }
+
+  /// [p] is in fractions of the canvas width (x 0..1, y 0..1/[aspect]).
+  /// [pressure] is only passed for a stylus.
   void start(Offset p, {double? pressure}) {
     if (isDrawing) return;
     _seed = _random.nextInt(1 << 30);
@@ -97,7 +118,7 @@ class DrawingSession {
   }
 
   void _add(Offset p, double? pressure) {
-    _points.add(Offset(p.dx.clamp(0.0, 1.0), p.dy.clamp(0.0, 1.0)));
+    _points.add(Offset(p.dx.clamp(0.0, 1.0), p.dy.clamp(0.0, 1 / _aspect)));
     _times.add(_nowMs());
     if (_hasPressure) _pressures.add((pressure ?? 1).clamp(0.0, 1.0));
   }
@@ -144,5 +165,6 @@ class DrawingSession {
   }
 }
 
-/// Reflection across the vertical centre line of the unit canvas.
+/// Reflection across the vertical centre line of the canvas. x is a
+/// fraction of the width whatever the aspect, so the centre is x = 0.5.
 Offset mirrorPoint(Offset p) => Offset(1 - p.dx, p.dy);

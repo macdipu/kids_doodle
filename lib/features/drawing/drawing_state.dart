@@ -19,5 +19,8 @@ abstract class DrawingViewState with _$DrawingViewState {
     @Default(false) bool canRedo,
     @Default(false) bool isEmpty,
     @Default(false) bool replaying,
+
+    /// Canvas width / height of the drawing (ADR-066).
+    @Default(1.0) double aspect,
   }) = _DrawingViewState;
 }

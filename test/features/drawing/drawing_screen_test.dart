@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,13 +9,17 @@ import 'package:smart_kids_doodle/app/app.dart';
 import 'package:smart_kids_doodle/app/router.dart';
 import 'package:smart_kids_doodle/core/artwork/artwork_repository.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/db/app_database.dart';
+import 'package:smart_kids_doodle/core/db/artwork_dao.dart';
 import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
+import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_controller.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_screen.dart';
@@ -40,6 +47,8 @@ class Harness {
 Future<Harness> openPad(
   WidgetTester tester, {
   String path = '/draw/new',
+  Size size = const Size(800, 1400),
+  bool leftHanded = false,
 }) async {
   late ContentRepository repo;
   await tester.runAsync(() async {
@@ -57,20 +66,19 @@ Future<Harness> openPad(
   );
   addTearDown(container.dispose);
   await container.read(contentRepositoryProvider.future);
-  final child = (await tester.runAsync(
+  var child = (await tester.runAsync(
     () => container
         .read(profileRepositoryProvider)
         .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
   ))!;
+  if (leftHanded) {
+    child = child.copyWith(settings: child.settings.copyWith(leftHanded: true));
+  }
   await tester.runAsync(
     () => container.read(activeProfileProvider.notifier).select(child),
   );
 
-  tester.view.physicalSize = const Size(800, 1400);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-
-  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -143,10 +151,13 @@ void main() {
     expect(controller.session.strokes, hasLength(1));
     expect(enabled('undo_button'), isTrue);
     expect(enabled('replay_button'), isTrue);
-    // Points are stored as canvas fractions.
+    // The new drawing took the canvas's shape, and points are stored as
+    // fractions of the canvas width (ADR-066).
+    final aspect = controller.session.aspect;
+    expect(aspect, closeTo(box.width / box.height, 0.01));
     final p = controller.session.strokes.single.points.first;
     expect(p.dx, closeTo(0.2, 0.02));
-    expect(p.dy, closeTo(0.3, 0.02));
+    expect(p.dy, closeTo(0.3 / aspect, 0.02));
 
     // Tools: colour (name spoken), brush, size, background, mirror.
     await tester.tap(find.byKey(const Key('color_4')));
@@ -209,6 +220,7 @@ void main() {
     await settle(tester);
     final reopened = container.read(drawingControllerProvider(id).notifier);
     expect(reopened.session.strokes, hasLength(4));
+    expect(reopened.session.aspect, closeTo(aspect, 0.0001));
     expect(reopened.session.background, 'night');
     expect(reopened.session.strokes[1].mirror, isTrue);
   });
@@ -252,5 +264,151 @@ void main() {
     await tester.tap(find.byKey(const Key('confirm_yes')));
     await tester.pumpAndSettle();
     expect(controller.session.strokes, isEmpty);
+  });
+
+  group('the canvas fills the screen in any orientation (ADR-066)', () {
+    // Every touch target on the pad.
+    final toolKeys = [
+      for (final b in drawingBrushes) 'brush_${b.name}',
+      for (var i = 0; i < kidPalette.length; i++) 'color_$i',
+      for (var i = 0; i < drawingSizes.length; i++) 'size_$i',
+      for (final id in drawingBackgrounds) 'bg_$id',
+      'undo_button',
+      'redo_button',
+      'mirror_button',
+      'replay_button',
+      'clear_button',
+      'home_button',
+    ];
+
+    void expectTargets(WidgetTester tester, List<String> keys) {
+      for (final k in keys) {
+        final size = tester.getSize(find.byKey(Key(k)));
+        expect(size.width, greaterThanOrEqualTo(64), reason: k);
+        expect(size.height, greaterThanOrEqualTo(64), reason: k);
+      }
+    }
+
+    // `old` is the side of the square canvas this screen had before
+    // ADR-066, worked out from that layout (top bar 88, tool rows 238,
+    // 12 px side padding, 12 px rim).
+    for (final (name, size, minWidth, minHeight, old) in [
+      ('phone portrait', const Size(412, 915), 380.0, 520.0, 376.0),
+      ('phone landscape', const Size(915, 412), 480.0, 360.0, 74.0),
+      ('tablet landscape', const Size(1280, 800), 800.0, 740.0, 462.0),
+    ]) {
+      testWidgets(name, (tester) async {
+        final h = await openPad(tester, size: size);
+        expect(tester.takeException(), isNull); // no overflow
+        final canvas = tester.getRect(find.byKey(drawingCanvasKey));
+        expect(canvas.width, greaterThanOrEqualTo(minWidth));
+        expect(canvas.height, greaterThanOrEqualTo(minHeight));
+        expect(canvas.width * canvas.height, greaterThan(old * old * 1.5));
+        expect((Offset.zero & size).contains(canvas.bottomRight), isTrue);
+        expectTargets(tester, toolKeys);
+
+        // The drawing takes the canvas's shape and draws where touched.
+        final controller = h.container.read(
+          drawingControllerProvider(newDrawing).notifier,
+        );
+        expect(
+          controller.session.aspect,
+          closeTo(canvas.width / canvas.height, 0.01),
+        );
+        await stroke(
+          tester,
+          canvas.topLeft + Offset(canvas.width * 0.1, canvas.height * 0.9),
+          canvas.topLeft + Offset(canvas.width * 0.9, canvas.height * 0.1),
+        );
+        final pts = controller.session.strokes.single.points;
+        expect(pts.first.dx, closeTo(0.1, 0.01));
+        expect(pts.first.dy * canvas.width, closeTo(canvas.height * 0.9, 2));
+
+        // The stamp shapes appear without resizing the canvas.
+        // The brush row may scroll sideways on a phone.
+        await tester.ensureVisible(find.byKey(const Key('brush_stamp')));
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('brush_stamp')));
+        await tester.pump();
+        expect(controller.session.brush, BrushType.stamp);
+        expect(tester.takeException(), isNull);
+        expect(tester.getRect(find.byKey(drawingCanvasKey)), canvas);
+        expectTargets(tester, [for (final s in stampShapes) 'shape_$s']);
+      });
+    }
+
+    testWidgets('landscape: tool panel left, actions right', (tester) async {
+      await openPad(tester, size: const Size(915, 412));
+      final canvas = tester.getRect(find.byKey(drawingCanvasKey));
+      expect(
+        tester.getRect(find.byKey(drawingToolPanelKey)).right,
+        lessThanOrEqualTo(canvas.left),
+      );
+      expect(
+        tester.getCenter(find.byKey(const Key('undo_button'))).dx,
+        greaterThan(canvas.right),
+      );
+    });
+
+    testWidgets('landscape, left-handed: tool panel on the right', (
+      tester,
+    ) async {
+      await openPad(tester, size: const Size(915, 412), leftHanded: true);
+      expect(tester.takeException(), isNull);
+      final canvas = tester.getRect(find.byKey(drawingCanvasKey));
+      expect(
+        tester.getRect(find.byKey(drawingToolPanelKey)).left,
+        greaterThanOrEqualTo(canvas.right),
+      );
+      // Home stays top-left.
+      final home = tester.getRect(find.byKey(const Key('home_button')));
+      expect(home.right, lessThanOrEqualTo(canvas.left));
+      expect(home.top, lessThan(80));
+    });
+
+    testWidgets('an old square drawing opens square and centred', (
+      tester,
+    ) async {
+      final h = await openPad(tester, size: const Size(412, 915));
+      // Saved before ADR-066: version 1, no aspect.
+      const id = 'd_old';
+      await tester.runAsync(
+        () => ArtworkDao(h.db).upsert(
+          id: id,
+          profileId: h.child.id,
+          kind: ArtworkRepository.drawingKind,
+          dataJson: jsonEncode({
+            'version': 1,
+            'background': 'sky',
+            'strokes': [
+              {
+                'brush': 'crayon',
+                'color': 0xFFE53935,
+                'width': 0.025,
+                'seed': 1,
+                'p': [0.1, 0.9, 0.9, 0.1],
+                't': [0, 100],
+              },
+            ],
+          }),
+          thumbPng: Uint8List(0),
+          at: 0,
+        ),
+      );
+      h.container.read(routerProvider).go('/draw/$id');
+      await settle(tester);
+      final controller = h.container.read(
+        drawingControllerProvider(id).notifier,
+      );
+      expect(controller.session.strokes, hasLength(1));
+      expect(controller.session.aspect, 1);
+      final canvas = tester.getRect(find.byKey(drawingCanvasKey));
+      expect(canvas.width, closeTo(canvas.height, 0.5));
+      // Centred in the space between the top bar and the tool rows.
+      expect(canvas.center.dx, closeTo(206, 0.5));
+      // Drawing on it keeps the square shape.
+      await stroke(tester, canvas.center, canvas.center + const Offset(40, 0));
+      expect(controller.session.document.aspect, 1);
+    });
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
@@ -198,6 +200,72 @@ void main() {
       expect(back.strokes, hasLength(1));
       expect(back.strokes.single.brush, BrushType.marker);
       expect(DrawingDocument.fromJson({}).strokes, isEmpty);
+    });
+
+    test('a version 1 drawing (no aspect) is square (ADR-066)', () {
+      final back = DrawingDocument.fromJson({
+        'version': 1,
+        'background': 'sky',
+        'strokes': <Object>[],
+      });
+      expect(back.aspect, 1);
+    });
+
+    test('the aspect round-trips and is clamped (ADR-066)', () {
+      const doc = DrawingDocument(aspect: 0.618);
+      final json = doc.toJson();
+      expect(json['version'], 2);
+      expect(DrawingDocument.fromJson(json).aspect, closeTo(0.618, 1e-9));
+      expect(DrawingDocument.fromJson({'aspect': 9}).aspect, maxDrawingAspect);
+      expect(DrawingDocument.fromJson({'aspect': 0.1}).aspect, 0.5);
+      expect(DrawingDocument.fromJson({'aspect': -1}).aspect, 1);
+      expect(DrawingDocument.fromJson({'aspect': 'wide'}).aspect, 1);
+    });
+  });
+
+  group('canvas aspect (ADR-066)', () {
+    test('fitDrawingCanvas contains the aspect, never distorting', () {
+      expect(fitDrawingCanvas(1, const Size(400, 600)), const Size(400, 400));
+      expect(fitDrawingCanvas(2, const Size(400, 600)), const Size(400, 200));
+      expect(fitDrawingCanvas(0.5, const Size(900, 400)), const Size(200, 400));
+      expect(fitDrawingCanvas(1, Size.zero), Size.zero);
+    });
+
+    test('points are fractions of the width: y runs 0..1/aspect', () {
+      final s = session(doc: const DrawingDocument(aspect: 0.5))
+        ..start(const Offset(0.5, 1.5))
+        ..extend(const Offset(2, 3))
+        ..end();
+      // On a canvas twice as tall as wide, y reaches 2 (not 1).
+      expect(s.strokes.single.points, [
+        const Offset(0.5, 1.5),
+        const Offset(1, 2),
+      ]);
+    });
+
+    test('a new drawing takes the shape of its space until drawn on', () {
+      final s = session();
+      expect(s.aspect, 1);
+      expect(s.adoptAspect(1.6), isTrue);
+      expect(s.aspect, 1.6);
+      expect(s.adoptAspect(5), isTrue);
+      expect(s.aspect, maxDrawingAspect);
+      stroke(s, 0.2);
+      expect(s.adoptAspect(0.7), isFalse);
+      expect(s.document.aspect, maxDrawingAspect);
+      // Undone strokes can come back, so the shape still stays.
+      s.undo();
+      expect(s.adoptAspect(0.7), isFalse);
+      // A loaded drawing keeps its own shape.
+      s.redo();
+      final loaded = DrawingSession(document: s.document);
+      expect(loaded.aspect, maxDrawingAspect);
+      expect(loaded.adoptAspect(0.7), isFalse);
+    });
+
+    test('mirror reflects about the vertical centre on any aspect', () {
+      // x is a fraction of the width whatever the aspect; y is untouched.
+      expect(mirrorPoint(const Offset(0.1, 1.8)), const Offset(0.9, 1.8));
     });
   });
 

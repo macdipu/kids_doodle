@@ -17,7 +17,7 @@ import 'package:smart_kids_doodle/features/drawing/drawing_state.dart';
 
 part 'drawing_controller.g.dart';
 
-/// Brush sizes as a fraction of the canvas side: small, medium, large.
+/// Brush sizes as a fraction of the canvas width: small, medium, large.
 const drawingSizes = [0.012, 0.025, 0.045];
 
 /// The id that opens a new drawing.
@@ -42,7 +42,7 @@ class DrawingController extends _$DrawingController {
   bool _dirty = false;
   bool _everSaved = false;
   int? _pointer;
-  double _side = 0;
+  double _width = 0;
   final _thumbnailer = DrawingThumbnailer();
 
   /// Set by the screen: a new handle to its baked stroke image if that
@@ -90,6 +90,7 @@ class DrawingController extends _$DrawingController {
     canRedo: _session.canRedo,
     isEmpty: _session.isEmpty,
     replaying: replaying ?? _replay != null,
+    aspect: _session.aspect,
   );
 
   Future<void> _restore() async {
@@ -108,15 +109,26 @@ class DrawingController extends _$DrawingController {
     state = _viewState();
   }
 
-  /// Sets the canvas side in logical px (the canvas is square).
-  void layout(double side) => _side = side;
+  /// Given the space the screen has for the canvas (logical px), returns the
+  /// canvas size: the drawing's aspect fitted (centred, never stretched or
+  /// cropped) into [area]. While nothing is drawn the drawing takes the
+  /// shape of [area] itself, so a new drawing fills the space it is started
+  /// in (ADR-066). Called during layout; changes no Riverpod state.
+  Size fitCanvas(Size area) {
+    if (area.width > 0 && area.height > 0) {
+      _session.adoptAspect(area.width / area.height);
+    }
+    final size = fitDrawingCanvas(_session.aspect, area);
+    _width = size.width;
+    return size;
+  }
 
   // ---- Pointer events --------------------------------------------------
 
   void pointerDown(int pointer, Offset local, {double? pressure}) {
-    if (_side <= 0 || state.replaying || _pointer != null) return; // 1 finger
+    if (_width <= 0 || state.replaying || _pointer != null) return; // 1 finger
     _pointer = pointer;
-    final s = _session..start(local / _side, pressure: pressure);
+    final s = _session..start(local / _width, pressure: pressure);
     if (s.brush == BrushType.stamp) {
       // The shape's name is spoken when it is dropped (FR-DRW-03).
       unawaited(ref.read(voiceProvider).word(s.shape));
@@ -126,7 +138,7 @@ class DrawingController extends _$DrawingController {
 
   void pointerMove(int pointer, Offset local, {double? pressure}) {
     if (pointer != _pointer) return;
-    _session.extend(local / _side, pressure: pressure);
+    _session.extend(local / _width, pressure: pressure);
     repaint.value++;
   }
 

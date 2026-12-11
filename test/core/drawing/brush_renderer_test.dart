@@ -155,4 +155,104 @@ void main() {
     expect(bd.getUint32(16), 64);
     expect(bd.getUint32(20), 64);
   });
+
+  group('canvas aspect (ADR-066)', () {
+    Future<(int, int, Uint8List)> decode(Uint8List png) async {
+      final codec = await instantiateImageCodec(png);
+      final image = (await codec.getNextFrame()).image;
+      final data = await image.toByteData();
+      final out = (image.width, image.height, data!.buffer.asUint8List());
+      image.dispose();
+      codec.dispose();
+      return out;
+    }
+
+    bool inkAt(Uint8List rgba, int w, int x, int y) {
+      final i = (y * w + x) * 4;
+      return rgba[i] != 255 || rgba[i + 1] != 255 || rgba[i + 2] != 255;
+    }
+
+    final across = line(
+      BrushType.marker,
+      points: const [Offset(0.2, 0.3), Offset(0.8, 0.3)],
+    );
+
+    test('an old (version 1) drawing renders exactly as before', () async {
+      final old = DrawingDocument.fromJson({
+        'version': 1,
+        'background': 'white',
+        'strokes': [across.toJson()],
+      });
+      expect(old.aspect, 1);
+      final png = await renderDrawingPng(old, size: side);
+      final (w, h, rgba) = await decode(png);
+      expect((w, h), (side, side));
+      // Pixel for pixel what the square canvas painted before ADR-066
+      // (fractions scaled by the side on both axes).
+      expect(rgba, await pixels([across]));
+      expect(inkAt(rgba, w, 48, 29), isTrue); // y = 0.3 * 96
+      expect(inkAt(rgba, w, 48, 70), isFalse);
+    });
+
+    test('points scale by the width on a tall canvas', () async {
+      // Half as wide as tall: y runs 0..2. A line at y = 1.5 sits three
+      // quarters of the way down; the width is 5% of the canvas width.
+      final doc = DrawingDocument(
+        aspect: 0.5,
+        strokes: [
+          line(
+            BrushType.marker,
+            points: const [Offset(0.2, 1.5), Offset(0.8, 1.5)],
+          ),
+        ],
+      );
+      final (w, h, rgba) = await decode(await renderDrawingPng(doc, size: 128));
+      expect((w, h), (64, 128));
+      expect(inkAt(rgba, w, 32, 96), isTrue);
+      expect(inkAt(rgba, w, 32, 32), isFalse);
+      expect(inkAt(rgba, w, 32, 101), isFalse); // 5% of 64 = 3.2 px wide
+    });
+
+    test('the export keeps a wide drawing wide at full size', () async {
+      final png = await renderDrawingPng(
+        DrawingDocument(aspect: 1.6, strokes: [across]),
+        size: 1536,
+      );
+      final bd = ByteData.sublistView(png);
+      expect(bd.getUint32(16), 1536);
+      expect(bd.getUint32(20), 960);
+    });
+
+    test(
+      'mirror reflects about the vertical centre of a wide canvas',
+      () async {
+        final doc = DrawingDocument(
+          aspect: 2,
+          strokes: [
+            line(
+              BrushType.marker,
+              mirror: true,
+              points: const [Offset(0.1, 0.1), Offset(0.1, 0.4)],
+            ),
+          ],
+        );
+        final (w, h, rgba) = await decode(
+          await renderDrawingPng(doc, size: 128),
+        );
+        expect((w, h), (128, 64));
+        // The stroke at x = 0.1 and its twin at x = 0.9, both down to y = 0.4
+        // (51 px), nothing in the middle.
+        expect(inkAt(rgba, w, 13, 40), isTrue);
+        expect(inkAt(rgba, w, 115, 40), isTrue);
+        expect(inkAt(rgba, w, 64, 40), isFalse);
+        expect(inkAt(rgba, w, 115, 60), isFalse);
+      },
+    );
+
+    test('drawingPixelSize keeps the long side', () {
+      expect(drawingPixelSize(1, 256), (256, 256));
+      expect(drawingPixelSize(2, 256), (256, 128));
+      expect(drawingPixelSize(0.5, 256), (128, 256));
+    });
+  });
 }

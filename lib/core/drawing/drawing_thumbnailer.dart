@@ -20,10 +20,12 @@ import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
 class DrawingThumbnailer {
   DrawingThumbnailer({this.size = 256});
 
-  /// Side of the square thumbnail in px.
+  /// Side of the square thumbnail in px; a drawing of another shape is
+  /// letterboxed inside it.
   final int size;
 
   String? _background;
+  double? _aspect;
   List<DrawStroke> _strokes = const [];
   Uint8List? _png;
   int _renders = 0;
@@ -41,6 +43,7 @@ class DrawingThumbnailer {
       return last;
     }
     final background = document.background;
+    final aspect = document.aspect;
     final strokes = List<DrawStroke>.of(document.strokes);
     final side = size.toDouble();
     Picture? picture;
@@ -48,28 +51,42 @@ class DrawingThumbnailer {
     try {
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);
-      if (baked != null) {
-        canvas.drawImageRect(
-          baked,
-          Rect.fromLTWH(0, 0, baked.width.toDouble(), baked.height.toDouble()),
-          Rect.fromLTWH(0, 0, side, side),
-          Paint()..filterQuality = FilterQuality.medium,
-        );
-      } else {
-        paintDrawing(
-          canvas,
-          Size(side, side),
-          background,
-          strokes,
-          texture: false,
-        );
-      }
+      // A drawing that is not square is fitted in the middle, the margin
+      // filled from its background (ADR-066).
+      paintLetterboxed(canvas, Size(side, side), aspect, background, (inside) {
+        if (baked != null) {
+          canvas.drawImageRect(
+            baked,
+            Rect.fromLTWH(
+              0,
+              0,
+              baked.width.toDouble(),
+              baked.height.toDouble(),
+            ),
+            inside,
+            Paint()..filterQuality = FilterQuality.medium,
+          );
+        } else {
+          canvas
+            ..save()
+            ..translate(inside.left, inside.top);
+          paintDrawing(
+            canvas,
+            inside.size,
+            background,
+            strokes,
+            texture: false,
+          );
+          canvas.restore();
+        }
+      });
       picture = recorder.endRecording();
       image = await picture.toImage(size, size);
       final data = await image.toByteData(format: ImageByteFormat.png);
       final png = data!.buffer.asUint8List();
       _renders++;
       _background = background;
+      _aspect = aspect;
       _strokes = strokes;
       _png = png;
       return png;
@@ -84,6 +101,7 @@ class DrawingThumbnailer {
   bool _matches(DrawingDocument document) {
     final strokes = document.strokes;
     if (document.background != _background ||
+        document.aspect != _aspect ||
         strokes.length != _strokes.length) {
       return false;
     }
