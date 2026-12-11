@@ -121,6 +121,8 @@ Produced from an artist SVG by `tool/svg_to_page.dart`.
   {"level":3,"targets":2,"distractors":5,"speed":80,"balloons":16}]}
 ```
 
+Balloon pop (`balloon_pop.json`, script_latin pack) lists `pools` (name to card ids: letters A–Z, numbers 0–20); each level gives `balloons` (2–12), `targets` (balloons with the called card) and `speed` (board heights per second, up to 0.5). Played from a card in a pool, that card is called and the other balloons come from its pool.
+
 Missing letter (`missing_letter.json`, script_latin pack) lists `sequence` (letter card ids in order); each level gives `shown` (letters in the run, gap included) and `choices`. Played from a letter, that letter is the gap.
 
 Odd one out (`odd_one_out.json`, nature pack, generated) lists `groups` (group to picture card ids; things are left out) and `near` (pairs of groups easy to mix up); each level gives `choices` (3 or 4) and may set `near: true`. Played from a picture card, that card is among the pictures that belong.

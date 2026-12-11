@@ -10,6 +10,7 @@ import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
+import 'package:smart_kids_doodle/core/games/balloon_pop.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/games/game_session.dart';
@@ -78,6 +79,12 @@ class GameHostController extends _$GameHostController {
   /// The word to picture round, or null in another game.
   WordPictureRound? get wordPicture => switch (_round) {
     final WordPictureRound r => r,
+    _ => null,
+  };
+
+  /// The balloon pop round, or null in another game.
+  BalloonPopRound? get balloons => switch (_round) {
+    final BalloonPopRound r => r,
     _ => null,
   };
   DragBoard? get board => _board;
@@ -282,6 +289,7 @@ class GameHostController extends _$GameHostController {
 
   /// Says the word being read again (a tap on it, and at round start).
   void sayWord() {
+    if (balloons case final b?) return _say(_name(b.target));
     final w = wordPicture;
     if (w == null) return;
     final run = w.sequence;
@@ -291,6 +299,31 @@ class GameHostController extends _$GameHostController {
               ? _name(w.word)
               : run.map((c) => c == null ? '...' : _name(c)).join(', ')),
     );
+  }
+
+  /// Balloon pop: a tap on balloon [index]. One with the called card pops
+  /// and says its name (the round ends when all have popped); another
+  /// counts as a miss (the second in a round makes a right one glow).
+  /// Returns what happened so the board can animate it.
+  BalloonTap tapBalloon(int index) {
+    final b = balloons;
+    final s = _session;
+    if (b == null || s == null || state.done) return BalloonTap.ignored;
+    final result = b.tap(index);
+    switch (result) {
+      case BalloonTap.ignored:
+        return result;
+      case BalloonTap.correct:
+        s.correct();
+        _say(_name(b.target));
+        if (b.isComplete) _roundDone();
+      case BalloonTap.wrong:
+        final hint = b.nextTarget;
+        s.wrong(hint < 0 ? '' : b.balloons[hint].id);
+        _say(_name(b.balloons[index].cardId));
+    }
+    repaint.value++;
+    return result;
   }
 
   /// A card's spoken name, or [id] when the card is missing.

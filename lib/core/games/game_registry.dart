@@ -1,3 +1,4 @@
+import 'package:smart_kids_doodle/core/games/balloon_pop.dart';
 import 'package:smart_kids_doodle/core/games/build_picture.dart';
 import 'package:smart_kids_doodle/core/games/color_sort.dart';
 import 'package:smart_kids_doodle/core/games/count_drop.dart';
@@ -32,6 +33,7 @@ class GameRegistry {
     'odd_one_out': OddOneOutGame(),
     'missing_letter': MissingLetterGame(),
     'missing_number': MissingLetterGame(id: 'missing_number'),
+    'balloon_pop': BalloonPopGame(),
     'picture_sort': PictureSortGame(),
   };
 

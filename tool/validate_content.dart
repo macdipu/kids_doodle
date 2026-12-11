@@ -302,6 +302,37 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
+  if (id == 'balloon_pop') {
+    // Pools of cards (checked once all packs are read); every level needs
+    // balloons, some carrying the called card, and a rise speed.
+    final pools = (j['pools'] as Map?) ?? const {};
+    if (pools.isEmpty) err('${f.path}: needs "pools"');
+    for (final e in pools.entries) {
+      final cards = (e.value as List?) ?? const [];
+      if (cards.length < 2) err('${f.path}: pool ${e.key} needs 2 cards');
+      for (final c in cards) {
+        if (c is String) {
+          cardFaces.add((f.path, c));
+        } else {
+          err('${f.path}: pool ${e.key} lists card ids');
+        }
+      }
+    }
+    for (final l in levels) {
+      final level = l as Map;
+      final balloons = level['balloons'];
+      final targets = level['targets'];
+      final speed = level['speed'];
+      if (balloons is! int || balloons < 2 || balloons > 12) {
+        err('${f.path}: "balloons" must be 2 to 12');
+      } else if (targets is! int || targets < 1 || targets >= balloons) {
+        err('${f.path}: "targets" must be 1 to ${balloons - 1}');
+      }
+      if (speed is! num || speed <= 0 || speed > 0.5) {
+        err('${f.path}: "speed" must be above 0 and at most 0.5');
+      }
+    }
+  }
   if (id == 'odd_one_out') {
     // Groups of pictures (card ids, checked once all packs are read); every
     // level needs a group with enough pictures and another to take from.

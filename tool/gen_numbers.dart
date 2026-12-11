@@ -382,7 +382,12 @@ const colors = [
 
 /// Play games for numbers, in turn order; neighbouring numbers start on
 /// different ones (ADR-032).
-const playGames = ['missing_number', 'count_drop', 'number_train'];
+const playGames = [
+  'missing_number',
+  'count_drop',
+  'balloon_pop',
+  'number_train',
+];
 
 void main() {
   const root = 'assets/packs/script_latin';
