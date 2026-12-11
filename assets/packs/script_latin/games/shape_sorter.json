@@ -5,6 +5,7 @@
   "levels": [
     {"level": 1, "shapes": ["circle", "square", "triangle"], "rotatedHoles": false},
     {"level": 2, "shapes": ["circle", "square", "triangle", "star", "heart", "diamond"], "rotatedHoles": false},
-    {"level": 3, "shapes": ["circle", "square", "triangle", "star", "heart", "diamond"], "rotatedHoles": true}
+    {"level": 3, "shapes": ["circle", "square", "triangle", "star", "heart", "diamond"], "rotatedHoles": true},
+    {"level": 4, "shapes": ["circle", "square", "triangle"], "colors": [{"name": "red", "rgb": "#E53935"}, {"name": "blue", "rgb": "#1E88E5"}], "rotatedHoles": false}
   ]
 }

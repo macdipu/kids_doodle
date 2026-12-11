@@ -22,7 +22,13 @@ enum Sfx {
   cheer,
 
   /// A small tap, such as joining a dot.
-  click;
+  click,
+
+  /// Tracing: the touch began on a stroke that is not next (FR-TRC-07).
+  nudge,
+
+  /// Tracing: the finger slid off the path (FR-TRC-07). Soft and short.
+  drift;
 
   String get asset => 'assets/sfx/$name.wav';
 }

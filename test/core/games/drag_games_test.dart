@@ -17,6 +17,7 @@ import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/games/number_train.dart';
 import 'package:smart_kids_doodle/core/games/picture_sort.dart';
 import 'package:smart_kids_doodle/core/games/shadow_match.dart';
+import 'package:smart_kids_doodle/core/games/shape_sorter.dart';
 import 'package:smart_kids_doodle/core/games/size_order.dart';
 
 /// Rounds are built from the shipped `games/*.json`, so a content change
@@ -61,7 +62,7 @@ void main() {
     test('targets are silhouettes of the same shapes, never turned', () {
       final data = shipped('shadow_match');
       const game = ShadowMatchGame();
-      for (var level = 1; level <= data.maxLevel; level++) {
+      for (var level = 1; level <= 3; level++) {
         final r = game.buildRound(data, level, Random(7), boards[1]);
         expect(r.targetRotations, isEmpty);
         expect(
@@ -71,7 +72,75 @@ void main() {
         for (final t in r.spec.targets) {
           expect(r.looks[t.id]!.style, LookStyle.silhouette);
           expect(r.looks[t.id]!.shape, t.payload);
+          expect(r.looks[t.id]!.color, ShadowMatchGame.silhouetteColor);
         }
+      }
+    });
+
+    test('the colour level: shadows in a dark shade of each colour', () {
+      final data = shipped('shadow_match');
+      expect(data.maxLevel, 4);
+      final r = const ShadowMatchGame().buildRound(
+        data,
+        4,
+        Random(3),
+        boards[1],
+      );
+      expect(r.spec.targets.map((t) => t.payload).toSet(), {
+        'red circle', 'red star', 'red heart', //
+        'blue circle', 'blue star', 'blue heart',
+      });
+      for (final t in r.spec.targets) {
+        final look = r.looks[t.id]!;
+        expect(look.style, LookStyle.silhouette);
+        expect((t.payload! as String).endsWith(look.shape), isTrue);
+        final piece = r.spec.pieces.firstWhere((p) => p.payload == t.payload);
+        expect(look.color, ShadowMatchGame.shadowOf(r.looks[piece.id]!.color));
+        expect(look.color, isNot(ShadowMatchGame.silhouetteColor));
+      }
+    });
+  });
+
+  group('ShapeSorterGame colour level', () {
+    final data = shipped('shape_sorter');
+    const game = ShapeSorterGame();
+
+    test('every shape in every colour; a piece fits only its own hole', () {
+      expect(data.maxLevel, 4);
+      final r = game.buildRound(data, 4, Random(5), boards[0]);
+      expect(r.spec.pieces, hasLength(6));
+      expect(r.targetRotations, isEmpty);
+      const red = Color(0xFFE53935);
+      const blue = Color(0xFF1E88E5);
+      for (final piece in r.spec.pieces) {
+        final fits = r.spec.targets.where((t) => r.spec.matches(piece, t));
+        expect(fits, hasLength(1));
+        final hole = r.looks[fits.single.id]!;
+        final look = r.looks[piece.id]!;
+        expect(hole.style, LookStyle.rim);
+        expect(hole.shape, look.shape);
+        expect(hole.color, look.color);
+        expect(
+          look.color,
+          (piece.payload! as String).startsWith('red') ? red : blue,
+        );
+      }
+      // Same shape, other colour: no fit.
+      final redCircle = r.spec.pieces.firstWhere(
+        (p) => p.payload == 'red circle',
+      );
+      final blueHole = r.spec.targets.firstWhere(
+        (t) => t.payload == 'blue circle',
+      );
+      expect(r.spec.matches(redCircle, blueHole), isFalse);
+    });
+
+    test('plain levels keep their default looks', () {
+      for (var level = 1; level <= 3; level++) {
+        expect(
+          game.buildRound(data, level, Random(1), boards[1]).looks,
+          isEmpty,
+        );
       }
     });
   });

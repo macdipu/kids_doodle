@@ -4,10 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/audio/sfx.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/tracing/cue_sound_gate.dart';
 import 'package:smart_kids_doodle/core/tracing/memory_trace.dart';
 import 'package:smart_kids_doodle/core/tracing/stroke_geometry.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_config.dart';
@@ -22,8 +24,8 @@ part 'trace_controller.g.dart';
 
 /// Owns the [TraceSession] for one card and mode (FR-TRC-03/05/06/07).
 ///
-/// On completion the result is saved through ProgressService. Audio cues
-/// are not wired yet.
+/// On completion the result is saved through ProgressService. The
+/// wrong-stroke and off-path cues play soft sound effects (ADR-060).
 @riverpod
 class TraceController extends _$TraceController {
   TraceSession? _session;
@@ -48,6 +50,10 @@ class TraceController extends _$TraceController {
   bool _hintOn = false;
   final _hintClock = Stopwatch();
   final _cueClock = Stopwatch();
+
+  // Cue sounds (FR-TRC-07, ADR-060), rate-limited against [_cueTime].
+  final _cueSounds = CueSoundGate();
+  final _cueTime = Stopwatch()..start();
 
   /// How long the wrong-stroke pulse lasts.
   static const cuePulse = Duration(milliseconds: 700);
@@ -259,8 +265,11 @@ class TraceController extends _$TraceController {
 
   void pointerMove(int pointer, Offset p) {
     if (pointer != _pointer) return;
-    _session?.onPointerMove(p);
-    _sync();
+    final s = _session;
+    if (s == null) return;
+    final wasOffPath = s.offPath;
+    s.onPointerMove(p);
+    _sync(wasOffPath: wasOffPath);
   }
 
   void pointerUp(int pointer) {
@@ -324,11 +333,20 @@ class TraceController extends _$TraceController {
     }
   }
 
-  void _sync() {
+  void _sync({bool wasOffPath = false}) {
     final s = _session!;
     repaint.value++;
     final score = s.isComplete ? s.score() : null;
     final cueChanged = s.cue != TraceCue.none;
+    if (_cueSounds.shouldSound(
+      s.cue,
+      now: _cueTime.elapsed,
+      wasOffPath: wasOffPath,
+    )) {
+      ref
+          .read(sfxProvider)
+          .play(s.cue == TraceCue.wrongStroke ? Sfx.nudge : Sfx.drift);
+    }
     if (s.cue == TraceCue.wrongStroke) {
       // A gentle pulse on the right starting point, plus a light tap.
       _cueClock

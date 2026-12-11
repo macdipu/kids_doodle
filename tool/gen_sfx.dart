@@ -1,6 +1,7 @@
 // Writes the sound effects (UX_GUIDELINES "SFX library", ADR-049) to
-// assets/sfx/: pop, sparkle, boing, snap, cheer and click. All are
-// synthesised here, so they are original and small (22 kHz mono WAV).
+// assets/sfx/: pop, sparkle, boing, snap, cheer and click, plus the two
+// tracing cues nudge and drift (ADR-060). All are synthesised here, so they
+// are original and small (22 kHz mono WAV).
 //
 //   dart run tool/gen_sfx.dart
 import 'dart:io';
@@ -18,9 +19,15 @@ void main() {
     'snap': snap(),
     'cheer': cheer(),
     'click': click(),
+    'nudge': nudge(),
+    'drift': drift(),
   };
+  // The tracing cues sit quieter than the game effects: they can come often
+  // and must never sound like a telling-off.
+  const peaks = {'nudge': 0.5, 'drift': 0.35};
   for (final MapEntry(key: id, value: s) in sounds.entries) {
-    File('assets/sfx/$id.wav').writeAsBytesSync(wav(normalise(s, 0.7)));
+    File('assets/sfx/$id.wav')
+        .writeAsBytesSync(wav(normalise(s, peaks[id] ?? 0.7)));
   }
   stdout.writeln('Wrote ${sounds.length} sound effects to assets/sfx');
 }
@@ -114,6 +121,40 @@ Float64List click() {
   for (var i = 0; i < out.length; i++) {
     final t = i / sampleRate;
     out[i] = exp(-t / 0.006) * sin(2 * pi * 1900 * t);
+  }
+  return out;
+}
+
+/// Wrong stroke (FR-TRC-07): two soft round notes, the second a step up,
+/// like "over here". Plays while the right start point pulses.
+Float64List nudge() {
+  final out = buffer(0.45);
+  void note(double start, double hz) {
+    final from = (start * sampleRate).round();
+    for (var i = 0; from + i < out.length; i++) {
+      final t = i / sampleRate;
+      final env = min(1, t / 0.012) * exp(-t / 0.09);
+      out[from + i] +=
+          env * (sin(2 * pi * hz * t) + 0.15 * sin(2 * pi * hz * 2 * t));
+    }
+  }
+
+  note(0, 587.3);
+  note(0.14, 784);
+  return out;
+}
+
+/// Off the path (FR-TRC-07): a short, quiet downward glide, a hint rather
+/// than an alarm.
+Float64List drift() {
+  final out = buffer(0.22);
+  var phase = 0.0;
+  for (var i = 0; i < out.length; i++) {
+    final t = i / sampleRate;
+    final hz = 520 - 160 * t / 0.22;
+    phase += 2 * pi * hz / sampleRate;
+    final env = min(1, t / 0.02) * exp(-t / 0.07);
+    out[i] = env * sin(phase);
   }
   return out;
 }

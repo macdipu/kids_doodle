@@ -74,24 +74,33 @@ class DragBoardPainter extends CustomPainter {
         rotation: r.targetRotations[tg.id] ?? 0,
       );
       final hinted = tg.id == hintTarget;
+      final tint = look?.color ?? const Color(0xFF37474F);
       canvas.drawPath(
         path,
         Paint()
-          ..color = style == LookStyle.hole
-              ? const Color(0xFFCFD8DC)
-              : look?.color ?? const Color(0xFF37474F),
+          ..color = switch (style) {
+            LookStyle.hole => const Color(0xFFCFD8DC),
+            LookStyle.rim => tint.withValues(alpha: 0.25),
+            _ => tint,
+          },
       );
       if (hinted || style != LookStyle.silhouette) {
         canvas.drawPath(
           path,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = hinted ? 8 : 3
+            ..strokeWidth = hinted
+                ? 8
+                : style == LookStyle.rim
+                ? 6
+                : 3
             ..color = hinted
                 ? const Color(0xFFFFB300)
-                : style == LookStyle.hole
-                ? const Color(0xFF90A4AE)
-                : const Color(0x66000000),
+                : switch (style) {
+                    LookStyle.hole => const Color(0xFF90A4AE),
+                    LookStyle.rim => tint,
+                    _ => const Color(0x66000000),
+                  },
         );
       }
       // The count basket's number sits low on the bucket, under the items.
