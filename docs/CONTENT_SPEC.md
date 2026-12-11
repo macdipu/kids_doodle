@@ -121,6 +121,8 @@ Produced from an artist SVG by `tool/svg_to_page.dart`.
   {"level":3,"targets":2,"distractors":5,"speed":80,"balloons":16}]}
 ```
 
+Feed the monster (`feed_monster.json`, script_latin pack) lists `pools` (name to card ids) and `labels` (card id to the character on its cookie); each level gives `foods` (2–8 cookies) and `right` (cookies with the called card; the round ends when they are eaten). Played from a card in a pool, that card is called.
+
 Dot-to-dot (`dot_to_dot.json`, script_latin pack) lists `pictures` once at the top (`{"name", "rgb", "points": [[x, y], ...]}`, 4–20 points as fractions of a square, in drawing order; the name is spoken when the shape is finished) and gives `pictures` (names) and `guided` (ring the next dot) per level.
 
 Bubble count (`bubble_count.json`, script_latin pack) lists `numbers` (number card ids in order, index = value, up to at least max + 2); each level gives `min` and `max` (1–10 bubbles) and `choices` (2–4). Played from a number 1–10, that many bubbles.
