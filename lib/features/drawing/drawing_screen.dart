@@ -7,6 +7,10 @@ import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
+import 'package:smart_kids_doodle/core/widgets/game_board.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
+import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
+import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/features/coloring/widgets/confirm_picture_dialog.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_controller.dart';
@@ -104,58 +108,61 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF3E0),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _TopBar(state: state, controller: controller),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        controller.layout(box.maxWidth);
-                        return Listener(
-                          key: drawingCanvasKey,
-                          behavior: HitTestBehavior.opaque,
-                          onPointerDown: (e) => controller.pointerDown(
-                            e.pointer,
-                            e.localPosition,
-                            pressure: _pressure(e),
-                          ),
-                          onPointerMove: (e) => controller.pointerMove(
-                            e.pointer,
-                            e.localPosition,
-                            pressure: _pressure(e),
-                          ),
-                          onPointerUp: (e) => controller.pointerUp(e.pointer),
-                          onPointerCancel: (e) =>
-                              controller.pointerCancel(e.pointer),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: RepaintBoundary(
-                              child: CustomPaint(
-                                size: Size.infinite,
-                                painter: DrawingPainter(
-                                  controller: controller,
-                                  cache: _cache,
-                                  devicePixelRatio: dpr,
+      body: GameScene(
+        animated: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              _TopBar(state: state, controller: controller),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: GameBoard(
+                        rim: GameColors.purple,
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            controller.layout(box.maxWidth);
+                            return Listener(
+                              key: drawingCanvasKey,
+                              behavior: HitTestBehavior.opaque,
+                              onPointerDown: (e) => controller.pointerDown(
+                                e.pointer,
+                                e.localPosition,
+                                pressure: _pressure(e),
+                              ),
+                              onPointerMove: (e) => controller.pointerMove(
+                                e.pointer,
+                                e.localPosition,
+                                pressure: _pressure(e),
+                              ),
+                              onPointerUp: (e) =>
+                                  controller.pointerUp(e.pointer),
+                              onPointerCancel: (e) =>
+                                  controller.pointerCancel(e.pointer),
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  size: Size.infinite,
+                                  painter: DrawingPainter(
+                                    controller: controller,
+                                    cache: _cache,
+                                    devicePixelRatio: dpr,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        );
-                      },
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            _ToolPanel(state: state, controller: controller),
-          ],
+              _ToolPanel(state: state, controller: controller),
+            ],
+          ),
         ),
       ),
     );
@@ -238,20 +245,20 @@ class _Tool extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: SizedBox(
+      child: GameButton(
         width: 64,
         height: 64,
-        child: selected
-            ? IconButton.filled(
-                iconSize: 34,
-                onPressed: onPressed,
-                icon: Icon(icon),
-              )
-            : IconButton.filledTonal(
-                iconSize: 34,
-                onPressed: onPressed,
-                icon: Icon(icon),
-              ),
+        color: selected ? GameColors.orange : GameColors.white,
+        onPressed: onPressed,
+        child: Icon(
+          icon,
+          size: 34,
+          color: onPressed == null
+              ? GameColors.white
+              : selected
+              ? GameColors.white
+              : const Color(0xFF5D4037),
+        ),
       ),
     );
   }
@@ -270,8 +277,14 @@ class _ToolPanel extends StatelessWidget {
       ignoring: locked,
       child: Opacity(
         opacity: locked ? 0.4 : 1,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: const Color(0xD9FFFFFF),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white, width: 3),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -380,11 +393,15 @@ class _Swatch extends StatelessWidget {
             color: color,
             shape: BoxShape.circle,
             border: Border.all(
-              color: selected
-                  ? const Color(0xFF212121)
-                  : const Color(0x33000000),
-              width: selected ? 5 : 2,
+              color: selected ? GameColors.ink : GameColors.white,
+              width: selected ? 5 : 3,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: GameColors.darken(color, 0.2),
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
         ),
       ),
@@ -414,7 +431,7 @@ class _SizeDot extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFBBDEFB) : const Color(0xFFECEFF1),
+            color: selected ? const Color(0xFFFFE0B2) : const Color(0xFFECEFF1),
             shape: BoxShape.circle,
           ),
           child: Center(

@@ -13,6 +13,7 @@ import 'package:smart_kids_doodle/core/db/app_database.dart';
 import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_controller.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_screen.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_state.dart';
@@ -51,7 +52,7 @@ void main() {
     await tester.pump();
     expect(session.document.fills, isEmpty);
     expect(
-      tester.widget<IconButton>(find.byKey(const Key('undo_button'))).onPressed,
+      tester.widget<GameButton>(find.byKey(const Key('undo_button'))).onPressed,
       isNull,
     );
 
@@ -403,7 +404,7 @@ void main() {
       // No colours or pot to pick; undo and clear wait for the reveal.
       expect(find.byKey(const Key('swatch_0')), findsNothing);
       expect(find.byKey(const Key('pot')), findsNothing);
-      final undo = tester.widget<IconButton>(
+      final undo = tester.widget<GameButton>(
         find.byKey(const Key('undo_button')),
       );
       expect(undo.onPressed, isNull);

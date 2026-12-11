@@ -4,7 +4,7 @@ As of 2026-12-11 (`master`, with the seven drag games and the coloring modes mer
 
 ## What works end to end
 
-Splash → (first run) parent gate → Parent Zone: add a child → profile select → home map → ABC Forest → pick a letter → hub → Meet → Watch → Dot trace → Free trace → reward with stars and sticker → Color (tap fill) → reward → Play (one of seven drag games, by letter) → reward → sticker book or gallery (saved coloring and drawings, resumable). From the home map the child can also open the drawing pad.
+Splash → (no child yet) a default child "Buddy" is made, or (one child) that child is picked, or (two or more) profile select → home map → ABC Forest → pick a letter → hub → Meet → Watch → Dot trace → Free trace → reward with stars and sticker → Color (tap fill) → reward → Play (one of seven drag games, by letter) → reward → sticker book or gallery (saved coloring and drawings, resumable). From the home map the child can also open the drawing pad.
 
 Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring pages. Voice is on-device text-to-speech; there are no recorded clips and no picture-word images.
 
@@ -12,10 +12,10 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 
 | ID | Status | Notes |
 | --- | --- | --- |
-| FR-ONB-01 | Partial | Single large play button; no audio unlock or preload yet |
-| FR-ONB-02 | Done | Up to 4 profiles, created in Parent Zone behind the gate |
+| FR-ONB-01 | Partial | Single large play button (pulsing candy button on a painted sky); no audio unlock or preload yet. Opens the home map directly when there are fewer than two children (ADR-021) |
+| FR-ONB-02 | Done | Up to 4 profiles, created in Parent Zone behind the gate. Optional: with none, play makes a default "Buddy" (fox, preK) that counts toward the 4 (ADR-021) |
 | FR-ONB-03 | Done | Avatars only; tapping one speaks the nickname (text-to-speech) |
-| FR-ONB-04 | Partial | First run opens gate → Parent Zone; "within 3 parent taps" not tested |
+| FR-ONB-04 | Changed | First run no longer opens the gate: play makes a default child and goes to the map (ADR-021). Setup is still available from the lock button |
 | FR-ONB-05 | Done | The child who played last has a gold ring on profile select; splash → avatar → home is 2 taps |
 | FR-HOME-01 | Partial | Islands (only worlds with content), sticker book, gallery, drawing pad, grown-ups, switch child. No buddy or wardrobe |
 | FR-HOME-02 | Not started | |

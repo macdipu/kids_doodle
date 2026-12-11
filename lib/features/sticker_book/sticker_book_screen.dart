@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
+import 'package:smart_kids_doodle/core/widgets/star_counter.dart';
 import 'package:smart_kids_doodle/core/widgets/sticker_badge.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
@@ -19,54 +21,43 @@ class StickerBookScreen extends ConsumerWidget {
       for (final w in worlds) ...?ref.watch(worldCardsProvider(w)).value,
     ];
     return Scaffold(
-      backgroundColor: const Color(0xFFF3E5F5),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 104, 16, 16),
-              child: GridView.extent(
-                maxCrossAxisExtent: 112,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                children: [
-                  for (final c in cards)
-                    StickerBadge(
-                      key: Key(
-                        owned.contains(c.id)
-                            ? 'sticker_${c.id}'
-                            : 'sticker_locked_${c.id}',
+      body: GameScene(
+        kind: SceneKind.candy,
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 104, 16, 16),
+                child: GridView.extent(
+                  maxCrossAxisExtent: 112,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  children: [
+                    for (final c in cards)
+                      StickerBadge(
+                        key: Key(
+                          owned.contains(c.id)
+                              ? 'sticker_${c.id}'
+                              : 'sticker_locked_${c.id}',
+                        ),
+                        glyph: c.display,
+                        colorIndex: c.order,
+                        locked: !owned.contains(c.id),
                       ),
-                      glyph: c.display,
-                      colorIndex: c.order,
-                      locked: !owned.contains(c.id),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const Positioned(top: 16, left: 16, child: HomeButton()),
-            Positioned(
-              top: 24,
-              right: 24,
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.star_rounded,
-                    size: 48,
-                    color: Color(0xFFFFB300),
-                  ),
-                  Text(
-                    '$stars',
-                    key: const Key('total_stars'),
-                    style: const TextStyle(
-                      fontSize: 40,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
+              const Positioned(top: 16, left: 16, child: HomeButton()),
+              Positioned(
+                top: 16,
+                right: 16,
+                child: StarCounter(
+                  stars: stars,
+                  countKey: const Key('total_stars'),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

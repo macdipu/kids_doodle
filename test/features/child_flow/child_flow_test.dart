@@ -12,6 +12,7 @@ import 'package:smart_kids_doodle/core/db/app_database.dart';
 import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 
@@ -36,7 +37,7 @@ Future<void> settle(WidgetTester tester, {int rounds = 8}) async {
 }
 
 bool isEnabled(WidgetTester tester, String key) =>
-    tester.widget<IconButton>(find.byKey(Key(key))).onPressed != null;
+    tester.widget<GameButton>(find.byKey(Key(key))).onPressed != null;
 
 void main() {
   testWidgets('home -> picker -> hub -> meet -> watch unlocks dot trace', (

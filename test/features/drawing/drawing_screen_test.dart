@@ -13,6 +13,7 @@ import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_controller.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_screen.dart';
 
@@ -127,10 +128,10 @@ void main() {
     // Nothing to undo/replay yet.
     bool enabled(String key) =>
         tester
-            .widget<IconButton>(
+            .widget<GameButton>(
               find.descendant(
                 of: find.byKey(Key(key)),
-                matching: find.byType(IconButton),
+                matching: find.byType(GameButton),
               ),
             )
             .onPressed !=

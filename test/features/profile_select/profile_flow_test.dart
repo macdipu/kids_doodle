@@ -12,16 +12,14 @@ import 'package:smart_kids_doodle/core/db/profile_dao.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/profile_repository.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
-import 'package:smart_kids_doodle/core/widgets/avatar_badge.dart';
 import 'package:smart_kids_doodle/features/home_map/home_map_screen.dart';
+import 'package:smart_kids_doodle/features/profile_select/start_play.dart';
 
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio;
 
 void main() {
-  testWidgets('play -> avatars only -> tap avatar opens the home map', (
-    tester,
-  ) async {
+  testWidgets('one child: play goes straight to the home map', (tester) async {
     late ContentRepository repo;
     await tester.runAsync(() async {
       repo = await ContentRepository.load(DiskPackAssets());
@@ -53,15 +51,49 @@ void main() {
     });
     await tester.pumpAndSettle();
 
-    expect(find.byType(AvatarBadge), findsOneWidget);
-    expect(find.byType(Text), findsNothing);
+    expect(find.byType(HomeMapScreen), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HomeMapScreen)),
+    );
+    expect(container.read(activeProfileProvider).value?.id, child.id);
+  });
+
+  testWidgets('no child yet: play makes a default child and opens the map', (
+    tester,
+  ) async {
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          contentRepositoryProvider.overrideWith((ref) => repo),
+          audioServiceProvider.overrideWithValue(FakeAudio()),
+        ],
+        child: const App(),
+      ),
+    );
 
     await tester.runAsync(() async {
-      await tester.tap(find.byType(AvatarBadge));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await tester.tap(find.byKey(const Key('splash_play')));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
     });
     await tester.pumpAndSettle();
+
     expect(find.byType(HomeMapScreen), findsOneWidget);
+    final kids = (await tester.runAsync(
+      () => ProfileRepository(ProfileDao(db)).all(),
+    ))!;
+    expect(kids.map((k) => k.nickname), [defaultNickname]);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HomeMapScreen)),
+    );
+    expect(container.read(activeProfileProvider).value?.id, kids.single.id);
   });
 
   testWidgets('tapping an avatar says the nickname; the last child is ringed', (

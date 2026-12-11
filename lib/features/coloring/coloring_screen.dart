@@ -8,6 +8,10 @@ import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
+import 'package:smart_kids_doodle/core/widgets/game_board.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
+import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
+import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_controller.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_state.dart';
@@ -143,7 +147,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     const gap = 6.0;
     final perRow = math.max(
       1,
-      ((size.width - 16 + gap) / (swatch + gap)).floor(),
+      ((size.width - 48 + gap) / (swatch + gap)).floor(),
     );
     double heightFor(int items) =>
         (items / perRow).ceil() * (swatch + gap) - gap;
@@ -206,20 +210,30 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
             )
         else if (!revealing)
           for (var i = 0; i < kidPalette.length; i++)
-            InkResponse(
+            GestureDetector(
               key: Key('swatch_$i'),
               onTap: () => controller.selectColor(i),
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: kidPalette[i].color,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: i == state.selectedColor
-                        ? const Color(0xFF212121)
-                        : const Color(0xFFBDBDBD),
-                    width: i == state.selectedColor ? 6 : 2,
+              child: AnimatedScale(
+                scale: i == state.selectedColor ? 1 : 0.86,
+                duration: const Duration(milliseconds: 120),
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: kidPalette[i].color,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: i == state.selectedColor
+                          ? GameColors.ink
+                          : GameColors.white,
+                      width: i == state.selectedColor ? 6 : 4,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: GameColors.darken(kidPalette[i].color, 0.2),
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -254,124 +268,133 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8E1),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                const SizedBox(height: 96),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Center(
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: LayoutBuilder(
-                          builder: (context, box) {
-                            controller.layout(box.biggest);
-                            return Listener(
-                              key: coloringCanvasKey,
-                              behavior: HitTestBehavior.opaque,
-                              onPointerDown: (e) => controller.pointerDown(
-                                e.pointer,
-                                e.localPosition,
-                              ),
-                              onPointerMove: (e) => controller.pointerMove(
-                                e.pointer,
-                                e.localPosition,
-                              ),
-                              onPointerUp: (e) =>
-                                  controller.pointerUp(e.pointer),
-                              onPointerCancel: (e) =>
-                                  controller.pointerUp(e.pointer),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(28),
-                                ),
-                                child: geometry == null || session == null
-                                    ? null
-                                    : RepaintBoundary(
-                                        child: CustomPaint(
-                                          painter: ColoringPainter(
-                                            geometry: geometry,
-                                            session: session,
-                                            liveStroke: () =>
-                                                controller.liveStroke,
-                                            liveStickers: () =>
-                                                controller.liveStickers,
-                                            numbers: () => _numbers(controller),
-                                            wiggleRegion: () =>
-                                                ref.read(provider).wrongRegion,
-                                            wiggle: _wiggle,
-                                            ripple: () => controller.ripple,
-                                            rippleProgress: _ripple,
-                                            revealPicture:
-                                                controller.revealPicture,
-                                            reveal: () => controller.reveal,
-                                            revealed: () => controller.revealed,
-                                            revealFade: _revealFade,
-                                            repaint: controller.repaint,
+      body: GameScene(
+        animated: false,
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  const SizedBox(height: 96),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Center(
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: GameBoard(
+                            rim: GameColors.pink,
+                            child: LayoutBuilder(
+                              builder: (context, box) {
+                                controller.layout(box.biggest);
+                                return Listener(
+                                  key: coloringCanvasKey,
+                                  behavior: HitTestBehavior.opaque,
+                                  onPointerDown: (e) => controller.pointerDown(
+                                    e.pointer,
+                                    e.localPosition,
+                                  ),
+                                  onPointerMove: (e) => controller.pointerMove(
+                                    e.pointer,
+                                    e.localPosition,
+                                  ),
+                                  onPointerUp: (e) =>
+                                      controller.pointerUp(e.pointer),
+                                  onPointerCancel: (e) =>
+                                      controller.pointerUp(e.pointer),
+                                  child: SizedBox.expand(
+                                    child: geometry == null || session == null
+                                        ? null
+                                        : RepaintBoundary(
+                                            child: CustomPaint(
+                                              painter: ColoringPainter(
+                                                geometry: geometry,
+                                                session: session,
+                                                liveStroke: () =>
+                                                    controller.liveStroke,
+                                                liveStickers: () =>
+                                                    controller.liveStickers,
+                                                numbers: () =>
+                                                    _numbers(controller),
+                                                wiggleRegion: () => ref
+                                                    .read(provider)
+                                                    .wrongRegion,
+                                                wiggle: _wiggle,
+                                                ripple: () => controller.ripple,
+                                                rippleProgress: _ripple,
+                                                revealPicture:
+                                                    controller.revealPicture,
+                                                reveal: () => controller.reveal,
+                                                revealed: () =>
+                                                    controller.revealed,
+                                                revealFade: _revealFade,
+                                                repaint: controller.repaint,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ),
-                              ),
-                            );
-                          },
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                  child: SizedBox(
-                    height: paletteHeight,
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: palette,
+                  // The palette sits on a light tray so the colours read
+                  // against the hills.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0xD9FFFFFF),
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(color: Colors.white, width: 3),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: SizedBox(
+                          height: paletteHeight,
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: palette,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const Positioned(top: 16, left: 16, child: HomeButton()),
-            if (sideTools)
-              Positioned(
-                left: 16,
-                top: 96,
-                bottom: paletteHeight + 16,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 8,
-                  children: [...tools, if (potInColumn && showPot) pot],
-                ),
+                ],
               ),
-            Positioned(
-              top: 16,
-              right: 16,
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 72,
-                    height: 72,
-                    child: IconButton.filledTonal(
+              const Positioned(top: 16, left: 16, child: HomeButton()),
+              if (sideTools)
+                Positioned(
+                  left: 16,
+                  top: 96,
+                  bottom: paletteHeight + 40,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 8,
+                    children: [...tools, if (potInColumn && showPot) pot],
+                  ),
+                ),
+              Positioned(
+                top: 16,
+                right: 16,
+                child: Row(
+                  children: [
+                    GameButton(
                       key: const Key('undo_button'),
-                      iconSize: 40,
+                      color: GameColors.blue,
+                      icon: Icons.undo_rounded,
                       onPressed: state.canUndo && !revealing
                           ? controller.undo
                           : null,
-                      icon: const Icon(Icons.undo_rounded),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 72,
-                    height: 72,
-                    child: IconButton.filledTonal(
+                    const SizedBox(width: 12),
+                    GameButton(
                       key: const Key('clear_button'),
-                      iconSize: 40,
+                      color: GameColors.red,
+                      icon: Icons.delete_outline_rounded,
                       onPressed: state.canUndo && !revealing
                           ? () async {
                               final ok = await confirmWithPicture(
@@ -381,29 +404,21 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                               if (ok) controller.clear();
                             }
                           : null,
-                      icon: const Icon(Icons.delete_outline_rounded),
                     ),
-                  ),
-                  if (state.canFinish && !revealing) ...[
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 72,
-                      height: 72,
-                      child: IconButton.filled(
+                    if (state.canFinish && !revealing) ...[
+                      const SizedBox(width: 12),
+                      GameButton(
                         key: const Key('done_button'),
-                        iconSize: 44,
-                        style: IconButton.styleFrom(
-                          backgroundColor: const Color(0xFF43A047),
-                        ),
+                        color: GameColors.green,
+                        icon: Icons.check_rounded,
                         onPressed: controller.finish,
-                        icon: const Icon(Icons.check_rounded),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -424,20 +439,15 @@ class _ToolButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkResponse(
-    onTap: onTap,
-    child: Container(
-      width: 64,
-      height: 64,
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFFFFF),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: selected ? const Color(0xFF212121) : const Color(0xFFBDBDBD),
-          width: selected ? 6 : 2,
-        ),
-      ),
-      child: Icon(icon, size: 38, color: const Color(0xFF5D4037)),
+  Widget build(BuildContext context) => GameButton(
+    width: 64,
+    height: 64,
+    color: selected ? GameColors.orange : GameColors.white,
+    onPressed: onTap,
+    child: Icon(
+      icon,
+      size: 36,
+      color: selected ? GameColors.white : const Color(0xFF5D4037),
     ),
   );
 }
@@ -524,7 +534,7 @@ class _SpecialSwatch extends StatelessWidget {
         gradient: gradient,
         shape: BoxShape.circle,
         border: Border.all(
-          color: selected ? const Color(0xFF212121) : const Color(0xFFBDBDBD),
+          color: selected ? GameColors.ink : GameColors.white,
           width: selected ? 6 : 2,
         ),
       ),
@@ -631,7 +641,7 @@ class _PatternSwatch extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: selected ? const Color(0xFF212121) : const Color(0xFFBDBDBD),
+          color: selected ? GameColors.ink : GameColors.white,
           width: selected ? 6 : 2,
         ),
       ),
@@ -680,7 +690,7 @@ class _StickerSwatch extends StatelessWidget {
         color: const Color(0xFFFFFFFF),
         shape: BoxShape.circle,
         border: Border.all(
-          color: selected ? const Color(0xFF212121) : const Color(0xFFBDBDBD),
+          color: selected ? GameColors.ink : GameColors.white,
           width: selected ? 6 : 2,
         ),
       ),

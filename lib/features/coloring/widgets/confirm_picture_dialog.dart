@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
+import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
+import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 
 /// Icon-only confirmation (green tick / red cross) so a child who cannot read
 /// can answer it. Resolves to true for the tick.
@@ -6,42 +9,43 @@ Future<bool> confirmWithPicture(BuildContext context, IconData question) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => Dialog(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(question, size: 96),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 96,
-                  height: 80,
-                  child: IconButton.filled(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(36),
+        side: const BorderSide(color: GameColors.orange, width: 6),
+      ),
+      child: PopIn(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(question, size: 104, color: GameColors.ink),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GameButton(
                     key: const Key('confirm_no'),
-                    style: IconButton.styleFrom(backgroundColor: Colors.red),
-                    iconSize: 52,
+                    width: 104,
+                    height: 88,
+                    color: GameColors.red,
+                    icon: Icons.close_rounded,
                     onPressed: () => Navigator.pop(context, false),
-                    icon: const Icon(Icons.close_rounded),
                   ),
-                ),
-                const SizedBox(width: 24),
-                SizedBox(
-                  width: 96,
-                  height: 80,
-                  child: IconButton.filled(
+                  const SizedBox(width: 24),
+                  GameButton(
                     key: const Key('confirm_yes'),
-                    style: IconButton.styleFrom(backgroundColor: Colors.green),
-                    iconSize: 52,
+                    width: 104,
+                    height: 88,
+                    color: GameColors.green,
+                    icon: Icons.check_rounded,
                     onPressed: () => Navigator.pop(context, true),
-                    icon: const Icon(Icons.check_rounded),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     ),

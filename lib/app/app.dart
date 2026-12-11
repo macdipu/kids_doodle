@@ -1,7 +1,70 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/app/router.dart';
+import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/screen_time/screen_time_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
+
+/// Bright, rounded theme. Child screens draw their own game look; this
+/// styles Parent Zone, the gate and dialogs to match.
+final ThemeData _theme = () {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: GameColors.orange,
+    dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
+  );
+  final rounded = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(20),
+  );
+  return ThemeData(
+    colorScheme: scheme,
+    scaffoldBackgroundColor: const Color(0xFFFFF8EC),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: GameColors.orange,
+      foregroundColor: Colors.white,
+      centerTitle: true,
+      titleTextStyle: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w900,
+        color: Colors.white,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: Color(0xFFFFE0B2), width: 2),
+      ),
+    ),
+    listTileTheme: ListTileThemeData(shape: rounded),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: GameColors.orange,
+        foregroundColor: Colors.white,
+        minimumSize: const Size(64, 56),
+        shape: rounded,
+        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(64, 56),
+        shape: rounded,
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+  );
+}();
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -10,10 +73,23 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Starts counting screen time for the active child (FR-PAR-04).
     ref.watch(screenTimeTrackerProvider);
+    final reduceMotion =
+        ref.watch(activeProfileProvider).value?.settings.reduceMotion ?? false;
     return MaterialApp.router(
       title: 'Smart Kids Doodle',
       debugShowCheckedModeBanner: false,
+      // Bright, saturated colours so tool bars on activity screens match the
+      // game look of the menus.
+      theme: _theme,
       routerConfig: ref.watch(routerProvider),
+      // The child's "reduce motion" setting stills looping animations
+      // everywhere, the same way the platform setting does.
+      builder: (context, child) => reduceMotion
+          ? MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            )
+          : child!,
     );
   }
 }

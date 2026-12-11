@@ -5,8 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
+import 'package:smart_kids_doodle/core/widgets/confetti_burst.dart';
+import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
+import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
+import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/sticker_badge.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
 
@@ -43,79 +48,81 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
         ?.card(completion.cardId);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF3E0),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < 3; i++)
-                        _PopIn(
-                          delay: i * 250,
-                          child: Icon(
-                            i < stars
-                                ? Icons.star_rounded
-                                : Icons.star_border_rounded,
-                            key: Key(
-                              i < stars ? 'reward_star_on' : 'reward_star_off',
+      body: GameScene(
+        kind: SceneKind.sunset,
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        for (var i = 0; i < 3; i++)
+                          PopIn(
+                            delay: i * 250,
+                            child: Padding(
+                              // The middle star sits higher, like a podium.
+                              padding: EdgeInsets.only(bottom: i == 1 ? 28 : 0),
+                              child: Icon(
+                                i < stars
+                                    ? Icons.star_rounded
+                                    : Icons.star_border_rounded,
+                                key: Key(
+                                  i < stars
+                                      ? 'reward_star_on'
+                                      : 'reward_star_off',
+                                ),
+                                size: i == 1 ? 136 : 108,
+                                color: i < stars
+                                    ? GameColors.yellow
+                                    : const Color(0xCCFFFFFF),
+                                shadows: const [
+                                  Shadow(
+                                    color: Color(0xFFE08E00),
+                                    offset: Offset(0, 6),
+                                  ),
+                                ],
+                              ),
                             ),
-                            size: 96,
-                            color: const Color(0xFFFFB300),
+                          ),
+                      ],
+                    ),
+                    if (completion.outcome.newSticker && card != null) ...[
+                      const SizedBox(height: 24),
+                      PopIn(
+                        delay: 900,
+                        child: Bobbing(
+                          amplitude: 0,
+                          scale: 0.06,
+                          child: StickerBadge(
+                            key: const Key('reward_sticker'),
+                            glyph: card.display,
+                            colorIndex: card.order,
+                            size: 168,
                           ),
                         ),
-                    ],
-                  ),
-                  if (completion.outcome.newSticker && card != null) ...[
-                    const SizedBox(height: 24),
-                    _PopIn(
-                      delay: 900,
-                      child: StickerBadge(
-                        key: const Key('reward_sticker'),
-                        glyph: card.display,
-                        colorIndex: card.order,
-                        size: 160,
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const Positioned(top: 16, left: 16, child: HomeButton()),
-            Positioned(
-              right: 16,
-              bottom: 16,
-              child: NextButton(
-                onPressed: () => context.go('/card/${completion.cardId}'),
+              const Positioned.fill(child: ConfettiBurst()),
+              const Positioned(top: 16, left: 16, child: HomeButton()),
+              Positioned(
+                right: 16,
+                bottom: 16,
+                child: NextButton(
+                  onPressed: () => context.go('/card/${completion.cardId}'),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    );
-  }
-}
-
-/// Bouncy scale-in after [delay] ms.
-class _PopIn extends StatelessWidget {
-  const _PopIn({required this.delay, required this.child});
-
-  final int delay;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 350 + delay),
-      curve: Interval(delay / (350 + delay), 1, curve: Curves.elasticOut),
-      builder: (context, t, child) =>
-          Transform.scale(scale: t.clamp(0, 1.2), child: child),
-      child: child,
     );
   }
 }

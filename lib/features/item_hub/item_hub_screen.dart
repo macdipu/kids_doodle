@@ -4,17 +4,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
+import 'package:smart_kids_doodle/core/widgets/big_glyph.dart';
+import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
+import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
+import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
+import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
 
-const _stepIcons = <StepType, IconData>{
-  StepType.meet: Icons.waving_hand_rounded,
-  StepType.watch: Icons.play_circle_rounded,
-  StepType.dotTrace: Icons.gesture_rounded,
-  StepType.freeTrace: Icons.edit_rounded,
-  StepType.color: Icons.palette_rounded,
-  StepType.play: Icons.sports_esports_rounded,
+const _stepIcons = <StepType, (IconData, Color)>{
+  StepType.meet: (Icons.waving_hand_rounded, GameColors.orange),
+  StepType.watch: (Icons.play_circle_rounded, GameColors.blue),
+  StepType.dotTrace: (Icons.gesture_rounded, GameColors.green),
+  StepType.freeTrace: (Icons.edit_rounded, GameColors.teal),
+  StepType.color: (Icons.palette_rounded, GameColors.pink),
+  StepType.play: (Icons.sports_esports_rounded, GameColors.purple),
 };
 
 /// Steps that have a screen today. Play appears locked when none of the
@@ -44,50 +50,54 @@ class ItemHubScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hub = ref.watch(itemHubProvider(cardId)).value;
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8E1),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            if (hub != null)
-              Center(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        hub.card.display,
-                        key: const Key('hub_glyph'),
-                        style: const TextStyle(
-                          fontSize: 160,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 16,
-                        runSpacing: 16,
-                        alignment: WrapAlignment.center,
-                        children: [
-                          for (final step in StepType.values)
-                            _StepButton(
-                              step: step,
-                              unlocked:
-                                  stepRoute(hub.card, step) != null &&
-                                  hub.isUnlocked(step),
-                              stars: hub.stepStars[step],
-                              onTap: () async {
-                                await context.push(stepRoute(hub.card, step)!);
-                                ref.invalidate(itemHubProvider(cardId));
-                              },
+      body: GameScene(
+        child: SafeArea(
+          child: Stack(
+            children: [
+              if (hub != null)
+                Center(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PopIn(
+                          child: Bobbing(
+                            child: BigGlyph(
+                              hub.card.display,
+                              glyphKey: const Key('hub_glyph'),
                             ),
-                        ],
-                      ),
-                    ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 16,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            for (final (i, step) in StepType.values.indexed)
+                              _StepButton(
+                                delay: 80 * i,
+                                step: step,
+                                unlocked:
+                                    stepRoute(hub.card, step) != null &&
+                                    hub.isUnlocked(step),
+                                stars: hub.stepStars[step],
+                                onTap: () async {
+                                  await context.push(
+                                    stepRoute(hub.card, step)!,
+                                  );
+                                  ref.invalidate(itemHubProvider(cardId));
+                                },
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            const Positioned(top: 16, left: 16, child: HomeButton()),
-          ],
+              const Positioned(top: 16, left: 16, child: HomeButton()),
+            ],
+          ),
         ),
       ),
     );
@@ -96,12 +106,14 @@ class ItemHubScreen extends ConsumerWidget {
 
 class _StepButton extends StatelessWidget {
   const _StepButton({
+    required this.delay,
     required this.step,
     required this.unlocked,
     required this.stars,
     required this.onTap,
   });
 
+  final int delay;
   final StepType step;
   final bool unlocked;
   final int? stars;
@@ -109,24 +121,32 @@ class _StepButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: unlocked ? 1 : 0.45,
+    final (icon, color) = _stepIcons[step]!;
+    return PopIn(
+      delay: delay,
       child: SizedBox(
-        width: 104,
+        width: 112,
         child: Column(
           children: [
-            SizedBox(
-              width: 96,
-              height: 96,
-              child: IconButton.filled(
-                key: Key('step_${step.name}'),
-                iconSize: 52,
-                onPressed: unlocked ? onTap : null,
-                icon: Icon(unlocked ? _stepIcons[step] : Icons.lock_rounded),
-              ),
+            GameButton(
+              key: Key('step_${step.name}'),
+              width: 104,
+              height: 104,
+              color: color,
+              icon: unlocked ? icon : Icons.lock_rounded,
+              onPressed: unlocked ? onTap : null,
             ),
             const SizedBox(height: 4),
-            StarMeter(stars: stars ?? 0, size: 22),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0x33000000),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: StarMeter(stars: stars ?? 0, size: 24),
+              ),
+            ),
           ],
         ),
       ),

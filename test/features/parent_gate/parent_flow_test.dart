@@ -53,6 +53,9 @@ class FakeProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<void> markUsed(String id, {DateTime? now}) async {}
+
+  @override
   Future<void> delete(String id) async {
     _profiles.removeWhere((p) => p.id == id);
     _changes.add(null);
@@ -78,6 +81,16 @@ Future<FakeProfileRepository> pumpApp(WidgetTester tester) async {
   return repo;
 }
 
+/// Opens the parent gate the way a grown-up does from a child screen.
+Future<void> openGate(WidgetTester tester) async {
+  await pumpApp(tester);
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  container.read(routerProvider).go('/gate?next=%2Fparent');
+  await tester.pumpAndSettle();
+}
+
 Future<void> typeAnswer(WidgetTester tester, int answer) async {
   for (final d in '$answer'.split('')) {
     await tester.tap(find.byKey(Key('pad_$d')));
@@ -93,12 +106,10 @@ int currentAnswer(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('first run: play opens the gate, then Parent Zone', (
+  testWidgets('the grown-ups button opens the gate, then Parent Zone', (
     tester,
   ) async {
-    await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('splash_play')));
-    await tester.pumpAndSettle();
+    await openGate(tester);
 
     expect(find.byKey(const Key('gate_prompt')), findsOneWidget);
     expect(find.textContaining('Type '), findsOneWidget);
@@ -110,9 +121,7 @@ void main() {
   });
 
   testWidgets('three wrong answers lock the pad', (tester) async {
-    await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('splash_play')));
-    await tester.pumpAndSettle();
+    await openGate(tester);
 
     for (var i = 0; i < 3; i++) {
       await typeAnswer(tester, currentAnswer(tester) + 1);
@@ -148,9 +157,7 @@ void main() {
   testWidgets('add up to four children, the fifth is blocked; delete one', (
     tester,
   ) async {
-    await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('splash_play')));
-    await tester.pumpAndSettle();
+    await openGate(tester);
     await typeAnswer(tester, currentAnswer(tester));
     await tester.tap(find.byKey(const Key('pad_ok')));
     await tester.pumpAndSettle();
@@ -175,15 +182,17 @@ void main() {
     expect(find.byType(ListTile), findsNWidgets(3));
   });
 
-  testWidgets('with a child, play opens profile select with a lock button', (
-    tester,
-  ) async {
-    final repo = await pumpApp(tester);
-    await repo.create(nickname: 'A', avatar: 'bear', ageBand: AgeBand.kinder);
-    await tester.tap(find.byKey(const Key('splash_play')));
-    await tester.pumpAndSettle();
-    expect(find.byType(ProfileSelectScreen), findsOneWidget);
-    expect(find.byKey(const Key('grownups_button')), findsOneWidget);
-    expect(find.byType(Text), findsNothing);
-  });
+  testWidgets(
+    'with two children, play opens profile select with a lock button',
+    (tester) async {
+      final repo = await pumpApp(tester);
+      await repo.create(nickname: 'A', avatar: 'bear', ageBand: AgeBand.kinder);
+      await repo.create(nickname: 'B', avatar: 'owl', ageBand: AgeBand.preK);
+      await tester.tap(find.byKey(const Key('splash_play')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileSelectScreen), findsOneWidget);
+      expect(find.byKey(const Key('grownups_button')), findsOneWidget);
+      expect(find.byType(Text), findsNothing);
+    },
+  );
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/games/memory_cards.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
+import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 
 const memoryBoardKey = Key('memory_board');
@@ -64,19 +65,33 @@ class _Card extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       decoration: BoxDecoration(
-        color: faceUp ? const Color(0xFFFFFFFF) : const Color(0xFF1E88E5),
+        color: faceUp ? GameColors.white : null,
+        // Card backs are glossy purple candy.
+        gradient: faceUp
+            ? null
+            : const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFC08BF5), GameColors.purple],
+              ),
         borderRadius: radius,
         border: Border.all(
           color: glow
-              ? const Color(0xFFFFB300)
+              ? GameColors.gold
               : matched
-              ? const Color(0xFF43A047)
-              : const Color(0xFF1565C0),
-          width: glow || matched ? 6 : 3,
+              ? GameColors.green
+              : GameColors.white,
+          width: glow || matched ? 7 : 4,
         ),
-        boxShadow: glow
-            ? const [BoxShadow(color: Color(0xAAFFB300), blurRadius: 16)]
-            : null,
+        boxShadow: [
+          if (glow) const BoxShadow(color: Color(0xAAFFB300), blurRadius: 16),
+          BoxShadow(
+            color: faceUp
+                ? const Color(0x33000000)
+                : GameColors.darken(GameColors.purple),
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: faceUp
           ? Padding(
@@ -96,7 +111,7 @@ class _Card extends StatelessWidget {
           : Icon(
               Icons.star_rounded,
               size: card.size * 0.45,
-              color: const Color(0x66FFFFFF),
+              color: const Color(0x99FFFFFF),
             ),
     );
   }

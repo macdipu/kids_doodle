@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
+import 'package:smart_kids_doodle/core/widgets/game_board.dart';
+import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
+import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
@@ -35,71 +38,85 @@ class TraceScreen extends ConsumerWidget {
     });
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8E1),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 96, 16, 16),
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        final size = box.biggest;
-                        scheduleMicrotask(() => controller.layout(size));
-                        return Listener(
-                          key: traceCanvasKey,
-                          behavior: HitTestBehavior.opaque,
-                          onPointerDown: (e) => controller.pointerDown(
-                            e.pointer,
-                            e.localPosition,
-                          ),
-                          onPointerMove: (e) => controller.pointerMove(
-                            e.pointer,
-                            e.localPosition,
-                          ),
-                          onPointerUp: (e) => controller.pointerUp(e.pointer),
-                          onPointerCancel: (e) =>
-                              controller.pointerUp(e.pointer),
-                          child: RepaintBoundary(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(28),
+      body: GameScene(
+        animated: false,
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 96, 16, 16),
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: GameBoard(
+                        rim: GameColors.green,
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            final size = box.biggest;
+                            scheduleMicrotask(() => controller.layout(size));
+                            return Listener(
+                              key: traceCanvasKey,
+                              behavior: HitTestBehavior.opaque,
+                              onPointerDown: (e) => controller.pointerDown(
+                                e.pointer,
+                                e.localPosition,
                               ),
-                              child: CustomPaint(
-                                painter: TracePainter(
-                                  session: controller.session,
-                                  repaint: controller.repaint,
-                                  hintHand: () => controller.hintHand,
-                                  cueProgress: () => controller.cueProgress,
+                              onPointerMove: (e) => controller.pointerMove(
+                                e.pointer,
+                                e.localPosition,
+                              ),
+                              onPointerUp: (e) =>
+                                  controller.pointerUp(e.pointer),
+                              onPointerCancel: (e) =>
+                                  controller.pointerUp(e.pointer),
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  size: Size.infinite,
+                                  painter: TracePainter(
+                                    session: controller.session,
+                                    repaint: controller.repaint,
+                                    hintHand: () => controller.hintHand,
+                                    cueProgress: () => controller.cueProgress,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        );
-                      },
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const Positioned(top: 16, left: 16, child: HomeButton()),
-            Positioned(
-              top: 24,
-              left: 0,
-              right: 0,
-              child: Center(child: StarMeter(stars: state.stars)),
-            ),
-            if (state.status == TraceStatus.letterDone)
+              const Positioned(top: 16, left: 16, child: HomeButton()),
               Positioned(
-                right: 16,
-                bottom: 16,
-                child: NextButton(onPressed: () => context.go('/card/$cardId')),
+                top: 24,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0x33000000),
+                      borderRadius: BorderRadius.circular(32),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: StarMeter(stars: state.stars),
+                    ),
+                  ),
+                ),
               ),
-          ],
+              if (state.status == TraceStatus.letterDone)
+                Positioned(
+                  right: 16,
+                  bottom: 16,
+                  child: NextButton(
+                    onPressed: () => context.go('/card/$cardId'),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

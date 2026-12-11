@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
+import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 
 /// Same corner on every child screen (FR-HOME-05).
 class HomeButton extends StatelessWidget {
@@ -7,15 +9,12 @@ class HomeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 72,
-      height: 72,
-      child: IconButton.filled(
-        key: const Key('home_button'),
-        iconSize: 40,
-        onPressed: () => context.go('/home'),
-        icon: const Icon(Icons.home_rounded),
-      ),
+    return GameButton(
+      key: const Key('home_button'),
+      color: GameColors.blue,
+      icon: Icons.home_rounded,
+      semanticLabel: 'home',
+      onPressed: () => context.go('/home'),
     );
   }
 }

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
+import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
@@ -29,42 +31,66 @@ class GameHostScreen extends ConsumerWidget {
     });
 
     return Scaffold(
-      backgroundColor: const Color(0xFFE3F2FD),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 96, 16, 16),
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final size = box.biggest;
-                    scheduleMicrotask(() => controller.layout(size));
-                    return controller.memory != null
-                        ? MemoryBoardView(controller: controller)
-                        : DragBoardView(controller: controller);
-                  },
+      body: GameScene(
+        animated: false,
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 96, 16, 16),
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final size = box.biggest;
+                      scheduleMicrotask(() => controller.layout(size));
+                      // A soft play mat so pieces read against the sky.
+                      return DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0x8CFFFFFF),
+                          borderRadius: BorderRadius.circular(32),
+                          border: Border.all(color: Colors.white, width: 4),
+                        ),
+                        child: controller.memory != null
+                            ? MemoryBoardView(controller: controller)
+                            : DragBoardView(controller: controller),
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-            const Positioned(top: 16, left: 16, child: HomeButton()),
-            Positioned(
-              top: 32,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: state.done
-                    ? StarMeter(stars: state.stars)
-                    : _RoundDots(done: state.round, total: state.rounds),
-              ),
-            ),
-            if (state.done)
+              const Positioned(top: 16, left: 16, child: HomeButton()),
               Positioned(
-                right: 16,
-                bottom: 16,
-                child: NextButton(onPressed: () => context.go('/card/$cardId')),
+                top: 32,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0x33000000),
+                      borderRadius: BorderRadius.circular(32),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      child: state.done
+                          ? StarMeter(stars: state.stars)
+                          : _RoundDots(done: state.round, total: state.rounds),
+                    ),
+                  ),
+                ),
               ),
-          ],
+              if (state.done)
+                Positioned(
+                  right: 16,
+                  bottom: 16,
+                  child: NextButton(
+                    onPressed: () => context.go('/card/$cardId'),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -88,8 +114,11 @@ class _RoundDots extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Icon(
               i < done ? Icons.circle : Icons.circle_outlined,
-              size: 28,
-              color: const Color(0xFF1E88E5),
+              size: 30,
+              color: i < done ? GameColors.yellow : Colors.white,
+              shadows: const [
+                Shadow(color: Color(0x55000000), offset: Offset(0, 2)),
+              ],
             ),
           ),
       ],
