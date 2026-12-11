@@ -18,6 +18,7 @@
     "number_train",
     "missing_number",
     "count_drop",
-    "balloon_pop"
+    "balloon_pop",
+    "bubble_count"
   ]
 }

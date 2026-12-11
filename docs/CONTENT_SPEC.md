@@ -121,6 +121,8 @@ Produced from an artist SVG by `tool/svg_to_page.dart`.
   {"level":3,"targets":2,"distractors":5,"speed":80,"balloons":16}]}
 ```
 
+Bubble count (`bubble_count.json`, script_latin pack) lists `numbers` (number card ids in order, index = value, up to at least max + 2); each level gives `min` and `max` (1–10 bubbles) and `choices` (2–4). Played from a number 1–10, that many bubbles.
+
 Balloon pop (`balloon_pop.json`, script_latin pack) lists `pools` (name to card ids: letters A–Z, numbers 0–20); each level gives `balloons` (2–12), `targets` (balloons with the called card) and `speed` (board heights per second, up to 0.5). Played from a card in a pool, that card is called and the other balloons come from its pool.
 
 Missing letter (`missing_letter.json`, script_latin pack) lists `sequence` (letter card ids in order); each level gives `shown` (letters in the run, gap included) and `choices`. Played from a letter, that letter is the gap.

@@ -15,9 +15,10 @@
   ],
   "coloringPageId": "page_latin_17",
   "gameIds": [
-    "count_drop",
     "balloon_pop",
+    "bubble_count",
     "number_train",
-    "missing_number"
+    "missing_number",
+    "count_drop"
   ]
 }

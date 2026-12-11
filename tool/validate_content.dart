@@ -302,6 +302,32 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
+  if (id == 'bubble_count') {
+    // Number cards in order (index = value; checked once all packs are
+    // read); each level counts 1–10 bubbles with choices that exist.
+    final numbers = (j['numbers'] as List?) ?? const [];
+    for (final n in numbers) {
+      if (n is String) {
+        cardFaces.add((f.path, n));
+      } else {
+        err('${f.path}: numbers lists card ids');
+      }
+    }
+    for (final l in levels) {
+      final level = l as Map;
+      final lo = level['min'];
+      final hi = level['max'];
+      final choices = level['choices'];
+      if (lo is! int || hi is! int || lo < 1 || hi > 10 || lo > hi) {
+        err('${f.path}: "min" and "max" must be 1 to 10, min ≤ max');
+      } else if (numbers.length < hi + 3) {
+        err('${f.path}: "numbers" must go to at least ${hi + 2}');
+      }
+      if (choices is! int || choices < 2 || choices > 4) {
+        err('${f.path}: "choices" must be 2 to 4');
+      }
+    }
+  }
   if (id == 'balloon_pop') {
     // Pools of cards (checked once all packs are read); every level needs
     // balloons, some carrying the called card, and a rise speed.

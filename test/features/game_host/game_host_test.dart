@@ -12,10 +12,12 @@ import 'package:smart_kids_doodle/core/db/app_database.dart';
 import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
+import 'package:smart_kids_doodle/core/games/bubble_count.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/balloon_board_view.dart';
+import 'package:smart_kids_doodle/features/game_host/widgets/bubble_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/memory_board_view.dart';
 
@@ -398,6 +400,74 @@ void main() {
     }
     expect(round.isComplete, isTrue);
     expect(audio.spoken.last, 'B');
+  });
+
+  testWidgets('bubble count on 3: three bubbles count out loud, then a tap '
+      'on 3 ends the round', (tester) async {
+    const card = 'latin_3';
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final audio = FakeAudio();
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        audioServiceProvider.overrideWithValue(audio),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+    final child = (await tester.runAsync(
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+    ))!;
+    await tester.runAsync(() async {
+      await container.read(activeProfileProvider.notifier).select(child);
+      await playedBefore(db, child.id, card, repo, 'bubble_count');
+    });
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    container.read(routerProvider).go('/card/$card/play');
+    await settle(tester);
+    final controller = container.read(
+      gameHostControllerProvider(card).notifier,
+    );
+    expect(controller.gameId, 'bubble_count');
+    expect(find.byKey(bubbleBoardKey), findsOneWidget);
+    final round = controller.bubbles!;
+    expect(round.bubbles, hasLength(3));
+    expect(audio.spoken.last, BubbleCountGame.popPrompt);
+
+    // A number does nothing while bubbles are left.
+    await tester.tap(find.byKey(Key('count_choice_${round.answerIndex}')));
+    await tester.pump();
+    expect(round.isComplete, isFalse);
+
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(Key('bubble_$i')));
+      await tester.pump();
+    }
+    expect(audio.spoken.sublist(audio.spoken.length - 4), [
+      '1',
+      '2',
+      '3',
+      BubbleCountGame.countPrompt,
+    ]);
+    await tester.tap(find.byKey(Key('count_choice_${round.answerIndex}')));
+    await tester.pump();
+    expect(round.isComplete, isTrue);
+    expect(audio.spoken.last, '3');
+    await tester.pump(const Duration(milliseconds: 500));
   });
 }
 

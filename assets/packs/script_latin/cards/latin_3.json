@@ -12,6 +12,7 @@
   "strokeSetId": "latin_3",
   "coloringPageId": "page_latin_3",
   "gameIds": [
+    "bubble_count",
     "number_train",
     "missing_number",
     "count_drop",

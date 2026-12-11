@@ -1,0 +1,15 @@
+{
+  "id": "bubble_count",
+  "skill": "counting",
+  "roundsPerSession": 3,
+  "numbers": [
+    "latin_0", "latin_1", "latin_2", "latin_3", "latin_4", "latin_5",
+    "latin_6", "latin_7", "latin_8", "latin_9", "latin_10", "latin_11",
+    "latin_12", "latin_13"
+  ],
+  "levels": [
+    {"level": 1, "min": 1, "max": 3, "choices": 2},
+    {"level": 2, "min": 2, "max": 6, "choices": 3},
+    {"level": 3, "min": 4, "max": 10, "choices": 3}
+  ]
+}
