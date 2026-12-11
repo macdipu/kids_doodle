@@ -60,7 +60,7 @@ test/  integration_test/
 | --- | --- |
 | ContentRepository | **Built:** `load(PackAssets, locale:)`, card, cardsFor, strokes, page, nameAudio, pictureWords (corrupt files are skipped and listed). **Planned:** gameData |
 | PackManager | **Built:** available(), installed(), ensureBundledInstalled(). **Planned:** install/remove/verify for v1.x language packs |
-| AudioService | **Built:** `speak(text)`, `stop()` over on-device TTS; never throws. **Built (ADR-045):** background music through `MusicDirector` (route to track, 20% duck while speaking, per-child level) and `MusicPlayer` (just_audio). **Planned:** preload, playVoice/playSfx, voice queue, clip playback with TTS fallback |
+| AudioService | **Built:** `speak(text)`, `stop()` over on-device TTS; never throws. **Built (ADR-045):** background music through `MusicDirector` (route to track, 20% duck while speaking, per-child level) and `MusicPlayer` (just_audio). **Built (ADR-052):** `AudioUnlock` primes the voice, music and effects on the splash tap (web unlock, preload of the home tune and effects). **Planned:** playVoice/playSfx, voice queue, clip playback with TTS fallback |
 | ProgressService | **Built:** `recordResult` (progress, log, stars and sticker in one transaction), `stepStars`, `starsByCard`, `stickers`, `totalStars`, static `stickerFor`. **Planned:** nextSuggestion, masterySummary |
 | RewardService | Not a separate class yet: star and sticker grants live in `ProgressService`/`ProgressDao`. **Planned:** buyItem, openDailyGift |
 | UnlockPolicy | **Built:** `isUnlocked(step, completedSteps, unlockAll:)` |

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:smart_kids_doodle/core/audio/audio_primer.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 
 /// Plays one looping track at a time. Never throws: a child must not see
@@ -13,10 +14,19 @@ abstract class MusicPlayer {
   Future<void> stop();
 }
 
+/// A [MusicPlayer] that can load a track before it is needed and unlock
+/// playback on the first tap (FR-ONB-01, ADR-052).
+abstract interface class MusicPreloader {
+  /// Loads [track] (an asset path) without making a sound, so a later
+  /// `play` of it starts at once; on the web this also unlocks playback.
+  /// Call it from a tap handler. Never throws.
+  Future<void> preload(String track);
+}
+
 /// Background music (FR-AUD-02, ADR-045): which loop plays where, and how
 /// loud. Pure Dart; the app feeds it the route, the child's music setting
 /// and whether the voice is speaking.
-class MusicDirector {
+class MusicDirector implements AudioPrimer {
   MusicDirector(this._player, {this.worldOfCard});
 
   /// Music is quiet under everything: the child's level (0 to 1) is
@@ -90,6 +100,20 @@ class MusicDirector {
     if (next == _track) return;
     _track = next;
     unawaited(next == null ? _player.stop() : _player.play(next, volume));
+  }
+
+  /// Where the child lands after the splash, so its tune is the one to
+  /// preload.
+  static const firstPath = '/home';
+
+  /// Preloads the first tune (and unlocks playback on the web) when the
+  /// player can; nothing when music is off (FR-ONB-01).
+  @override
+  Future<void> prime() async {
+    final player = _player;
+    final track = trackFor(firstPath);
+    if (player is! MusicPreloader || track == null || _level <= 0) return;
+    await (player as MusicPreloader).preload(track);
   }
 
   Future<void> dispose() => _player.stop();

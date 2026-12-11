@@ -245,3 +245,58 @@ final class SfxProvider
 }
 
 String _$sfxHash() => r'71f994a3c9a2b18ab9bd131831134ebf1e21be84';
+
+/// Unlocks and preloads every audio output on the splash play tap
+/// (FR-ONB-01, ADR-052): the voice, the music and the effects. Outputs
+/// that cannot be primed (silent ones on desktop hosts, test fakes) are
+/// skipped.
+
+@ProviderFor(audioUnlock)
+final audioUnlockProvider = AudioUnlockProvider._();
+
+/// Unlocks and preloads every audio output on the splash play tap
+/// (FR-ONB-01, ADR-052): the voice, the music and the effects. Outputs
+/// that cannot be primed (silent ones on desktop hosts, test fakes) are
+/// skipped.
+
+final class AudioUnlockProvider
+    extends $FunctionalProvider<AudioUnlock, AudioUnlock, AudioUnlock>
+    with $Provider<AudioUnlock> {
+  /// Unlocks and preloads every audio output on the splash play tap
+  /// (FR-ONB-01, ADR-052): the voice, the music and the effects. Outputs
+  /// that cannot be primed (silent ones on desktop hosts, test fakes) are
+  /// skipped.
+  AudioUnlockProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'audioUnlockProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$audioUnlockHash();
+
+  @$internal
+  @override
+  $ProviderElement<AudioUnlock> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AudioUnlock create(Ref ref) {
+    return audioUnlock(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AudioUnlock value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AudioUnlock>(value),
+    );
+  }
+}
+
+String _$audioUnlockHash() => r'5e2b79222711ee06f8ed15497b556fe0ade91840';

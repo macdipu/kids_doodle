@@ -85,6 +85,9 @@ class SplashScreen extends ConsumerWidget {
                       iconSize: 120,
                       semanticLabel: 'play',
                       onPressed: () async {
+                        // The tap is the gesture browsers need before audio
+                        // plays; unlocking runs on its own (FR-ONB-01).
+                        unawaited(ref.read(audioUnlockProvider).unlock());
                         final route = await startPlay(ref);
                         if (context.mounted) context.go(route);
                       },

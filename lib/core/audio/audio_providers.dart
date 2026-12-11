@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:smart_kids_doodle/core/audio/audio_primer.dart';
 import 'package:smart_kids_doodle/core/audio/audio_service.dart';
+import 'package:smart_kids_doodle/core/audio/audio_unlock.dart';
 import 'package:smart_kids_doodle/core/audio/just_audio_music_player.dart';
 import 'package:smart_kids_doodle/core/audio/music_director.dart';
 import 'package:smart_kids_doodle/core/audio/sfx.dart';
@@ -73,3 +75,16 @@ SfxService sfx(Ref ref) => SfxService(
       ref.read(activeProfileProvider).value?.settings.sfxVolume ??
       const ProfileSettings().sfxVolume,
 );
+
+/// Unlocks and preloads every audio output on the splash play tap
+/// (FR-ONB-01, ADR-052): the voice, the music and the effects. Outputs
+/// that cannot be primed (silent ones on desktop hosts, test fakes) are
+/// skipped.
+@Riverpod(keepAlive: true)
+AudioUnlock audioUnlock(Ref ref) => AudioUnlock([
+  ...<Object>[
+    ref.read(audioServiceProvider),
+    ref.read(musicDirectorProvider),
+    ref.read(sfxPlayerProvider),
+  ].whereType<AudioPrimer>(),
+]);

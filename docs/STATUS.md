@@ -14,7 +14,7 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 
 | ID | Status | Notes |
 | --- | --- | --- |
-| FR-ONB-01 | Partial | Single large play button (pulsing candy button on a painted sky); no audio unlock or preload yet. Opens the home map directly when there are fewer than two children (ADR-021) |
+| FR-ONB-01 | Done | Single large play button (pulsing candy button on a painted sky). The tap unlocks audio and preloads it (ADR-052): on the web it starts the music and effect players silently and speaks a blank utterance so the browser lets sound through; everywhere it loads the home tune and the six effects ahead. Fire and forget, capped at 3 s, failures logged only. Opens the home map directly when there are fewer than two children (ADR-021). Not tried in a browser or on a device
 | FR-ONB-02 | Done | Up to 4 profiles, created in Parent Zone behind the gate. Optional: with none, play makes a default "Buddy" (fox, preK) that counts toward the 4 (ADR-021) |
 | FR-ONB-03 | Done | Avatars only; tapping one speaks the nickname (text-to-speech) |
 | FR-ONB-04 | Changed | First run no longer opens the gate: play makes a default child and goes to the map (ADR-021). Setup is still available from the lock button |
