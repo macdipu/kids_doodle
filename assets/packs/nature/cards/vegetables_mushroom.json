@@ -1,0 +1,15 @@
+{
+  "id": "vegetables_mushroom",
+  "type": "picture",
+  "category": "vegetables",
+  "world": "natureGarden",
+  "order": 38,
+  "display": "Mushroom",
+  "names": {
+    "en": "audio/vegetables/mushroom.m4a"
+  },
+  "coloringPageId": "page_vegetables_mushroom",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

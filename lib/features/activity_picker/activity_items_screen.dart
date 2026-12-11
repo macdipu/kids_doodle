@@ -29,6 +29,7 @@ const groupNames = <String, String>{
   'animals': 'Animals',
   'birds': 'Birds',
   'fruits': 'Fruits',
+  'vegetables': 'Vegetables',
   'words': 'Words',
 };
 
@@ -91,73 +92,67 @@ class _ActivityItemsScreenState extends ConsumerState<ActivityItemsScreen> {
               if (all != null && starsAsync.hasValue)
                 SingleChildScrollView(
                   key: ValueKey(group),
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    showGroups ? 196 : 104,
-                    16,
-                    32,
-                  ),
-                  child: Center(
-                    child: Wrap(
-                      spacing: 20,
-                      runSpacing: 20,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        for (final (i, card) in cards.indexed)
-                          PopIn(
-                            delay: 30 * i,
-                            child: _Tile(
-                              card: card,
-                              color:
-                                  GameColors.cycle[i % GameColors.cycle.length],
-                              stars: stars[card.id] ?? 0,
-                              isNext: i == next,
-                              onTap: () async {
-                                if (card.showsPicture) {
-                                  unawaited(audio.speak(card.display));
-                                }
-                                // Finishing this card moves on to the next
-                                // card of its group in the same activity.
-                                ref
-                                    .read(activityJourneyProvider.notifier)
-                                    .start(step);
-                                await context.push(stepRoute(card, step)!);
-                                ref
-                                  ..invalidate(stepCardStarsProvider(step))
-                                  ..invalidate(cardStarsProvider);
-                              },
-                            ),
+                  padding: const EdgeInsets.fromLTRB(16, 100, 16, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Every group in view, on more lines when they do not
+                      // fit: no sideways scrolling (UX rule: no hidden
+                      // gestures).
+                      if (showGroups)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Wrap(
+                            spacing: 16,
+                            runSpacing: 8,
+                            alignment: WrapAlignment.center,
+                            children: [
+                              for (final g in groups)
+                                _GroupButton(
+                                  group: g,
+                                  face: firstOfGroup[g]!,
+                                  selected: g == group,
+                                  onTap: () {
+                                    unawaited(audio.speak(groupNames[g] ?? g));
+                                    setState(() => _group = g);
+                                  },
+                                ),
+                            ],
                           ),
-                      ],
-                    ),
-                  ),
-                ),
-              if (showGroups)
-                Positioned(
-                  top: 100,
-                  left: 0,
-                  right: 0,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final g in groups)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: _GroupButton(
-                              group: g,
-                              face: firstOfGroup[g]!,
-                              selected: g == group,
-                              onTap: () {
-                                unawaited(audio.speak(groupNames[g] ?? g));
-                                setState(() => _group = g);
-                              },
+                        ),
+                      Wrap(
+                        spacing: 20,
+                        runSpacing: 20,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (final (i, card) in cards.indexed)
+                            PopIn(
+                              delay: 30 * i,
+                              child: _Tile(
+                                card: card,
+                                color: GameColors
+                                    .cycle[i % GameColors.cycle.length],
+                                stars: stars[card.id] ?? 0,
+                                isNext: i == next,
+                                onTap: () async {
+                                  if (card.showsPicture) {
+                                    unawaited(audio.speak(card.display));
+                                  }
+                                  // Finishing this card moves on to the next
+                                  // card of its group in the same activity.
+                                  ref
+                                      .read(activityJourneyProvider.notifier)
+                                      .start(step);
+                                  await context.push(stepRoute(card, step)!);
+                                  ref
+                                    ..invalidate(stepCardStarsProvider(step))
+                                    ..invalidate(cardStarsProvider);
+                                },
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               const Positioned(top: 16, left: 16, child: HomeButton()),

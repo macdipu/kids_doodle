@@ -1,0 +1,15 @@
+{
+  "id": "vegetables_pumpkin",
+  "type": "picture",
+  "category": "vegetables",
+  "world": "natureGarden",
+  "order": 34,
+  "display": "Pumpkin",
+  "names": {
+    "en": "audio/vegetables/pumpkin.m4a"
+  },
+  "coloringPageId": "page_vegetables_pumpkin",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

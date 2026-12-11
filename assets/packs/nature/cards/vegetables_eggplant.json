@@ -1,0 +1,15 @@
+{
+  "id": "vegetables_eggplant",
+  "type": "picture",
+  "category": "vegetables",
+  "world": "natureGarden",
+  "order": 35,
+  "display": "Eggplant",
+  "names": {
+    "en": "audio/vegetables/eggplant.m4a"
+  },
+  "coloringPageId": "page_vegetables_eggplant",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

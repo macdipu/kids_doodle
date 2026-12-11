@@ -1,0 +1,15 @@
+{
+  "id": "vegetables_potato",
+  "type": "picture",
+  "category": "vegetables",
+  "world": "natureGarden",
+  "order": 39,
+  "display": "Potato",
+  "names": {
+    "en": "audio/vegetables/potato.m4a"
+  },
+  "coloringPageId": "page_vegetables_potato",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

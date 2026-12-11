@@ -1,0 +1,15 @@
+{
+  "id": "vegetables_tomato",
+  "type": "picture",
+  "category": "vegetables",
+  "world": "natureGarden",
+  "order": 32,
+  "display": "Tomato",
+  "names": {
+    "en": "audio/vegetables/tomato.m4a"
+  },
+  "coloringPageId": "page_vegetables_tomato",
+  "gameIds": [
+    "picture_memory"
+  ]
+}
