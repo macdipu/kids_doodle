@@ -1,0 +1,19 @@
+{
+  "id": "latin_7",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 8,
+  "display": "7",
+  "numericValue": 7,
+  "names": {
+    "en": "audio/numbers/seven.m4a"
+  },
+  "strokeSetId": "latin_7",
+  "coloringPageId": "page_latin_7",
+  "gameIds": [
+    "count_drop",
+    "number_train",
+    "missing_number"
+  ]
+}

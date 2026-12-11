@@ -1,0 +1,22 @@
+{
+  "id": "latin_16",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 17,
+  "display": "16",
+  "numericValue": 16,
+  "names": {
+    "en": "audio/numbers/sixteen.m4a"
+  },
+  "letters": [
+    "latin_1",
+    "latin_6"
+  ],
+  "coloringPageId": "page_latin_16",
+  "gameIds": [
+    "count_drop",
+    "number_train",
+    "missing_number"
+  ]
+}

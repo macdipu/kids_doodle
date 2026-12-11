@@ -1,0 +1,22 @@
+{
+  "id": "latin_19",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 20,
+  "display": "19",
+  "numericValue": 19,
+  "names": {
+    "en": "audio/numbers/nineteen.m4a"
+  },
+  "letters": [
+    "latin_1",
+    "latin_9"
+  ],
+  "coloringPageId": "page_latin_19",
+  "gameIds": [
+    "count_drop",
+    "number_train",
+    "missing_number"
+  ]
+}

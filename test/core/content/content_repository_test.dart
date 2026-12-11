@@ -45,6 +45,19 @@ void main() {
     repo = await ContentRepository.load(DiskPackAssets());
   });
 
+  test('loads numbers 0–20 on the beach in order; 10–20 trace their '
+      'digits', () {
+    final cards = repo.cardsFor(WorldId.beach123);
+    expect(cards.map((c) => c.id), [for (var n = 0; n <= 20; n++) 'latin_$n']);
+    for (final (n, c) in cards.indexed) {
+      expect(c.type, CardType.number);
+      expect(c.numericValue, n);
+      expect(c.group, 'numbers');
+      final digits = repo.traceSets(c.id).map((s) => s.id).toList();
+      expect(digits, [for (final d in '$n'.split('')) 'latin_$d']);
+    }
+  });
+
   test('loads all 26 shipped uppercase letters in order, nothing skipped', () {
     expect(repo.skipped, isEmpty);
     final cards = repo.cardsFor(WorldId.abcForest, type: CardType.letterUpper);

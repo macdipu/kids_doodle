@@ -51,6 +51,10 @@ void main() {
     container.read(routerProvider).go('/home');
     await settle(tester);
 
+    // With numbers the home map has five tiles; the activities tile may sit
+    // below the fold.
+    await tester.ensureVisible(find.byKey(const Key('island_activities')));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('island_activities')));
     await settle(tester);
     // Every activity is open: no locks on this path.

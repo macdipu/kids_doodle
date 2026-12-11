@@ -1,0 +1,19 @@
+{
+  "id": "latin_9",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 10,
+  "display": "9",
+  "numericValue": 9,
+  "names": {
+    "en": "audio/numbers/nine.m4a"
+  },
+  "strokeSetId": "latin_9",
+  "coloringPageId": "page_latin_9",
+  "gameIds": [
+    "missing_number",
+    "count_drop",
+    "number_train"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "latin_20",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 21,
+  "display": "20",
+  "numericValue": 20,
+  "names": {
+    "en": "audio/numbers/twenty.m4a"
+  },
+  "letters": [
+    "latin_2",
+    "latin_0"
+  ],
+  "coloringPageId": "page_latin_20",
+  "gameIds": [
+    "number_train",
+    "missing_number",
+    "count_drop"
+  ]
+}

@@ -31,6 +31,7 @@ class GameRegistry {
     'letter_picture': WordPictureGame(id: 'letter_picture'),
     'odd_one_out': OddOneOutGame(),
     'missing_letter': MissingLetterGame(),
+    'missing_number': MissingLetterGame(id: 'missing_number'),
     'picture_sort': PictureSortGame(),
   };
 

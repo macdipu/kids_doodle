@@ -1,0 +1,19 @@
+{
+  "id": "latin_3",
+  "type": "number",
+  "script": "latin",
+  "world": "beach123",
+  "order": 4,
+  "display": "3",
+  "numericValue": 3,
+  "names": {
+    "en": "audio/numbers/three.m4a"
+  },
+  "strokeSetId": "latin_3",
+  "coloringPageId": "page_latin_3",
+  "gameIds": [
+    "missing_number",
+    "count_drop",
+    "number_train"
+  ]
+}
