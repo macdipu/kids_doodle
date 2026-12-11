@@ -251,7 +251,7 @@ void validateGame(File f, Map<String, dynamic> j) {
       });
     }
   }
-  if (id == 'word_picture') {
+  if (id == 'word_picture' || id == 'letter_picture') {
     // Pairs of a word card and its picture card, checked against every
     // pack's cards once all are read; each level shows 2–4 pictures.
     final pairs = (j['pairs'] as List?)?.cast<Map<String, dynamic>>() ?? [];

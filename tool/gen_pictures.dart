@@ -2523,6 +2523,24 @@ void main(List<String> args) {
       ],
     })}\n',
   );
+  // Letter to picture (Play for letter cards that have pictures): the
+  // letter is shown and spoken, the child taps the picture whose name
+  // starts with it (B: bus, boat, bear).
+  File('$root/games/letter_picture.json').writeAsStringSync(
+    '${enc.convert({
+      'id': 'letter_picture',
+      'skill': 'letter sounds',
+      'roundsPerSession': 3,
+      'levels': [
+        {'level': 1, 'choices': 2},
+        {'level': 2, 'choices': 3},
+        {'level': 3, 'choices': 4},
+      ],
+      'pairs': [
+        for (final pic in pictures) {'word': 'latin_${pic.display[0].toUpperCase()}', 'picture': pic.id},
+      ],
+    })}\n',
+  );
   // Word to picture (Play for word cards): read the word, tap its picture
   // among 2, 3 or 4.
   File('$root/games/word_picture.json').writeAsStringSync(

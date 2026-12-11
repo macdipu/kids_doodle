@@ -218,6 +218,25 @@ void main() {
     expect(round.isComplete, isTrue);
     expect(audio.spoken.last, word);
     expect(container.read(gameHostControllerProvider('words_cat')).round, 1);
+    // A word card asks for its own word.
+    expect(round.word, 'words_cat');
+  });
+
+  testWidgets('play on B: the letter is spoken, its picture starts with B', (
+    tester,
+  ) async {
+    await start(tester, '/card/latin_B/play');
+    final host = container.read(
+      gameHostControllerProvider('latin_B').notifier,
+    );
+    final round = host.wordPicture!;
+    expect(round.word, 'latin_B');
+    expect(find.byKey(const Key('word_picture_word')), findsOneWidget);
+    expect(audio.spoken.last, 'B');
+    expect(repo.card(round.answer)!.display, startsWith('B'));
+    await tester.tap(find.byKey(Key('word_choice_${round.answerIndex}')));
+    await tester.pump();
+    expect(round.isComplete, isTrue);
   });
 
   testWidgets('watch a word: letters written in turn, each one spoken', (

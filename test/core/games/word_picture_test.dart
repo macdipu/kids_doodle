@@ -76,4 +76,49 @@ void main() {
     expect(r.isComplete, isTrue);
     expect(r.tap(wrong == 0 ? 2 : 0), WordTap.ignored, reason: 'round over');
   });
+
+  group('letter to picture', () {
+    final letters = GameData.fromJson(
+      jsonDecode(
+        File('assets/packs/nature/games/letter_picture.json')
+            .readAsStringSync(),
+      ) as Map<String, dynamic>,
+    );
+    const game = WordPictureGame(id: 'letter_picture');
+    final starts = <String, Set<String>>{};
+    for (final p
+        in (letters.extra['pairs'] as List).cast<Map<String, dynamic>>()) {
+      (starts[p['word'] as String] ??= {}).add(p['picture'] as String);
+    }
+
+    test('played from a letter, every round asks for that letter, and no '
+        'other picture also starts with it', () {
+      for (final letter in starts.keys) {
+        final data = letters.forCard(letter);
+        for (var seed = 0; seed < 10; seed++) {
+          final r = game.buildRound(data, 3, Random(seed), boards[1]);
+          expect(r.word, letter);
+          expect(starts[letter], contains(r.answer));
+          final wrong = [
+            for (final c in r.choices)
+              if (c.cardId != r.answer) c.cardId,
+          ];
+          expect(wrong, hasLength(3));
+          for (final w in wrong) {
+            expect(starts[letter], isNot(contains(w)), reason: '$letter $w');
+          }
+        }
+      }
+    });
+
+    test('a card without pictures plays a random letter', () {
+      final r = game.buildRound(
+        letters.forCard('latin_Z'),
+        1,
+        Random(1),
+        boards[1],
+      );
+      expect(starts.keys, contains(r.word));
+    });
+  });
 }

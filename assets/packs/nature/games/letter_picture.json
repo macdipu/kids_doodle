@@ -1,0 +1,221 @@
+{
+  "id": "letter_picture",
+  "skill": "letter sounds",
+  "roundsPerSession": 3,
+  "levels": [
+    {
+      "level": 1,
+      "choices": 2
+    },
+    {
+      "level": 2,
+      "choices": 3
+    },
+    {
+      "level": 3,
+      "choices": 4
+    }
+  ],
+  "pairs": [
+    {
+      "word": "latin_C",
+      "picture": "animals_cat"
+    },
+    {
+      "word": "latin_D",
+      "picture": "animals_dog"
+    },
+    {
+      "word": "latin_P",
+      "picture": "animals_pig"
+    },
+    {
+      "word": "latin_B",
+      "picture": "animals_bear"
+    },
+    {
+      "word": "latin_F",
+      "picture": "animals_fish"
+    },
+    {
+      "word": "latin_F",
+      "picture": "animals_frog"
+    },
+    {
+      "word": "latin_R",
+      "picture": "animals_rabbit"
+    },
+    {
+      "word": "latin_M",
+      "picture": "animals_mouse"
+    },
+    {
+      "word": "latin_L",
+      "picture": "animals_lion"
+    },
+    {
+      "word": "latin_P",
+      "picture": "animals_panda"
+    },
+    {
+      "word": "latin_C",
+      "picture": "birds_chick"
+    },
+    {
+      "word": "latin_O",
+      "picture": "birds_owl"
+    },
+    {
+      "word": "latin_D",
+      "picture": "birds_duck"
+    },
+    {
+      "word": "latin_P",
+      "picture": "birds_parrot"
+    },
+    {
+      "word": "latin_P",
+      "picture": "birds_penguin"
+    },
+    {
+      "word": "latin_R",
+      "picture": "birds_robin"
+    },
+    {
+      "word": "latin_H",
+      "picture": "birds_hen"
+    },
+    {
+      "word": "latin_S",
+      "picture": "birds_swan"
+    },
+    {
+      "word": "latin_T",
+      "picture": "birds_toucan"
+    },
+    {
+      "word": "latin_P",
+      "picture": "birds_peacock"
+    },
+    {
+      "word": "latin_A",
+      "picture": "fruits_apple"
+    },
+    {
+      "word": "latin_O",
+      "picture": "fruits_orange"
+    },
+    {
+      "word": "latin_S",
+      "picture": "fruits_strawberry"
+    },
+    {
+      "word": "latin_P",
+      "picture": "fruits_pear"
+    },
+    {
+      "word": "latin_G",
+      "picture": "fruits_grapes"
+    },
+    {
+      "word": "latin_W",
+      "picture": "fruits_watermelon"
+    },
+    {
+      "word": "latin_B",
+      "picture": "fruits_banana"
+    },
+    {
+      "word": "latin_C",
+      "picture": "fruits_cherries"
+    },
+    {
+      "word": "latin_P",
+      "picture": "fruits_pineapple"
+    },
+    {
+      "word": "latin_L",
+      "picture": "fruits_lemon"
+    },
+    {
+      "word": "latin_C",
+      "picture": "vegetables_carrot"
+    },
+    {
+      "word": "latin_T",
+      "picture": "vegetables_tomato"
+    },
+    {
+      "word": "latin_C",
+      "picture": "vegetables_corn"
+    },
+    {
+      "word": "latin_P",
+      "picture": "vegetables_pumpkin"
+    },
+    {
+      "word": "latin_E",
+      "picture": "vegetables_eggplant"
+    },
+    {
+      "word": "latin_B",
+      "picture": "vegetables_broccoli"
+    },
+    {
+      "word": "latin_P",
+      "picture": "vegetables_peas"
+    },
+    {
+      "word": "latin_M",
+      "picture": "vegetables_mushroom"
+    },
+    {
+      "word": "latin_P",
+      "picture": "vegetables_potato"
+    },
+    {
+      "word": "latin_O",
+      "picture": "vegetables_onion"
+    },
+    {
+      "word": "latin_C",
+      "picture": "vehicles_car"
+    },
+    {
+      "word": "latin_B",
+      "picture": "vehicles_bus"
+    },
+    {
+      "word": "latin_T",
+      "picture": "vehicles_truck"
+    },
+    {
+      "word": "latin_T",
+      "picture": "vehicles_train"
+    },
+    {
+      "word": "latin_B",
+      "picture": "vehicles_boat"
+    },
+    {
+      "word": "latin_P",
+      "picture": "vehicles_plane"
+    },
+    {
+      "word": "latin_R",
+      "picture": "vehicles_rocket"
+    },
+    {
+      "word": "latin_S",
+      "picture": "vehicles_submarine"
+    },
+    {
+      "word": "latin_T",
+      "picture": "vehicles_tractor"
+    },
+    {
+      "word": "latin_B",
+      "picture": "vehicles_balloon"
+    }
+  ]
+}

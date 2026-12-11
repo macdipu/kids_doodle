@@ -51,5 +51,17 @@ class GameData {
     );
   }
 
+  /// This game played from card [cardId]: every level gets `card`, so a
+  /// game can ask about that card (letter to picture asks for its letter).
+  /// Games that do not read `card` are unaffected.
+  GameData forCard(String cardId) => GameData(
+    id: id,
+    roundsPerSession: roundsPerSession,
+    levels: [
+      for (final l in levels) Map.unmodifiable({...l, 'card': cardId}),
+    ],
+    extra: extra,
+  );
+
   Map<String, dynamic> level(int n) => levels[(n - 1).clamp(0, maxLevel - 1)];
 }

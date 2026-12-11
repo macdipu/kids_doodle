@@ -20,16 +20,17 @@ import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
 
 void main() {
-  // Each letter's Play step opens the first registered game it lists; A to G
-  // start with the seven drag games.
+  // Each letter's Play step opens the first registered game it lists.
+  // Letters with pictures start with letter to picture; these start with the
+  // seven drag games.
   for (final (card, game) in const [
-    ('latin_A', 'shape_sorter'),
-    ('latin_B', 'shadow_match'),
-    ('latin_C', 'color_sort'),
-    ('latin_D', 'size_order'),
-    ('latin_E', 'number_train'),
-    ('latin_F', 'count_drop'),
-    ('latin_G', 'build_picture'),
+    ('latin_I', 'shape_sorter'),
+    ('latin_J', 'shadow_match'),
+    ('latin_K', 'color_sort'),
+    ('latin_Q', 'size_order'),
+    ('latin_U', 'number_train'),
+    ('latin_N', 'count_drop'),
+    ('latin_Y', 'build_picture'),
   ]) {
     testWidgets(
       'play step ($game): wrong drop is harmless, 3 rounds reach the reward',
@@ -137,7 +138,7 @@ void main() {
   testWidgets(
     'play step (memory_cards): a miss turns back, 3 rounds reach the reward',
     (tester) async {
-      const card = 'latin_H';
+      const card = 'latin_X';
       late ContentRepository repo;
       await tester.runAsync(() async {
         repo = await ContentRepository.load(DiskPackAssets());
