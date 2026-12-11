@@ -19,11 +19,11 @@ Set on 2026-12-11 (ADR-035). Android only; iOS and the web PWA follow after laun
 | 2026-12-20 | Numbers 0–20 (cards, strokes, pages) — done 2026-12-11; balloon pop — done 2026-12-11 |
 | 2026-12-27 | Bubble count, dot-to-dot, feed the monster — done 2026-12-11 |
 | 2027-01-03 | Lowercase a–z — done 2026-12-11 |
-| 2027-01-10 | Shapes world — done 2026-12-11; Colors world — done 2026-12-11; release signing; first build on a real low-end Android phone (≥ 55 fps on tracing and drawing) |
-| 2027-01-17 | Play closed test track live (Families policy check); privacy policy reviewed |
+| 2027-01-10 | Shapes world — done 2026-12-11; Colors world — done 2026-12-11; release signing — project side done 2026-12-11 (reads `android/key.properties`, `RELEASE.md`, ADR-067), upload key created 2026-12-11 (`android/app/kids_doodle.jks`, not in git) and a release bundle signed with it; first build on a real low-end Android phone (≥ 55 fps on tracing and drawing) |
+| 2027-01-17 | Play closed test track live (Families policy check); privacy policy reviewed — drafted 2026-12-11 (`PRIVACY_POLICY.md`, shown in Parent Zone), published to `https://macdipu.github.io/kids_doodle/privacy-policy/` by the `privacy-policy` workflow once GitHub Pages is switched on; owner to fill name/contact/date and review it |
 | 2027-01-24 | Recorded voice (letter names and sounds, prompts); sound safari (built early with text-to-speech, ADR-059; its letter sounds drop in here) |
 | 2027-01-31 | Playtest with 3–5 children; fixes. Feature freeze |
-| 2027-02-07 | Store listing, screenshots, content rating, data safety form; release candidate |
+| 2027-02-07 | Store listing, screenshots, content rating, data safety form; release candidate — listing text, IARC and Data safety answers drafted 2026-12-11 (`STORE_LISTING.md`); screenshots, 512 px icon, feature graphic and Play Console forms still to do |
 | 2027-02-14 | Submit to Play for review |
 | 2027-02-28 | v1.0 public on Google Play |
 

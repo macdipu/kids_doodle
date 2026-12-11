@@ -105,6 +105,9 @@ flutter:
     - assets/packs/voice_en/
     - assets/packs/voice_en/strings/
     - assets/fonts/roboto/LICENSE.txt
+    # Bundled from docs/ so the Parent Zone shows the same privacy policy
+    # that is published (NFR-07, ADR-067).
+    - docs/PRIVACY_POLICY.md
 
   # Roboto from the Flutter SDK's material_fonts (Apache 2.0, licence in
   # assets/fonts/roboto/LICENSE.txt). Bundled so the web build never fetches

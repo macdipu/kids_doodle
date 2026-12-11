@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Release signing: the upload key and its passwords are never committed
+# (docs/RELEASE.md, ADR-067). android/.gitignore has the same rules.
+key.properties
+*.jks
+*.keystore

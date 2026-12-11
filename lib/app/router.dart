@@ -21,6 +21,7 @@ import 'package:smart_kids_doodle/features/parent_zone/child_artwork_screen.dart
 import 'package:smart_kids_doodle/features/parent_zone/child_settings_screen.dart';
 import 'package:smart_kids_doodle/features/parent_zone/parent_zone_screen.dart';
 import 'package:smart_kids_doodle/features/parent_zone/print_sheets_screen.dart';
+import 'package:smart_kids_doodle/features/parent_zone/privacy_policy_screen.dart';
 import 'package:smart_kids_doodle/features/parent_zone/progress_report_screen.dart';
 import 'package:smart_kids_doodle/features/profile_select/profile_select_screen.dart';
 import 'package:smart_kids_doodle/features/reward/reward_screen.dart';
@@ -88,6 +89,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/parent/print',
         builder: (context, state) => const PrintSheetsScreen(),
+      ),
+      GoRoute(
+        path: '/parent/privacy',
+        builder: (context, state) => const PrivacyPolicyScreen(),
       ),
       GoRoute(
         path: '/parent/child/:id/art',
