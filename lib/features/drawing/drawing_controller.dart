@@ -75,6 +75,15 @@ class DrawingController extends _$DrawingController {
       repaint.dispose();
     });
     if (artworkId != newDrawing && _profileId != null) unawaited(_restore());
+    // A blank pad says what it is for (UX audit 2026-12, FR-DRW-01).
+    if (artworkId == newDrawing) {
+      unawaited(
+        Future.microtask(() {
+          if (ref.mounted)
+            unawaited(ref.read(voiceProvider).line('prompt.draw'));
+        }),
+      );
+    }
     return _viewState();
   }
 

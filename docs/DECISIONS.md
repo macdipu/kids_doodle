@@ -420,3 +420,35 @@ Record each significant decision. Newest at the bottom. Format: context → deci
   - **Output** is written by hand rather than `jsonEncode`, so it is byte for byte what the generators write on the VM (one line, 3 decimals without trailing zeros, `isDot` last, a newline) and the same on the web, where `jsonEncode(1000.0)` would differ. All 74 shipped files round-trip unchanged. Saving uses `file_picker`'s `saveFile` (a download on the web; already a dependency), plus copy and print; no new package.
   - **`tool/svg_to_page.dart`** (pure Dart, no XML package): regions are the shapes with ids in document order, labels from `data-label` or the id, hex fills become the palette, any path command (relative, H/V, S/T, arcs as cubics) becomes the absolute `M L C Q Z` the app parses, coordinates scale to `--size` (1024). Transforms, `<use>`, text and images are refused rather than half-supported. The result is checked by the content validator's own `validatePage`, imported, so there is one set of page rules.
 - **Consequences:** A new script's pages can come from an artist's SVG and its strokes can be drawn and checked against them before they ship; the editor does not decide stroke order or direction, which still needs a teacher's eye. Sets that a generator writes are overwritten when it runs again, so for those the generator stays the place to edit. The editor runs on the web only in practice (the project has no desktop folders); "Save file" is a browser download, then the file is copied into the pack by hand. The SVG converter has been tried on a test fixture only, not on real artist files; Inkscape and Illustrator exports with layer transforms must be flattened first. Two shipped digit sets fall outside the 12–40 rule (5's top bar has 8 points, 8 has 41; the validator only warns above 40); the editor shows this as advice and they were left as generated.
+
+## ADR-069 — Every child screen says what to do on entry; games through `prompt.game.<id>` (2026-12-12)
+
+- **Context:** The kid UX audit (`UX_AUDIT_2026-12.md`) found that a child who cannot read often did not know what to do:
+  - Trace, coloring and the drawing pad opened silently.
+  - Drag and memory games said nothing.
+  - Letter games said only the letter ("A").
+  - A locked hub step did nothing on tap.
+  - UX_GUIDELINES asks for audio-first instructions, but only a few screens had them (wardrobe, sound safari, odd one out, dot to dot, bubble count).
+- **Decision:**
+  - **Every child activity screen speaks one short instruction on entry.** The lines live in the voice pack (`assets/packs/voice_en/strings/en.json`), never in Dart. Keys:
+    - `prompt.trace`, `prompt.trace_free`, `prompt.trace_memory`: say what to do, with `{name}`, once per screen;
+    - `prompt.trace_hint`: said when the idle hand first appears;
+    - `prompt.color.<tool>`: on entry for fill, and when a tool is picked;
+    - `prompt.draw`: on a new pad;
+    - `prompt.locked_step`: on a tap on a locked hub step, with a boing.
+  - **Games:** the game host looks up `prompt.game.<game id>` at the start of each round (`GameHostController._withLeadIn`):
+    - If the line has `{target}`, the round's own words (letter, word, number, run) are put in it.
+    - Otherwise they follow it.
+    - Either way it is one utterance, because the TTS service stops the current utterance when a new one starts.
+    - A game without a line keeps its old behaviour. So games that already ask in their own words (sound safari, odd one out, dot to dot, bubble count) need no line, and a new game gets an instruction by adding one string.
+    - Later prompts in a round (a wrong pick naming the picture, a count) are unchanged.
+  - Taps on a disabled `GameButton` now reach its parent (the button no longer sets `onTapCancel` when disabled), so a screen may answer a tap on something disabled.
+- **Consequences:**
+  - The first thing a child hears on each screen is longer, about 2–3 s of TTS.
+  - Tests that checked the exact first spoken word were updated.
+  - Another language needs these keys in its voice pack; a missing key is silent (`Phrasebook.line` returns null), never an error.
+  - Not decided here, and listed in the audit as recommendations:
+    - a ghost hand that demonstrates a drag;
+    - an idle re-prompt in games;
+    - varied praise.
+  - Whether the lines are understood is a playtest question (ROADMAP, 2027-01-31).

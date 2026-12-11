@@ -10,6 +10,9 @@ import 'package:smart_kids_doodle/core/parent_gate/parent_gate_service.dart';
 String safeNext(String? next) =>
     next != null && next.startsWith('/parent') ? next : '/parent';
 
+/// The child's way out of the gate: back to the home map.
+const gateHomeKey = Key('gate_home');
+
 class ParentGateScreen extends ConsumerStatefulWidget {
   const ParentGateScreen({this.next, super.key});
 
@@ -142,55 +145,79 @@ class _ParentGateScreenState extends ConsumerState<ParentGateScreen> {
         ],
       ),
     );
-    return Scaffold(
-      appBar: AppBar(title: const Text('For grown-ups')),
-      // A phone in landscape has no room for the question above the pad
-      // (the last two rows were cut off): put them side by side, and
-      // scroll if even that does not fit (FR-PAR-01).
-      body: SafeArea(
-        top: false,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final wide = box.maxWidth > box.maxHeight;
-            final padV = wide ? 4.0 : 16.0;
-            return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: padV),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: box.maxHeight - 2 * padV,
-                ),
-                child: Center(
-                  child: wide
-                      ? Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Flexible(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 360,
-                                ),
-                                child: question,
-                              ),
-                            ),
-                            const SizedBox(width: 32),
-                            pad,
-                          ],
-                        )
-                      : ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 360),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
+    // A child who opened the gate by mistake needs a way back to play: a
+    // home button in the child's corner (top-left), and the system back
+    // goes home too instead of closing the app (FR-HOME-05, FR-PAR-01).
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go('/home');
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('For grown-ups'),
+          toolbarHeight: 80,
+          leadingWidth: 88,
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: IconButton(
+              key: gateHomeKey,
+              tooltip: 'Back to play',
+              iconSize: 40,
+              constraints: const BoxConstraints(minWidth: 72, minHeight: 72),
+              icon: const Icon(Icons.home_rounded),
+              onPressed: () => context.go('/home'),
+            ),
+          ),
+        ),
+        // A phone in landscape has no room for the question above the pad
+        // (the last two rows were cut off): put them side by side, and
+        // scroll if even that does not fit (FR-PAR-01).
+        body: SafeArea(
+          top: false,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final wide = box.maxWidth > box.maxHeight;
+              final padV = wide ? 4.0 : 16.0;
+              return SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: padV),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: box.maxHeight - 2 * padV,
+                  ),
+                  child: Center(
+                    child: wide
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              question,
-                              const SizedBox(height: 16),
+                              Flexible(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 360,
+                                  ),
+                                  child: question,
+                                ),
+                              ),
+                              const SizedBox(width: 32),
                               pad,
                             ],
+                          )
+                        : ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 360),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                question,
+                                const SizedBox(height: 16),
+                                pad,
+                              ],
+                            ),
                           ),
-                        ),
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

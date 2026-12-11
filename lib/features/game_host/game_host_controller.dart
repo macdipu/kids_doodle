@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/audio/sfx.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/content/phrasebook.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
@@ -204,9 +205,39 @@ class GameHostController extends _$GameHostController {
     };
     lastDrop.value = null;
     repaint.value++;
+    // The game's instruction leads the round's first words, or is said on
+    // its own when the round says nothing (a drag game).
+    _leadIn = true;
     final prompt = round?.prompt;
     if (prompt != null) _say(prompt);
     sayWord();
+    if (_leadIn) unawaited(ref.read(voiceProvider).say(_withLeadIn(null)));
+  }
+
+  /// Whether the next thing said should start with the game's instruction.
+  bool _leadIn = false;
+
+  /// [target] led by the game's spoken instruction (`prompt.game.<id>` in
+  /// the voice pack), once per round: a child who cannot read hears what to
+  /// do, not only a name ("Which picture starts with A?" instead of "A").
+  /// The instruction places the target with `{target}`, else the target
+  /// follows it. A game whose own words already ask (sound safari, dot to
+  /// dot, odd one out) has no instruction, and [target] is said as it is.
+  Phrase? _withLeadIn(Phrase? target) {
+    if (!_leadIn) return target;
+    _leadIn = false;
+    final id = _session?.definition.id;
+    final book = ref.read(voiceProvider).book;
+    final intro = id == null ? null : book.line('prompt.game.$id');
+    if (intro == null) return target;
+    if (intro.text.contains('{target}')) {
+      return Phrase(
+        intro.text.replaceAll('{target}', target?.text ?? ''),
+        intro.language,
+      );
+    }
+    if (target == null) return intro;
+    return Phrase('${intro.text} ${target.text}', intro.language);
   }
 
   /// A sound effect at the child's level (ADR-049).
@@ -216,14 +247,22 @@ class GameHostController extends _$GameHostController {
   /// English is translated when the language has it (`word.<text>`), a
   /// phrase built from card names is said as it is. A failure stays silent
   /// for the child.
-  void _say(String text) => unawaited(ref.read(voiceProvider).word(text));
+  void _say(String text) {
+    final voice = ref.read(voiceProvider);
+    unawaited(voice.say(_withLeadIn(voice.book.word(text))));
+  }
 
   /// Says card [id]'s name: its recorded clip when the pack ships one, else
   /// spoken (ADR-063). Something that is not a card (a memory face such as
-  /// "circle") is said as a word.
+  /// "circle") is said as a word. Led by the game's instruction, the name
+  /// is spoken in the same sentence instead.
   void _sayCard(String id) {
     final voice = ref.read(voiceProvider);
     if (voice.book.card(id) == null) return _say(id);
+    if (_leadIn) {
+      unawaited(voice.say(_withLeadIn(voice.book.card(id))));
+      return;
+    }
     unawaited(voice.card(id));
   }
 

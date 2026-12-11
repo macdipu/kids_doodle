@@ -89,6 +89,12 @@ void main() {
         final controller = container.read(provider.notifier);
         final origin = tester.getTopLeft(find.byKey(dragBoardKey));
         expect(controller.round, isNotNull);
+        // The round opens with the game's spoken instruction, so a child
+        // who cannot read knows to drag (UX audit 2026-12, FR-GAM-01).
+        expect(
+          audio.spoken.first,
+          contains(game == 'count_drop' ? 'basket' : 'Drag'),
+        );
 
         Future<void> drag(Offset from, Offset to) async {
           final g = await tester.startGesture(origin + from);
@@ -396,7 +402,14 @@ void main() {
         equals([null, 'latin_C', 'latin_D']),
       ]),
     );
-    expect(audio.spoken.last, anyOf('A, ..., C', '..., C, D'));
+    // The game's instruction leads the run (UX audit 2026-12).
+    expect(
+      audio.spoken.last,
+      anyOf(
+        'Which letter is missing? A, ..., C',
+        'Which letter is missing? ..., C, D',
+      ),
+    );
     expect(find.byKey(const Key('sequence_1')), findsOneWidget);
 
     await tester.tap(find.byKey(Key('word_choice_${round.answerIndex}')));
@@ -449,7 +462,7 @@ void main() {
     final round = controller.wordPicture!;
     expect(round.word, 'latin_lower_b');
     expect(round.choices, hasLength(4));
-    expect(audio.spoken.last, 'b');
+    expect(audio.spoken.last, 'Which picture starts with b?');
     final shown = tester.widget<CardFace>(
       find.descendant(
         of: find.byKey(const Key('word_picture_word')),
@@ -593,7 +606,8 @@ void main() {
     expect(find.byKey(balloonBoardKey), findsOneWidget);
     final round = controller.balloons!;
     expect(round.target, card);
-    expect(audio.spoken, contains('B'));
+    expect(audio.spoken, isNotEmpty);
+    expect(audio.spoken.first, matches(RegExp(r'\bB\b')));
 
     // Let the balloons rise into view, then touch each B balloon where the
     // board draws it.
@@ -794,7 +808,8 @@ void main() {
       gameHostControllerProvider(card).notifier,
     );
     expect(controller.gameId, 'feed_monster');
-    expect(audio.spoken, contains('B'));
+    expect(audio.spoken, isNotEmpty);
+    expect(audio.spoken.first, matches(RegExp(r'\bB\b')));
     final spec = controller.round!.spec;
     final mouth = spec.targets.single;
     final origin = tester.getTopLeft(find.byKey(dragBoardKey));

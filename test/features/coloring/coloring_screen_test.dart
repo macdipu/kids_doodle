@@ -28,6 +28,12 @@ void main() {
     final (:container, :db, :audio, :ctrl, :pointIn) = await _open(tester);
     final session = ctrl.session!;
 
+    // The page says what to do on entry (UX audit 2026-12, FR-COL-01).
+    expect(
+      audio.spoken.first,
+      'Pick a color, then tap the picture to fill it!',
+    );
+
     // Picking a colour speaks its name.
     await tester.tap(find.byKey(const Key('swatch_3')));
     await tester.pump();
@@ -392,13 +398,16 @@ void main() {
   testWidgets(
     'magic reveal: rub the cover off, the picture finishes the page',
     (tester) async {
-      final (:db, :ctrl, :container, audio: _, pointIn: _) = await _open(
-        tester,
-      );
+      final (:db, :ctrl, :container, :audio, pointIn: _) = await _open(tester);
       final session = ctrl.session!;
 
       await tester.tap(find.byKey(const Key('tool_reveal')));
       await tester.pump();
+      // Picking the wand says how to use it (UX audit 2026-12).
+      expect(
+        audio.spoken.last,
+        'Rub the picture with your finger to find what is hiding!',
+      );
       final mask = ctrl.reveal!;
       expect(mask.revealed, 0);
       // No colours or pot to pick; undo and clear wait for the reveal.

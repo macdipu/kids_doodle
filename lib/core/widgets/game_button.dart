@@ -66,7 +66,9 @@ class _GameButtonState extends State<GameButton> {
         behavior: HitTestBehavior.opaque,
         onTapDown: _enabled ? (_) => _setDown(true) : null,
         onTapUp: _enabled ? (_) => _setDown(false) : null,
-        onTapCancel: () => _setDown(false),
+        // A disabled button joins no gesture, so a parent can still take
+        // the tap (the hub answers a locked step).
+        onTapCancel: _enabled ? () => _setDown(false) : null,
         onTap: _enabled
             ? () {
                 HapticFeedback.selectionClick().ignore();

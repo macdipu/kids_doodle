@@ -110,8 +110,17 @@ class TracePainter extends CustomPainter {
         canvas.drawCircle(s.startTarget, 16, Paint()..color = _marker);
       }
     } else if (!s.isComplete) {
-      // Numbered start markers for strokes still to do (FR-TRC-03).
-      for (var i = 0; i < s.strokes.length; i++) {
+      // Numbered start markers for strokes still to do (FR-TRC-03). The
+      // active one is drawn last: strokes that share a start (A's two legs
+      // from the top) used to show "2" over "1", so the child began with
+      // the wrong number.
+      final order = [
+        for (var i = 0; i < s.strokes.length; i++)
+          if (i != s.activeStroke) i,
+        if (s.activeStroke >= 0 && s.activeStroke < s.strokes.length)
+          s.activeStroke,
+      ];
+      for (final i in order) {
         if (s.progressOf(i) >= 1) continue;
         final at = s.strokes[i].pointAt(s.progressOf(i) * s.strokes[i].length);
         final active = i == s.activeStroke;
