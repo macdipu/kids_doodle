@@ -1,5 +1,5 @@
 // Generates the picture-card pack (FR-CNT-02 to 04): coloring pages and
-// cards for animals, birds and fruits, from simple shapes.
+// cards for animals, birds, fruits and vegetables, from simple shapes.
 // Usage: dart run tool/gen_pictures.dart   (then tool/validate_content.dart)
 //
 // Pictures are authored here as shapes on a 1024 x 1024 page. Each part is
@@ -1002,6 +1002,7 @@ final pictures = <Picture>[
     ],
   ),
   ...moreFruits,
+  ...moreVegetables,
 ];
 
 /// Mirror of [pts] across the page's vertical centre line.
@@ -1610,6 +1611,357 @@ final moreFruits = <Picture>[
   ),
 ];
 
+/// Vegetables (FR-CNT-02): lines inside a shape (kernels, pumpkin ribs,
+/// onion rings) are [Part.detail]s, so the child fills one big region.
+final moreVegetables = <Picture>[
+  Picture(
+    'vegetables',
+    'carrot',
+    'Carrot',
+    ['#FB8C00', '#43A047'],
+    [
+      Part(
+        'leaves',
+        poly([
+          [440, 300],
+          [400, 140],
+          [470, 230],
+          [512, 110],
+          [554, 230],
+          [624, 140],
+          [584, 300],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'carrot',
+        smooth(
+          [
+            [380, 300],
+            [644, 300],
+            [610, 500],
+            [550, 720],
+            [512, 900],
+            [474, 720],
+            [414, 500],
+          ],
+          corners: {0, 1, 4},
+        ),
+        0,
+        outline: true,
+      ),
+      Part.detail('line', dash(430, 440, 500, 430)),
+      Part.detail('line', dash(530, 600, 590, 590)),
+    ],
+  ),
+  Picture(
+    'vegetables',
+    'tomato',
+    'Tomato',
+    ['#E53935', '#43A047', '#FFCDD2'],
+    [
+      Part('tomato', circle(512, 560, 300), 0, outline: true),
+      Part(
+        'leaves',
+        poly([
+          for (var i = 0; i < 10; i++)
+            [
+              512 + (i.isEven ? 100 : 45) * math.sin(i * math.pi / 5),
+              370 - (i.isEven ? 100 : 45) * math.cos(i * math.pi / 5),
+            ],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part('shine', ellipse(380, 560, 40, 80, rot: 20), 2),
+    ],
+  ),
+  Picture(
+    'vegetables',
+    'corn',
+    'Corn',
+    ['#FDD835', '#43A047'],
+    [
+      Part('leaf', ellipse(260, 600, 55, 210, rot: 20), 1, outline: true),
+      Part('leaf', ellipse(764, 600, 55, 210, rot: -20), 1, outline: true),
+      Part('corn', ellipse(512, 480, 130, 320), 0, outline: true),
+      for (final y in [290, 370, 450, 530, 610, 690])
+        for (final x in [452, 512, 572])
+          Part.detail('kernel', circle(x, y, 22)),
+    ],
+  ),
+  Picture(
+    'vegetables',
+    'pumpkin',
+    'Pumpkin',
+    ['#F57C00', '#6D4C41'],
+    [
+      Part(
+        'stem',
+        poly([
+          [486, 180],
+          [540, 170],
+          [548, 300],
+          [476, 300],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'pumpkin',
+        smooth([
+          [512, 300],
+          [700, 290],
+          [850, 400],
+          [880, 580],
+          [800, 760],
+          [512, 820],
+          [224, 760],
+          [144, 580],
+          [174, 400],
+          [324, 290],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part.detail('rib', ellipse(512, 560, 110, 250)),
+      Part.detail('rib', ellipse(512, 560, 250, 245)),
+    ],
+  ),
+  Picture(
+    'vegetables',
+    'eggplant',
+    'Eggplant',
+    ['#6A1B9A', '#43A047', '#CE93D8'],
+    [
+      Part(
+        'stem',
+        poly([
+          [490, 150],
+          [534, 150],
+          [534, 252],
+          [490, 252],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'eggplant',
+        smooth([
+          [512, 250],
+          [600, 270],
+          [640, 380],
+          [720, 560],
+          [740, 720],
+          [640, 850],
+          [512, 870],
+          [384, 830],
+          [330, 700],
+          [380, 520],
+          [420, 380],
+          [440, 270],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'cap',
+        poly([
+          [460, 290],
+          [512, 272],
+          [570, 290],
+          [600, 400],
+          [556, 360],
+          [512, 420],
+          [468, 360],
+          [436, 400],
+        ]),
+        1,
+      ),
+      Part('shine', ellipse(440, 660, 36, 80, rot: 15), 2),
+    ],
+  ),
+  Picture(
+    'vegetables',
+    'broccoli',
+    'Broccoli',
+    ['#2E7D32', '#9CCC65'],
+    [
+      Part(
+        'stalk',
+        poly([
+          [424, 488],
+          [600, 488],
+          [580, 860],
+          [444, 860],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'florets',
+        smooth([
+          [512, 170],
+          [620, 200],
+          [700, 180],
+          [790, 260],
+          [800, 380],
+          [740, 470],
+          [620, 495],
+          [512, 485],
+          [404, 495],
+          [284, 470],
+          [224, 380],
+          [234, 260],
+          [324, 180],
+          [404, 200],
+        ]),
+        0,
+        outline: true,
+      ),
+    ],
+  ),
+  Picture(
+    'vegetables',
+    'peas',
+    'Peas',
+    ['#43A047', '#AED581'],
+    [
+      Part(
+        'pod',
+        smooth(
+          [
+            [150, 540],
+            [300, 410],
+            [512, 380],
+            [724, 410],
+            [874, 540],
+            [724, 650],
+            [512, 670],
+            [300, 650],
+          ],
+          corners: {0, 4},
+        ),
+        0,
+        outline: true,
+      ),
+      for (final x in [330, 512, 694]) Part('pea', circle(x, 530, 70), 1),
+    ],
+  ),
+  Picture(
+    'vegetables',
+    'mushroom',
+    'Mushroom',
+    ['#E53935', '#FFF3E0', '#FFFFFF'],
+    [
+      Part(
+        'stem',
+        smooth(
+          [
+            [404, 596],
+            [620, 596],
+            [660, 840],
+            [512, 880],
+            [364, 840],
+          ],
+          corners: {0, 1},
+        ),
+        1,
+        outline: true,
+      ),
+      Part(
+        'cap',
+        smooth(
+          [
+            [160, 560],
+            [240, 340],
+            [512, 220],
+            [784, 340],
+            [864, 560],
+            [512, 600],
+          ],
+          corners: {0, 4},
+        ),
+        0,
+        outline: true,
+      ),
+      Part('spot', circle(400, 400, 50), 2),
+      Part('spot', circle(620, 360, 44), 2),
+      Part('spot', circle(700, 490, 36), 2),
+      Part('spot', circle(300, 500, 32), 2),
+    ],
+  ),
+  Picture(
+    'vegetables',
+    'potato',
+    'Potato',
+    ['#BC8A5F', '#8D6E63'],
+    [
+      Part(
+        'potato',
+        smooth([
+          [300, 330],
+          [520, 280],
+          [760, 340],
+          [860, 500],
+          [800, 680],
+          [560, 760],
+          [320, 720],
+          [180, 560],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part('spot', ellipse(380, 460, 26, 24), 1),
+      Part('spot', ellipse(640, 420, 26, 24), 1),
+      Part('spot', ellipse(560, 600, 26, 24), 1),
+      Part('spot', ellipse(330, 620, 26, 24), 1),
+      Part('spot', ellipse(740, 580, 26, 24), 1),
+    ],
+  ),
+  Picture(
+    'vegetables',
+    'onion',
+    'Onion',
+    ['#AB47BC', '#43A047'],
+    [
+      Part(
+        'sprout',
+        poly([
+          [488, 110],
+          [536, 110],
+          [530, 236],
+          [494, 236],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'onion',
+        smooth(
+          [
+            [512, 230],
+            [600, 340],
+            [760, 500],
+            [780, 640],
+            [680, 800],
+            [512, 840],
+            [344, 800],
+            [244, 640],
+            [264, 500],
+            [424, 340],
+          ],
+          corners: {0},
+        ),
+        0,
+        outline: true,
+      ),
+      Part.detail('ring', ellipse(512, 580, 110, 230)),
+    ],
+  ),
+];
+
 void main(List<String> args) {
   final root = args.isNotEmpty ? args.first : 'assets/packs/nature';
   Directory('$root/cards').createSync(recursive: true);
@@ -1740,3 +2092,12 @@ const words = [
   ('DUCK', 'birds_duck'),
   ('LION', 'animals_lion'),
 ];
+
+/// A short straight line from ([x1], [y1]) to ([x2], [y2]), 6 units thick:
+/// a [Part.detail] mark such as the ridges on a carrot.
+String dash(num x1, num y1, num x2, num y2) => poly([
+  [x1, y1],
+  [x2, y2],
+  [x2, y2 + 6],
+  [x1, y1 + 6],
+]);

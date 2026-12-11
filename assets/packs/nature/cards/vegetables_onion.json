@@ -1,0 +1,15 @@
+{
+  "id": "vegetables_onion",
+  "type": "picture",
+  "category": "vegetables",
+  "world": "natureGarden",
+  "order": 40,
+  "display": "Onion",
+  "names": {
+    "en": "audio/vegetables/onion.m4a"
+  },
+  "coloringPageId": "page_vegetables_onion",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

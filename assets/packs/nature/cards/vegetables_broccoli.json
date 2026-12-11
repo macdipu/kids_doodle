@@ -1,0 +1,15 @@
+{
+  "id": "vegetables_broccoli",
+  "type": "picture",
+  "category": "vegetables",
+  "world": "natureGarden",
+  "order": 36,
+  "display": "Broccoli",
+  "names": {
+    "en": "audio/vegetables/broccoli.m4a"
+  },
+  "coloringPageId": "page_vegetables_broccoli",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

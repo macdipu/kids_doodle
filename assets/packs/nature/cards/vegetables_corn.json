@@ -1,0 +1,15 @@
+{
+  "id": "vegetables_corn",
+  "type": "picture",
+  "category": "vegetables",
+  "world": "natureGarden",
+  "order": 33,
+  "display": "Corn",
+  "names": {
+    "en": "audio/vegetables/corn.m4a"
+  },
+  "coloringPageId": "page_vegetables_corn",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

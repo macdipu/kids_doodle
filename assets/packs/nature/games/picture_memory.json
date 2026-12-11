@@ -58,6 +58,20 @@
         "fruits_pineapple",
         "fruits_lemon"
       ]
+    },
+    "vegetables": {
+      "faces": [
+        "vegetables_carrot",
+        "vegetables_tomato",
+        "vegetables_corn",
+        "vegetables_pumpkin",
+        "vegetables_eggplant",
+        "vegetables_broccoli",
+        "vegetables_peas",
+        "vegetables_mushroom",
+        "vegetables_potato",
+        "vegetables_onion"
+      ]
     }
   }
 }

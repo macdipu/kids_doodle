@@ -107,7 +107,7 @@ void main() {
     );
     const game = MemoryCardsGame(id: 'picture_memory');
     expect(game.id, 'picture_memory');
-    for (final group in ['animals', 'birds', 'fruits']) {
+    for (final group in ['animals', 'birds', 'fruits', 'vegetables']) {
       final forGroup = data.forGroup(group);
       for (var level = 1; level <= data.maxLevel; level++) {
         final r = game.buildRound(

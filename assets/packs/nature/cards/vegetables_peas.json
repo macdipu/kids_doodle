@@ -1,0 +1,15 @@
+{
+  "id": "vegetables_peas",
+  "type": "picture",
+  "category": "vegetables",
+  "world": "natureGarden",
+  "order": 37,
+  "display": "Peas",
+  "names": {
+    "en": "audio/vegetables/peas.m4a"
+  },
+  "coloringPageId": "page_vegetables_peas",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

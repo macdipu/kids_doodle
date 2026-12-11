@@ -1,0 +1,15 @@
+{
+  "id": "vegetables_carrot",
+  "type": "picture",
+  "category": "vegetables",
+  "world": "natureGarden",
+  "order": 31,
+  "display": "Carrot",
+  "names": {
+    "en": "audio/vegetables/carrot.m4a"
+  },
+  "coloringPageId": "page_vegetables_carrot",
+  "gameIds": [
+    "picture_memory"
+  ]
+}
