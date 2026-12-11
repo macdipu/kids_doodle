@@ -78,9 +78,9 @@ Pieces ≥ 72 dp. Wrong drop: float home, target shakes, no penalty. Right drop:
 | Puzzle pieces | 4–9 jigsaw | Spatial | Widgets |
 | Odd one out | Tap the one that doesn't belong (built: pictures of one group and one of another, on the word-to-picture board, ADR-033) | Classification | Widgets |
 | Car race | Steer through right number | Numbers | Flame |
-| Sound safari | Hear phonic, tap animal | Phonics | Widgets |
+| Sound safari | Hear phonic, tap animal (built: the letter is heard, not shown, and 2–4 animals and birds are shown on the word-to-picture board; text-to-speech says the letter name until letter sounds are recorded, ADR-059) | Phonics | Widgets |
 | Rhythm clap | Tap drum n times | Counting | Widgets |
 
-v1.0 ships 8: balloon pop, bubble count, feed the monster, memory cards, missing letter, dot-to-dot, odd one out, sound safari.
+v1.0 ships 8: balloon pop, bubble count, feed the monster, memory cards, missing letter, dot-to-dot, odd one out, sound safari. All eight are built.
 
 Flame games pause on app background.

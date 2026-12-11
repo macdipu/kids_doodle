@@ -27,6 +27,7 @@ import 'package:smart_kids_doodle/features/game_host/widgets/dot_board_view.dart
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/memory_board_view.dart';
 
+import '../../core/audio/clip_player_test.dart' show FakeClips;
 import '../../core/audio/sfx_test.dart' show FakeSfx;
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
@@ -462,6 +463,91 @@ void main() {
     expect(round.isComplete, isTrue);
     await tester.pump(const Duration(seconds: 1));
   });
+
+  for (final recorded in [false, true]) {
+    testWidgets('sound safari on B (${recorded ? 'recorded' : 'spoken'} '
+        'sound): a speaker, never the letter; a wrong animal says its name '
+        'and fades, the bear ends the round', (tester) async {
+      const card = 'latin_B';
+      late ContentRepository repo;
+      await tester.runAsync(() async {
+        repo = await ContentRepository.load(DiskPackAssets());
+      });
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final audio = FakeAudio();
+      final clips = FakeClips({if (recorded) 'audio/letters/b_sound.m4a'});
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          contentRepositoryProvider.overrideWith((ref) => repo),
+          audioServiceProvider.overrideWithValue(audio),
+          clipPlayerProvider.overrideWithValue(clips),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(contentRepositoryProvider.future);
+      final child = (await tester.runAsync(
+        () => container
+            .read(profileRepositoryProvider)
+            .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+      ))!;
+      await tester.runAsync(() async {
+        await container.read(activeProfileProvider.notifier).select(child);
+        await playedBefore(db, child.id, card, repo, 'sound_safari');
+      });
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(container: container, child: const App()),
+      );
+      container.read(routerProvider).go('/card/$card/play');
+      await settle(tester);
+      final controller = container.read(
+        gameHostControllerProvider(card).notifier,
+      );
+      expect(controller.gameId, 'sound_safari');
+      final round = controller.wordPicture!;
+      expect(round.sound, card);
+      expect(round.answer, 'animals_bear');
+      expect(round.choices, hasLength(2));
+      // The letter is heard, never shown: a speaker instead of a card.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('word_picture_word')),
+          matching: find.byType(CardFace),
+        ),
+        findsNothing,
+      );
+      expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
+      if (recorded) {
+        expect(clips.played, ['audio/letters/b_sound.m4a']);
+        expect(audio.spoken, isNot(contains('B! Which one starts with B?')));
+      } else {
+        expect(clips.played, isEmpty);
+        expect(audio.spoken.last, 'B! Which one starts with B?');
+      }
+
+      // A tap on the speaker asks again.
+      clips.played.clear();
+      audio.spoken.clear();
+      await tester.tap(find.byKey(const Key('word_picture_word')));
+      await tester.pump();
+      expect(recorded ? clips.played : audio.spoken, hasLength(1));
+
+      final wrong = 1 - round.answerIndex;
+      final wrongName = repo.card(round.choices[wrong].cardId)!.display;
+      await tester.tap(find.byKey(Key('word_choice_$wrong')));
+      await tester.pump();
+      expect(round.tried, {wrong});
+      expect(audio.spoken.last, wrongName);
+
+      await tester.tap(find.byKey(Key('word_choice_${round.answerIndex}')));
+      await tester.pump();
+      expect(round.isComplete, isTrue);
+      expect(audio.spoken.last, 'B is for Bear!');
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
 
   testWidgets('balloon pop on B: B is called; a touch on a B balloon pops '
       'it and says B; popping every B ends the round', (tester) async {

@@ -99,7 +99,59 @@ final class VoiceProvider extends $FunctionalProvider<Voice, Voice, Voice>
   }
 }
 
-String _$voiceHash() => r'f00343aedacf0f49556caa90b7e61dba595d471b';
+String _$voiceHash() => r'e38c3b8e2da8134c9eb4a17b2fdc1d7ebd7c2cff';
+
+/// Recorded voice clips from the packs (ADR-059): just_audio where the app
+/// ships, none on desktop hosts (tests). No clip ships yet, so every
+/// caller falls back to text-to-speech. Tests may override it with a fake.
+
+@ProviderFor(clipPlayer)
+final clipPlayerProvider = ClipPlayerProvider._();
+
+/// Recorded voice clips from the packs (ADR-059): just_audio where the app
+/// ships, none on desktop hosts (tests). No clip ships yet, so every
+/// caller falls back to text-to-speech. Tests may override it with a fake.
+
+final class ClipPlayerProvider
+    extends $FunctionalProvider<ClipPlayer, ClipPlayer, ClipPlayer>
+    with $Provider<ClipPlayer> {
+  /// Recorded voice clips from the packs (ADR-059): just_audio where the app
+  /// ships, none on desktop hosts (tests). No clip ships yet, so every
+  /// caller falls back to text-to-speech. Tests may override it with a fake.
+  ClipPlayerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'clipPlayerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$clipPlayerHash();
+
+  @$internal
+  @override
+  $ProviderElement<ClipPlayer> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ClipPlayer create(Ref ref) {
+    return clipPlayer(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ClipPlayer value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ClipPlayer>(value),
+    );
+  }
+}
+
+String _$clipPlayerHash() => r'3a9f214061f2778c6b4f00fa25d54df1926f2373';
 
 /// The music output: just_audio on the platforms the app ships on (Android,
 /// iOS, web); silence elsewhere, such as the desktop hosts tests run on,

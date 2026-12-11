@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/audio/audio_primer.dart';
 import 'package:smart_kids_doodle/core/audio/audio_service.dart';
 import 'package:smart_kids_doodle/core/audio/audio_unlock.dart';
+import 'package:smart_kids_doodle/core/audio/clip_player.dart';
 import 'package:smart_kids_doodle/core/audio/just_audio_music_player.dart';
 import 'package:smart_kids_doodle/core/audio/music_director.dart';
 import 'package:smart_kids_doodle/core/audio/sfx.dart';
@@ -43,7 +44,20 @@ Voice voice(Ref ref) => Voice(
     ref.read(activeProfileProvider).value?.settings.voiceLocale ??
         const ProfileSettings().voiceLocale,
   ),
+  // Recorded clips obey the same per-child voice switch as speech.
+  clips: GatedClipPlayer(
+    ref.watch(clipPlayerProvider),
+    () => ref.read(activeProfileProvider).value?.settings.voiceOn ?? true,
+  ),
 );
+
+/// Recorded voice clips from the packs (ADR-059): just_audio where the app
+/// ships, none on desktop hosts (tests). No clip ships yet, so every
+/// caller falls back to text-to-speech. Tests may override it with a fake.
+@Riverpod(keepAlive: true)
+ClipPlayer clipPlayer(Ref ref) => kIsWeb || Platform.isAndroid || Platform.isIOS
+    ? JustAudioClipPlayer()
+    : const NoClipPlayer();
 
 /// The music output: just_audio on the platforms the app ships on (Android,
 /// iOS, web); silence elsewhere, such as the desktop hosts tests run on,

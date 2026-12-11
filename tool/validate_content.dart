@@ -627,6 +627,53 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
+  if (id == 'sound_safari') {
+    // Pairs of a letter and a picture whose name starts with it, each in a
+    // group (card ids, checked once all packs are read); every level deals
+    // 2–4 pictures from its groups, the wrong ones from other letters.
+    final pairs = (j['pairs'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    if (pairs.isEmpty) err('${f.path}: needs "pairs"');
+    for (final p in pairs) {
+      for (final key in ['letter', 'picture']) {
+        final v = p[key];
+        if (v is! String) {
+          err('${f.path}: each pair needs a "$key" card id');
+        } else {
+          cardFaces.add((f.path, v));
+        }
+      }
+      if (p['group'] is! String) err('${f.path}: each pair needs a "group"');
+    }
+    for (final l in levels) {
+      final level = l as Map;
+      final choices = level['choices'];
+      final groups = (level['groups'] as List?)?.cast<String>();
+      if (groups != null && groups.isEmpty) {
+        err('${f.path}: a level\'s "groups" is empty');
+      }
+      for (final g in groups ?? const <String>[]) {
+        if (!pairs.any((p) => p['group'] == g)) {
+          err('${f.path}: no pair is in group $g');
+        }
+      }
+      final letters = {
+        for (final p in pairs)
+          if (groups == null || groups.contains(p['group'])) p['letter'],
+      };
+      if (choices is! int || choices < 2 || choices > 4) {
+        err('${f.path}: choices must be 2 to 4');
+      } else if (letters.length < choices) {
+        err('${f.path}: a level needs pictures of $choices letters');
+      }
+    }
+    final letters = {for (final p in pairs) p['letter']};
+    for (final e in ((j['alias'] as Map?) ?? const {}).entries) {
+      cardFaces.add((f.path, e.key as String));
+      if (!letters.contains(e.value)) {
+        err('${f.path}: alias ${e.key} names ${e.value}, which has no pairs');
+      }
+    }
+  }
   if (id == 'picture_sort') {
     // Colours with their pictures (card ids, checked once all packs are
     // read); each level needs enough colours with enough pictures.

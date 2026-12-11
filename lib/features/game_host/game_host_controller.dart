@@ -18,6 +18,7 @@ import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/games/game_session.dart';
 import 'package:smart_kids_doodle/core/games/memory_cards.dart';
+import 'package:smart_kids_doodle/core/games/sound_safari.dart';
 import 'package:smart_kids_doodle/core/games/word_picture.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/card_face.dart';
@@ -315,12 +316,28 @@ class GameHostController extends _$GameHostController {
     }
     final w = wordPicture;
     if (w == null) return;
+    if (w.sound case final letter?) return _saySound(letter);
     final run = w.sequence;
     _say(
       w.prompt ??
           (run == null
               ? _name(w.word)
               : run.map((c) => c == null ? '...' : _name(c)).join(', ')),
+    );
+  }
+
+  /// Sound safari: the letter's recorded sound when one ships, else the
+  /// spoken question with the letter's name (ADR-059).
+  void _saySound(String letter) {
+    final voice = ref.read(voiceProvider);
+    unawaited(
+      voice.cardSound(
+        letter,
+        fallback: voice.book.line(
+          SoundSafariGame.question,
+          args: {'letter': _name(letter)},
+        ),
+      ),
     );
   }
 
@@ -447,7 +464,19 @@ class GameHostController extends _$GameHostController {
       case WordTap.correct:
         s.correct();
         _sfx(Sfx.sparkle);
-        _say(_name(w.word));
+        if (w.sound case final letter?) {
+          // Sound safari links the sound to the word: "B is for bear!"
+          unawaited(
+            ref
+                .read(voiceProvider)
+                .line(
+                  SoundSafariGame.found,
+                  args: {'letter': _name(letter), 'word': _name(w.word)},
+                ),
+          );
+        } else {
+          _say(_name(w.word));
+        }
         _roundDone();
       case WordTap.wrong:
         s.wrong(w.choices[w.answerIndex].id);
