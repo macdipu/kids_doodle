@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/audio/audio_service.dart';
 import 'package:smart_kids_doodle/core/audio/just_audio_music_player.dart';
 import 'package:smart_kids_doodle/core/audio/music_director.dart';
+import 'package:smart_kids_doodle/core/audio/sfx.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
@@ -56,3 +57,19 @@ MusicDirector musicDirector(Ref ref) {
     ..onDispose(director.dispose);
   return director;
 }
+
+/// The sound-effect output: just_audio where the app ships, silence on
+/// desktop hosts (ADR-049). Tests may override it with a fake.
+@Riverpod(keepAlive: true)
+SfxPlayer sfxPlayer(Ref ref) => kIsWeb || Platform.isAndroid || Platform.isIOS
+    ? JustAudioSfxPlayer()
+    : const SilentSfxPlayer();
+
+/// Sound effects at the active child's level, read at each play.
+@Riverpod(keepAlive: true)
+SfxService sfx(Ref ref) => SfxService(
+  ref.watch(sfxPlayerProvider),
+  () =>
+      ref.read(activeProfileProvider).value?.settings.sfxVolume ??
+      const ProfileSettings().sfxVolume,
+);

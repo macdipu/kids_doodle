@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/audio/sfx.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
 import 'package:smart_kids_doodle/core/widgets/confetti_burst.dart';
@@ -30,6 +31,7 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
   @override
   void initState() {
     super.initState();
+    ref.read(sfxProvider).play(Sfx.cheer);
     unawaited(ref.read(audioServiceProvider).speak('Great job!'));
   }
 

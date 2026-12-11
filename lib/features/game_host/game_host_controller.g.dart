@@ -68,7 +68,7 @@ final class GameHostControllerProvider
 }
 
 String _$gameHostControllerHash() =>
-    r'57531290cc91113c49ddfb77394839422e991698';
+    r'5743a9b5d0b8039b972ee57a3a6a25751ba68a17';
 
 /// Runs one play session of a card's game: builds rounds, feeds pointer
 /// events to the [DragBoard], adapts difficulty and saves the result

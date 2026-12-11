@@ -82,6 +82,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/music/
+    - assets/sfx/
     - assets/packs/script_latin/
     - assets/packs/script_latin/cards/
     - assets/packs/script_latin/strokes/
