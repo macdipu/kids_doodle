@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DrawingViewState {
 
- bool get ready; BrushType get brush; int get color; int get sizeIndex; String get shape; bool get mirror; String get background; bool get canUndo; bool get canRedo; bool get isEmpty; bool get replaying;
+ bool get ready; BrushType get brush; int get color; int get sizeIndex; String get shape; bool get mirror; String get background; bool get canUndo; bool get canRedo; bool get isEmpty; bool get replaying;/// Canvas width / height of the drawing (ADR-066).
+ double get aspect;
 /// Create a copy of DrawingViewState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $DrawingViewStateCopyWith<DrawingViewState> get copyWith => _$DrawingViewStateCo
 @override
 bool operator ==(Object other) {
   final _this = this as DrawingViewState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DrawingViewState&&(identical(other.ready, _this.ready) || other.ready == _this.ready)&&(identical(other.brush, _this.brush) || other.brush == _this.brush)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.sizeIndex, _this.sizeIndex) || other.sizeIndex == _this.sizeIndex)&&(identical(other.shape, _this.shape) || other.shape == _this.shape)&&(identical(other.mirror, _this.mirror) || other.mirror == _this.mirror)&&(identical(other.background, _this.background) || other.background == _this.background)&&(identical(other.canUndo, _this.canUndo) || other.canUndo == _this.canUndo)&&(identical(other.canRedo, _this.canRedo) || other.canRedo == _this.canRedo)&&(identical(other.isEmpty, _this.isEmpty) || other.isEmpty == _this.isEmpty)&&(identical(other.replaying, _this.replaying) || other.replaying == _this.replaying));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DrawingViewState&&(identical(other.ready, _this.ready) || other.ready == _this.ready)&&(identical(other.brush, _this.brush) || other.brush == _this.brush)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.sizeIndex, _this.sizeIndex) || other.sizeIndex == _this.sizeIndex)&&(identical(other.shape, _this.shape) || other.shape == _this.shape)&&(identical(other.mirror, _this.mirror) || other.mirror == _this.mirror)&&(identical(other.background, _this.background) || other.background == _this.background)&&(identical(other.canUndo, _this.canUndo) || other.canUndo == _this.canUndo)&&(identical(other.canRedo, _this.canRedo) || other.canRedo == _this.canRedo)&&(identical(other.isEmpty, _this.isEmpty) || other.isEmpty == _this.isEmpty)&&(identical(other.replaying, _this.replaying) || other.replaying == _this.replaying)&&(identical(other.aspect, _this.aspect) || other.aspect == _this.aspect));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DrawingViewState;
-  return Object.hash(runtimeType,_this.ready,_this.brush,_this.color,_this.sizeIndex,_this.shape,_this.mirror,_this.background,_this.canUndo,_this.canRedo,_this.isEmpty,_this.replaying);
+  return Object.hash(runtimeType,_this.ready,_this.brush,_this.color,_this.sizeIndex,_this.shape,_this.mirror,_this.background,_this.canUndo,_this.canRedo,_this.isEmpty,_this.replaying,_this.aspect);
 }
 
 @override
 String toString() {
   final _this = this as DrawingViewState;
-  return 'DrawingViewState(ready: ${_this.ready}, brush: ${_this.brush}, color: ${_this.color}, sizeIndex: ${_this.sizeIndex}, shape: ${_this.shape}, mirror: ${_this.mirror}, background: ${_this.background}, canUndo: ${_this.canUndo}, canRedo: ${_this.canRedo}, isEmpty: ${_this.isEmpty}, replaying: ${_this.replaying})';
+  return 'DrawingViewState(ready: ${_this.ready}, brush: ${_this.brush}, color: ${_this.color}, sizeIndex: ${_this.sizeIndex}, shape: ${_this.shape}, mirror: ${_this.mirror}, background: ${_this.background}, canUndo: ${_this.canUndo}, canRedo: ${_this.canRedo}, isEmpty: ${_this.isEmpty}, replaying: ${_this.replaying}, aspect: ${_this.aspect})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $DrawingViewStateCopyWith<$Res>  {
   factory $DrawingViewStateCopyWith(DrawingViewState value, $Res Function(DrawingViewState) _then) = _$DrawingViewStateCopyWithImpl;
 @useResult
 $Res call({
- bool ready, BrushType brush, int color, int sizeIndex, String shape, bool mirror, String background, bool canUndo, bool canRedo, bool isEmpty, bool replaying
+ bool ready, BrushType brush, int color, int sizeIndex, String shape, bool mirror, String background, bool canUndo, bool canRedo, bool isEmpty, bool replaying, double aspect
 });
 
 
@@ -68,7 +69,7 @@ class _$DrawingViewStateCopyWithImpl<$Res>
 
 /// Create a copy of DrawingViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ready = null,Object? brush = null,Object? color = null,Object? sizeIndex = null,Object? shape = null,Object? mirror = null,Object? background = null,Object? canUndo = null,Object? canRedo = null,Object? isEmpty = null,Object? replaying = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ready = null,Object? brush = null,Object? color = null,Object? sizeIndex = null,Object? shape = null,Object? mirror = null,Object? background = null,Object? canUndo = null,Object? canRedo = null,Object? isEmpty = null,Object? replaying = null,Object? aspect = null,}) {
   return _then(DrawingViewState(
 ready: null == ready ? _self.ready : ready // ignore: cast_nullable_to_non_nullable
 as bool,brush: null == brush ? _self.brush : brush // ignore: cast_nullable_to_non_nullable
@@ -81,7 +82,8 @@ as String,canUndo: null == canUndo ? _self.canUndo : canUndo // ignore: cast_nul
 as bool,canRedo: null == canRedo ? _self.canRedo : canRedo // ignore: cast_nullable_to_non_nullable
 as bool,isEmpty: null == isEmpty ? _self.isEmpty : isEmpty // ignore: cast_nullable_to_non_nullable
 as bool,replaying: null == replaying ? _self.replaying : replaying // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,aspect: null == aspect ? _self.aspect : aspect // ignore: cast_nullable_to_non_nullable
+as double,
   ));
 }
 
@@ -166,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool ready,  BrushType brush,  int color,  int sizeIndex,  String shape,  bool mirror,  String background,  bool canUndo,  bool canRedo,  bool isEmpty,  bool replaying)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool ready,  BrushType brush,  int color,  int sizeIndex,  String shape,  bool mirror,  String background,  bool canUndo,  bool canRedo,  bool isEmpty,  bool replaying,  double aspect)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DrawingViewState() when $default != null:
-return $default(_that.ready,_that.brush,_that.color,_that.sizeIndex,_that.shape,_that.mirror,_that.background,_that.canUndo,_that.canRedo,_that.isEmpty,_that.replaying);case _:
+return $default(_that.ready,_that.brush,_that.color,_that.sizeIndex,_that.shape,_that.mirror,_that.background,_that.canUndo,_that.canRedo,_that.isEmpty,_that.replaying,_that.aspect);case _:
   return orElse();
 
 }
@@ -187,10 +189,10 @@ return $default(_that.ready,_that.brush,_that.color,_that.sizeIndex,_that.shape,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool ready,  BrushType brush,  int color,  int sizeIndex,  String shape,  bool mirror,  String background,  bool canUndo,  bool canRedo,  bool isEmpty,  bool replaying)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool ready,  BrushType brush,  int color,  int sizeIndex,  String shape,  bool mirror,  String background,  bool canUndo,  bool canRedo,  bool isEmpty,  bool replaying,  double aspect)  $default,) {final _that = this;
 switch (_that) {
 case _DrawingViewState():
-return $default(_that.ready,_that.brush,_that.color,_that.sizeIndex,_that.shape,_that.mirror,_that.background,_that.canUndo,_that.canRedo,_that.isEmpty,_that.replaying);case _:
+return $default(_that.ready,_that.brush,_that.color,_that.sizeIndex,_that.shape,_that.mirror,_that.background,_that.canUndo,_that.canRedo,_that.isEmpty,_that.replaying,_that.aspect);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +209,10 @@ return $default(_that.ready,_that.brush,_that.color,_that.sizeIndex,_that.shape,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool ready,  BrushType brush,  int color,  int sizeIndex,  String shape,  bool mirror,  String background,  bool canUndo,  bool canRedo,  bool isEmpty,  bool replaying)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool ready,  BrushType brush,  int color,  int sizeIndex,  String shape,  bool mirror,  String background,  bool canUndo,  bool canRedo,  bool isEmpty,  bool replaying,  double aspect)?  $default,) {final _that = this;
 switch (_that) {
 case _DrawingViewState() when $default != null:
-return $default(_that.ready,_that.brush,_that.color,_that.sizeIndex,_that.shape,_that.mirror,_that.background,_that.canUndo,_that.canRedo,_that.isEmpty,_that.replaying);case _:
+return $default(_that.ready,_that.brush,_that.color,_that.sizeIndex,_that.shape,_that.mirror,_that.background,_that.canUndo,_that.canRedo,_that.isEmpty,_that.replaying,_that.aspect);case _:
   return null;
 
 }
@@ -222,7 +224,7 @@ return $default(_that.ready,_that.brush,_that.color,_that.sizeIndex,_that.shape,
 
 
 class _DrawingViewState implements DrawingViewState {
-  const _DrawingViewState({this.ready = false, this.brush = BrushType.crayon, this.color = 0xFFE53935, this.sizeIndex = 1, this.shape = 'star', this.mirror = false, this.background = 'white', this.canUndo = false, this.canRedo = false, this.isEmpty = false, this.replaying = false});
+  const _DrawingViewState({this.ready = false, this.brush = BrushType.crayon, this.color = 0xFFE53935, this.sizeIndex = 1, this.shape = 'star', this.mirror = false, this.background = 'white', this.canUndo = false, this.canRedo = false, this.isEmpty = false, this.replaying = false, this.aspect = 1.0});
   
 
 @override@JsonKey() final  bool ready;
@@ -236,6 +238,8 @@ class _DrawingViewState implements DrawingViewState {
 @override@JsonKey() final  bool canRedo;
 @override@JsonKey() final  bool isEmpty;
 @override@JsonKey() final  bool replaying;
+/// Canvas width / height of the drawing (ADR-066).
+@override@JsonKey() final  double aspect;
 
 /// Create a copy of DrawingViewState
 /// with the given fields replaced by the non-null parameter values.
@@ -247,18 +251,18 @@ _$DrawingViewStateCopyWith<_DrawingViewState> get copyWith => __$DrawingViewStat
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DrawingViewState&&(identical(other.ready, ready) || other.ready == ready)&&(identical(other.brush, brush) || other.brush == brush)&&(identical(other.color, color) || other.color == color)&&(identical(other.sizeIndex, sizeIndex) || other.sizeIndex == sizeIndex)&&(identical(other.shape, shape) || other.shape == shape)&&(identical(other.mirror, mirror) || other.mirror == mirror)&&(identical(other.background, background) || other.background == background)&&(identical(other.canUndo, canUndo) || other.canUndo == canUndo)&&(identical(other.canRedo, canRedo) || other.canRedo == canRedo)&&(identical(other.isEmpty, isEmpty) || other.isEmpty == isEmpty)&&(identical(other.replaying, replaying) || other.replaying == replaying));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DrawingViewState&&(identical(other.ready, ready) || other.ready == ready)&&(identical(other.brush, brush) || other.brush == brush)&&(identical(other.color, color) || other.color == color)&&(identical(other.sizeIndex, sizeIndex) || other.sizeIndex == sizeIndex)&&(identical(other.shape, shape) || other.shape == shape)&&(identical(other.mirror, mirror) || other.mirror == mirror)&&(identical(other.background, background) || other.background == background)&&(identical(other.canUndo, canUndo) || other.canUndo == canUndo)&&(identical(other.canRedo, canRedo) || other.canRedo == canRedo)&&(identical(other.isEmpty, isEmpty) || other.isEmpty == isEmpty)&&(identical(other.replaying, replaying) || other.replaying == replaying)&&(identical(other.aspect, aspect) || other.aspect == aspect));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,ready,brush,color,sizeIndex,shape,mirror,background,canUndo,canRedo,isEmpty,replaying);
+    return Object.hash(runtimeType,ready,brush,color,sizeIndex,shape,mirror,background,canUndo,canRedo,isEmpty,replaying,aspect);
 }
 
 @override
 String toString() {
-    return 'DrawingViewState(ready: $ready, brush: $brush, color: $color, sizeIndex: $sizeIndex, shape: $shape, mirror: $mirror, background: $background, canUndo: $canUndo, canRedo: $canRedo, isEmpty: $isEmpty, replaying: $replaying)';
+    return 'DrawingViewState(ready: $ready, brush: $brush, color: $color, sizeIndex: $sizeIndex, shape: $shape, mirror: $mirror, background: $background, canUndo: $canUndo, canRedo: $canRedo, isEmpty: $isEmpty, replaying: $replaying, aspect: $aspect)';
 }
 
 
@@ -269,7 +273,7 @@ abstract mixin class _$DrawingViewStateCopyWith<$Res> implements $DrawingViewSta
   factory _$DrawingViewStateCopyWith(_DrawingViewState value, $Res Function(_DrawingViewState) _then) = __$DrawingViewStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool ready, BrushType brush, int color, int sizeIndex, String shape, bool mirror, String background, bool canUndo, bool canRedo, bool isEmpty, bool replaying
+ bool ready, BrushType brush, int color, int sizeIndex, String shape, bool mirror, String background, bool canUndo, bool canRedo, bool isEmpty, bool replaying, double aspect
 });
 
 
@@ -286,7 +290,7 @@ class __$DrawingViewStateCopyWithImpl<$Res>
 
 /// Create a copy of DrawingViewState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ready = null,Object? brush = null,Object? color = null,Object? sizeIndex = null,Object? shape = null,Object? mirror = null,Object? background = null,Object? canUndo = null,Object? canRedo = null,Object? isEmpty = null,Object? replaying = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ready = null,Object? brush = null,Object? color = null,Object? sizeIndex = null,Object? shape = null,Object? mirror = null,Object? background = null,Object? canUndo = null,Object? canRedo = null,Object? isEmpty = null,Object? replaying = null,Object? aspect = null,}) {
   return _then(_DrawingViewState(
 ready: null == ready ? _self.ready : ready // ignore: cast_nullable_to_non_nullable
 as bool,brush: null == brush ? _self.brush : brush // ignore: cast_nullable_to_non_nullable
@@ -299,7 +303,8 @@ as String,canUndo: null == canUndo ? _self.canUndo : canUndo // ignore: cast_nul
 as bool,canRedo: null == canRedo ? _self.canRedo : canRedo // ignore: cast_nullable_to_non_nullable
 as bool,isEmpty: null == isEmpty ? _self.isEmpty : isEmpty // ignore: cast_nullable_to_non_nullable
 as bool,replaying: null == replaying ? _self.replaying : replaying // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,aspect: null == aspect ? _self.aspect : aspect // ignore: cast_nullable_to_non_nullable
+as double,
   ));
 }
 

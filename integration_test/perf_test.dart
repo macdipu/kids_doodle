@@ -215,6 +215,9 @@ void main() {
       drawingControllerProvider(newDrawing).notifier,
     );
     for (final brush in drawingBrushes) {
+      // The brush row scrolls sideways on a phone (ADR-066).
+      await tester.ensureVisible(find.byKey(Key('brush_${brush.name}')));
+      await tester.pump();
       await tester.tap(find.byKey(Key('brush_${brush.name}')));
       await pumpFor(tester, const Duration(milliseconds: 300));
       await measure('drawing_${brush.name}', (probe) async {
