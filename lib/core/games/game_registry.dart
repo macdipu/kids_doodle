@@ -26,6 +26,7 @@ class GameRegistry {
     'memory_cards': MemoryCardsGame(),
     'picture_memory': MemoryCardsGame(id: 'picture_memory'),
     'word_picture': WordPictureGame(),
+    'letter_picture': WordPictureGame(id: 'letter_picture'),
     'picture_sort': PictureSortGame(),
   };
 

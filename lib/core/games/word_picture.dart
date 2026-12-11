@@ -80,9 +80,15 @@ class WordPictureRound implements GameRound {
 
 /// Deals word-to-picture rounds. The file lists `pairs` once at the top
 /// (`{"word": word card id, "picture": picture card id}`); each level gives
-/// `choices` (2–4 pictures). The other pictures come from other pairs.
+/// `choices` (2–4 pictures). The other pictures come from pairs of other
+/// words, so none of them is also right.
+///
+/// Also letter to picture (`letter_picture`): the "word" is a letter card
+/// and a letter has several pictures (B: bus, boat, bear). When the host
+/// names the card being played (`card`, see [GameData.forCard]) and it has
+/// pairs, every round asks for that card.
 class WordPictureGame extends GameDefinition {
-  const WordPictureGame();
+  const WordPictureGame({this.id = 'word_picture'});
 
   static const gap = 16.0;
 
@@ -90,7 +96,7 @@ class WordPictureGame extends GameDefinition {
   static const maxChoice = 200.0;
 
   @override
-  String get id => 'word_picture';
+  final String id;
 
   @override
   WordPictureRound buildRound(
@@ -104,10 +110,16 @@ class WordPictureGame extends GameDefinition {
           in (data.extra['pairs'] as List).cast<Map<String, dynamic>>())
         (p['word'] as String, p['picture'] as String),
     ];
-    final (word, picture) = pairs[rng.nextInt(pairs.length)];
+    final card = data.level(level)['card'];
+    final mine = [
+      for (final p in pairs)
+        if (p.$1 == card) p,
+    ];
+    final from = mine.isEmpty ? pairs : mine;
+    final (word, picture) = from[rng.nextInt(from.length)];
     final others = {
-      for (final (_, pic) in pairs)
-        if (pic != picture) pic,
+      for (final (w, pic) in pairs)
+        if (w != word) pic,
     }.toList()..shuffle(rng);
     final count = min(data.level(level)['choices'] as int, others.length + 1);
     final shown = [picture, ...others.take(count - 1)]..shuffle(rng);

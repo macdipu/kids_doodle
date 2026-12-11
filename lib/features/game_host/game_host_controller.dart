@@ -117,7 +117,9 @@ class GameHostController extends _$GameHostController {
     final repo = ref.read(contentRepositoryProvider).value;
     final card = repo?.card(cardId);
     final id = card == null ? null : GameRegistry.firstPlayable(card.gameIds);
-    final data = id == null ? null : repo?.game(id)?.forGroup(card!.group);
+    final data = id == null
+        ? null
+        : repo?.game(id)?.forGroup(card!.group).forCard(card.id);
     final definition = id == null ? null : GameRegistry.of(id);
     if (data == null || definition == null) return; // hidden: fail silently
     final profile = ref.read(activeProfileProvider).value;
