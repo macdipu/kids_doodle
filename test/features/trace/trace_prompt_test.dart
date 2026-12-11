@@ -12,8 +12,6 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/profile_repository.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
-import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
-import 'package:smart_kids_doodle/features/trace/trace_controller.dart';
 import 'package:smart_kids_doodle/features/trace/trace_screen.dart';
 
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
