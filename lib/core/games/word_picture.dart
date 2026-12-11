@@ -96,7 +96,8 @@ class WordPictureRound implements GameRound {
 /// Also letter to picture (`letter_picture`): the "word" is a letter card
 /// and a letter has several pictures (B: bus, boat, bear). When the host
 /// names the card being played (`card`, see [GameData.forCard]) and it has
-/// pairs, every round asks for that card.
+/// pairs, every round asks for that card. Its last level (`lowercase`)
+/// shows the small letter instead of the capital (FR-DRG-02).
 class WordPictureGame extends GameDefinition {
   const WordPictureGame({this.id = 'word_picture'});
 
@@ -131,7 +132,20 @@ class WordPictureGame extends GameDefinition {
     ];
     final from = mine.isEmpty ? pairs : mine;
     final (word, picture) = from[rng.nextInt(from.length)];
-    final shownWord = mine.isNotEmpty && key != card ? card as String : word;
+    // A level with `lowercase: true` (letter to picture's last level) shows
+    // a capital's small letter, found through the alias map, so the child
+    // links b to B's pictures. A letter without a small card keeps its
+    // capital.
+    final lowerOf = {
+      if (alias != null)
+        for (final e in alias.entries) e.value: e.key,
+    };
+    final lowercase = data.level(level)['lowercase'] == true;
+    final shownWord = mine.isNotEmpty && key != card
+        ? card as String
+        : lowercase
+        ? lowerOf[word] ?? word
+        : word;
     final others = {
       for (final (w, pic) in pairs)
         if (w != word) pic,

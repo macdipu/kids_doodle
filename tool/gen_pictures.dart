@@ -2917,6 +2917,8 @@ void main(List<String> args) {
         {'level': 1, 'choices': 2},
         {'level': 2, 'choices': 3},
         {'level': 3, 'choices': 4},
+        // The last level shows the small letter (FR-DRG-02).
+        {'level': 4, 'choices': 4, 'lowercase': true},
       ],
       'pairs': [
         for (final pic in pictures) {'word': 'latin_${pic.display[0].toUpperCase()}', 'picture': pic.id},
