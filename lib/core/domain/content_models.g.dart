@@ -38,6 +38,9 @@ _ContentCard _$ContentCardFromJson(Map<String, dynamic> json) => _ContentCard(
       ) ??
       const {},
   category: json['category'] as String?,
+  letters:
+      (json['letters'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
   numericValue: (json['numericValue'] as num?)?.toInt(),
   glyphGroup: json['glyphGroup'] as String?,
   sounds: (json['sounds'] as Map<String, dynamic>?)?.map(
@@ -62,6 +65,7 @@ Map<String, dynamic> _$ContentCardToJson(_ContentCard instance) =>
       'script': _$ScriptIdEnumMap[instance.script],
       'pictureWordsByLocale': instance.pictureWordsByLocale,
       'category': instance.category,
+      'letters': instance.letters,
       'numericValue': instance.numericValue,
       'glyphGroup': instance.glyphGroup,
       'sounds': instance.sounds,
@@ -78,6 +82,7 @@ const _$CardTypeEnumMap = {
   CardType.shape: 'shape',
   CardType.color: 'color',
   CardType.picture: 'picture',
+  CardType.word: 'word',
 };
 
 const _$WorldIdEnumMap = {

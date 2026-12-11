@@ -1,0 +1,19 @@
+{
+  "id": "words_bear",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 106,
+  "display": "BEAR",
+  "names": {
+    "en": "audio/words/bear.m4a"
+  },
+  "letters": [
+    "latin_B",
+    "latin_E",
+    "latin_A",
+    "latin_R"
+  ],
+  "coloringPageId": "page_animals_bear",
+  "gameIds": []
+}

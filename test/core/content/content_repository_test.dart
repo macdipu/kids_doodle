@@ -6,6 +6,7 @@ import 'package:smart_kids_doodle/core/content/content_repository.dart';
 import 'package:smart_kids_doodle/core/content/pack_assets.dart';
 import 'package:smart_kids_doodle/core/content/pack_manager.dart';
 import 'package:smart_kids_doodle/core/db/app_database.dart';
+import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 
 /// Reads the real pack files from the repo so tests cover shipped content.
@@ -58,11 +59,18 @@ void main() {
 
   test('every card resolves its stroke set and coloring page', () {
     for (final c in repo.cardsFor(WorldId.abcForest)) {
-      final s = repo.strokes(c.id);
-      expect(s, isNotNull, reason: c.id);
-      expect(s!.strokes.first.points.length, greaterThan(1), reason: c.id);
+      // A word has no stroke set of its own: one per letter.
+      final sets = repo.traceSets(c.id);
+      expect(sets, hasLength(c.isWord ? c.letters.length : 1), reason: c.id);
+      for (final s in sets) {
+        expect(s.strokes.first.points.length, greaterThan(1), reason: c.id);
+      }
       expect(repo.page(c.coloringPageId!), isNotNull, reason: c.id);
     }
+    expect(
+      [for (final s in repo.traceSets('words_cat')) s.id],
+      ['latin_C', 'latin_A', 'latin_T'],
+    );
   });
 
   test('stroke points are parsed as normalised offsets', () {

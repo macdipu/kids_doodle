@@ -1,0 +1,19 @@
+{
+  "id": "words_fish",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 107,
+  "display": "FISH",
+  "names": {
+    "en": "audio/words/fish.m4a"
+  },
+  "letters": [
+    "latin_F",
+    "latin_I",
+    "latin_S",
+    "latin_H"
+  ],
+  "coloringPageId": "page_animals_fish",
+  "gameIds": []
+}

@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/tracing/stroke_geometry.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_config.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_hint.dart';
+import 'package:smart_kids_doodle/core/tracing/trace_scorer.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
 import 'package:smart_kids_doodle/features/reward/save_completion.dart';
 import 'package:smart_kids_doodle/features/trace/trace_state.dart';
@@ -26,6 +28,16 @@ class TraceController extends _$TraceController {
   int? _pointer;
   final _clock = Stopwatch();
   bool _saved = false;
+
+  // A word card is traced letter by letter on the same board (FR-CNT-01):
+  // [_sets] holds one stroke set per letter (one for a plain letter card).
+  List<StrokeSet> _sets = const [];
+  int _letter = 0;
+  final _letterScores = <TraceScore>[];
+  Timer? _advance;
+
+  /// Pause between a finished letter of a word and the next one.
+  static const letterPause = Duration(milliseconds: 700);
 
   // Idle hint (FR-TRC-04) and the wrong-stroke pulse (FR-TRC-07).
   Timer? _idle;
@@ -47,6 +59,7 @@ class TraceController extends _$TraceController {
     ref.onDispose(() {
       _idle?.cancel();
       _anim?.cancel();
+      _advance?.cancel();
       repaint.dispose();
     });
     return const TraceViewState();
@@ -61,8 +74,9 @@ class TraceController extends _$TraceController {
         profile?.ageBand ??
         AgeBand.preK;
     final repo = ref.read(contentRepositoryProvider).value;
-    final set = repo?.strokes(cardId);
-    if (set == null || size.isEmpty) return; // card hidden: fail silently
+    if (_sets.isEmpty) _sets = repo?.traceSets(cardId) ?? const [];
+    if (_sets.isEmpty || size.isEmpty) return; // card hidden: fail silently
+    final set = _sets[_letter];
     _size = size;
     // Older children get arrows instead of dots to follow (FR-TRC-04).
     final effective = mode == TraceMode.dotGuide && ageBand == AgeBand.kinder
@@ -80,9 +94,14 @@ class TraceController extends _$TraceController {
     );
     _pointer = null;
     _saved = false;
-    _clock.reset();
+    // The clock runs over the whole word.
+    if (_letter == 0) _clock.reset();
     _stopHint();
-    state = const TraceViewState(ready: true);
+    state = TraceViewState(
+      ready: true,
+      letterIndex: _letter,
+      letterCount: _sets.length,
+    );
     repaint.value++;
     _armIdle();
   }
@@ -174,6 +193,9 @@ class TraceController extends _$TraceController {
     final s = _size;
     _size = null;
     _session = null;
+    _advance?.cancel();
+    _letter = 0;
+    _letterScores.clear();
     state = const TraceViewState();
     if (s != null) layout(s);
   }
@@ -202,9 +224,35 @@ class TraceController extends _$TraceController {
     if (next != state) state = next;
     if (score != null && !_saved) {
       _saved = true;
+      _letterScores.add(score);
+      if (_letter < _sets.length - 1) {
+        // A word: on to its next letter, same board, after a short pause.
+        _advance = Timer(letterPause, () {
+          final size = _size;
+          if (size == null) return;
+          _letter++;
+          _size = null;
+          layout(size);
+        });
+        return;
+      }
       _clock.stop();
-      unawaited(_save(score.stars, score.accuracy));
+      final total = wordScore(_letterScores);
+      unawaited(_save(total.stars, total.accuracy));
     }
+  }
+
+  /// One score for a whole word: the mean accuracy and the mean stars
+  /// (rounded) of its letters. A single letter keeps its own score.
+  static TraceScore wordScore(List<TraceScore> letters) {
+    if (letters.length == 1) return letters.single;
+    final n = letters.length;
+    final accuracy = letters.map((s) => s.accuracy).reduce((a, b) => a + b);
+    final stars = letters.map((s) => s.stars).reduce((a, b) => a + b);
+    return TraceScore(
+      accuracy: (accuracy / n).round(),
+      stars: (stars / n).round().clamp(1, 3),
+    );
   }
 
   Future<void> _save(int stars, int accuracy) => saveCompletion(

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TraceViewState {
 
- bool get ready; TraceStatus get status; int get activeStroke; TraceCue get cue; int get cueSeq; bool get hintActive; int get stars; int get accuracy;
+ bool get ready; TraceStatus get status; int get activeStroke; TraceCue get cue; int get cueSeq; bool get hintActive; int get stars; int get accuracy; int get letterIndex; int get letterCount;
 /// Create a copy of TraceViewState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $TraceViewStateCopyWith<TraceViewState> get copyWith => _$TraceViewStateCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as TraceViewState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TraceViewState&&(identical(other.ready, _this.ready) || other.ready == _this.ready)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.activeStroke, _this.activeStroke) || other.activeStroke == _this.activeStroke)&&(identical(other.cue, _this.cue) || other.cue == _this.cue)&&(identical(other.cueSeq, _this.cueSeq) || other.cueSeq == _this.cueSeq)&&(identical(other.hintActive, _this.hintActive) || other.hintActive == _this.hintActive)&&(identical(other.stars, _this.stars) || other.stars == _this.stars)&&(identical(other.accuracy, _this.accuracy) || other.accuracy == _this.accuracy));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TraceViewState&&(identical(other.ready, _this.ready) || other.ready == _this.ready)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.activeStroke, _this.activeStroke) || other.activeStroke == _this.activeStroke)&&(identical(other.cue, _this.cue) || other.cue == _this.cue)&&(identical(other.cueSeq, _this.cueSeq) || other.cueSeq == _this.cueSeq)&&(identical(other.hintActive, _this.hintActive) || other.hintActive == _this.hintActive)&&(identical(other.stars, _this.stars) || other.stars == _this.stars)&&(identical(other.accuracy, _this.accuracy) || other.accuracy == _this.accuracy)&&(identical(other.letterIndex, _this.letterIndex) || other.letterIndex == _this.letterIndex)&&(identical(other.letterCount, _this.letterCount) || other.letterCount == _this.letterCount));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TraceViewState;
-  return Object.hash(runtimeType,_this.ready,_this.status,_this.activeStroke,_this.cue,_this.cueSeq,_this.hintActive,_this.stars,_this.accuracy);
+  return Object.hash(runtimeType,_this.ready,_this.status,_this.activeStroke,_this.cue,_this.cueSeq,_this.hintActive,_this.stars,_this.accuracy,_this.letterIndex,_this.letterCount);
 }
 
 @override
 String toString() {
   final _this = this as TraceViewState;
-  return 'TraceViewState(ready: ${_this.ready}, status: ${_this.status}, activeStroke: ${_this.activeStroke}, cue: ${_this.cue}, cueSeq: ${_this.cueSeq}, hintActive: ${_this.hintActive}, stars: ${_this.stars}, accuracy: ${_this.accuracy})';
+  return 'TraceViewState(ready: ${_this.ready}, status: ${_this.status}, activeStroke: ${_this.activeStroke}, cue: ${_this.cue}, cueSeq: ${_this.cueSeq}, hintActive: ${_this.hintActive}, stars: ${_this.stars}, accuracy: ${_this.accuracy}, letterIndex: ${_this.letterIndex}, letterCount: ${_this.letterCount})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $TraceViewStateCopyWith<$Res>  {
   factory $TraceViewStateCopyWith(TraceViewState value, $Res Function(TraceViewState) _then) = _$TraceViewStateCopyWithImpl;
 @useResult
 $Res call({
- bool ready, TraceStatus status, int activeStroke, TraceCue cue, int cueSeq, bool hintActive, int stars, int accuracy
+ bool ready, TraceStatus status, int activeStroke, TraceCue cue, int cueSeq, bool hintActive, int stars, int accuracy, int letterIndex, int letterCount
 });
 
 
@@ -68,7 +68,7 @@ class _$TraceViewStateCopyWithImpl<$Res>
 
 /// Create a copy of TraceViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ready = null,Object? status = null,Object? activeStroke = null,Object? cue = null,Object? cueSeq = null,Object? hintActive = null,Object? stars = null,Object? accuracy = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ready = null,Object? status = null,Object? activeStroke = null,Object? cue = null,Object? cueSeq = null,Object? hintActive = null,Object? stars = null,Object? accuracy = null,Object? letterIndex = null,Object? letterCount = null,}) {
   return _then(TraceViewState(
 ready: null == ready ? _self.ready : ready // ignore: cast_nullable_to_non_nullable
 as bool,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -78,6 +78,8 @@ as TraceCue,cueSeq: null == cueSeq ? _self.cueSeq : cueSeq // ignore: cast_nulla
 as int,hintActive: null == hintActive ? _self.hintActive : hintActive // ignore: cast_nullable_to_non_nullable
 as bool,stars: null == stars ? _self.stars : stars // ignore: cast_nullable_to_non_nullable
 as int,accuracy: null == accuracy ? _self.accuracy : accuracy // ignore: cast_nullable_to_non_nullable
+as int,letterIndex: null == letterIndex ? _self.letterIndex : letterIndex // ignore: cast_nullable_to_non_nullable
+as int,letterCount: null == letterCount ? _self.letterCount : letterCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -163,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool ready,  TraceStatus status,  int activeStroke,  TraceCue cue,  int cueSeq,  bool hintActive,  int stars,  int accuracy)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool ready,  TraceStatus status,  int activeStroke,  TraceCue cue,  int cueSeq,  bool hintActive,  int stars,  int accuracy,  int letterIndex,  int letterCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TraceViewState() when $default != null:
-return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueSeq,_that.hintActive,_that.stars,_that.accuracy);case _:
+return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueSeq,_that.hintActive,_that.stars,_that.accuracy,_that.letterIndex,_that.letterCount);case _:
   return orElse();
 
 }
@@ -184,10 +186,10 @@ return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueS
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool ready,  TraceStatus status,  int activeStroke,  TraceCue cue,  int cueSeq,  bool hintActive,  int stars,  int accuracy)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool ready,  TraceStatus status,  int activeStroke,  TraceCue cue,  int cueSeq,  bool hintActive,  int stars,  int accuracy,  int letterIndex,  int letterCount)  $default,) {final _that = this;
 switch (_that) {
 case _TraceViewState():
-return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueSeq,_that.hintActive,_that.stars,_that.accuracy);case _:
+return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueSeq,_that.hintActive,_that.stars,_that.accuracy,_that.letterIndex,_that.letterCount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +206,10 @@ return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueS
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool ready,  TraceStatus status,  int activeStroke,  TraceCue cue,  int cueSeq,  bool hintActive,  int stars,  int accuracy)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool ready,  TraceStatus status,  int activeStroke,  TraceCue cue,  int cueSeq,  bool hintActive,  int stars,  int accuracy,  int letterIndex,  int letterCount)?  $default,) {final _that = this;
 switch (_that) {
 case _TraceViewState() when $default != null:
-return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueSeq,_that.hintActive,_that.stars,_that.accuracy);case _:
+return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueSeq,_that.hintActive,_that.stars,_that.accuracy,_that.letterIndex,_that.letterCount);case _:
   return null;
 
 }
@@ -219,7 +221,7 @@ return $default(_that.ready,_that.status,_that.activeStroke,_that.cue,_that.cueS
 
 
 class _TraceViewState implements TraceViewState {
-  const _TraceViewState({this.ready = false, this.status = TraceStatus.idle, this.activeStroke = 0, this.cue = TraceCue.none, this.cueSeq = 0, this.hintActive = false, this.stars = 0, this.accuracy = 0});
+  const _TraceViewState({this.ready = false, this.status = TraceStatus.idle, this.activeStroke = 0, this.cue = TraceCue.none, this.cueSeq = 0, this.hintActive = false, this.stars = 0, this.accuracy = 0, this.letterIndex = 0, this.letterCount = 1});
   
 
 @override@JsonKey() final  bool ready;
@@ -230,6 +232,8 @@ class _TraceViewState implements TraceViewState {
 @override@JsonKey() final  bool hintActive;
 @override@JsonKey() final  int stars;
 @override@JsonKey() final  int accuracy;
+@override@JsonKey() final  int letterIndex;
+@override@JsonKey() final  int letterCount;
 
 /// Create a copy of TraceViewState
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +245,18 @@ _$TraceViewStateCopyWith<_TraceViewState> get copyWith => __$TraceViewStateCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TraceViewState&&(identical(other.ready, ready) || other.ready == ready)&&(identical(other.status, status) || other.status == status)&&(identical(other.activeStroke, activeStroke) || other.activeStroke == activeStroke)&&(identical(other.cue, cue) || other.cue == cue)&&(identical(other.cueSeq, cueSeq) || other.cueSeq == cueSeq)&&(identical(other.hintActive, hintActive) || other.hintActive == hintActive)&&(identical(other.stars, stars) || other.stars == stars)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TraceViewState&&(identical(other.ready, ready) || other.ready == ready)&&(identical(other.status, status) || other.status == status)&&(identical(other.activeStroke, activeStroke) || other.activeStroke == activeStroke)&&(identical(other.cue, cue) || other.cue == cue)&&(identical(other.cueSeq, cueSeq) || other.cueSeq == cueSeq)&&(identical(other.hintActive, hintActive) || other.hintActive == hintActive)&&(identical(other.stars, stars) || other.stars == stars)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy)&&(identical(other.letterIndex, letterIndex) || other.letterIndex == letterIndex)&&(identical(other.letterCount, letterCount) || other.letterCount == letterCount));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,ready,status,activeStroke,cue,cueSeq,hintActive,stars,accuracy);
+    return Object.hash(runtimeType,ready,status,activeStroke,cue,cueSeq,hintActive,stars,accuracy,letterIndex,letterCount);
 }
 
 @override
 String toString() {
-    return 'TraceViewState(ready: $ready, status: $status, activeStroke: $activeStroke, cue: $cue, cueSeq: $cueSeq, hintActive: $hintActive, stars: $stars, accuracy: $accuracy)';
+    return 'TraceViewState(ready: $ready, status: $status, activeStroke: $activeStroke, cue: $cue, cueSeq: $cueSeq, hintActive: $hintActive, stars: $stars, accuracy: $accuracy, letterIndex: $letterIndex, letterCount: $letterCount)';
 }
 
 
@@ -263,7 +267,7 @@ abstract mixin class _$TraceViewStateCopyWith<$Res> implements $TraceViewStateCo
   factory _$TraceViewStateCopyWith(_TraceViewState value, $Res Function(_TraceViewState) _then) = __$TraceViewStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool ready, TraceStatus status, int activeStroke, TraceCue cue, int cueSeq, bool hintActive, int stars, int accuracy
+ bool ready, TraceStatus status, int activeStroke, TraceCue cue, int cueSeq, bool hintActive, int stars, int accuracy, int letterIndex, int letterCount
 });
 
 
@@ -280,7 +284,7 @@ class __$TraceViewStateCopyWithImpl<$Res>
 
 /// Create a copy of TraceViewState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ready = null,Object? status = null,Object? activeStroke = null,Object? cue = null,Object? cueSeq = null,Object? hintActive = null,Object? stars = null,Object? accuracy = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ready = null,Object? status = null,Object? activeStroke = null,Object? cue = null,Object? cueSeq = null,Object? hintActive = null,Object? stars = null,Object? accuracy = null,Object? letterIndex = null,Object? letterCount = null,}) {
   return _then(_TraceViewState(
 ready: null == ready ? _self.ready : ready // ignore: cast_nullable_to_non_nullable
 as bool,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -290,6 +294,8 @@ as TraceCue,cueSeq: null == cueSeq ? _self.cueSeq : cueSeq // ignore: cast_nulla
 as int,hintActive: null == hintActive ? _self.hintActive : hintActive // ignore: cast_nullable_to_non_nullable
 as bool,stars: null == stars ? _self.stars : stars // ignore: cast_nullable_to_non_nullable
 as int,accuracy: null == accuracy ? _self.accuracy : accuracy // ignore: cast_nullable_to_non_nullable
+as int,letterIndex: null == letterIndex ? _self.letterIndex : letterIndex // ignore: cast_nullable_to_non_nullable
+as int,letterCount: null == letterCount ? _self.letterCount : letterCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

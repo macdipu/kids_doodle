@@ -167,9 +167,9 @@ class _Stop extends StatelessWidget {
       circle: true,
       width: d,
       height: d + 8,
-      color: card.isPicture ? GameColors.white : color,
+      color: card.showsPicture ? GameColors.white : color,
       onPressed: onTap,
-      child: card.isPicture
+      child: card.showsPicture
           ? CardFace(card, size: d * 0.75)
           : Text(
               card.display,

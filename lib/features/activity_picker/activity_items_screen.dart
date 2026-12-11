@@ -28,6 +28,7 @@ const groupNames = <String, String>{
   'animals': 'Animals',
   'birds': 'Birds',
   'fruits': 'Fruits',
+  'words': 'Words',
 };
 
 /// Second half of the activity-first journey: the cards that have this
@@ -110,7 +111,7 @@ class _ActivityItemsScreenState extends ConsumerState<ActivityItemsScreen> {
                               stars: stars[card.id] ?? 0,
                               isNext: i == next,
                               onTap: () async {
-                                if (card.isPicture) {
+                                if (card.showsPicture) {
                                   unawaited(audio.speak(card.display));
                                 }
                                 // Finishing this card moves on to the next
@@ -259,9 +260,13 @@ class _Tile extends StatelessWidget {
       circle: true,
       width: 96,
       height: 104,
-      color: card.isPicture ? GameColors.white : color,
+      color: card.showsPicture ? GameColors.white : color,
       onPressed: onTap,
-      child: CardFace(card, size: card.isPicture ? 76 : 52, plain: true),
+      child: CardFace(
+        card,
+        size: card.showsPicture ? 76 : 52,
+        plain: !card.showsPicture,
+      ),
     );
     return SizedBox(
       width: 112,

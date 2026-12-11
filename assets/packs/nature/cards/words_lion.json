@@ -1,0 +1,19 @@
+{
+  "id": "words_lion",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 110,
+  "display": "LION",
+  "names": {
+    "en": "audio/words/lion.m4a"
+  },
+  "letters": [
+    "latin_L",
+    "latin_I",
+    "latin_O",
+    "latin_N"
+  ],
+  "coloringPageId": "page_animals_lion",
+  "gameIds": []
+}

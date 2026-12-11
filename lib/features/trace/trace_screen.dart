@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/tracing/trace_session.dart';
 import 'package:smart_kids_doodle/core/widgets/game_board.dart';
@@ -15,6 +16,7 @@ import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
 import 'package:smart_kids_doodle/features/trace/trace_controller.dart';
 import 'package:smart_kids_doodle/features/trace/widgets/trace_painter.dart';
+import 'package:smart_kids_doodle/features/trace/widgets/word_strip.dart';
 
 const traceCanvasKey = Key('trace_canvas');
 
@@ -31,6 +33,11 @@ class TraceScreen extends ConsumerWidget {
     final provider = traceControllerProvider(cardId, mode);
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);
+    // A word (CAT) is traced letter by letter; a strip shows the letters
+    // with the one being traced raised (FR-CNT-01).
+    final word = state.letterCount > 1
+        ? ref.watch(contentRepositoryProvider).value?.card(cardId)?.display
+        : null;
 
     // Once the result is saved, celebrate (FR-TRC-10). If saving failed the
     // next arrow still returns to the hub.
@@ -46,7 +53,12 @@ class TraceScreen extends ConsumerWidget {
             children: [
               Positioned.fill(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 96, 16, 16),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    word == null ? 96 : 168,
+                    16,
+                    16,
+                  ),
                   child: Center(
                     child: AspectRatio(
                       aspectRatio: 1,
@@ -91,6 +103,18 @@ class TraceScreen extends ConsumerWidget {
                 ),
               ),
               const Positioned(top: 16, left: 16, child: HomeButton()),
+              if (word != null)
+                Positioned(
+                  top: 92,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: WordStrip(
+                      letters: word.characters.toList(),
+                      current: state.letterIndex,
+                    ),
+                  ),
+                ),
               Positioned(
                 top: 24,
                 left: 0,
@@ -108,7 +132,8 @@ class TraceScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (state.status == TraceStatus.letterDone)
+              if (state.status == TraceStatus.letterDone &&
+                  state.letterIndex == state.letterCount - 1)
                 Positioned(
                   right: 16,
                   bottom: 16,

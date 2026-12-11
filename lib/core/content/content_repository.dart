@@ -110,6 +110,16 @@ class ContentRepository {
     return id == null ? null : _strokes[id];
   }
 
+  /// The stroke sets to trace for a card, in order: a word's letters, or
+  /// the card's own set. Empty if any is missing (the card is then hidden).
+  List<StrokeSet> traceSets(String cardId) {
+    final card = _cards[cardId];
+    if (card == null) return const [];
+    final ids = card.letters.isEmpty ? [cardId] : card.letters;
+    final sets = [for (final id in ids) strokes(id)];
+    return sets.contains(null) ? const [] : sets.cast<StrokeSet>();
+  }
+
   ColoringPage? page(String id) => _pages[id];
 
   /// Round data for a game, or null if its file is missing or invalid.

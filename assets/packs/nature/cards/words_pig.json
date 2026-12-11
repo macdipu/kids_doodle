@@ -1,0 +1,18 @@
+{
+  "id": "words_pig",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 103,
+  "display": "PIG",
+  "names": {
+    "en": "audio/words/pig.m4a"
+  },
+  "letters": [
+    "latin_P",
+    "latin_I",
+    "latin_G"
+  ],
+  "coloringPageId": "page_animals_pig",
+  "gameIds": []
+}

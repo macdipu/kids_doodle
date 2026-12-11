@@ -1,0 +1,19 @@
+{
+  "id": "words_duck",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 109,
+  "display": "DUCK",
+  "names": {
+    "en": "audio/words/duck.m4a"
+  },
+  "letters": [
+    "latin_D",
+    "latin_U",
+    "latin_C",
+    "latin_K"
+  ],
+  "coloringPageId": "page_birds_duck",
+  "gameIds": []
+}
