@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warm cream of the app icon and splash logo, shown while the app starts. -->
+    <color name="launch_cream">#FFEBC4</color>
+</resources>
