@@ -1,0 +1,15 @@
+{
+  "id": "vehicles_tractor",
+  "type": "picture",
+  "category": "vehicles",
+  "world": "natureGarden",
+  "order": 49,
+  "display": "Tractor",
+  "names": {
+    "en": "audio/vehicles/tractor.m4a"
+  },
+  "coloringPageId": "page_vehicles_tractor",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

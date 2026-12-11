@@ -72,7 +72,14 @@ void main() {
   ) async {
     await start(tester, '/activities/color');
 
-    for (final g in ['letters', 'animals', 'birds', 'fruits', 'vegetables']) {
+    for (final g in [
+      'letters',
+      'animals',
+      'birds',
+      'fruits',
+      'vegetables',
+      'vehicles',
+    ]) {
       expect(find.byKey(Key('group_$g')), findsOneWidget, reason: g);
     }
     // Letters first.

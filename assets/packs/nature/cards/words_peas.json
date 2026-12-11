@@ -1,0 +1,21 @@
+{
+  "id": "words_peas",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 115,
+  "display": "PEAS",
+  "names": {
+    "en": "audio/words/peas.m4a"
+  },
+  "letters": [
+    "latin_P",
+    "latin_E",
+    "latin_A",
+    "latin_S"
+  ],
+  "coloringPageId": "page_vegetables_peas",
+  "gameIds": [
+    "word_picture"
+  ]
+}

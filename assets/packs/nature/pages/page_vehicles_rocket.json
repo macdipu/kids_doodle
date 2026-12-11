@@ -1,0 +1,45 @@
+{
+  "id": "page_vehicles_rocket",
+  "theme": "vehicles",
+  "width": 1024,
+  "height": 1024,
+  "outlinePath": "M 512 150 L 600 280 L 640 560 L 600 760 L 424 760 L 384 560 L 424 280 Z M 384 560 L 424 760 L 300 820 L 290 660 Z M 640 560 L 734 660 L 724 820 L 600 760 Z M 440 760 L 584 760 L 512 900 Z",
+  "regions": [
+    {
+      "id": "r1",
+      "path": "M 512 150 L 600 280 L 640 560 L 600 760 L 424 760 L 384 560 L 424 280 Z",
+      "targetColor": 0,
+      "label": "rocket"
+    },
+    {
+      "id": "r2",
+      "path": "M 384 560 L 424 760 L 300 820 L 290 660 Z",
+      "targetColor": 1,
+      "label": "fin"
+    },
+    {
+      "id": "r3",
+      "path": "M 640 560 L 734 660 L 724 820 L 600 760 Z",
+      "targetColor": 1,
+      "label": "fin"
+    },
+    {
+      "id": "r4",
+      "path": "M 440 760 L 584 760 L 512 900 Z",
+      "targetColor": 3,
+      "label": "flame"
+    },
+    {
+      "id": "r5",
+      "path": "M 576 430 C 576 465.3 547.3 494 512 494 C 476.7 494 448 465.3 448 430 C 448 394.7 476.7 366 512 366 C 547.3 366 576 394.7 576 430 Z",
+      "targetColor": 2,
+      "label": "window"
+    }
+  ],
+  "palette": [
+    "#ECEFF1",
+    "#E53935",
+    "#4FC3F7",
+    "#FFB300"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "words_boat",
+  "type": "word",
+  "category": "words",
+  "world": "abcForest",
+  "order": 113,
+  "display": "BOAT",
+  "names": {
+    "en": "audio/words/boat.m4a"
+  },
+  "letters": [
+    "latin_B",
+    "latin_O",
+    "latin_A",
+    "latin_T"
+  ],
+  "coloringPageId": "page_vehicles_boat",
+  "gameIds": [
+    "word_picture"
+  ]
+}

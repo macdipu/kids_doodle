@@ -7,7 +7,14 @@ final errors = <String>[];
 final warnings = <String>[];
 
 /// Picture and word card categories (FR-CNT); keep in step with `groupNames`.
-const knownCategories = {'animals', 'birds', 'fruits', 'vegetables', 'words'};
+const knownCategories = {
+  'animals',
+  'birds',
+  'fruits',
+  'vegetables',
+  'vehicles',
+  'words',
+};
 
 /// Card ids used as game faces (picture memory), with the file naming them;
 /// checked once every pack's cards are known.

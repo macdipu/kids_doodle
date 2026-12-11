@@ -1,0 +1,15 @@
+{
+  "id": "vehicles_truck",
+  "type": "picture",
+  "category": "vehicles",
+  "world": "natureGarden",
+  "order": 43,
+  "display": "Truck",
+  "names": {
+    "en": "audio/vehicles/truck.m4a"
+  },
+  "coloringPageId": "page_vehicles_truck",
+  "gameIds": [
+    "picture_memory"
+  ]
+}

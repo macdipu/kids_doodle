@@ -1,5 +1,5 @@
 // Generates the picture-card pack (FR-CNT-02 to 04): coloring pages and
-// cards for animals, birds, fruits and vegetables, from simple shapes.
+// cards for animals, birds, fruits, vegetables and vehicles, from simple shapes.
 // Usage: dart run tool/gen_pictures.dart   (then tool/validate_content.dart)
 //
 // Pictures are authored here as shapes on a 1024 x 1024 page. Each part is
@@ -1003,6 +1003,7 @@ final pictures = <Picture>[
   ),
   ...moreFruits,
   ...moreVegetables,
+  ...moreVehicles,
 ];
 
 /// Mirror of [pts] across the page's vertical centre line.
@@ -1962,6 +1963,449 @@ final moreVegetables = <Picture>[
   ),
 ];
 
+/// Vehicles (FR-CNT): side views. Wheels sit under the body, touching it,
+/// so no edge crosses a filled region.
+final moreVehicles = <Picture>[
+  Picture(
+    'vehicles',
+    'car',
+    'Car',
+    ['#E53935', '#B3E5FC', '#424242', '#FFEB3B'],
+    [
+      Part(
+        'car',
+        poly([
+          [150, 640],
+          [874, 640],
+          [874, 480],
+          [700, 470],
+          [620, 340],
+          [380, 340],
+          [300, 470],
+          [150, 480],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'window',
+        poly([
+          [390, 375],
+          [500, 375],
+          [500, 465],
+          [335, 465],
+        ]),
+        1,
+      ),
+      Part(
+        'window',
+        poly([
+          [530, 375],
+          [610, 375],
+          [670, 465],
+          [530, 465],
+        ]),
+        1,
+      ),
+      Part('light', ellipse(840, 530, 26, 30), 3),
+      Part('wheel', circle(310, 700, 60), 2, outline: true),
+      Part('wheel', circle(714, 700, 60), 2, outline: true),
+    ],
+  ),
+  Picture(
+    'vehicles',
+    'bus',
+    'Bus',
+    ['#FDD835', '#B3E5FC', '#424242', '#FB8C00'],
+    [
+      Part(
+        'bus',
+        poly([
+          [140, 300],
+          [884, 300],
+          [884, 700],
+          [140, 700],
+        ]),
+        0,
+        outline: true,
+      ),
+      for (final x in [190, 340, 490, 640])
+        Part(
+          'window',
+          poly([
+            [x, 360],
+            [x + 120, 360],
+            [x + 120, 480],
+            [x, 480],
+          ]),
+          1,
+        ),
+      Part(
+        'door',
+        poly([
+          [790, 360],
+          [850, 360],
+          [850, 690],
+          [790, 690],
+        ]),
+        3,
+      ),
+      Part('wheel', circle(300, 760, 60), 2, outline: true),
+      Part('wheel', circle(724, 760, 60), 2, outline: true),
+    ],
+  ),
+  Picture(
+    'vehicles',
+    'truck',
+    'Truck',
+    ['#1E88E5', '#E53935', '#B3E5FC', '#424242'],
+    [
+      Part(
+        'box',
+        poly([
+          [120, 300],
+          [620, 300],
+          [620, 660],
+          [120, 660],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'cab',
+        poly([
+          [620, 420],
+          [780, 420],
+          [880, 540],
+          [880, 660],
+          [620, 660],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'window',
+        poly([
+          [650, 450],
+          [760, 450],
+          [830, 540],
+          [650, 540],
+        ]),
+        2,
+      ),
+      for (final x in [260, 520, 780])
+        Part('wheel', circle(x, 720, 60), 3, outline: true),
+    ],
+  ),
+  Picture(
+    'vehicles',
+    'train',
+    'Train',
+    ['#43A047', '#E53935', '#B3E5FC', '#424242'],
+    [
+      Part(
+        'chimney',
+        poly([
+          [250, 420],
+          [250, 300],
+          [330, 300],
+          [330, 420],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'train',
+        poly([
+          [160, 420],
+          [720, 420],
+          [720, 300],
+          [880, 300],
+          [880, 680],
+          [160, 680],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'window',
+        poly([
+          [750, 340],
+          [850, 340],
+          [850, 440],
+          [750, 440],
+        ]),
+        2,
+      ),
+      for (final x in [260, 440, 760])
+        Part('wheel', circle(x, 740, 60), 3, outline: true),
+    ],
+  ),
+  Picture(
+    'vehicles',
+    'boat',
+    'Boat',
+    ['#8D6E63', '#FFFFFF', '#E53935', '#B3E5FC'],
+    [
+      Part(
+        'mast',
+        poly([
+          [496, 180],
+          [540, 180],
+          [540, 560],
+          [496, 560],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'sail',
+        poly([
+          [560, 210],
+          [560, 520],
+          [790, 520],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'sail',
+        poly([
+          [476, 250],
+          [476, 520],
+          [300, 520],
+        ]),
+        2,
+        outline: true,
+      ),
+      Part(
+        'hull',
+        poly([
+          [150, 560],
+          [874, 560],
+          [760, 760],
+          [264, 760],
+        ]),
+        0,
+        outline: true,
+      ),
+      for (final x in [400, 512, 624]) Part('window', circle(x, 650, 34), 3),
+    ],
+  ),
+  Picture(
+    'vehicles',
+    'plane',
+    'Plane',
+    ['#ECEFF1', '#1E88E5', '#B3E5FC'],
+    [
+      Part(
+        'wing',
+        poly([
+          [440, 432],
+          [600, 432],
+          [480, 200],
+          [400, 200],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'wing',
+        poly([
+          [440, 608],
+          [600, 608],
+          [480, 840],
+          [400, 840],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'tail',
+        poly([
+          [200, 469],
+          [260, 453],
+          [220, 300],
+          [160, 300],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part('plane', ellipse(512, 520, 380, 90), 0, outline: true),
+      for (final x in [560, 640, 720]) Part('window', circle(x, 500, 24), 2),
+    ],
+  ),
+  Picture(
+    'vehicles',
+    'rocket',
+    'Rocket',
+    ['#ECEFF1', '#E53935', '#4FC3F7', '#FFB300'],
+    [
+      Part(
+        'rocket',
+        poly([
+          [512, 150],
+          [600, 280],
+          [640, 560],
+          [600, 760],
+          [424, 760],
+          [384, 560],
+          [424, 280],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'fin',
+        poly([
+          [384, 560],
+          [424, 760],
+          [300, 820],
+          [290, 660],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'fin',
+        poly([
+          [640, 560],
+          [734, 660],
+          [724, 820],
+          [600, 760],
+        ]),
+        1,
+        outline: true,
+      ),
+      Part(
+        'flame',
+        poly([
+          [440, 760],
+          [584, 760],
+          [512, 900],
+        ]),
+        3,
+        outline: true,
+      ),
+      Part('window', circle(512, 430, 64), 2),
+    ],
+  ),
+  Picture(
+    'vehicles',
+    'submarine',
+    'Submarine',
+    ['#FDD835', '#B3E5FC', '#FB8C00'],
+    [
+      Part(
+        'periscope',
+        poly([
+          [490, 300],
+          [540, 300],
+          [540, 200],
+          [490, 200],
+        ]),
+        2,
+        outline: true,
+      ),
+      Part(
+        'periscope',
+        poly([
+          [540, 200],
+          [600, 200],
+          [600, 250],
+          [540, 250],
+        ]),
+        2,
+        outline: true,
+      ),
+      Part(
+        'tower',
+        poly([
+          [440, 403],
+          [600, 405],
+          [590, 300],
+          [450, 300],
+        ]),
+        2,
+        outline: true,
+      ),
+      Part('submarine', ellipse(512, 560, 360, 160), 0, outline: true),
+      for (final x in [380, 512, 644]) Part('window', circle(x, 560, 40), 1),
+    ],
+  ),
+  Picture(
+    'vehicles',
+    'tractor',
+    'Tractor',
+    ['#43A047', '#B3E5FC', '#424242', '#FDD835'],
+    [
+      Part(
+        'pipe',
+        poly([
+          [716, 500],
+          [764, 500],
+          [764, 380],
+          [716, 380],
+        ]),
+        2,
+        outline: true,
+      ),
+      Part(
+        'tractor',
+        poly([
+          [300, 620],
+          [800, 620],
+          [800, 500],
+          [560, 500],
+          [560, 300],
+          [340, 300],
+          [340, 500],
+          [300, 500],
+        ]),
+        0,
+        outline: true,
+      ),
+      Part(
+        'window',
+        poly([
+          [380, 340],
+          [520, 340],
+          [520, 480],
+          [380, 480],
+        ]),
+        1,
+      ),
+      Part('wheel', circle(400, 740, 120), 2, outline: true),
+      Part('hub', circle(400, 740, 44), 3),
+      Part('wheel', circle(700, 700, 80), 2, outline: true),
+      Part('hub', circle(700, 700, 30), 3),
+    ],
+  ),
+  Picture(
+    'vehicles',
+    'balloon',
+    'Balloon',
+    ['#E53935', '#FDD835', '#8D6E63'],
+    [
+      Part('balloon', circle(512, 400, 260), 0, outline: true),
+      Part.detail('stripe', ellipse(512, 400, 110, 258)),
+      Part.detail('rope', dash(420, 640, 452, 780)),
+      Part.detail('rope', dash(604, 640, 572, 780)),
+      Part(
+        'basket',
+        poly([
+          [440, 780],
+          [584, 780],
+          [570, 880],
+          [454, 880],
+        ]),
+        2,
+        outline: true,
+      ),
+    ],
+  ),
+];
+
 void main(List<String> args) {
   final root = args.isNotEmpty ? args.first : 'assets/packs/nature';
   Directory('$root/cards').createSync(recursive: true);
@@ -2091,6 +2535,11 @@ const words = [
   ('FROG', 'animals_frog'),
   ('DUCK', 'birds_duck'),
   ('LION', 'animals_lion'),
+  ('CAR', 'vehicles_car'),
+  ('BUS', 'vehicles_bus'),
+  ('BOAT', 'vehicles_boat'),
+  ('CORN', 'vegetables_corn'),
+  ('PEAS', 'vegetables_peas'),
 ];
 
 /// A short straight line from ([x1], [y1]) to ([x2], [y2]), 6 units thick:

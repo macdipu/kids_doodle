@@ -72,6 +72,20 @@
         "vegetables_potato",
         "vegetables_onion"
       ]
+    },
+    "vehicles": {
+      "faces": [
+        "vehicles_car",
+        "vehicles_bus",
+        "vehicles_truck",
+        "vehicles_train",
+        "vehicles_boat",
+        "vehicles_plane",
+        "vehicles_rocket",
+        "vehicles_submarine",
+        "vehicles_tractor",
+        "vehicles_balloon"
+      ]
     }
   }
 }
