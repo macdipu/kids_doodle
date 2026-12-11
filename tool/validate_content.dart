@@ -244,6 +244,29 @@ void validateGame(File f, Map<String, dynamic> j) {
       });
     }
   }
+  if (id == 'word_picture') {
+    // Pairs of a word card and its picture card, checked against every
+    // pack's cards once all are read; each level shows 2–4 pictures.
+    final pairs = (j['pairs'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    for (final l in levels) {
+      final choices = (l as Map)['choices'];
+      if (choices is! int || choices < 2 || choices > 4) {
+        err('${f.path}: choices must be 2 to 4');
+      } else if (pairs.length < choices) {
+        err('${f.path}: needs at least $choices pairs');
+      }
+    }
+    for (final p in pairs) {
+      for (final key in ['word', 'picture']) {
+        final v = p[key];
+        if (v is! String) {
+          err('${f.path}: each pair needs a "$key" card id');
+        } else {
+          cardFaces.add((f.path, v));
+        }
+      }
+    }
+  }
   if (id == 'color_sort') {
     final rgb = RegExp(r'^#[0-9A-Fa-f]{6}$');
     for (final l in levels) {

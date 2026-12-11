@@ -155,3 +155,18 @@ Record each significant decision. Newest at the bottom. Format: context → deci
 - **Context:** The owner asked that pictures of animals and birds have no eyes so the app suits Islamic regions, with a minimal eyebrow shape instead.
 - **Decision:** In `tool/gen_pictures.dart` every eye and pupil is replaced by `brow()`, a thin arc along the top of where the eye was, as a `Part.detail`: it goes into the page's `outlinePath`, so the outline stroke draws it as one dark line, and it is not a region. Palette colours that only eyes used are dropped and targets renumbered, so colour by number never shows a swatch with nothing to fill. Fruits are unchanged.
 - **Consequences:** Brows are never coloured and need no 44 × 44 tap target. Region ids on the 20 animal and bird pages changed, so artwork saved from those pages before this change would not reload its fills (nothing has shipped). Doodle, the sun and other app art still have eyes.
+
+## ADR-028 — Word cards play word to picture (2026-12-11)
+
+- **Context:** Word cards had no Play step (ADR-024). A game that asks the child to read a word and find its picture uses the words and pictures already there.
+- **Decision:** `WordPictureGame` (`lib/core/games/word_picture.dart`, id `word_picture`) is a tap game in the game host. A round shows a word card's letters at the top and speaks the word; below are 2, 3 or 4 pictures (by level), the word's own and others from `word_picture.json`'s `pairs`. A wrong picture says its own name, fades and counts as a miss; after a second miss the right one glows; the right one says the word and ends the round. Three rounds a session, the usual level and star rules. `tool/gen_pictures.dart` writes the pairs from its `words` list and gives every word card `gameIds: ["word_picture"]`.
+- **Consequences:** A new word joins the game by being added to the generator's word list. Rounds pick a word at random, so the card being played is not always the first word shown.
+
+## ADR-029 — Child screens follow the age band (2026-12-11)
+
+- **Context:** The age band (2–3, 3–4, 4–6) changed only tracing tolerance, arrows and the games' starting level; every child saw the same screens. The owner asked for bigger targets for toddlers, content filtered by age, and a look and feel by age.
+- **Decision:** A pure-Dart `AgeRules` (`lib/core/progress/age_rules.dart`, from the parent's difficulty override or the child's band; 3–4 when no child is active) decides:
+  - **Content:** word cards (and so word games) only for 4–6; free trace only for 4–6, so younger children trace with dots; for 2–3 the pictures world comes first. `availableWorlds`, `worldCards`, `allCards`, `stepRoute`/`availableSteps`, the activity menu and the activity journey all apply it. The unlock order runs over the steps a child has, so a hidden step never blocks the next.
+  - **Size:** `AgeLook`, set in the app builder, carries a scale (1.2 for 2–3, else 1). `GameScene` lays its child out on a smaller logical canvas and scales it up (`AgeScaled`), so every button, card and gap grows and hit testing follows, with no per-screen sizes. The drawing and coloring canvases opt out (`scaleForAge: false`) so their pictures keep screen resolution.
+  - **Feel:** `Bobbing` multiplies its motion by `AgeLook.motion` (1.4, 1, 0.5); on home, 2–3 hears Doodle's hint again after 15 s without a touch, at most three times.
+- **Consequences:** One place to tune ages. A 3–4 child who had stars on a word or on free trace keeps them but no longer sees those cards or steps until the parent moves the band or sets a difficulty override. Fewer items fit on a toddler's screen; layouts that use `LayoutBuilder` adjust, fixed-size rows may need checking on small phones.

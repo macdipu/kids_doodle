@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/avatar_badge.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
@@ -90,156 +91,224 @@ class HomeMapScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
-      body: GameScene(
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 100, bottom: 124),
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    // Two tiles a row on phones, more on tablets.
-                    const gap = 20.0;
-                    const side = 20.0;
-                    final columns = ((box.maxWidth - side * 2 + gap) / 260)
-                        .floor()
-                        .clamp(2, 4);
-                    final width =
-                        (box.maxWidth - side * 2 - gap * (columns - 1)) /
-                        columns;
-                    final tileWidth = width.clamp(140.0, 280.0);
-                    return Center(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: side,
-                          vertical: 8,
-                        ),
-                        child: Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
-                          alignment: WrapAlignment.center,
-                          children: [
-                            for (final (i, t) in tiles.indexed)
-                              PopIn(
-                                delay: 100 * i,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    GameButton(
-                                      key: t.key,
-                                      color: t.color,
-                                      width: tileWidth,
-                                      height: tileWidth * 1.05,
-                                      onPressed: t.onTap,
-                                      child: Padding(
-                                        padding: EdgeInsets.all(
-                                          tileWidth * 0.1,
+      body: _IdlePrompt(
+        // 2–3: Doodle says the hint again after a quiet spell (ADR-029).
+        enabled: ref.watch(ageRulesProvider).idlePrompts,
+        onIdle: () => unawaited(audio.speak(hello)),
+        child: GameScene(
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 100, bottom: 124),
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      // Two tiles a row on phones, more on tablets.
+                      const gap = 20.0;
+                      const side = 20.0;
+                      final columns = ((box.maxWidth - side * 2 + gap) / 260)
+                          .floor()
+                          .clamp(2, 4);
+                      final width =
+                          (box.maxWidth - side * 2 - gap * (columns - 1)) /
+                          columns;
+                      final tileWidth = width.clamp(140.0, 280.0);
+                      return Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: side,
+                            vertical: 8,
+                          ),
+                          child: Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            alignment: WrapAlignment.center,
+                            children: [
+                              for (final (i, t) in tiles.indexed)
+                                PopIn(
+                                  delay: 100 * i,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      GameButton(
+                                        key: t.key,
+                                        color: t.color,
+                                        width: tileWidth,
+                                        height: tileWidth * 1.05,
+                                        onPressed: t.onTap,
+                                        child: Padding(
+                                          padding: EdgeInsets.all(
+                                            tileWidth * 0.1,
+                                          ),
+                                          child: t.preview,
                                         ),
-                                        child: t.preview,
                                       ),
-                                    ),
-                                    if (firstTime && i == 0)
-                                      Positioned(
-                                        right: -8,
-                                        bottom: -12,
-                                        child: IgnorePointer(
-                                          child: PointingHand(
-                                            size: tileWidth * 0.36,
+                                      if (firstTime && i == 0)
+                                        Positioned(
+                                          right: -8,
+                                          bottom: -12,
+                                          child: IgnorePointer(
+                                            child: PointingHand(
+                                              size: tileWidth * 0.36,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Positioned(
+                  top: 12,
+                  left: 16,
+                  child: GameButton(
+                    key: const Key('switch_child'),
+                    circle: true,
+                    width: 76,
+                    height: 80,
+                    color: GameColors.white,
+                    semanticLabel: 'switch child',
+                    onPressed: () {
+                      ref.read(activeProfileProvider.notifier).clear();
+                      context.go('/profiles');
+                    },
+                    child: AvatarBadge(
+                      avatar: child?.avatar ?? 'fox',
+                      size: 60,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 16,
+                  right: 16,
+                  child: StarCounter(
+                    stars: stars,
+                    countKey: const Key('home_stars'),
+                  ),
+                ),
+                // Bottom bar: sticker book and gallery, Doodle in the middle
+                // (a tap repeats the hint), the grown-ups lock on the right.
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: 16,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      GameButton(
+                        key: const Key('stickers_button'),
+                        color: GameColors.purple,
+                        width: 80,
+                        height: 80,
+                        icon: Icons.collections_bookmark_rounded,
+                        semanticLabel: 'stickers',
+                        onPressed: () => context.push('/stickers'),
+                      ),
+                      const SizedBox(width: 16),
+                      GameButton(
+                        key: const Key('gallery_button'),
+                        color: GameColors.teal,
+                        width: 80,
+                        height: 80,
+                        icon: Icons.photo_library_rounded,
+                        semanticLabel: 'gallery',
+                        onPressed: () => context.push('/gallery'),
+                      ),
+                      Expanded(
+                        child: FittedBox(
+                          // Narrow phones: Doodle shrinks before the bar overflows.
+                          fit: BoxFit.scaleDown,
+                          child: Mascot(
+                            key: const Key('mascot'),
+                            size: 96,
+                            onTap: () => unawaited(audio.speak(hello)),
+                          ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-              Positioned(
-                top: 12,
-                left: 16,
-                child: GameButton(
-                  key: const Key('switch_child'),
-                  circle: true,
-                  width: 76,
-                  height: 80,
-                  color: GameColors.white,
-                  semanticLabel: 'switch child',
-                  onPressed: () {
-                    ref.read(activeProfileProvider.notifier).clear();
-                    context.go('/profiles');
-                  },
-                  child: AvatarBadge(avatar: child?.avatar ?? 'fox', size: 60),
-                ),
-              ),
-              Positioned(
-                top: 16,
-                right: 16,
-                child: StarCounter(
-                  stars: stars,
-                  countKey: const Key('home_stars'),
-                ),
-              ),
-              // Bottom bar: sticker book and gallery, Doodle in the middle
-              // (a tap repeats the hint), the grown-ups lock on the right.
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: 16,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    GameButton(
-                      key: const Key('stickers_button'),
-                      color: GameColors.purple,
-                      width: 80,
-                      height: 80,
-                      icon: Icons.collections_bookmark_rounded,
-                      semanticLabel: 'stickers',
-                      onPressed: () => context.push('/stickers'),
-                    ),
-                    const SizedBox(width: 16),
-                    GameButton(
-                      key: const Key('gallery_button'),
-                      color: GameColors.teal,
-                      width: 80,
-                      height: 80,
-                      icon: Icons.photo_library_rounded,
-                      semanticLabel: 'gallery',
-                      onPressed: () => context.push('/gallery'),
-                    ),
-                    Expanded(
-                      child: FittedBox(
-                        // Narrow phones: Doodle shrinks before the bar overflows.
-                        fit: BoxFit.scaleDown,
-                        child: Mascot(
-                          key: const Key('mascot'),
-                          size: 96,
-                          onTap: () => unawaited(audio.speak(hello)),
-                        ),
+                      GameButton(
+                        key: const Key('grownups_button'),
+                        color: GameColors.grey,
+                        width: 64,
+                        height: 64,
+                        icon: Icons.lock_rounded,
+                        semanticLabel: 'grown-ups',
+                        onPressed: () => context.go('/gate?next=%2Fparent'),
                       ),
-                    ),
-                    GameButton(
-                      key: const Key('grownups_button'),
-                      color: GameColors.grey,
-                      width: 64,
-                      height: 64,
-                      icon: Icons.lock_rounded,
-                      semanticLabel: 'grown-ups',
-                      onPressed: () => context.go('/gate?next=%2Fparent'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Calls [onIdle] after [after] without a touch, up to [times] times while
+/// the screen is open; any touch restarts the wait.
+class _IdlePrompt extends StatefulWidget {
+  const _IdlePrompt({
+    required this.enabled,
+    required this.onIdle,
+    required this.child,
+  });
+
+  static const after = Duration(seconds: 15);
+  static const times = 3;
+
+  final bool enabled;
+  final VoidCallback onIdle;
+  final Widget child;
+
+  @override
+  State<_IdlePrompt> createState() => _IdlePromptState();
+}
+
+class _IdlePromptState extends State<_IdlePrompt> {
+  Timer? _timer;
+  int _said = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _arm();
+  }
+
+  @override
+  void didUpdateWidget(_IdlePrompt old) {
+    super.didUpdateWidget(old);
+    if (old.enabled != widget.enabled) _arm();
+  }
+
+  void _arm() {
+    _timer?.cancel();
+    if (!widget.enabled || _said >= _IdlePrompt.times) return;
+    _timer = Timer(_IdlePrompt.after, () {
+      _said++;
+      widget.onIdle();
+      _arm();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (_) => _arm(),
+    child: widget.child,
+  );
 }
 
 class _TileSpec {

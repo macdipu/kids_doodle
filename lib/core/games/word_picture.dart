@@ -1,0 +1,148 @@
+import 'dart:math';
+import 'dart:ui';
+
+import 'package:smart_kids_doodle/core/games/game_data.dart';
+import 'package:smart_kids_doodle/core/games/game_definition.dart';
+
+/// One picture to choose from.
+class WordChoice {
+  const WordChoice({
+    required this.id,
+    required this.cardId,
+    required this.center,
+    required this.size,
+  });
+
+  final String id;
+
+  /// The picture card shown.
+  final String cardId;
+  final Offset center;
+  final double size;
+
+  Rect get rect => Rect.fromCenter(center: center, width: size, height: size);
+}
+
+/// What a tap on a picture did.
+enum WordTap {
+  /// Nothing: the round is over or that picture was already tried.
+  ignored,
+
+  /// The picture of the word: the round is done.
+  correct,
+
+  /// Another picture: it fades and counts as a miss.
+  wrong,
+}
+
+/// Word to picture (FR-CNT-01): the word is shown and spoken, and the child
+/// taps its picture. Pure Dart; the host speaks and animates.
+class WordPictureRound implements GameRound {
+  WordPictureRound({
+    required this.word,
+    required this.answer,
+    required this.choices,
+    required this.wordRect,
+  });
+
+  /// The word card being read.
+  final String word;
+
+  /// The picture card that goes with it.
+  final String answer;
+  final List<WordChoice> choices;
+
+  /// Where the word is shown.
+  final Rect wordRect;
+
+  /// Pictures tapped that were not the word's.
+  final Set<int> tried = {};
+  bool _done = false;
+
+  bool get isComplete => _done;
+
+  int get answerIndex => choices.indexWhere((c) => c.cardId == answer);
+
+  int indexOf(String id) => choices.indexWhere((c) => c.id == id);
+
+  WordTap tap(int i) {
+    if (_done || i < 0 || i >= choices.length || tried.contains(i)) {
+      return WordTap.ignored;
+    }
+    if (choices[i].cardId == answer) {
+      _done = true;
+      return WordTap.correct;
+    }
+    tried.add(i);
+    return WordTap.wrong;
+  }
+}
+
+/// Deals word-to-picture rounds. The file lists `pairs` once at the top
+/// (`{"word": word card id, "picture": picture card id}`); each level gives
+/// `choices` (2–4 pictures). The other pictures come from other pairs.
+class WordPictureGame extends GameDefinition {
+  const WordPictureGame();
+
+  static const gap = 16.0;
+
+  /// Pictures never get bigger than this (dp).
+  static const maxChoice = 200.0;
+
+  @override
+  String get id => 'word_picture';
+
+  @override
+  WordPictureRound buildRound(
+    GameData data,
+    int level,
+    Random rng,
+    Size board,
+  ) {
+    final pairs = [
+      for (final p
+          in (data.extra['pairs'] as List).cast<Map<String, dynamic>>())
+        (p['word'] as String, p['picture'] as String),
+    ];
+    final (word, picture) = pairs[rng.nextInt(pairs.length)];
+    final others = {
+      for (final (_, pic) in pairs)
+        if (pic != picture) pic,
+    }.toList()..shuffle(rng);
+    final count = min(data.level(level)['choices'] as int, others.length + 1);
+    final shown = [picture, ...others.take(count - 1)]..shuffle(rng);
+
+    // The word across the top third; the pictures in one row below it
+    // (two rows of two when that gives bigger pictures).
+    final wordRect = Rect.fromLTWH(0, 0, board.width, board.height * 0.32);
+    final top = board.height * 0.38;
+    final cols = count == 4 && board.width < board.height ? 2 : count;
+    final rows = (count / cols).ceil();
+    final size = min(
+      maxChoice,
+      min(
+        (board.width - gap * (cols - 1)) / cols,
+        (board.height - top - gap * (rows - 1)) / rows,
+      ),
+    );
+    final left = (board.width - (cols * size + gap * (cols - 1))) / 2;
+    Offset centerOf(int i) => Offset(
+      left + (i % cols) * (size + gap) + size / 2,
+      top + (i ~/ cols) * (size + gap) + size / 2,
+    );
+    return WordPictureRound(
+      word: word,
+      answer: picture,
+      wordRect: wordRect,
+      choices: [
+        for (var i = 0; i < count; i++)
+          WordChoice(
+            id: 'p$i',
+            cardId: shown[i],
+            center: centerOf(i),
+            size: size,
+          ),
+      ],
+    );
+  }
+}

@@ -1684,7 +1684,7 @@ void main(List<String> args) {
       'names': {'en': 'audio/words/${word.toLowerCase()}.m4a'},
       'letters': [for (final ch in word.split('')) 'latin_$ch'],
       'coloringPageId': 'page_$picture',
-      'gameIds': <String>[],
+      'gameIds': ['word_picture'],
     };
     File('$root/cards/$id.json').writeAsStringSync('${enc.convert(card)}\n');
   }
@@ -1705,6 +1705,23 @@ void main(List<String> args) {
         {'level': 3, 'pairs': 6},
       ],
       'byGroup': byGroup,
+    })}\n',
+  );
+  // Word to picture (Play for word cards): read the word, tap its picture
+  // among 2, 3 or 4.
+  File('$root/games/word_picture.json').writeAsStringSync(
+    '${enc.convert({
+      'id': 'word_picture',
+      'skill': 'reading',
+      'roundsPerSession': 3,
+      'levels': [
+        {'level': 1, 'choices': 2},
+        {'level': 2, 'choices': 3},
+        {'level': 3, 'choices': 4},
+      ],
+      'pairs': [
+        for (final (word, picture) in words) {'word': 'words_${word.toLowerCase()}', 'picture': picture},
+      ],
     })}\n',
   );
   stdout.writeln('Wrote ${pictures.length} pictures to $root');

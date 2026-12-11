@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
 import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
@@ -54,12 +55,13 @@ class _ActivityItemsScreenState extends ConsumerState<ActivityItemsScreen> {
   Widget build(BuildContext context) {
     final step = widget.step;
     final all = ref.watch(allCardsProvider).value;
+    final rules = ref.watch(ageRulesProvider);
     final starsAsync = ref.watch(stepCardStarsProvider(step));
     final stars = starsAsync.value ?? const {};
     // Only cards this activity can open, so no tile leads nowhere.
     final usable = [
       for (final c in all ?? const <ContentCard>[])
-        if (stepRoute(c, step) != null) c,
+        if (stepRoute(c, step, rules: rules) != null) c,
     ];
     // Groups in content order, each shown by its first card.
     final firstOfGroup = <String, ContentCard>{};

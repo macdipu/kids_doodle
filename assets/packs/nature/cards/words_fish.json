@@ -15,5 +15,7 @@
     "latin_H"
   ],
   "coloringPageId": "page_animals_fish",
-  "gameIds": []
+  "gameIds": [
+    "word_picture"
+  ]
 }

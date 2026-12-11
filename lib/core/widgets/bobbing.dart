@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/widgets/age_look.dart';
 import 'package:smart_kids_doodle/core/widgets/game_motion.dart';
 
 /// Gently floats [child] up and down, so menus feel alive. Still when
@@ -60,13 +61,15 @@ class _BobbingState extends State<Bobbing> with SingleTickerProviderStateMixin {
       child: widget.child,
       builder: (context, child) {
         if (!_c.isAnimating) return child!;
+        // Livelier for the youngest, calmer for older children (ADR-029).
+        final m = AgeLook.motionOf(context);
         final s = math.sin((_c.value + widget.phase) * 2 * math.pi);
         return Transform.translate(
-          offset: Offset(0, s * widget.amplitude),
+          offset: Offset(0, s * widget.amplitude * m),
           child: widget.scale == 0
               ? child
               : Transform.scale(
-                  scale: 1 + widget.scale * (s + 1) / 2,
+                  scale: 1 + widget.scale * m * (s + 1) / 2,
                   child: child,
                 ),
         );

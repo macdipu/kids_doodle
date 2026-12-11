@@ -15,5 +15,7 @@
     "latin_G"
   ],
   "coloringPageId": "page_animals_frog",
-  "gameIds": []
+  "gameIds": [
+    "word_picture"
+  ]
 }

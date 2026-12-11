@@ -14,5 +14,7 @@
     "latin_G"
   ],
   "coloringPageId": "page_animals_pig",
-  "gameIds": []
+  "gameIds": [
+    "word_picture"
+  ]
 }

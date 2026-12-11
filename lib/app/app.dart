@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/app/router.dart';
+import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/screen_time/screen_time_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/age_look.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 
 /// Bright, rounded theme. Child screens draw their own game look; this
@@ -75,6 +77,7 @@ class App extends ConsumerWidget {
     ref.watch(screenTimeTrackerProvider);
     final reduceMotion =
         ref.watch(activeProfileProvider).value?.settings.reduceMotion ?? false;
+    final age = ref.watch(ageRulesProvider);
     return MaterialApp.router(
       title: 'Smart Kids Doodle',
       debugShowCheckedModeBanner: false,
@@ -84,12 +87,17 @@ class App extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       // The child's "reduce motion" setting stills looping animations
       // everywhere, the same way the platform setting does.
-      builder: (context, child) => reduceMotion
-          ? MediaQuery(
-              data: MediaQuery.of(context).copyWith(disableAnimations: true),
-              child: child!,
-            )
-          : child!,
+      // Child screens grow and move by the child's age (ADR-029).
+      builder: (context, child) => AgeLook(
+        scale: age.uiScale,
+        motion: age.motion,
+        child: reduceMotion
+            ? MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: true),
+                child: child!,
+              )
+            : child!,
+      ),
     );
   }
 }

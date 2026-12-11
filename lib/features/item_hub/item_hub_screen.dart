@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
+import 'package:smart_kids_doodle/core/progress/age_providers.dart';
+import 'package:smart_kids_doodle/core/progress/age_rules.dart';
 import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
 import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
@@ -34,15 +36,25 @@ const Set<StepType> strokeSteps = {
 
 /// Steps that have a screen today. Play appears locked when none of the
 /// card's games is implemented, so the hub never leads to a dead end.
-String? stepRoute(ContentCard card, StepType step) {
+/// [rules] hides steps the child is too young for (free trace below 4–6,
+/// ADR-029); the default shows every step.
+String? stepRoute(
+  ContentCard card,
+  StepType step, {
+  AgeRules rules = const AgeRules(AgeBand.kinder),
+}) {
+  if (!rules.allowsStep(step)) return null;
   if (strokeSteps.contains(step) && !card.canTrace) return null;
   return _route(card, step);
 }
 
 /// The steps [card] can open.
-Set<StepType> availableSteps(ContentCard card) => {
+Set<StepType> availableSteps(
+  ContentCard card, {
+  AgeRules rules = const AgeRules(AgeBand.kinder),
+}) => {
   for (final s in StepType.values)
-    if (stepRoute(card, s) != null) s,
+    if (stepRoute(card, s, rules: rules) != null) s,
 };
 
 String? _route(ContentCard card, StepType step) => switch (step) {
@@ -71,7 +83,7 @@ class ItemHubScreen extends ConsumerWidget {
     final hub = ref.watch(itemHubProvider(cardId)).value;
     final available = hub == null
         ? const <StepType>{}
-        : availableSteps(hub.card);
+        : availableSteps(hub.card, rules: ref.watch(ageRulesProvider));
     bool open(StepType s) =>
         hub != null && available.contains(s) && hub.isUnlocked(s, available);
     // Tracing steps are hidden for cards without strokes; Play stays (shown

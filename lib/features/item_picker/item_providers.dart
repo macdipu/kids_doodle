@@ -2,33 +2,41 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/content/content_providers.dart';
 import 'package:smart_kids_doodle/core/domain/content_models.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/progress/unlock_policy.dart';
 
 part 'item_providers.g.dart';
 
-/// Worlds that have at least one card, in map order.
+/// Worlds that have at least one card the active child sees, in map order
+/// (pictures first for 2–3; ADR-029).
 @riverpod
 Future<List<WorldId>> availableWorlds(Ref ref) async {
+  final rules = ref.watch(ageRulesProvider);
   final repo = await ref.watch(contentRepositoryProvider.future);
-  return [
+  return rules.orderWorlds([
     for (final w in WorldId.values)
-      if (repo.cardsFor(w).isNotEmpty) w,
-  ];
+      if (repo.cardsFor(w).any(rules.showsCard)) w,
+  ]);
 }
 
+/// A world's cards the active child sees (no words below 4–6).
 @riverpod
 Future<List<ContentCard>> worldCards(Ref ref, WorldId world) async {
+  final rules = ref.watch(ageRulesProvider);
   final repo = await ref.watch(contentRepositoryProvider.future);
-  return repo.cardsFor(world);
+  return repo.cardsFor(world).where(rules.showsCard).toList();
 }
 
 /// Every card of every world, in map order, for the activity-first picker.
 /// Numbers, shapes and colours show up here once their packs exist.
 @riverpod
 Future<List<ContentCard>> allCards(Ref ref) async {
+  final rules = ref.watch(ageRulesProvider);
   final repo = await ref.watch(contentRepositoryProvider.future);
-  return [for (final w in WorldId.values) ...repo.cardsFor(w)];
+  return [
+    for (final w in WorldId.values) ...repo.cardsFor(w).where(rules.showsCard),
+  ];
 }
 
 /// 0-3 stars per card for one step, for the active child.

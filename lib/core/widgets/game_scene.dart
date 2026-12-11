@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/widgets/age_look.dart';
 import 'package:smart_kids_doodle/core/widgets/game_motion.dart';
 
 /// Looks a [GameScene] can take.
@@ -28,6 +29,7 @@ class GameScene extends StatefulWidget {
     this.kind = SceneKind.day,
     this.animated = true,
     this.sun = true,
+    this.scaleForAge = true,
     super.key,
   });
 
@@ -41,6 +43,11 @@ class GameScene extends StatefulWidget {
 
   /// Whether the day sky shows its sun (off where content scrolls over it).
   final bool sun;
+
+  /// Whether the child is drawn bigger for young children (ADR-029). Off
+  /// behind the drawing and coloring canvases, whose pictures are drawn at
+  /// screen resolution.
+  final bool scaleForAge;
 
   @override
   State<GameScene> createState() => _GameSceneState();
@@ -83,7 +90,10 @@ class _GameSceneState extends State<GameScene>
             ),
           ),
         ),
-        widget.child,
+        if (widget.scaleForAge)
+          AgeScaled(scale: AgeLook.scaleOf(context), child: widget.child)
+        else
+          widget.child,
       ],
     );
   }
