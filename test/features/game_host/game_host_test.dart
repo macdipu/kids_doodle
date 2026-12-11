@@ -12,8 +12,10 @@ import 'package:smart_kids_doodle/core/db/app_database.dart';
 import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
+import 'package:smart_kids_doodle/core/drag_game/drag_models.dart';
 import 'package:smart_kids_doodle/core/games/bubble_count.dart';
 import 'package:smart_kids_doodle/core/games/dot_to_dot.dart';
+import 'package:smart_kids_doodle/core/games/feed_monster.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
@@ -534,6 +536,75 @@ void main() {
     expect(container.read(gameHostControllerProvider(card)).round, 0);
     await tester.pump(GameHostController.dotsDoneDelay);
     expect(container.read(gameHostControllerProvider(card)).round, 1);
+  });
+
+  testWidgets('feed the monster on B: B is called; a wrong cookie bounces '
+      'back; each B cookie dragged into the mouth is eaten', (tester) async {
+    const card = 'latin_B';
+    late ContentRepository repo;
+    await tester.runAsync(() async {
+      repo = await ContentRepository.load(DiskPackAssets());
+    });
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final audio = FakeAudio();
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        contentRepositoryProvider.overrideWith((ref) => repo),
+        audioServiceProvider.overrideWithValue(audio),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(contentRepositoryProvider.future);
+    final child = (await tester.runAsync(
+      () => container
+          .read(profileRepositoryProvider)
+          .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+    ))!;
+    await tester.runAsync(() async {
+      await container.read(activeProfileProvider.notifier).select(child);
+      await playedBefore(db, child.id, card, repo, 'feed_monster');
+    });
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    container.read(routerProvider).go('/card/$card/play');
+    await settle(tester);
+    final controller = container.read(
+      gameHostControllerProvider(card).notifier,
+    );
+    expect(controller.gameId, 'feed_monster');
+    expect(audio.spoken, contains('B'));
+    final spec = controller.round!.spec;
+    final mouth = spec.targets.single;
+    final origin = tester.getTopLeft(find.byKey(dragBoardKey));
+
+    Future<void> feed(Piece p) async {
+      final g = await tester.startGesture(origin + p.home);
+      await g.moveTo(
+        origin + mouth.center + const Offset(0, DragBoard.liftOffset),
+      );
+      await g.up();
+      await tester.pump();
+    }
+
+    final wrong = spec.pieces.firstWhere((p) => !spec.matches(p, mouth));
+    await feed(wrong);
+    expect(controller.board!.placedOn(wrong), isNull);
+    expect(controller.session!.totalMisses, 1);
+
+    for (final p in spec.pieces.where((p) => spec.matches(p, mouth))) {
+      await feed(p);
+      expect(controller.board!.placedOn(p)?.id, mouth.id);
+      expect(audio.spoken.last, FeedMonsterGame.yum);
+    }
+    expect(controller.board!.isComplete, isTrue);
+    await tester.pump(const Duration(seconds: 1));
   });
 }
 

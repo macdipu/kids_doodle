@@ -18,6 +18,10 @@ enum LookStyle {
 
   /// A bucket in a colour that takes several pieces (color sort).
   bucket,
+
+  /// A mouth that eats what is dropped on it: placed pieces are not drawn
+  /// (feed the monster).
+  mouth,
 }
 
 /// What a piece or target looks like. Games without images describe their

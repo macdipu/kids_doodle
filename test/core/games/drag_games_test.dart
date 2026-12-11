@@ -10,6 +10,7 @@ import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
 import 'package:smart_kids_doodle/core/games/build_picture.dart';
 import 'package:smart_kids_doodle/core/games/color_sort.dart';
 import 'package:smart_kids_doodle/core/games/count_drop.dart';
+import 'package:smart_kids_doodle/core/games/feed_monster.dart';
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
@@ -387,6 +388,51 @@ void main() {
       }
     });
   });
+
+  group('FeedMonsterGame', () {
+    final data = shipped('feed_monster');
+    const game = FeedMonsterGame();
+
+    test('played from B, B is called; only B cookies feed the monster, and '
+        'the round ends when they are all eaten', () {
+      for (var level = 1; level <= 3; level++) {
+        final spec = data.level(level);
+        final r = game.buildRound(
+          data.forCard('latin_B'),
+          level,
+          Random(level),
+          boards[1],
+        );
+        expect(r.prompt, 'B');
+        final mouth = r.spec.targets.single;
+        expect(r.looks[mouth.id]!.style, LookStyle.mouth);
+        expect(r.spec.pieces, hasLength(spec['foods']));
+        final right = r.spec.pieces.where((p) => r.spec.matches(p, mouth));
+        expect(right, hasLength(spec['right']));
+        expect(r.spec.completeAt, spec['right']);
+        for (final p in right) {
+          expect(r.looks[p.id]!.label, 'B');
+        }
+        for (final p in r.spec.pieces.where((p) => !right.contains(p))) {
+          expect(r.looks[p.id]!.label, isNot('B'));
+          expect(r.looks[p.id]!.label, matches(RegExp(r'^[A-Z]$')));
+        }
+      }
+    });
+
+    test('played from 7, the cookies carry numbers', () {
+      final r = game.buildRound(
+        data.forCard('latin_7'),
+        2,
+        Random(1),
+        boards[1],
+      );
+      expect(r.prompt, '7');
+      for (final p in r.spec.pieces) {
+        expect(int.tryParse(r.looks[p.id]!.label!), isNotNull);
+      }
+    });
+  });
 }
 
 /// Pieces fit the board and do not overlap at rest, every piece has a
@@ -407,11 +453,15 @@ void checkRound(RoundSpec r, Size board, String why) {
       isTrue,
       reason: why,
     );
-    expect(
-      r.spec.targets.where((t) => r.spec.matches(p, t)),
-      isNotEmpty,
-      reason: why,
-    );
+    // A round that ends early (completeAt) may have decoys with no target
+    // (feed the monster's wrong cookies); otherwise every piece has one.
+    if (r.spec.completeAt == null) {
+      expect(
+        r.spec.targets.where((t) => r.spec.matches(p, t)),
+        isNotEmpty,
+        reason: why,
+      );
+    }
   }
   // Pieces at rest never overlap, so a touch picks the one under the finger.
   for (var i = 0; i < loose.length; i++) {
@@ -427,9 +477,13 @@ void checkRound(RoundSpec r, Size board, String why) {
   var pointer = 0;
   for (final p in loose) {
     if (b.isComplete) break;
-    final t = r.spec.targets.firstWhere(
-      (t) => r.spec.matches(p, t) && b.placedIdsOn(t.id).length < t.capacity,
-    );
+    final t = r.spec.targets
+        .where(
+          (t) =>
+              r.spec.matches(p, t) && b.placedIdsOn(t.id).length < t.capacity,
+        )
+        .firstOrNull;
+    if (t == null) continue; // a decoy
     b
       ..pointerDown(++pointer, p.home)
       ..pointerMove(pointer, t.center + const Offset(0, DragBoard.liftOffset));

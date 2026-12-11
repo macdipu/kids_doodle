@@ -70,7 +70,7 @@ Pieces ≥ 72 dp. Wrong drop: float home, target shakes, no penalty. Right drop:
 | --- | --- | --- | --- |
 | Balloon pop | Pop balloons with the called letter/number (built with widgets, not Flame: ADR-037) | Recognition | Widgets |
 | Bubble count | Pop, then tap how many (built: ADR-038) | Counting | Widgets |
-| Feed the monster | Drag food with right letter to mouth | Letter sounds | Widgets |
+| Feed the monster | Drag food with right letter to mouth (built on the drag board; letter names until letter sounds are recorded, ADR-040) | Letter sounds | Widgets |
 | Memory cards | Flip pairs | Memory | Widgets |
 | Fishing | Tap fish with called shape/color | Shapes, colors | Flame |
 | Missing letter | A-_-C (built: letters in order with a gap, on the word-to-picture board, ADR-034) | Sequence | Widgets |

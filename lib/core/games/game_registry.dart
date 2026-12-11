@@ -4,6 +4,7 @@ import 'package:smart_kids_doodle/core/games/build_picture.dart';
 import 'package:smart_kids_doodle/core/games/color_sort.dart';
 import 'package:smart_kids_doodle/core/games/count_drop.dart';
 import 'package:smart_kids_doodle/core/games/dot_to_dot.dart';
+import 'package:smart_kids_doodle/core/games/feed_monster.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
 import 'package:smart_kids_doodle/core/games/memory_cards.dart';
 import 'package:smart_kids_doodle/core/games/missing_letter.dart';
@@ -38,6 +39,7 @@ class GameRegistry {
     'balloon_pop': BalloonPopGame(),
     'bubble_count': BubbleCountGame(),
     'dot_to_dot': DotToDotGame(),
+    'feed_monster': FeedMonsterGame(),
     'picture_sort': PictureSortGame(),
   };
 

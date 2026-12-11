@@ -117,6 +117,8 @@ class DragBoardPainter extends CustomPainter {
       var rotation = 0.0;
       final held = identical(b.held, p);
       final on = b.placedOn(p);
+      // Eaten: a mouth keeps nothing on show.
+      if (on != null && r.looks[on.id]?.style == LookStyle.mouth) continue;
       if (on != null && r.looks[on.id]?.style == LookStyle.bucket) {
         // A bucket holds several items: show them small, in rows of 5,
         // sticking out above the rim (they can be the bucket's own colour).

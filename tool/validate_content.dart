@@ -302,6 +302,36 @@ void validateGame(File f, Map<String, dynamic> j) {
       }
     }
   }
+  if (id == 'feed_monster') {
+    // Pools of cards (checked once all packs are read), each with the
+    // character its cookie shows; every level needs right and wrong
+    // cookies.
+    final pools = (j['pools'] as Map?) ?? const {};
+    final labels = (j['labels'] as Map?) ?? const {};
+    if (pools.isEmpty) err('${f.path}: needs "pools"');
+    for (final e in pools.entries) {
+      final cards = (e.value as List?) ?? const [];
+      if (cards.length < 2) err('${f.path}: pool ${e.key} needs 2 cards');
+      for (final c in cards) {
+        if (c is! String) {
+          err('${f.path}: pool ${e.key} lists card ids');
+          continue;
+        }
+        cardFaces.add((f.path, c));
+        if (labels[c] is! String) err('${f.path}: no label for $c');
+      }
+    }
+    for (final l in levels) {
+      final level = l as Map;
+      final foods = level['foods'];
+      final right = level['right'];
+      if (foods is! int || foods < 2 || foods > 8) {
+        err('${f.path}: "foods" must be 2 to 8');
+      } else if (right is! int || right < 1 || right >= foods) {
+        err('${f.path}: "right" must be 1 to ${foods - 1}');
+      }
+    }
+  }
   if (id == 'dot_to_dot') {
     // Shapes of 4–20 dots on the 0–1 square; each level names shapes that
     // exist.

@@ -84,6 +84,15 @@ Path shapePath(String name, Rect r, {double rotation = 0}) {
         ..lineTo(c.dx + h * 0.65, c.dy + h * 0.9)
         ..lineTo(c.dx - h * 0.65, c.dy + h * 0.9)
         ..close(),
+    // Feed the monster: a soft round body (its horns and mouth are drawn
+    // on top as decorations).
+    'monster' =>
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: c, width: h * 1.8, height: h * 1.9),
+          Radius.circular(h * 0.75),
+        ),
+      ),
     // Train engine facing right: boiler, cab at the back, chimney.
     'engine' =>
       Path()
