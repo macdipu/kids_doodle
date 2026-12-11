@@ -8,12 +8,14 @@ part of 'item_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Worlds that have at least one card, in map order.
+/// Worlds that have at least one card the active child sees, in map order
+/// (pictures first for 2–3; ADR-029).
 
 @ProviderFor(availableWorlds)
 final availableWorldsProvider = AvailableWorldsProvider._();
 
-/// Worlds that have at least one card, in map order.
+/// Worlds that have at least one card the active child sees, in map order
+/// (pictures first for 2–3; ADR-029).
 
 final class AvailableWorldsProvider
     extends
@@ -23,7 +25,8 @@ final class AvailableWorldsProvider
           FutureOr<List<WorldId>>
         >
     with $FutureModifier<List<WorldId>>, $FutureProvider<List<WorldId>> {
-  /// Worlds that have at least one card, in map order.
+  /// Worlds that have at least one card the active child sees, in map order
+  /// (pictures first for 2–3; ADR-029).
   AvailableWorldsProvider._()
     : super(
         from: null,
@@ -50,10 +53,14 @@ final class AvailableWorldsProvider
   }
 }
 
-String _$availableWorldsHash() => r'3115a762790272c95f2edf5bdf090c2632a8c32b';
+String _$availableWorldsHash() => r'685350778ddb7258451a5cd21f76c5728288bc4b';
+
+/// A world's cards the active child sees (no words below 4–6).
 
 @ProviderFor(worldCards)
 final worldCardsProvider = WorldCardsFamily._();
+
+/// A world's cards the active child sees (no words below 4–6).
 
 final class WorldCardsProvider
     extends
@@ -65,6 +72,7 @@ final class WorldCardsProvider
     with
         $FutureModifier<List<ContentCard>>,
         $FutureProvider<List<ContentCard>> {
+  /// A world's cards the active child sees (no words below 4–6).
   WorldCardsProvider._({
     required WorldCardsFamily super.from,
     required WorldId super.argument,
@@ -109,7 +117,9 @@ final class WorldCardsProvider
   }
 }
 
-String _$worldCardsHash() => r'3c8cd9615c79de46724c440f4286ba7637105a94';
+String _$worldCardsHash() => r'41783dbccb9d65806365fa42959c9f14956f9fdb';
+
+/// A world's cards the active child sees (no words below 4–6).
 
 final class WorldCardsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<ContentCard>>, WorldId> {
@@ -121,6 +131,8 @@ final class WorldCardsFamily extends $Family
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
+
+  /// A world's cards the active child sees (no words below 4–6).
 
   WorldCardsProvider call(WorldId world) =>
       WorldCardsProvider._(argument: world, from: this);
@@ -176,7 +188,7 @@ final class AllCardsProvider
   }
 }
 
-String _$allCardsHash() => r'3dd6c32aa01e753a5a749ff6b8ad82e28c7c73cd';
+String _$allCardsHash() => r'c54f1f0c80da9303a452d8578184bca4a2c1ec39';
 
 /// 0-3 stars per card for one step, for the active child.
 

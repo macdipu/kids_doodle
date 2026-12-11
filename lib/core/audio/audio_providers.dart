@@ -1,12 +1,23 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:smart_kids_doodle/core/audio/audio_service.dart';
+import 'package:smart_kids_doodle/core/audio/just_audio_music_player.dart';
+import 'package:smart_kids_doodle/core/audio/music_director.dart';
+import 'package:smart_kids_doodle/core/content/content_providers.dart';
+import 'package:smart_kids_doodle/core/domain/profile_models.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 
 part 'audio_providers.g.dart';
 
 @Riverpod(keepAlive: true)
 AudioService audioService(Ref ref) {
-  final service = TtsAudioService();
+  final service = TtsAudioService(
+    // Music ducks while the voice speaks (FR-AUD-02).
+    onSpeaking: ({required speaking}) =>
+        ref.read(musicDirectorProvider).setSpeaking(speaking: speaking),
+  );
   ref.onDispose(service.stop);
   // The parent can turn the voice off per child (FR-PAR-03); read it at each
   // call so the change applies at once.
@@ -14,4 +25,34 @@ AudioService audioService(Ref ref) {
     service,
     () => ref.read(activeProfileProvider).value?.settings.voiceOn ?? true,
   );
+}
+
+/// The music output: just_audio on the platforms the app ships on (Android,
+/// iOS, web); silence elsewhere, such as the desktop hosts tests run on,
+/// where just_audio has no backend. Tests may override it with a fake.
+@Riverpod(keepAlive: true)
+MusicPlayer musicPlayer(Ref ref) =>
+    kIsWeb || Platform.isAndroid || Platform.isIOS
+    ? JustAudioMusicPlayer()
+    : const SilentMusicPlayer();
+
+/// Background music (ADR-045). The app feeds it the route; the level follows
+/// the active child's setting.
+@Riverpod(keepAlive: true)
+MusicDirector musicDirector(Ref ref) {
+  final director = MusicDirector(
+    ref.watch(musicPlayerProvider),
+    worldOfCard: (id) =>
+        ref.read(contentRepositoryProvider).value?.card(id)?.world,
+  );
+  ref
+    ..listen(
+      activeProfileProvider,
+      (_, next) => director.setLevel(
+        next.value?.settings.musicVolume ?? const ProfileSettings().musicVolume,
+      ),
+      fireImmediately: true,
+    )
+    ..onDispose(director.dispose);
+  return director;
 }

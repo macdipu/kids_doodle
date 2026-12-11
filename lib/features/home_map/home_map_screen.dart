@@ -18,6 +18,7 @@ import 'package:smart_kids_doodle/core/widgets/mascot.dart';
 import 'package:smart_kids_doodle/core/widgets/pointing_hand.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/star_counter.dart';
+import 'package:smart_kids_doodle/features/home_map/widgets/daily_gift_button.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
@@ -183,6 +184,9 @@ class HomeMapScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                // Today's gift, beside the avatar (FR-RWD-04). Next to it
+                // rather than centred so a wide star count never meets it.
+                const Positioned(top: 12, left: 108, child: DailyGiftButton()),
                 Positioned(
                   top: 16,
                   right: 16,

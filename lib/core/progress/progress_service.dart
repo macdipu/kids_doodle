@@ -29,11 +29,41 @@ class CompletionOutcome {
 /// Records finished activities. One transaction updates progress, the
 /// activity log and reward stars (docs/ARCHITECTURE.md → completion sequence).
 class ProgressService {
-  ProgressService(this._dao);
+  ProgressService(this._dao, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final ProgressDao _dao;
 
+  /// Source of "now" for the daily gift, so tests can move the day.
+  final DateTime Function() _clock;
+
   static const stickerKind = 'sticker';
+
+  /// Stars in the daily gift (FR-RWD-04, ADR-048).
+  static const dailyGiftStars = 3;
+
+  /// Local calendar day of [t] as `yyyyMMdd` (the `rewards.last_daily_gift`
+  /// value), so the gift renews at local midnight.
+  static int giftDay(DateTime t) {
+    final l = t.toLocal();
+    return l.year * 10000 + l.month * 100 + l.day;
+  }
+
+  /// True when the child has not opened today's gift yet.
+  Future<bool> dailyGiftReady(String profileId) async =>
+      (await _dao.rewardsFor(profileId))?.lastDailyGift != giftDay(_clock());
+
+  /// Opens today's gift: adds [dailyGiftStars] and marks the day, in one
+  /// transaction. Returns the stars given, or null when today's gift was
+  /// already opened (the second open is blocked).
+  Future<int?> openDailyGift(String profileId) async {
+    final opened = await _dao.openDailyGift(
+      profileId: profileId,
+      day: giftDay(_clock()),
+      stars: dailyGiftStars,
+    );
+    return opened ? dailyGiftStars : null;
+  }
 
   /// Sticker id for a card. A card's sticker is won by whichever comes first:
   /// finishing free trace or finishing Play (FR-RWD-02, ADR-013).

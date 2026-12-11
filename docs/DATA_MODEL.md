@@ -162,6 +162,7 @@ class RewardState with _$RewardState {
 - `card_progress.step` and `activity_log.step` store `StepType.name` (`meet`, `watch`, `dotTrace`, `freeTrace`, `color`, `play`); `activity` stores `ActivityType.name`.
 - Stickers are `owned_items` rows with `kind = 'sticker'` and `item_id = 'sticker_<cardId>'`.
 - The last used profile is stored in `app_meta` under `last_profile_id`.
+- `rewards.last_daily_gift` is the local calendar day the daily gift was last opened, as an int `yyyyMMdd` (e.g. `20261211`); null means never (FR-RWD-04, ADR-048).
 - `ChildProfile.settings` is the `settings_json` column; unknown or missing keys fall back to defaults.
 - Meet and Watch record 1 star; tap-fill coloring records 3 stars on completion.
 
