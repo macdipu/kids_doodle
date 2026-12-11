@@ -5,6 +5,8 @@ import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/parent_gate/parent_gate_providers.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/screen_time/screen_time_providers.dart';
+import 'package:smart_kids_doodle/features/activity_picker/activity_items_screen.dart';
+import 'package:smart_kids_doodle/features/activity_picker/activity_menu_screen.dart';
 import 'package:smart_kids_doodle/features/coloring/coloring_screen.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_screen.dart';
 import 'package:smart_kids_doodle/features/gallery/gallery_screen.dart';
@@ -138,6 +140,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           world:
               WorldId.values.asNameMap()[state.pathParameters['worldId']] ??
               WorldId.abcForest,
+        ),
+      ),
+      GoRoute(
+        path: '/activities',
+        builder: (context, state) => const ActivityMenuScreen(),
+      ),
+      GoRoute(
+        path: '/activities/:step',
+        builder: (context, state) => ActivityItemsScreen(
+          step:
+              StepType.values.asNameMap()[state.pathParameters['step']] ??
+              StepType.dotTrace,
         ),
       ),
       GoRoute(

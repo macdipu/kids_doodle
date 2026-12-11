@@ -4,7 +4,7 @@ Priority: **Must** = v1.0 blocker, **Should** = v1.0 target, **Could** = v1.x. C
 
 ## Scope
 
-**In scope (v1.0):** child profiles, home world map, 5 worlds, tracing engine, coloring studio (6 modes), drawing pad, 8 drag games, 8 mini-games, rewards, parent gate, Parent Zone, local backup, English content.
+**In scope (v1.0):** child profiles, home world map, 5 worlds, an activity-first way in (FR-HOME-06), picture categories (words, animals, birds, fruits; FR-CNT), tracing engine, coloring studio (6 modes), drawing pad, 8 drag games, 8 mini-games, rewards, parent gate, Parent Zone, local backup, English content.
 
 **Out of scope (v1.0):** any backend, accounts, cloud sync, ads, analytics SDKs, multiplayer, chat. Bangla pack, guided drawing, books, "trace my name" come in v1.x.
 
@@ -48,6 +48,20 @@ Priority: **Must** = v1.0 blocker, **Should** = v1.0 target, **Could** = v1.x. C
 | FR-HOME-03 | Item picker grid with star counts | Must | 0–3 stars per card |
 | FR-HOME-04 | Item hub with 6 steps and lock state | Must | Steps 1–2 open; step n after n−1 (unless unlock all) |
 | FR-HOME-05 | Home button on every child screen | Must | Same corner everywhere |
+| FR-HOME-06 | Activity-first journey next to the letter-first one: home → activity (Meet, Watch, Dot trace, Free trace, Color, Play) → card → activity | Must | No locks on this path; finishing a card opens the same activity on the next card that has it; after the last card the activity's picker opens. Picking a card on a world map returns to the letter-first hub again |
+| FR-HOME-07 | Activity picker groups cards by category (letters, numbers, words, animals, birds, fruits…) and shows only categories that have the chosen activity | Should | No empty category; a category with one activity type only is still reachable |
+
+### FR-CNT — Content categories
+
+Each category is bundled JSON + art like the letters (hard rule 7). Every card has a picture, a spoken name and at least one activity.
+
+| ID | Requirement | Priority | Acceptance |
+| --- | --- | --- | --- |
+| FR-CNT-01 | Words: short picture words (CAT, DOG, SUN…) | Should | Meet (picture + word spoken + letters spoken), trace the word letter by letter, color the picture |
+| FR-CNT-02 | Animals | Should | Meet (picture, name, animal sound), color page, matching/sorting games |
+| FR-CNT-03 | Birds | Should | As FR-CNT-02 |
+| FR-CNT-04 | Fruits (later vegetables, vehicles) | Should | Meet (picture, name, colour), color page, color-sort game |
+| FR-CNT-05 | At least 10 cards per category at launch | Should | Validator counts cards per category |
 
 ### FR-TRC — Tracing
 

@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
+import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
 import 'package:smart_kids_doodle/features/game_host/game_host_controller.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/drag_board_view.dart';
 import 'package:smart_kids_doodle/features/game_host/widgets/memory_board_view.dart';
@@ -86,7 +88,8 @@ class GameHostScreen extends ConsumerWidget {
                   right: 16,
                   bottom: 16,
                   child: NextButton(
-                    onPressed: () => context.go('/card/$cardId'),
+                    onPressed: () =>
+                        context.go(afterStepRoute(ref, cardId, StepType.play)),
                   ),
                 ),
             ],

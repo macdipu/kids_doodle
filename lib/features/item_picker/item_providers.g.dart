@@ -129,6 +129,139 @@ final class WorldCardsFamily extends $Family
   String toString() => r'worldCardsProvider';
 }
 
+/// Every card of every world, in map order, for the activity-first picker.
+/// Numbers, shapes and colours show up here once their packs exist.
+
+@ProviderFor(allCards)
+final allCardsProvider = AllCardsProvider._();
+
+/// Every card of every world, in map order, for the activity-first picker.
+/// Numbers, shapes and colours show up here once their packs exist.
+
+final class AllCardsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ContentCard>>,
+          List<ContentCard>,
+          FutureOr<List<ContentCard>>
+        >
+    with
+        $FutureModifier<List<ContentCard>>,
+        $FutureProvider<List<ContentCard>> {
+  /// Every card of every world, in map order, for the activity-first picker.
+  /// Numbers, shapes and colours show up here once their packs exist.
+  AllCardsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'allCardsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$allCardsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ContentCard>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ContentCard>> create(Ref ref) {
+    return allCards(ref);
+  }
+}
+
+String _$allCardsHash() => r'3dd6c32aa01e753a5a749ff6b8ad82e28c7c73cd';
+
+/// 0-3 stars per card for one step, for the active child.
+
+@ProviderFor(stepCardStars)
+final stepCardStarsProvider = StepCardStarsFamily._();
+
+/// 0-3 stars per card for one step, for the active child.
+
+final class StepCardStarsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, int>>,
+          Map<String, int>,
+          FutureOr<Map<String, int>>
+        >
+    with $FutureModifier<Map<String, int>>, $FutureProvider<Map<String, int>> {
+  /// 0-3 stars per card for one step, for the active child.
+  StepCardStarsProvider._({
+    required StepCardStarsFamily super.from,
+    required StepType super.argument,
+  }) : super(
+         retry: null,
+         name: r'stepCardStarsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$stepCardStarsHash();
+
+  @override
+  String toString() {
+    return r'stepCardStarsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, int>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, int>> create(Ref ref) {
+    final argument = this.argument as StepType;
+    return stepCardStars(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is StepCardStarsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$stepCardStarsHash() => r'29abd3a75e9f6c187e3022478bd8020334e43fae';
+
+/// 0-3 stars per card for one step, for the active child.
+
+final class StepCardStarsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Map<String, int>>, StepType> {
+  StepCardStarsFamily._()
+    : super(
+        retry: null,
+        name: r'stepCardStarsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// 0-3 stars per card for one step, for the active child.
+
+  StepCardStarsProvider call(StepType step) =>
+      StepCardStarsProvider._(argument: step, from: this);
+
+  @override
+  String toString() => r'stepCardStarsProvider';
+}
+
 /// 0-3 stars per card for the active child.
 
 @ProviderFor(cardStars)

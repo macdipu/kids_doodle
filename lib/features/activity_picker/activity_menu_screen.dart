@@ -1,0 +1,77 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
+import 'package:smart_kids_doodle/core/domain/enums.dart';
+import 'package:smart_kids_doodle/core/widgets/game_button.dart';
+import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
+import 'package:smart_kids_doodle/core/widgets/home_button.dart';
+import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
+import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
+
+/// What each activity is called aloud, so a child who cannot read hears
+/// what a button does.
+const activityNames = <StepType, String>{
+  StepType.meet: 'Say hello',
+  StepType.watch: 'Watch',
+  StepType.dotTrace: 'Follow the dots',
+  StepType.freeTrace: 'Write it',
+  StepType.color: 'Color',
+  StepType.play: 'Play',
+};
+
+/// Activity-first journey: the child picks what to do (trace, color,
+/// play...) and then which letter. The letter-first hub stays as the other
+/// way in. Every activity is open here; locks only apply in the hub.
+class ActivityMenuScreen extends ConsumerWidget {
+  const ActivityMenuScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final audio = ref.read(audioServiceProvider);
+    return Scaffold(
+      body: GameScene(
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 96, 16, 24),
+                  child: Wrap(
+                    spacing: 24,
+                    runSpacing: 24,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final (i, step) in StepType.values.indexed)
+                        PopIn(
+                          delay: 80 * i,
+                          child: GameButton(
+                            key: Key('activity_${step.name}'),
+                            width: 128,
+                            height: 128,
+                            iconSize: 72,
+                            color: stepIcons[step]!.$2,
+                            icon: stepIcons[step]!.$1,
+                            semanticLabel: activityNames[step],
+                            onPressed: () {
+                              unawaited(audio.speak(activityNames[step]!));
+                              unawaited(
+                                context.push('/activities/${step.name}'),
+                              );
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const Positioned(top: 16, left: 16, child: HomeButton()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

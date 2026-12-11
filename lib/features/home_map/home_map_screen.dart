@@ -94,6 +94,22 @@ class HomeMapScreen extends ConsumerWidget {
                               ),
                             ),
                           ),
+                        // Activity-first way in: pick trace, color, play...
+                        // then a letter.
+                        if (worlds.isNotEmpty)
+                          PopIn(
+                            delay: 150 * worlds.length,
+                            child: Bobbing(
+                              phase: worlds.length * 0.37,
+                              amplitude: 8,
+                              child: _Island(
+                                key: const Key('island_activities'),
+                                icon: Icons.apps_rounded,
+                                color: GameColors.yellow,
+                                onTap: () => context.push('/activities'),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),

@@ -173,4 +173,14 @@ class ProgressService {
     }
     return out;
   }
+
+  /// Best stars per card for one [step], for the activity-first picker.
+  /// Cards where the step was never finished are left out.
+  Future<Map<String, int>> starsByCardForStep(
+    String profileId,
+    StepType step,
+  ) async => {
+    for (final r in await _dao.progressForProfile(profileId))
+      if (r.step == step.name) r.cardId: r.bestStars,
+  };
 }

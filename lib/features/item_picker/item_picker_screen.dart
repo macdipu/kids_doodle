@@ -14,6 +14,7 @@ import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/pointing_hand.dart';
 import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
+import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
 
 /// Vertical distance between two stops on the path.
@@ -111,6 +112,10 @@ class _ItemPickerScreenState extends ConsumerState<ItemPickerScreen> {
                                 isNext: i == next,
                                 avatar: avatar,
                                 onTap: () async {
+                                  // Letter-first: steps return to the hub.
+                                  ref
+                                      .read(activityJourneyProvider.notifier)
+                                      .clear();
                                   await context.push('/card/${cards[i].id}');
                                   ref.invalidate(cardStarsProvider);
                                 },

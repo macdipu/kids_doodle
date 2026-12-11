@@ -44,6 +44,7 @@ Future<void> saveCompletion(
       ref
         ..invalidate(itemHubProvider(cardId))
         ..invalidate(cardStarsProvider)
+        ..invalidate(stepCardStarsProvider)
         ..invalidate(ownedStickersProvider)
         ..invalidate(totalStarsProvider);
       ref

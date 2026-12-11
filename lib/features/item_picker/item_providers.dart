@@ -23,6 +23,24 @@ Future<List<ContentCard>> worldCards(Ref ref, WorldId world) async {
   return repo.cardsFor(world);
 }
 
+/// Every card of every world, in map order, for the activity-first picker.
+/// Numbers, shapes and colours show up here once their packs exist.
+@riverpod
+Future<List<ContentCard>> allCards(Ref ref) async {
+  final repo = await ref.watch(contentRepositoryProvider.future);
+  return [for (final w in WorldId.values) ...repo.cardsFor(w)];
+}
+
+/// 0-3 stars per card for one step, for the active child.
+@riverpod
+Future<Map<String, int>> stepCardStars(Ref ref, StepType step) async {
+  final profile = ref.watch(activeProfileProvider).value;
+  if (profile == null) return {};
+  return await ref
+      .watch(progressServiceProvider)
+      .starsByCardForStep(profile.id, step);
+}
+
 /// 0-3 stars per card for the active child.
 @riverpod
 Future<Map<String, int>> cardStars(Ref ref) async {
