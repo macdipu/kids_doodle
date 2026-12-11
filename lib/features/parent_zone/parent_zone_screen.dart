@@ -83,6 +83,13 @@ class ParentZoneScreen extends ConsumerWidget {
             icon: const Icon(Icons.backup_rounded),
             label: const Text('Backup'),
           ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('open_print'),
+            onPressed: () => context.go('/parent/print'),
+            icon: const Icon(Icons.print_rounded),
+            label: const Text('Print tracing sheets'),
+          ),
           const SizedBox(height: 32),
           OutlinedButton(
             key: const Key('parent_done'),
