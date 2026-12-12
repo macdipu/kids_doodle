@@ -22,7 +22,7 @@ Future<void> _loadRoboto() async {
   final loader = FontLoader('Roboto');
   for (final f in ['Black', 'Bold']) {
     final bytes = File('assets/fonts/roboto/Roboto-$f.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+    loader.addFont(Future.syncValue(ByteData.sublistView(bytes)));
   }
   await loader.load();
 }
@@ -340,7 +340,7 @@ void _scribble(ui.Canvas canvas, ui.Rect r) {
   );
 }
 
-Future<ui.Image> render() async {
+Future<ui.Image> render() {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
   const all = ui.Rect.fromLTWH(0, 0, _w, _h);
@@ -359,7 +359,7 @@ Future<ui.Image> render() async {
 
   // Left: logo, name, tagline.
   const logo = 270.0;
-  paintCrayonLogo(canvas, ui.Rect.fromLTWH(120, 18, logo, logo));
+  paintCrayonLogo(canvas, const ui.Rect.fromLTWH(120, 18, logo, logo));
   _text(
     canvas,
     'Smart Kids',
