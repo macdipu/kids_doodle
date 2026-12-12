@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
+import 'package:smart_kids_doodle/core/games/game_demo.dart';
 
 /// One picture to choose from.
 class WordChoice {
@@ -37,7 +38,7 @@ enum WordTap {
 
 /// Word to picture (FR-CNT-01): the word is shown and spoken, and the child
 /// taps its picture. Pure Dart; the host speaks and animates.
-class WordPictureRound implements GameRound {
+class WordPictureRound extends GameRound {
   WordPictureRound({
     required this.word,
     required this.answer,
@@ -76,6 +77,19 @@ class WordPictureRound implements GameRound {
   bool _done = false;
 
   bool get isComplete => _done;
+
+  /// A press on the right picture (not made).
+  @override
+  GameDemo? answerDemo() {
+    final i = answerIndex;
+    return _done || i < 0 ? null : TapDemo(choices[i].center);
+  }
+
+  /// A tap between the first two pictures: down among them, on none.
+  @override
+  GameDemo neutralDemo(Size board) => choices.length < 2
+      ? super.neutralDemo(board)
+      : TapDemo((choices[0].center + choices[1].center) / 2);
 
   int get answerIndex => choices.indexWhere((c) => c.cardId == answer);
 

@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:smart_kids_doodle/core/drag_game/drag_models.dart';
 import 'package:smart_kids_doodle/core/drag_game/drop_resolver.dart';
+import 'package:smart_kids_doodle/core/games/game_demo.dart';
 
 /// Pointer-driven state of one drag round. Pure Dart: the screen feeds
 /// pointer events in and paints from the getters.
@@ -100,6 +101,38 @@ class DragBoard {
         break;
     }
     return result;
+  }
+
+  /// The demo hand's right move (ADR-070): the first piece still at home
+  /// that has a target with room, carried toward that target. Null when
+  /// no piece is left to place.
+  DragDemo? answerDemo() {
+    for (final p in spec.pieces) {
+      if (_placed.containsKey(p.id)) continue;
+      for (final t in spec.targets) {
+        if (!spec.matches(p, t) || placedIdsOn(t.id).length >= t.capacity) {
+          continue;
+        }
+        return DragDemo(pieceId: p.id, from: p.home, to: t.center);
+      }
+    }
+    return null;
+  }
+
+  /// The drag gesture without the answer: the first piece still at home is
+  /// lifted toward the middle of the targets.
+  DragDemo? neutralDemo() {
+    if (spec.targets.isEmpty) return null;
+    var mid = Offset.zero;
+    for (final t in spec.targets) {
+      mid += t.center;
+    }
+    mid /= spec.targets.length.toDouble();
+    for (final p in spec.pieces) {
+      if (_placed.containsKey(p.id)) continue;
+      return DragDemo(pieceId: p.id, from: p.home, to: mid);
+    }
+    return null;
   }
 
   /// The pointer was cancelled (e.g. system gesture): drop it home.

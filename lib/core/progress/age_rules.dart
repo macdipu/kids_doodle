@@ -50,4 +50,9 @@ class AgeRules {
 
   /// Whether Doodle repeats the spoken hint after a quiet spell.
   bool get idlePrompts => band == AgeBand.toddler;
+
+  /// Whether a game's demo hand opens every round, not only the first
+  /// (ADR-070): a 2–3 year old forgets the gesture between rounds, and
+  /// each round lays out new pieces.
+  bool get gameDemoEveryRound => band == AgeBand.toddler;
 }

@@ -7,9 +7,17 @@ import 'package:smart_kids_doodle/core/widgets/game_motion.dart';
 /// next. It ignores touches, so the button under it still gets them. Still
 /// when ambient motion is off.
 class PointingHand extends StatefulWidget {
-  const PointingHand({this.size = 64, super.key});
+  const PointingHand({this.size = 64, this.tapping = true, super.key});
+
+  /// Where the fingertip is, as a fraction of [size] from the top left: a
+  /// widget that moves the hand puts this point on its target.
+  static const tip = Offset(0.4, 0.1);
 
   final double size;
+
+  /// Taps the air on its own. Off when something else moves the hand (a
+  /// game's demo hand, ADR-070).
+  final bool tapping;
 
   @override
   State<PointingHand> createState() => _PointingHandState();
@@ -25,7 +33,7 @@ class _PointingHandState extends State<PointingHand>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (useAmbientMotion(context)) {
+    if (widget.tapping && useAmbientMotion(context)) {
       if (!_c.isAnimating) _c.repeat();
     } else {
       _c.stop();

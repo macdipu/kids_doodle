@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
+import 'package:smart_kids_doodle/core/games/game_demo.dart';
 
 /// One balloon. It rises at [speed] and comes back in at the bottom after
 /// leaving the top, so a child never runs out of time to reach it.
@@ -49,7 +50,7 @@ enum BalloonTap {
 /// Balloon pop (FR-GAM-01): a letter or number is shown and spoken and
 /// balloons float up; the child pops the ones that carry it. Pure Dart:
 /// positions are a function of time, the host animates and hit-tests.
-class BalloonPopRound implements GameRound {
+class BalloonPopRound extends GameRound {
   BalloonPopRound({
     required this.target,
     required this.balloons,
@@ -73,6 +74,12 @@ class BalloonPopRound implements GameRound {
 
   int get targets => balloons.where((b) => b.cardId == target).length;
   bool get isComplete => popped.length == targets;
+
+  /// Balloons fly, so the hand taps the middle of the sky instead of
+  /// chasing one (ADR-070).
+  @override
+  GameDemo neutralDemo(Size board) =>
+      TapDemo(Offset(board.width / 2, (skyTop + board.height) / 2));
 
   /// The first balloon with the called card that is not popped, for hints.
   int get nextTarget =>

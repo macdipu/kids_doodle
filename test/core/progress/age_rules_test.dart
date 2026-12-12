@@ -48,6 +48,9 @@ void main() {
     expect(kinder.motion, lessThan(preK.motion));
     expect(toddler.idlePrompts, isTrue);
     expect(preK.idlePrompts, isFalse);
+    expect(toddler.gameDemoEveryRound, isTrue);
+    expect(preK.gameDemoEveryRound, isFalse);
+    expect(kinder.gameDemoEveryRound, isFalse);
   });
 
   test('no child plays at 3–4', () {

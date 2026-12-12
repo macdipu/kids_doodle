@@ -1,9 +1,11 @@
 import 'dart:math';
 import 'dart:ui';
 
+import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/games/difficulty_policy.dart';
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
+import 'package:smart_kids_doodle/core/games/game_demo.dart';
 
 /// Rounds, misses, hints and difficulty for one play session
 /// (`GameHostController` in docs/GAMES.md). No fail state, no timer
@@ -36,6 +38,26 @@ class GameSession {
   int get rounds => data.roundsPerSession;
   bool get isFinished => roundIndex >= rounds;
   int get stars => policy.starsFor(totalMisses);
+
+  /// How this game's demo hand shows the gesture: the game file's choice,
+  /// else the game's own (ADR-070).
+  DemoStyle get demoStyle => data.demo ?? definition.demo;
+
+  /// The demo for [round] as it stands now, on a board of [size]. A drag
+  /// round's comes from its [board]. An answer demo with no move left
+  /// falls back to the neutral one; null means no hand.
+  GameDemo? demoFor(GameRound round, {required Size size, DragBoard? board}) {
+    final style = demoStyle;
+    if (style == DemoStyle.none) return null;
+    if (board != null) {
+      return style == DemoStyle.answer
+          ? board.answerDemo() ?? board.neutralDemo()
+          : board.neutralDemo();
+    }
+    return style == DemoStyle.answer
+        ? round.answerDemo() ?? round.neutralDemo(size)
+        : round.neutralDemo(size);
+  }
 
   GameRound startRound(Size board) {
     _roundMisses = 0;

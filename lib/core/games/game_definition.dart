@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:smart_kids_doodle/core/drag_game/drag_board.dart';
 import 'package:smart_kids_doodle/core/drag_game/drag_models.dart';
 import 'package:smart_kids_doodle/core/games/game_data.dart';
+import 'package:smart_kids_doodle/core/games/game_demo.dart';
 
 /// How an item is drawn.
 enum LookStyle {
@@ -81,10 +82,20 @@ class BoardDecoration {
 /// round ([RoundSpec]) or a tap game's own round (memory cards).
 abstract class GameRound {
   const GameRound();
+
+  /// The right move as it stands now, for the demo hand to start but not
+  /// finish (ADR-070); null when no move fits or the round moves too much
+  /// to point at (balloons fly). A drag round's demo comes from its
+  /// [DragBoard] instead.
+  GameDemo? answerDemo() => null;
+
+  /// A demo that shows the gesture without giving the answer away. By
+  /// default a tap in the middle of the board.
+  GameDemo neutralDemo(Size board) => TapDemo(board.center(Offset.zero));
 }
 
 /// One round of a drag game, laid out for a board of a given size.
-class RoundSpec implements GameRound {
+class RoundSpec extends GameRound {
   const RoundSpec({
     required this.spec,
     this.targetRotations = const {},
@@ -121,6 +132,10 @@ abstract class GameDefinition {
   const GameDefinition();
 
   String get id;
+
+  /// How the demo hand shows this game when its file does not say
+  /// (`"demo"` in `games/<id>.json`, ADR-070).
+  DemoStyle get demo => DemoStyle.answer;
 
   /// Builds a round for [level] (1-based) on a board of [board] dp.
   GameRound buildRound(GameData data, int level, Random rng, Size board);

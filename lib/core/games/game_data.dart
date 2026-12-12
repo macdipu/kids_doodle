@@ -1,3 +1,5 @@
+import 'package:smart_kids_doodle/core/games/game_demo.dart';
+
 /// Round data for one game, read from `games/<game_id>.json`
 /// (docs/CONTENT_SPEC.md). Only the fields shared by all games live here;
 /// each game reads its own keys from [levels], and keys shared by every
@@ -34,6 +36,10 @@ class GameData {
   final Map<String, dynamic> extra;
 
   int get maxLevel => levels.length;
+
+  /// How the demo hand shows this game (`"demo"`: answer, neutral or
+  /// none, ADR-070); null leaves it to the game.
+  DemoStyle? get demo => DemoStyle.parse(extra['demo']);
 
   /// This game for a card of [group]: keys the file gives under
   /// `byGroup.<group>` (picture memory's `faces` for animals) are added to

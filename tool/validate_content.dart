@@ -307,6 +307,10 @@ void validateGame(File f, Map<String, dynamic> j) {
   final rounds = j['roundsPerSession'];
   if (rounds != null && (rounds is! int || rounds < 1))
     err('${f.path}: roundsPerSession must be a positive integer');
+  // How the demo hand shows the game (ADR-070).
+  final demo = j['demo'];
+  if (demo != null && !const {'answer', 'neutral', 'none'}.contains(demo))
+    err('${f.path}: demo must be answer, neutral or none');
   // Shapes `shapePath` draws (lib/core/shapes/shape_paths.dart).
   const known = {
     'circle', 'square', 'triangle', 'star', 'heart', 'diamond', //

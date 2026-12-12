@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
+import 'package:smart_kids_doodle/core/games/game_demo.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 
 /// One card on the table. [face] is a shape name (drawn as the shape in its
@@ -44,7 +45,7 @@ enum MemoryTap {
 
 /// Memory cards (FR-GAM-01): find the pairs. Pure Dart; the host turns a
 /// mismatch back after a moment.
-class MemoryRound implements GameRound {
+class MemoryRound extends GameRound {
   MemoryRound(this.cards);
 
   final List<MemoryCard> cards;
@@ -57,6 +58,16 @@ class MemoryRound implements GameRound {
   bool isFaceUp(int i) => matched.contains(i) || _open.contains(i);
 
   bool get isComplete => matched.length == cards.length;
+
+  /// A tap on the first card still face down: turning cards is the
+  /// gesture, and no card gives a pair away (ADR-070).
+  @override
+  GameDemo? answerDemo() {
+    for (var i = 0; i < cards.length; i++) {
+      if (!isFaceUp(i)) return TapDemo(cards[i].center);
+    }
+    return null;
+  }
 
   /// The other card with the same face.
   int partnerOf(int i) {

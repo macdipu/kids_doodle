@@ -2,6 +2,7 @@
   "id": "odd_one_out",
   "skill": "classification",
   "roundsPerSession": 3,
+  "demo": "neutral",
   "levels": [
     {
       "level": 1,
