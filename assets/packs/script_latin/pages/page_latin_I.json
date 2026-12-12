@@ -34,19 +34,12 @@
    "path": "M880 690 L940 690 L940 740 L880 740 Z",
    "targetColor": 0,
    "label": "door"
-  },
-  {
-   "id": "r6",
-   "path": "M120 940 L904 940 L904 1000 L120 1000 Z",
-   "targetColor": 4,
-   "label": "ground"
   }
  ],
  "palette": [
   "#00ACC1",
   "#FF8A65",
   "#F48FB1",
-  "#FFFFFF",
-  "#7E57C2"
+  "#FFFFFF"
  ]
 }

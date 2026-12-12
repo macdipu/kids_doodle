@@ -28,12 +28,6 @@
    "path": "M160 780 L155 799 L142 815 L123 826 L100 830 L77 826 L58 815 L45 799 L40 780 L45 761 L58 745 L77 734 L100 730 L123 734 L142 745 L155 761 Z",
    "targetColor": 1,
    "label": "octopus"
-  },
-  {
-   "id": "r5",
-   "path": "M100 940 L924 940 L924 1000 L100 1000 Z",
-   "targetColor": 1,
-   "label": "ground"
   }
  ],
  "palette": [

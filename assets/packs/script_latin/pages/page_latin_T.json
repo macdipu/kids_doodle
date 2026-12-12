@@ -5,8 +5,7 @@
     {"id": "r1", "path": "M180 130 L844 130 L844 260 L568 260 L568 880 L456 880 L456 260 L180 260 Z", "targetColor": 0, "label": "letter"},
     {"id": "r2", "path": "M100 60 L160 170 L40 170 Z", "targetColor": 1, "label": "object"},
     {"id": "r3", "path": "M1000 100 L998 116 L992 130 L982 142 L970 152 L956 158 L940 160 L924 158 L910 152 L898 142 L888 130 L882 116 L880 100 L882 84 L888 70 L898 58 L910 48 L924 42 L940 40 L956 42 L970 48 L982 58 L992 70 L998 84 Z", "targetColor": 2, "label": "object"},
-    {"id": "r4", "path": "M120 710 L190 780 L120 850 L50 780 Z", "targetColor": 3, "label": "object"},
-    {"id": "r5", "path": "M120 940 L904 940 L904 1000 L120 1000 Z", "targetColor": 3, "label": "ground"}
+    {"id": "r4", "path": "M120 710 L190 780 L120 850 L50 780 Z", "targetColor": 3, "label": "object"}
   ],
   "palette": ["#FB8C00", "#43A047", "#E53935", "#1E88E5"]
 }

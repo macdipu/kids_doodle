@@ -131,7 +131,7 @@ const words = [
   'Twenty',
 ];
 
-/// Colours a number's digits take; the ground is green.
+/// Colours a number's digits take.
 const colors = [
   '#E53935',
   '#FB8C00',
@@ -193,16 +193,9 @@ void main() {
             'targetColor': i,
             'label': 'digit',
           },
-        {
-          'id': 'r${ds.length + 1}',
-          'path': 'M120 940 L904 940 L904 1000 L120 1000 Z',
-          'targetColor': ds.length,
-          'label': 'ground',
-        },
       ],
       'palette': [
         for (final (i, _) in ds.indexed) colors[(n + i * 3) % colors.length],
-        '#43A047',
       ],
     };
     File('$root/pages/page_latin_$n.json')

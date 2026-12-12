@@ -34,12 +34,6 @@
    "path": "M70 440 L160 440 L160 500 L70 500 Z",
    "targetColor": 4,
    "label": "tentacles"
-  },
-  {
-   "id": "r6",
-   "path": "M120 940 L904 940 L904 1000 L120 1000 Z",
-   "targetColor": 4,
-   "label": "ground"
   }
  ],
  "palette": [

@@ -5,8 +5,7 @@
     {"id": "r1", "path": "M300 160 L700 160 L700 270 L410 270 L410 470 L660 470 L660 570 L410 570 L410 770 L700 770 L700 880 L300 880 Z", "targetColor": 0, "label": "letter"},
     {"id": "r2", "path": "M230 360 C230 421 194 470 150 470 C106 470 70 421 70 360 C70 299 106 250 150 250 C194 250 230 299 230 360 Z", "targetColor": 3, "label": "egg"},
     {"id": "r3", "path": "M780 380 L960 380 L960 500 L780 500 Z", "targetColor": 4, "label": "envelope"},
-    {"id": "r4", "path": "M780 380 L960 380 L870 450 Z", "targetColor": 5, "label": "flap"},
-    {"id": "r5", "path": "M120 940 L904 940 L904 1000 L120 1000 Z", "targetColor": 1, "label": "ground"}
+    {"id": "r4", "path": "M780 380 L960 380 L870 450 Z", "targetColor": 5, "label": "flap"}
   ],
   "palette": ["#1E88E5", "#43A047", "#FFFFFF", "#FDD835", "#FB8C00", "#E53935"]
 }

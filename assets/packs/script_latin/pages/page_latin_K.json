@@ -28,19 +28,12 @@
    "path": "M870 350 L930 350 L930 510 L870 510 Z",
    "targetColor": 1,
    "label": "keystem"
-  },
-  {
-   "id": "r5",
-   "path": "M120 940 L904 940 L904 1000 L120 1000 Z",
-   "targetColor": 4,
-   "label": "ground"
   }
  ],
  "palette": [
   "#E53935",
   "#FDD835",
   "#1E88E5",
-  "#43A047",
-  "#FB8C00"
+  "#43A047"
  ]
 }
