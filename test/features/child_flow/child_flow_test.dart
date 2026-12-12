@@ -99,10 +99,11 @@ void main() {
     expect(isEnabled(tester, 'step_color'), isFalse);
     expect(isEnabled(tester, 'step_play'), isFalse);
 
-    // Meet: the letter is spoken, the next arrow returns to the hub.
+    // Meet: the letter and its word are spoken, the next arrow returns to
+    // the hub.
     await tester.tap(find.byKey(const Key('step_meet')));
     await settle(tester);
-    expect(audio.spoken, contains('A'));
+    expect(audio.spoken, contains('A! A is for Apple. Tap the pictures!'));
     await tester.tap(find.byKey(const Key('next_button')));
     await settle(tester);
     expect(find.byKey(const Key('hub_glyph')), findsOneWidget);

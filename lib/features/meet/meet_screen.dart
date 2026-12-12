@@ -41,10 +41,29 @@ class _MeetScreenState extends ConsumerState<MeetScreen> {
   /// The next tap on a picture card plays its recorded sound.
   bool _soundNext = true;
 
+  /// Says the card on entry. A card with picture words names the first one
+  /// and invites a tap ("A! A is for Apple. Tap the pictures!",
+  /// `prompt.meet`, UX audit minor 18); any other card, or words only in
+  /// another language than the line, says its name.
   void _greet() {
     if (_greeted) return;
     _greeted = true;
-    unawaited(ref.read(voiceProvider).card(widget.cardId));
+    final voice = ref.read(voiceProvider);
+    final (words, wordsLanguage) = voice.book.pictureWords(widget.cardId);
+    final line = words.isEmpty
+        ? null
+        : voice.book.line(
+            'prompt.meet',
+            args: {
+              'name': voice.book.cardName(widget.cardId),
+              'word': words.first.word,
+            },
+          );
+    if (line != null && line.language == wordsLanguage) {
+      unawaited(voice.say(line));
+    } else {
+      unawaited(voice.card(widget.cardId));
+    }
   }
 
   /// A tap on the card. A picture card whose pack ships its `sounds` clip

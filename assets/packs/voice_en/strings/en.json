@@ -44,6 +44,7 @@
     "prompt.locked_step": "Not yet! Tap the one with the hand first.",
     "prompt.activities": "What shall we do? Pick one!",
     "prompt.pick_item": "Which one? Tap it to start!",
+    "prompt.meet": "{name}! {name} is for {word}. Tap the pictures!",
     "praise.great_job": "Great job!",
     "activity.meet": "Say hello",
     "activity.watch": "Watch",
