@@ -96,3 +96,15 @@ Five layers, each depending only on those below: Presentation → State/nav (Riv
 - Commits are conventional with requirement IDs, e.g. `feat(trace): free trace scoring (FR-TRC-05)`; branches `feat/…`, `fix/…`, `content/…`.
 - Branch: the default branch is `master`.
 - Where to look: **status → `docs/STATUS.md`**; behaviour → `docs/REQUIREMENTS.md`; schema → `docs/DATA_MODEL.md`; JSON formats → `docs/CONTENT_SPEC.md`; tracing/scoring → `docs/TRACING_ENGINE.md`; coloring/drawing → `docs/COLORING_DRAWING.md`; games → `docs/GAMES.md`; kid UX → `docs/UX_GUIDELINES.md`; past choices → `docs/DECISIONS.md`.
+
+## Skills to load when needed
+
+Load a skill only when the task calls for it, not all at once. Project rules above win over a skill's defaults (e.g. no `http` package, `package:material_ui`, no network code).
+
+- Writing or changing Flutter/Dart code → `flutter-skills:flutter-dev`
+- New screen or widget → `flutter-add-widget-test` (widget test is required by Definition of done)
+- Engine or service logic (`lib/core/**`) → `dart-add-unit-test`
+- Before finishing / committing → `dart-run-static-analysis` (`flutter analyze` must be clean)
+- Overflow or unbounded-constraint errors → `flutter-fix-layout-issues`
+- Flame physics/sprite games → `flutter-flame-games`
+- Finding callers, call chains or structure → `codebase-memory`
