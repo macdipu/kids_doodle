@@ -35,6 +35,24 @@ abstract class GameEvents {
 - Stars: misses ≤ 1 → 3; ≤ 4 → 2; else 1.
 - No fail state or timer below kinder age band.
 
+## Demo hand and idle re-prompt (ADR-070)
+
+- `GameDemoOverlay` sits over every board in `GameHostScreen` and plays the controller's `demo` once with the hub's hand (`PointingHand`). It ignores touches; any pointer down or up on the screen stops it at once (`GameHostController.touched`).
+- Each game declares how the hand shows it: `"demo"` in `games/<id>.json` (`answer`, `neutral`, `none`), else `GameDefinition.demo` (`answer`). `GameSession.demoFor` asks the round (or, in a drag game, the `DragBoard`) for the move as it stands now:
+
+| Round | `answer` | `neutral` |
+| --- | --- | --- |
+| Drag (`DragBoard`) | First piece at home carried 65 % toward a target it fits, then let go | First piece at home lifted toward the middle of the targets (feed the monster) |
+| Memory cards | Press on the first card face down | Middle of the board |
+| Word to picture board (letter to picture, word to picture, odd one out, sound safari, missing letter and number) | Press on the right picture (not used: their files say `neutral`) | Tap between the first two pictures |
+| Bubble count | Press on a bubble still up | Between the first two numbers once counted |
+| Dot-to-dot | Press on the next dot | Middle of the board |
+| Balloon pop | (none: balloons fly) | Middle of the sky |
+
+- When: the first round of a session; every round for 2–3 (`AgeRules.gameDemoEveryRound`).
+- Idle re-prompt (`IdlePrompter`): after 5 s with no touch (as the trace hint), then 8 s, then 15 s, the round's opening words (`prompt.game.<id>`, ADR-069) are said again and the hand shows again; then nothing until the next touch, which starts the waits over. Not while a piece is held or between rounds. Paused while the app is in the background or a dialog or another screen is on top.
+- A drag demo's carried piece is drawn by `DragBoardPainter` from `demoFrame`; the board's state is never changed by a demo.
+
 ## Drag engine (`lib/core/drag_game/`)
 
 | Class | Responsibility |

@@ -30,7 +30,7 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
 | 6 | Major | Drawing pad | Silent on entry. | **Fixed** (b72febc) |
 | 7 | Major | Drawing pad | Tool rows scroll sideways and are cut off in portrait. In landscape the colours sit below the brushes in a half-visible scrolling panel. | Recommendation |
 | 8 | Major | Content: letter coloring pages | The A page has no crossbar (it reads as "Λ"). Every letter page has an empty "ground" rectangle. | Recommendation |
-| 9 | Major | Games (drag) | No hand demonstrates the drag, and games have no idle re-prompt. | Recommendation |
+| 9 | Major | Games (drag) | No hand demonstrates the drag, and games have no idle re-prompt. | **Fixed** (ADR-070) |
 | 10 | Minor | Coloring | 22 choices on one screen (6 tools, 12 colours, 4 specials) is a lot for a 2–3 year old. | Recommendation |
 | 11 | Minor | Activity picker | No entry prompt. 10 group buttons plus up to 26 cards. Colours and fruits both use an apple. The selected group is shown only by size. | Recommendation |
 | 12 | Minor | Meet / Watch rewards | Meet and Watch give 1 star, which looks like a poor result. | Recommendation |
@@ -122,7 +122,7 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
   - Fix in the page generator, then rerun `tool/gen_uppercase_fit.dart`. The capital stroke sets are fitted to the page glyph (ADR-058), so they must be refitted and the tracing fixtures rerun.
   - Shapes cards have the same green ground bar (35, Minor 14).
 
-### Play / games: Major, fixed in part
+### Play / games: Major, fixed
 
 - Screenshots: 20–24, 36, 37, 48, 49.
 - Evidence:
@@ -138,10 +138,11 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
 - Games that already asked are unchanged: sound safari, dot to dot, odd one out and bubble count.
 - Tests: `test/features/game_host/game_host_test.dart` and `test/features/activity_picker/picture_categories_test.dart`.
 - Good: right/wrong feedback. A wrong picture fades and is named (21), a wrong drop slides back, and the second miss glows the answer.
-- Not fixed (Major 9): no hand shows the first drag, and no idle re-prompt in games. A 2–3 year old who hears "drag" may still not know the gesture. Recommendation:
-  - a ghost hand that drags the first piece to its place at the start of level 1;
-  - the instruction repeated after 8 s with no touch, as trace does.
-  - This needs a shared overlay in the game host, so it is listed rather than done.
+- Fixed later (Major 9, ADR-070): a shared demo hand and idle re-prompt in the game host.
+  - The first round of every game opens with the hub's hand showing the gesture once: in a drag game it picks up a piece and carries it most of the way to its place, then lets go; in a tap game it presses once. Where pressing the right one would answer the question (letter to picture, odd one out, sound safari, missing letter, feed the monster), the hand taps between the pictures or lifts a piece toward the middle instead.
+  - 2–3 year olds see the hand every round.
+  - With no touch, the instruction is said again and the hand shows again after 5 s (as trace does), then 8 s, then 15 s, then not until the next touch. Any touch stops the hand at once. Paused in the background and under a dialog.
+  - Tests: `test/features/game_host/game_demo_hand_test.dart`, `test/core/games/idle_prompter_test.dart`, `test/core/games/game_demo_test.dart`.
 
 ### Activity-first path: OK, one minor
 
