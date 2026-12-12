@@ -75,4 +75,41 @@ void main() {
     // Between the stem and the leg, under the bowl, stays empty.
     expect(r.contains(const Offset(415, 700)), isFalse);
   });
+
+  test(
+    'A has two legs, a crossbar and a triangular hole (UX audit Major 8)',
+    () {
+      final page = readPage(
+        'assets/packs/script_latin/pages/page_latin_A.json',
+      );
+      final a = parseSvgPath(page['outlinePath'] as String);
+      // The legs, the bar between them, and the hole above the bar.
+      expect(a.contains(const Offset(370, 800)), isTrue, reason: 'left leg');
+      expect(a.contains(const Offset(654, 800)), isTrue, reason: 'right leg');
+      expect(a.contains(const Offset(512, 625)), isTrue, reason: 'crossbar');
+      expect(a.contains(const Offset(512, 500)), isFalse, reason: 'hole');
+      // Between the legs, under the bar, stays empty.
+      expect(a.contains(const Offset(512, 780)), isFalse, reason: 'notch');
+      // The hole is part of the letter's own region, not a separate one.
+      final regions = (page['regions'] as List).cast<Map<String, dynamic>>();
+      expect(regions.where((r) => r['label'] == 'letter'), hasLength(1));
+      expect(
+        regions.length,
+        greaterThan(1),
+        reason: 'one fill must not finish',
+      );
+    },
+  );
+
+  test('letter and number pages have no ground bar (UX audit Major 8)', () {
+    final problems = <String>[];
+    for (final f in pageFiles()) {
+      final path = f.path.replaceAll(r'\', '/');
+      if (!path.contains('/page_latin_')) continue;
+      for (final r in readPage(f.path)['regions'] as List) {
+        if ((r as Map)['label'] == 'ground') problems.add(path);
+      }
+    }
+    expect(problems, isEmpty);
+  });
 }

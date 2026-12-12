@@ -295,12 +295,13 @@ List<P> ribbon(String l) {
 
 final letters = <String, List<Stroke>>{
   // Legs from the apex to the middle of each foot (outer and inner edges
-  // 300/414 and 610/724 at 880); bar inside the solid top above the notch
-  // (520), between the outer edges at y 495.
+  // 300/414 and 610/724 at 880; at y 215 the left leg's centre is 502, so
+  // both legs start at the apex's middle); the bar runs through the middle
+  // of the crossbar (580–670), 40 px inside the outer edges.
   'A': [
-    st([ln((512, 215), (373, 825))]),
-    st([ln((512, 215), (651, 825))]),
-    st([ln((435, 495), (589, 495))]),
+    st([ln((512, 215), (369, 825))]),
+    st([ln((512, 215), (655, 825))]),
+    st([ln((395, 625), (629, 625))]),
   ],
   // Stem 300–400; bowls half way between the outer curve and the counters
   // (260–400, 620–800); the bowls meet the stem at the waist (y 400–620).

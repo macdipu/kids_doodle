@@ -1,9 +1,11 @@
 {
   "id": "page_latin_A", "theme": "letters", "width": 1024, "height": 1024,
-  "outlinePath": "M300 880 L512 160 L724 880 L610 880 L512 520 L414 880 Z",
+  "outlinePath": "M300 880 L457 160 L567 160 L724 880 L610 880 L564 670 L460 670 L414 880 Z M512 431 L479 580 L545 580 Z",
   "regions": [
-    {"id": "r1", "path": "M300 880 L512 160 L724 880 L610 880 L512 520 L414 880 Z", "targetColor": 0, "label": "letter"},
-    {"id": "r2", "path": "M120 940 L904 940 L904 1000 L120 1000 Z", "targetColor": 1, "label": "ground"}
+    {"id": "r1", "path": "M300 880 L457 160 L567 160 L724 880 L610 880 L564 670 L460 670 L414 880 Z M512 431 L479 580 L545 580 Z", "targetColor": 0, "label": "letter"},
+    {"id": "r2", "path": "M940 780 C940 813 913 840 880 840 C847 840 820 813 820 780 C820 747 847 720 880 720 C913 720 940 747 940 780 Z", "targetColor": 0, "label": "apple"},
+    {"id": "r3", "path": "M884 722 C884 690 910 672 940 676 C940 706 914 724 884 722 Z", "targetColor": 1, "label": "leaf"},
+    {"id": "r4", "path": "M110 140 L125 180 L167 181 L134 208 L145 249 L110 225 L75 249 L86 208 L53 181 L95 180 Z", "targetColor": 2, "label": "star"}
   ],
-  "palette": ["#E53935", "#43A047"]
+  "palette": ["#E53935", "#43A047", "#FDD835"]
 }
