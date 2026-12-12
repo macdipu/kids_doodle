@@ -7,6 +7,7 @@
 //   flutter test tool/gen_app_icon.dart --plain-name concepts   # preview
 //   flutter test tool/gen_app_icon.dart --plain-name generate   # write
 //   flutter test tool/gen_app_icon.dart --plain-name splash     # frames
+//   flutter test tool/gen_app_icon.dart --plain-name store      # store/icon_512.png
 //
 // It runs under `flutter test` because drawing needs `dart:ui`. Previews
 // go to build/app_icon_concepts.png and build/app_icon_preview.png.
@@ -502,6 +503,14 @@ void main() {
         }
       },
     );
+  });
+
+  test('store', () async {
+    // Play Store icon: 512 px, 32-bit, full bleed (Play rounds corners).
+    final image = await drawIcon(const ui.Size.square(512)).toImage(512, 512);
+    File('store/icon_512.png')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(await _png(image));
   });
 
   test('generate', () async {
