@@ -73,9 +73,10 @@ About 2,000 characters (limit 4,000). **OWNER:** check each feature line against
 
 ## Graphics
 
-- App icon: 512 × 512 PNG, 32-bit. **OWNER:** export it from the same source as the launcher icon (`tool/gen_app_icon.dart`); the project has no 512 px export yet.
-- Feature graphic: 1024 × 500 PNG/JPEG. Not made yet.
+- App icon: 512 × 512 PNG, 32-bit. Made: `store/icon_512.png` (`flutter test tool/gen_app_icon.dart --plain-name store`).
+- Feature graphic: 1024 × 500 PNG/JPEG. Made: `store/feature_graphic_1024x500.png` (`flutter test tool/gen_store_assets.dart`).
 - Phone screenshots: 2 to 8, 16:9 or 9:16, each side 320–3840 px. Play recommends at least 4 at 1080 × 1920 or larger for the listing to be shown in more places.
+  Made: 8 phone shots (1080 × 1920), 4 for 7-inch tablets (1920 × 1200) and 4 for 10-inch tablets (2560 × 1600) in `store/`; `store/README.md` has captions and the upload checklist.
 - 7-inch and 10-inch tablet screenshots: recommended (the app supports landscape tablets), up to 8 each.
 
 ### Screens to capture (do not capture yet)
@@ -159,6 +160,6 @@ Points the owner should be aware of (OWNER, confirm the answer above still holds
 
 - Fill `[DEVELOPER NAME]`, `[CONTACT EMAIL]` and `[EFFECTIVE DATE]` in `PRIVACY_POLICY.md`; set GitHub Pages Source to "GitHub Actions" (repo Settings → Pages) once so the `privacy-policy` workflow publishes it at `https://macdipu.github.io/kids_doodle/privacy-policy/`; paste that URL in the listing
 - Back up the upload key (`android/app/kids_doodle.jks`, created 2026-12-11) and its passwords outside the repository (`RELEASE.md`)
-- 512 px icon, feature graphic and screenshots
+- Upload `store/` images in Play Console (`store/README.md` checklist); optionally retake on a real device
 - Fill the target audience, content rating and data safety forms in Play Console using the answers above
 - Recruit at least 12 closed testers if the developer account is a personal one created after 13 Nov 2023 (`RELEASE.md`)
