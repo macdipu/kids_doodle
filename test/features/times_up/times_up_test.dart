@@ -12,6 +12,7 @@ import 'package:smart_kids_doodle/core/db/db_providers.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/screen_time/screen_time_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/grown_ups_icon.dart';
 import 'package:smart_kids_doodle/features/home_map/home_map_screen.dart';
 import 'package:smart_kids_doodle/features/times_up/times_up_screen.dart';
 
@@ -63,6 +64,16 @@ void main() {
     await settle(tester);
     expect(find.byType(TimesUpScreen), findsOneWidget);
 
+    // The grown-ups button is a gear, not the padlock that means "locked"
+    // (UX audit minor 16).
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('times_up_grownups')),
+        matching: find.byIcon(grownUpsIcon),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.lock_rounded), findsNothing);
     // The gate stays reachable so a grown-up can change the limit.
     await tester.tap(find.byKey(const Key('times_up_grownups')));
     await settle(tester);

@@ -62,6 +62,9 @@ void main() {
     tester,
   ) async {
     await pumpMeet(tester, 'latin_A');
+    // On entry it says the letter, its first picture word and that the
+    // pictures can be tapped (UX audit minor 18).
+    expect(audio.spoken, ['A! A is for Apple. Tap the pictures!']);
     expect(drawsPicture(tester, 'Apple'), isTrue);
     expect(drawsPicture(tester, 'Ant'), isTrue);
     expect(find.byIcon(Icons.image_rounded), findsNothing);

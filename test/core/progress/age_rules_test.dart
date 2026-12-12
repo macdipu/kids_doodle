@@ -53,6 +53,15 @@ void main() {
     expect(kinder.gameDemoEveryRound, isFalse);
   });
 
+  test('coloring offers fewer choices to 2–3 only', () {
+    expect(toddler.simpleColoring, isTrue);
+    expect(toddler.coloringColors, 8);
+    for (final r in [preK, kinder]) {
+      expect(r.simpleColoring, isFalse);
+      expect(r.coloringColors, 12);
+    }
+  });
+
   test('no child plays at 3–4', () {
     expect(AgeRules.of(null).band, AgeBand.preK);
   });

@@ -25,13 +25,14 @@ void main() {
     await tester.runAsync(() async {
       repo = await ContentRepository.load(DiskPackAssets());
     });
+    final audio = FakeAudio();
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         contentRepositoryProvider.overrideWith((ref) => repo),
-        audioServiceProvider.overrideWithValue(FakeAudio()),
+        audioServiceProvider.overrideWithValue(audio),
       ],
     );
     addTearDown(container.dispose);
@@ -57,6 +58,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('island_activities')));
     await settle(tester);
+    // The menu says what to do on entry (UX audit minor 11).
+    expect(audio.spoken, contains('What shall we do? Pick one!'));
     // Every activity is open: no locks on this path.
     for (final s in StepType.values) {
       expect(find.byKey(Key('activity_${s.name}')), findsOneWidget);
@@ -65,6 +68,8 @@ void main() {
     await settle(tester);
 
     expect(find.byKey(const Key('activity_badge')), findsOneWidget);
+    // So does the picker.
+    expect(audio.spoken.last, 'Which one? Tap it to start!');
     expect(find.byKey(const Key('pick_latin_Z')), findsOneWidget);
     await tester.tap(find.byKey(const Key('pick_latin_A')));
     await settle(tester);

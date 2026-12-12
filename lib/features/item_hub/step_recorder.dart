@@ -7,7 +7,8 @@ import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
 
-/// Records a finished Meet or Watch step (1 star, FR-RWD-01). Failures are
+/// Records a finished Meet or Watch step (1 star, FR-RWD-01; shown as a
+/// tick, ADR-072). Failures are
 /// logged and swallowed; a child never sees a save error.
 Future<void> recordStepDone(
   WidgetRef ref, {

@@ -7,6 +7,7 @@ import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
+import 'package:smart_kids_doodle/core/widgets/grown_ups_icon.dart';
 import 'package:smart_kids_doodle/core/widgets/mascot.dart';
 
 /// Calm end-of-play screen (FR-PAR-04). Icons only: a sleeping moon, a
@@ -65,7 +66,7 @@ class _TimesUpScreenState extends ConsumerState<TimesUpScreen> {
                 child: GameButton(
                   key: const Key('times_up_grownups'),
                   color: GameColors.purple,
-                  icon: Icons.lock_rounded,
+                  icon: grownUpsIcon,
                   onPressed: () => context.go('/gate?next=%2Fparent'),
                 ),
               ),

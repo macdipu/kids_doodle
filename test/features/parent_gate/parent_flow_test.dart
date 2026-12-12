@@ -12,6 +12,7 @@ import 'package:smart_kids_doodle/core/parent_gate/parent_gate_providers.dart';
 import 'package:smart_kids_doodle/core/parent_gate/parent_gate_service.dart';
 import 'package:smart_kids_doodle/core/progress/profile_repository.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
+import 'package:smart_kids_doodle/core/widgets/grown_ups_icon.dart';
 import 'package:smart_kids_doodle/features/profile_select/profile_select_screen.dart';
 
 /// In-memory stand-in so these tests need no database.
@@ -192,6 +193,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ProfileSelectScreen), findsOneWidget);
       expect(find.byKey(const Key('grownups_button')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('grownups_button')),
+          matching: find.byIcon(grownUpsIcon),
+        ),
+        findsOneWidget,
+      );
       expect(find.byType(Text), findsNothing);
     },
   );

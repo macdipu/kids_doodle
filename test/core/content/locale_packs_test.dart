@@ -150,6 +150,9 @@ void main() {
         'prompt.look_at_me',
         'prompt.sound_safari',
         'prompt.sound_safari_found',
+        'prompt.activities',
+        'prompt.pick_item',
+        'prompt.meet',
         'praise.great_job',
       ];
       for (final key in [
@@ -159,6 +162,17 @@ void main() {
       ]) {
         expect(en[key], isNotNull, reason: key);
       }
+    });
+
+    test('praise variants: the locale has its own, else English', () {
+      final en = Phrasebook(repo, 'en').keysWithPrefix('praise.');
+      expect(en, contains('praise.great_job'));
+      expect(en.length, greaterThanOrEqualTo(4));
+      expect(Phrasebook(repo, 'zz').keysWithPrefix('praise.'), [
+        'praise.great_job',
+      ]);
+      expect(Phrasebook(repo, 'xx').keysWithPrefix('praise.'), en);
+      expect(Phrasebook(null, 'en').keysWithPrefix('praise.'), isEmpty);
     });
 
     test("picture words: the locale's list, else English in English", () {

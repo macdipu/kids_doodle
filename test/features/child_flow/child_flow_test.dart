@@ -99,10 +99,11 @@ void main() {
     expect(isEnabled(tester, 'step_color'), isFalse);
     expect(isEnabled(tester, 'step_play'), isFalse);
 
-    // Meet: the letter is spoken, the next arrow returns to the hub.
+    // Meet: the letter and its word are spoken, the next arrow returns to
+    // the hub.
     await tester.tap(find.byKey(const Key('step_meet')));
     await settle(tester);
-    expect(audio.spoken, contains('A'));
+    expect(audio.spoken, contains('A! A is for Apple. Tap the pictures!'));
     await tester.tap(find.byKey(const Key('next_button')));
     await settle(tester);
     expect(find.byKey(const Key('hub_glyph')), findsOneWidget);
@@ -117,6 +118,9 @@ void main() {
     await settle(tester);
     expect(isEnabled(tester, 'step_dotTrace'), isTrue);
     expect(find.byKey(const Key('step_freeTrace')), findsNothing);
+    // Meet and Watch cannot go better or worse: the hub shows them done
+    // with a tick, not 1 of 3 stars (ADR-072).
+    expect(find.byKey(const Key('step_meter_done')), findsNWidgets(2));
 
     final rows = (await tester.runAsync(
       () => db.select(db.cardProgress).get(),

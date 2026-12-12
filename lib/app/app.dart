@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_kids_doodle/app/kid_page_transitions.dart';
 import 'package:smart_kids_doodle/app/router.dart';
 import 'package:smart_kids_doodle/core/audio/audio_providers.dart';
 import 'package:smart_kids_doodle/core/audio/sfx.dart';
@@ -12,7 +13,7 @@ import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 
 /// Bright, rounded theme. Child screens draw their own game look; this
 /// styles Parent Zone, the gate and dialogs to match.
-final ThemeData _theme = () {
+final ThemeData appTheme = () {
   final scheme = ColorScheme.fromSeed(
     seedColor: GameColors.orange,
     dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
@@ -25,6 +26,8 @@ final ThemeData _theme = () {
     // download Roboto from fonts.gstatic.com.
     fontFamily: 'Roboto',
     colorScheme: scheme,
+    // One short fade-and-grow page transition everywhere (NFR-03, ADR-072).
+    pageTransitionsTheme: kidPageTransitionsTheme,
     scaffoldBackgroundColor: const Color(0xFFFFF8EC),
     appBarTheme: const AppBarTheme(
       backgroundColor: GameColors.orange,
@@ -101,7 +104,7 @@ class App extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       // Bright, saturated colours so tool bars on activity screens match the
       // game look of the menus.
-      theme: _theme,
+      theme: appTheme,
       routerConfig: ref.watch(routerProvider),
       // The child's "reduce motion" setting stills looping animations
       // everywhere, the same way the platform setting does.

@@ -15,7 +15,7 @@ import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/pointing_hand.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
-import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
+import 'package:smart_kids_doodle/core/widgets/step_meter.dart';
 import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
@@ -36,6 +36,11 @@ const groupNames = <String, String>{
   'words': 'Words',
 };
 
+/// Groups drawn as a sign of their own instead of their first card, where
+/// that card would look like another group's: the red colour card is an
+/// apple, like the fruits (UX audit minor 11).
+const groupIcons = <String, IconData>{'colors': Icons.palette_rounded};
+
 /// Second half of the activity-first journey: the cards that have this
 /// [step], one group at a time (letters, animals, birds, fruits…), with
 /// the stars earned in this step. A tap goes straight into the activity.
@@ -54,6 +59,17 @@ class ActivityItemsScreen extends ConsumerStatefulWidget {
 
 class _ActivityItemsScreenState extends ConsumerState<ActivityItemsScreen> {
   String? _group;
+
+  /// Says what to do on entry (UX audit minor 11, ADR-069).
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(ref.read(voiceProvider).line('prompt.pick_item'));
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +151,7 @@ class _ActivityItemsScreenState extends ConsumerState<ActivityItemsScreen> {
                                 card: card,
                                 color: GameColors
                                     .cycle[i % GameColors.cycle.length],
+                                step: step,
                                 stars: stars[card.id] ?? 0,
                                 isNext: i == next,
                                 onTap: () async {
@@ -234,7 +251,25 @@ class _GroupButton extends StatelessWidget {
           color: onWhite ? GameColors.white : GameColors.blue,
           semanticLabel: groupNames[group] ?? group,
           onPressed: onTap,
-          child: CardFace(face, size: onWhite ? 60 : 40, plain: true),
+          child: switch (groupIcons[group]) {
+            // A rainbow palette, so it reads as "colours".
+            final IconData icon => ShaderMask(
+              key: Key('group_icon_$group'),
+              shaderCallback: (rect) => const SweepGradient(
+                colors: [
+                  GameColors.red,
+                  GameColors.orange,
+                  GameColors.yellow,
+                  GameColors.green,
+                  GameColors.blue,
+                  GameColors.purple,
+                  GameColors.red,
+                ],
+              ).createShader(rect),
+              child: Icon(icon, size: 56, color: GameColors.white),
+            ),
+            null => CardFace(face, size: onWhite ? 60 : 40, plain: true),
+          },
         ),
       ),
     );
@@ -244,6 +279,7 @@ class _GroupButton extends StatelessWidget {
 class _Tile extends StatelessWidget {
   const _Tile({
     required this.card,
+    required this.step,
     required this.color,
     required this.stars,
     required this.isNext,
@@ -251,6 +287,7 @@ class _Tile extends StatelessWidget {
   });
 
   final ContentCard card;
+  final StepType step;
   final Color color;
   final int stars;
   final bool isNext;
@@ -306,7 +343,7 @@ class _Tile extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: StarMeter(stars: stars, size: 22),
+              child: StepMeter(step: step, stars: stars, size: 22),
             ),
           ),
         ],

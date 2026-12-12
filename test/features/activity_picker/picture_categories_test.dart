@@ -101,6 +101,24 @@ void main() {
     expect(find.byKey(const Key('pick_latin_A')), findsOneWidget);
     expect(find.byKey(const Key('pick_animals_cat')), findsNothing);
 
+    // Colours show a palette, not the red card's apple, so they do not
+    // look like the fruits (UX audit minor 11).
+    expect(find.byKey(const Key('group_icon_colors')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('group_colors')),
+        matching: find.byType(CardFace),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('group_fruits')),
+        matching: find.byType(CardFace),
+      ),
+      findsOneWidget,
+    );
+
     await tester.tap(find.byKey(const Key('group_animals')));
     await settle(tester);
     expect(audio.spoken, contains('Animals'));

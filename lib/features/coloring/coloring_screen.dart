@@ -7,8 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/coloring/coloring_document.dart';
 import 'package:smart_kids_doodle/core/coloring/page_painter.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
+import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/progress/handedness.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
+import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
 import 'package:smart_kids_doodle/core/widgets/game_board.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
@@ -133,12 +135,17 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     final size = MediaQuery.sizeOf(context);
     final landscape = size.width > size.height;
     final leftHanded = watchLeftHanded(ref);
+    // 2–3 year olds see fewer choices at once (UX audit minor 10): no
+    // brush or colour by number, 8 colours and no specials or pot.
+    final age = ref.watch(ageRulesProvider);
+    final simple = age.simpleColoring;
+    final colourCount = math.min(age.coloringColors, kidPalette.length);
     final tools = [
       for (final (tool, icon) in [
         (ColoringTool.fill, Icons.format_color_fill_rounded),
-        (ColoringTool.brush, Icons.brush_rounded),
+        if (!simple) (ColoringTool.brush, Icons.brush_rounded),
         (ColoringTool.paint, Icons.gesture_rounded),
-        (ColoringTool.numbers, Icons.onetwothree_rounded),
+        if (!simple) (ColoringTool.numbers, Icons.onetwothree_rounded),
         (ColoringTool.reveal, Icons.auto_fix_high_rounded),
         (ColoringTool.stickers, Icons.emoji_emotions_rounded),
       ])
@@ -151,7 +158,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     ];
 
     // The palette keeps the height of its fullest row set (fill: tools in
-    // portrait, 12 colours, rainbow, glitter) whatever the tool, so the
+    // portrait, the colours, rainbow, glitter) whatever the tool, so the
     // picture never jumps when the tool changes.
     const swatch = 64.0;
     const gap = 6.0;
@@ -161,18 +168,20 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     );
     double heightFor(int items) =>
         (items / perRow).ceil() * (swatch + gap) - gap;
-    // Fill mode is the fullest: 12 colours, rainbow, glitter, pattern and
+    // Fill mode is the fullest: the colours, rainbow, glitter, pattern and
     // the pot. In landscape the tools (and then the pot) stand in a side
     // column when it has the room; otherwise they join the palette.
-    const colours = 12 + 3;
+    final colours = colourCount + (simple ? 0 : 3);
+    final pots = simple ? 0 : 1;
     final sideHeight = size.height - 96 - 16;
     bool sideFits(int items, int paletteItems) =>
         landscape &&
         sideHeight - heightFor(paletteItems) >= items * (swatch + 8) - 8;
-    final sideTools = sideFits(tools.length, colours + 1);
-    final potInColumn = sideTools && sideFits(tools.length + 1, colours);
+    final sideTools = sideFits(tools.length, colours + pots);
+    final potInColumn =
+        pots > 0 && sideTools && sideFits(tools.length + 1, colours);
     final paletteHeight = heightFor(
-      (sideTools ? 0 : tools.length) + colours + (potInColumn ? 0 : 1),
+      (sideTools ? 0 : tools.length) + colours + (potInColumn ? 0 : pots),
     );
 
     // Magic reveal (FR-COL-05) uses no colours, and undo, clear and done
@@ -180,9 +189,12 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
     final revealing = state.tool == ColoringTool.reveal;
     final stickering = state.tool == ColoringTool.stickers;
     // The mixing pot (FR-COL-08): not in colour by number, which uses the
-    // page's own colours.
+    // page's own colours, and not for 2–3.
     final showPot =
-        state.tool != ColoringTool.numbers && !revealing && !stickering;
+        !simple &&
+        state.tool != ColoringTool.numbers &&
+        !revealing &&
+        !stickering;
     final pot = _PotSwatch(
       key: const Key('pot'),
       mixing: state.mixing,
@@ -219,7 +231,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
               onTap: () => controller.selectSticker(i),
             )
         else if (!revealing)
-          for (var i = 0; i < kidPalette.length; i++)
+          for (var i = 0; i < colourCount; i++)
             GestureDetector(
               key: Key('swatch_$i'),
               onTap: () => controller.selectColor(i),
@@ -248,7 +260,7 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                 ),
               ),
             ),
-        if (state.tool == ColoringTool.fill) ...[
+        if (state.tool == ColoringTool.fill && !simple) ...[
           _SpecialSwatch(
             key: const Key('swatch_rainbow'),
             selected: state.selectedColor == ColoringController.rainbowIndex,
@@ -419,18 +431,31 @@ class _ColoringScreenState extends ConsumerState<ColoringScreen>
                             }
                           : null,
                     ),
-                    if (state.canFinish && !revealing) ...[
-                      const SizedBox(width: 12),
-                      GameButton(
+                  ],
+                ),
+              ),
+              // The done tick stands alone at the top centre, away from the
+              // red clear button (UX audit minor 15), and breathes so the
+              // child sees the page can be finished.
+              if (state.canFinish && !revealing)
+                Positioned(
+                  top: 16,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Bobbing(
+                      amplitude: 0,
+                      scale: 0.08,
+                      period: const Duration(milliseconds: 1400),
+                      child: GameButton(
                         key: const Key('done_button'),
                         color: GameColors.green,
                         icon: Icons.check_rounded,
                         onPressed: controller.finish,
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
-              ),
             ],
           ),
         ),

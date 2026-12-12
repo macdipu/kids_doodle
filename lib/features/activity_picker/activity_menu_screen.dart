@@ -27,11 +27,27 @@ const activityNames = <StepType, String>{
 /// Activity-first journey: the child picks what to do (trace, color,
 /// play...) and then which letter. The letter-first hub stays as the other
 /// way in. Every activity is open here; locks only apply in the hub.
-class ActivityMenuScreen extends ConsumerWidget {
+class ActivityMenuScreen extends ConsumerStatefulWidget {
   const ActivityMenuScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ActivityMenuScreen> createState() => _ActivityMenuScreenState();
+}
+
+class _ActivityMenuScreenState extends ConsumerState<ActivityMenuScreen> {
+  /// Says what to do on entry (UX audit minor 11, ADR-069).
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(ref.read(voiceProvider).line('prompt.activities'));
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final voice = ref.read(voiceProvider);
     return Scaffold(
       body: GameScene(

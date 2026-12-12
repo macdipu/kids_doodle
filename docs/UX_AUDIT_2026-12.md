@@ -31,15 +31,15 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
 | 7 | Major | Drawing pad | Tool rows scroll sideways and are cut off in portrait. In landscape the colours sit below the brushes in a half-visible scrolling panel. | Recommendation |
 | 8 | Major | Content: letter coloring pages | The A page has no crossbar (it reads as "Λ"). Every letter page has an empty "ground" rectangle. | Recommendation |
 | 9 | Major | Games (drag) | No hand demonstrates the drag, and games have no idle re-prompt. | **Fixed** (ADR-070) |
-| 10 | Minor | Coloring | 22 choices on one screen (6 tools, 12 colours, 4 specials) is a lot for a 2–3 year old. | Recommendation |
-| 11 | Minor | Activity picker | No entry prompt. 10 group buttons plus up to 26 cards. Colours and fruits both use an apple. The selected group is shown only by size. | Recommendation |
-| 12 | Minor | Meet / Watch rewards | Meet and Watch give 1 star, which looks like a poor result. | Recommendation |
-| 13 | Minor | Reward | Always says "Great job!". | Recommendation |
-| 14 | Minor | Shapes cards | A green "ground" bar sits under every shape. | Recommendation |
-| 15 | Minor | Coloring | The done tick sits beside the trash can (top right). The A page finishes after one fill. | Recommendation |
-| 16 | Minor | Icons | The padlock is both "grown-ups" and "locked step". | Recommendation |
+| 10 | Minor | Coloring | 22 choices on one screen (6 tools, 12 colours, 4 specials) is a lot for a 2–3 year old. | **Fixed** (2be8746) |
+| 11 | Minor | Activity picker | No entry prompt. 10 group buttons plus up to 26 cards. Colours and fruits both use an apple. The selected group is shown only by size. | **Fixed** in part (ae0bdef) |
+| 12 | Minor | Meet / Watch rewards | Meet and Watch give 1 star, which looks like a poor result. | **Fixed** (1aa4887, ADR-072) |
+| 13 | Minor | Reward | Always says "Great job!". | **Fixed** (ec0b24a) |
+| 14 | Minor | Shapes cards | A green "ground" bar sits under every shape. | **Fixed** (f921b48) |
+| 15 | Minor | Coloring | The done tick sits beside the trash can (top right). The A page finishes after one fill. | **Fixed** in part (2be8746) |
+| 16 | Minor | Icons | The padlock is both "grown-ups" and "locked step". | **Fixed** (c262b1c) |
 | 17 | Minor | Home | In the debug build the map shows nothing for about 10 s on first load. | Check in release |
-| 18 | Minor | Meet | Says only "A". The picture tiles do not look tappable. | Recommendation |
+| 18 | Minor | Meet | Says only "A". The picture tiles do not look tappable. | **Fixed** (bd84f0e) |
 
 ## Findings by journey
 
@@ -111,7 +111,7 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
   - magic wand: "Rub the picture with your finger to find what is hiding!"
   - stickers
 - Strings: `prompt.color.<tool>`. Tests: in `test/features/coloring/coloring_screen_test.dart`.
-- Not fixed (Minor 10, 15):
+- Not fixed here (Minor 10, 15; fixed later, see "Minor findings fixed"):
   - 22 choices on one screen.
   - The done tick sits next to the trash can, so a child aiming for "finished" can hit clear (clear does ask for a confirm, so nothing is lost).
   - The tick does not pulse when the page could be finished.
@@ -181,6 +181,20 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
 - Stars fill one by one, with a sticker and a cheer (15, 24).
 - Minor 13: always "Great job!". Suggestion: rotate 4–5 praise lines (`praise.*`).
 
+### Minor findings fixed (2026-12-12)
+
+Branch `fix/ux-minor-and-transitions`. Checked by widget tests, not on a device.
+
+- Minor 10 (coloring, 22 choices): 2–3 year olds get fill, free paint, magic reveal and stickers, 8 colours, and no rainbow, glitter, pattern or pot: 12 choices (`AgeRules.simpleColoring`, ADR-029). 3–4 and 4–6 keep everything; their tools are not regrouped, because a separate tool row would take a palette row from the picture on a phone.
+- Minor 15 (coloring, done tick): the tick moved to the top centre, away from undo and the red trash can, and breathes while the page can be finished. Not changed: the A page still finishes after one fill (Major 8, page content).
+- Minor 11 (activity picker): the menu says "What shall we do? Pick one!" and the picker "Which one? Tap it to start!" on entry (`prompt.activities`, `prompt.pick_item`). The colours group shows a rainbow palette, not the red card's apple. Not changed: the number of group buttons and cards, and the selected group's look (bigger, with a gold ring).
+- Minor 18 (Meet): on entry a card with picture words says "A! A is for Apple. Tap the pictures!" (`prompt.meet`, the first picture word from the card's data). Other cards say their name as before.
+- Minor 12 (Meet and Watch stars): the hub and the activity picker show a green tick for these steps, not a star meter. They still save 1 star (ADR-072).
+- Minor 13 (praise): five `praise.*` lines; the reward and a tap on Doodle say one other than the last.
+- Minor 14 (shape ground bar): removed from the 12 shape pages (`tool/gen_shapes.dart`). The letter and number pages keep theirs (Major 8).
+- Minor 16 (padlock): grown-ups buttons (home map, profile select, time's up) show a gear; the padlock means only "locked".
+- Not done: Minor 17 needs a release-build check, not a code change.
+
 ### Not walked on the device
 
 The following were judged from code only:
@@ -199,7 +213,7 @@ Whether a 2–3 year old:
 
 - understands "drag";
 - finds the hand before the 5 s idle hint;
-- puts up with 22 coloring choices;
+- copes with the coloring choices (12 at 2–3 since the minor fixes, 22 from 3);
 - reads the padlock as "not yet";
 - notices the Next arrow.
 

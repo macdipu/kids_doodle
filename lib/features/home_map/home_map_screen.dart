@@ -17,6 +17,7 @@ import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
+import 'package:smart_kids_doodle/core/widgets/grown_ups_icon.dart';
 import 'package:smart_kids_doodle/core/widgets/mascot.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/star_counter.dart';
@@ -279,7 +280,7 @@ class HomeMapScreen extends ConsumerWidget {
                         color: GameColors.grey,
                         width: 64,
                         height: 64,
-                        icon: Icons.lock_rounded,
+                        icon: grownUpsIcon,
                         semanticLabel: 'grown-ups',
                         onPressed: () => context.go('/gate?next=%2Fparent'),
                       ),

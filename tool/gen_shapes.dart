@@ -1,6 +1,7 @@
 // Generates the Shapes world (FR-TRC-11): 12 shape cards in world
 // `shapeMountain`, each with a stroke set traced the way a child draws the
-// shape and a coloring page that is the solid shape plus the ground.
+// shape and a coloring page that is the solid shape alone (no ground bar:
+// it looked like part of the shape, UX audit minor 14).
 //
 // The shapes are the ten the games already know (circle, square, triangle,
 // star, heart, diamond, oval, rectangle, pentagon, hexagon) plus a crescent
@@ -299,14 +300,8 @@ void main() {
       'outlinePath': shape,
       'regions': [
         {'id': 'r1', 'path': shape, 'targetColor': 0, 'label': name},
-        {
-          'id': 'r2',
-          'path': 'M120 940 L904 940 L904 1000 L120 1000 Z',
-          'targetColor': 1,
-          'label': 'ground',
-        },
       ],
-      'palette': [color, '#43A047'],
+      'palette': [color],
     };
     File('$root/pages/page_$id.json')
         .writeAsStringSync('${enc.convert(page)}\n');
