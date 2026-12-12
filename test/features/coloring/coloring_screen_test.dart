@@ -91,6 +91,31 @@ void main() {
     expect(rows.single.bestStars, 3);
   });
 
+  testWidgets('2–3 year olds see fewer choices (UX audit minor 10)', (
+    tester,
+  ) async {
+    await _open(tester, ageBand: AgeBand.toddler);
+    for (final tool in ['fill', 'paint', 'reveal', 'stickers']) {
+      expect(find.byKey(Key('tool_$tool')), findsOneWidget, reason: tool);
+    }
+    for (final tool in ['brush', 'numbers']) {
+      expect(find.byKey(Key('tool_$tool')), findsNothing, reason: tool);
+    }
+    expect(find.byKey(const Key('swatch_7')), findsOneWidget);
+    expect(find.byKey(const Key('swatch_8')), findsNothing);
+    for (final special in ['swatch_rainbow', 'swatch_glitter', 'pot']) {
+      expect(find.byKey(Key(special)), findsNothing, reason: special);
+    }
+  });
+
+  testWidgets('3–4 keeps every tool, colour and special', (tester) async {
+    await _open(tester);
+    expect(find.byKey(const Key('tool_numbers')), findsOneWidget);
+    expect(find.byKey(const Key('swatch_11')), findsOneWidget);
+    expect(find.byKey(const Key('swatch_rainbow')), findsOneWidget);
+    expect(find.byKey(const Key('pot')), findsOneWidget);
+  });
+
   testWidgets('brush inside the lines, then done saves the step', (
     tester,
   ) async {
@@ -155,6 +180,12 @@ void main() {
     await tester.pump();
     expect(session.document.strokes, hasLength(2));
     expect(session.document.strokes.last.regionId, isNull);
+
+    // The done tick stands well away from the clear button (UX audit
+    // minor 15).
+    final tick = tester.getCenter(find.byKey(const Key('done_button')));
+    final trash = tester.getCenter(find.byKey(const Key('clear_button')));
+    expect((tick - trash).distance, greaterThan(150));
 
     await tester.tap(find.byKey(const Key('done_button')));
     await settle(tester, rounds: 8);
@@ -470,7 +501,7 @@ Future<
     Offset Function(String) pointIn,
   })
 >
-_open(WidgetTester tester) async {
+_open(WidgetTester tester, {AgeBand ageBand = AgeBand.preK}) async {
   late ContentRepository repo;
   await tester.runAsync(() async {
     repo = await ContentRepository.load(DiskPackAssets());
@@ -490,7 +521,7 @@ _open(WidgetTester tester) async {
   final child = (await tester.runAsync(
     () => container
         .read(profileRepositoryProvider)
-        .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+        .create(nickname: 'Kid', avatar: 'fox', ageBand: ageBand),
   ))!;
   await tester.runAsync(
     () => container.read(activeProfileProvider.notifier).select(child),

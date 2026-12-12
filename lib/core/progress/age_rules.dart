@@ -50,4 +50,12 @@ class AgeRules {
 
   /// Whether Doodle repeats the spoken hint after a quiet spell.
   bool get idlePrompts => band == AgeBand.toddler;
+
+  /// Coloring shows fewer choices at once (UX audit minor 10): 2–3 gets
+  /// fill, free paint, magic reveal and stickers, the first
+  /// [coloringColors] colours, and no rainbow, glitter, pattern or pot.
+  bool get simpleColoring => band == AgeBand.toddler;
+
+  /// How many of the kid palette's colours coloring offers.
+  int get coloringColors => band == AgeBand.toddler ? 8 : 12;
 }
