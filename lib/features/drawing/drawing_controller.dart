@@ -167,9 +167,15 @@ class DrawingController extends _$DrawingController {
 
   // ---- Tools -----------------------------------------------------------
 
+  /// Says a tool choice by its voice-pack key (`draw.*`, ADR-071); a
+  /// missing line is silent.
+  void _say(String key) => unawaited(ref.read(voiceProvider).line(key));
+
+  /// Picks a brush and says its name.
   void setBrush(BrushType b) {
     if (!drawingBrushes.contains(b)) return;
     _session.brush = b;
+    _say('draw.brush.${b.name}');
     state = _viewState();
   }
 
@@ -181,12 +187,17 @@ class DrawingController extends _$DrawingController {
     state = _viewState();
   }
 
+  /// Picks a brush size and says it (small, medium, big).
   void setSize(int index) {
-    _session.width = drawingSizes[index.clamp(0, 2)];
+    final i = index.clamp(0, 2);
+    _session.width = drawingSizes[i];
+    _say('draw.size.$i');
     state = _viewState();
   }
 
+  /// Picks a stamp shape (and the stamp brush) and says the shape.
   void setShape(String shape) {
+    unawaited(ref.read(voiceProvider).word(shape));
     _session
       ..shape = shape
       ..brush = BrushType.stamp;
@@ -195,12 +206,14 @@ class DrawingController extends _$DrawingController {
 
   void toggleMirror() {
     _session.mirror = !_session.mirror;
+    _say(_session.mirror ? 'draw.mirror.on' : 'draw.mirror.off');
     state = _viewState();
   }
 
   /// Switching keeps every stroke (FR-DRW-04).
   void setBackground(String id) {
     _session.setBackground(id);
+    _say('draw.background.$id');
     _changed();
   }
 

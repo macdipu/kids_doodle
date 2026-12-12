@@ -23,6 +23,7 @@ import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_controller.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_screen.dart';
+import 'package:smart_kids_doodle/features/drawing/drawing_tool_set.dart';
 
 import '../../core/content/content_repository_test.dart' show DiskPackAssets;
 import '../child_flow/child_flow_test.dart' show FakeAudio, settle;
@@ -49,6 +50,7 @@ Future<Harness> openPad(
   String path = '/draw/new',
   Size size = const Size(800, 1400),
   bool leftHanded = false,
+  AgeBand ageBand = AgeBand.preK,
 }) async {
   late ContentRepository repo;
   await tester.runAsync(() async {
@@ -69,7 +71,7 @@ Future<Harness> openPad(
   var child = (await tester.runAsync(
     () => container
         .read(profileRepositoryProvider)
-        .create(nickname: 'Kid', avatar: 'fox', ageBand: AgeBand.preK),
+        .create(nickname: 'Kid', avatar: 'fox', ageBand: ageBand),
   ))!;
   if (leftHanded) {
     child = child.copyWith(settings: child.settings.copyWith(leftHanded: true));
@@ -160,12 +162,19 @@ void main() {
     expect(p.dy, closeTo(0.3 / aspect, 0.02));
 
     // Tools: colour (name spoken), brush, size, background, mirror.
-    await tester.tap(find.byKey(const Key('color_4')));
-    await tester.tap(find.byKey(const Key('brush_neon')));
-    await tester.tap(find.byKey(const Key('size_2')));
-    await tester.tap(find.byKey(const Key('bg_night')));
-    await tester.tap(find.byKey(const Key('mirror_button')));
-    await tester.pump();
+    // Each sits in the tray its dock button opens (ADR-071).
+    Future<void> pick(String dock, String key) async {
+      await tester.tap(find.byKey(Key(dock)));
+      await tester.pump();
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pump();
+    }
+
+    await pick('dock_color', 'color_4');
+    await pick('dock_brush', 'brush_neon');
+    await pick('dock_size', 'size_2');
+    await pick('dock_more', 'bg_night');
+    await pick('dock_more', 'mirror_button');
     expect(audio.spoken, contains('Blue'));
     // A new pad said what it is for on entry (UX audit 2026-12).
     expect(audio.spoken.first, 'Draw anything you like with your finger!');
@@ -185,8 +194,7 @@ void main() {
     expect(controller.session.strokes, hasLength(2));
 
     // Stamp brush: the shape name is spoken on drop (FR-DRW-03).
-    await tester.tap(find.byKey(const Key('brush_stamp')));
-    await tester.pump();
+    await pick('dock_brush', 'brush_stamp');
     await tester.tap(find.byKey(const Key('shape_heart')));
     await tester.pump();
     await stroke(tester, a, a + const Offset(60, 0));
@@ -269,50 +277,119 @@ void main() {
   });
 
   group('the canvas fills the screen in any orientation (ADR-066)', () {
-    // Every touch target on the pad.
-    final toolKeys = [
-      for (final b in drawingBrushes) 'brush_${b.name}',
-      for (var i = 0; i < kidPalette.length; i++) 'color_$i',
-      for (var i = 0; i < drawingSizes.length; i++) 'size_$i',
-      for (final id in drawingBackgrounds) 'bg_$id',
+    const actionKeys = [
+      'home_button',
       'undo_button',
       'redo_button',
-      'mirror_button',
       'replay_button',
       'clear_button',
-      'home_button',
     ];
+    const dockKeys = ['dock_color', 'dock_brush', 'dock_size', 'dock_more'];
 
-    void expectTargets(WidgetTester tester, List<String> keys) {
+    // Each dock button and the choices its tray must show for [band].
+    List<(String, List<String>)> trays(AgeBand band) {
+      final set = DrawingToolSet.forBand(band);
+      return [
+        ('dock_color', [for (final i in set.colors) 'color_$i']),
+        ('dock_brush', [for (final b in set.brushes) 'brush_${b.name}']),
+        (
+          'dock_size',
+          [for (var i = 0; i < drawingSizes.length; i++) 'size_$i'],
+        ),
+        (
+          'dock_more',
+          ['mirror_button', for (final id in drawingBackgrounds) 'bg_$id'],
+        ),
+      ];
+    }
+
+    // Every key is a target of at least [min] dp, inside [bounds], and
+    // takes a touch at its centre (nothing covers it).
+    void expectTargets(
+      WidgetTester tester,
+      Rect bounds,
+      List<String> keys,
+      double min,
+    ) {
       for (final k in keys) {
-        final size = tester.getSize(find.byKey(Key(k)));
-        expect(size.width, greaterThanOrEqualTo(64), reason: k);
-        expect(size.height, greaterThanOrEqualTo(64), reason: k);
+        final finder = find.byKey(Key(k));
+        final rect = tester.getRect(finder);
+        expect(rect.width, greaterThanOrEqualTo(min), reason: k);
+        expect(rect.height, greaterThanOrEqualTo(min), reason: k);
+        expect(_inside(bounds, rect), isTrue, reason: '$k $rect');
+        expect(finder.hitTestable(), findsOneWidget, reason: k);
       }
     }
 
-    // `old` is the side of the square canvas this screen had before
-    // ADR-066, worked out from that layout (top bar 88, tool rows 238,
-    // 12 px side padding, 12 px rim).
-    for (final (name, size, minWidth, minHeight, old) in [
-      ('phone portrait', const Size(412, 915), 380.0, 520.0, 376.0),
-      ('phone landscape', const Size(915, 412), 480.0, 360.0, 74.0),
-      ('tablet landscape', const Size(1280, 800), 800.0, 740.0, 462.0),
+    // The canvas each size had before ADR-071 (three scrolling tool rows in
+    // portrait, a 2-4 column tool panel in landscape), measured with the same
+    // harness. The two-level dock must not cost more than 2 % of it.
+    for (final (name, size, oldArea) in [
+      ('small phone portrait', const Size(360, 640), 336.0 * 306),
+      ('phone portrait', const Size(412, 915), 388.0 * 581),
+      ('phone landscape', const Size(915, 412), 569.0 * 378),
+      ('tablet landscape', const Size(1280, 800), 934.0 * 766),
+      ('small phone landscape', const Size(640, 360), 366.0 * 326),
     ]) {
       testWidgets(name, (tester) async {
         final h = await openPad(tester, size: size);
         expect(tester.takeException(), isNull); // no overflow
+        final screen = Offset.zero & size;
         final canvas = tester.getRect(find.byKey(drawingCanvasKey));
-        expect(canvas.width, greaterThanOrEqualTo(minWidth));
-        expect(canvas.height, greaterThanOrEqualTo(minHeight));
-        expect(canvas.width * canvas.height, greaterThan(old * old * 1.5));
-        expect((Offset.zero & size).contains(canvas.bottomRight), isTrue);
-        expectTargets(tester, toolKeys);
+        expect(canvas.width * canvas.height, greaterThan(oldArea * 0.98));
+        expect(screen.contains(canvas.bottomRight), isTrue);
+        // Nothing on the pad scrolls.
+        expect(
+          find.descendant(
+            of: find.byType(DrawingScreen),
+            matching: find.byType(Scrollable),
+          ),
+          findsNothing,
+        );
+        expectTargets(tester, screen, actionKeys, 64);
+        expectTargets(tester, screen, dockKeys, 72);
+
+        // Every tray opens over the canvas, shows all its choices on the
+        // screen at 72 dp, leaves the canvas as it was, and closes again.
+        for (final (dock, keys) in trays(AgeBand.preK)) {
+          await tester.tap(find.byKey(Key(dock)));
+          await tester.pump();
+          expect(tester.takeException(), isNull, reason: dock);
+          final tray = tester.getRect(find.byKey(drawingTrayKey));
+          expect(_inside(screen, tray), isTrue, reason: '$dock $tray');
+          expectTargets(tester, tray, keys, 72);
+          expect(tester.getRect(find.byKey(drawingCanvasKey)), canvas);
+          await tester.tap(find.byKey(Key(dock)));
+          await tester.pump();
+          expect(find.byKey(drawingTrayKey), findsNothing, reason: dock);
+        }
+        // The stamp brush turns the brush tray into the shapes.
+        await tester.tap(find.byKey(const Key('dock_brush')));
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('brush_stamp')));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        final shapes = tester.getRect(find.byKey(drawingTrayKey));
+        expect(_inside(screen, shapes), isTrue);
+        expectTargets(tester, shapes, [
+          for (final s in stampShapes) 'shape_$s',
+        ], 72);
+        expect(find.byKey(const Key('brush_crayon')), findsNothing);
+        await tester.tap(find.byKey(const Key('shape_heart')));
+        await tester.pump();
+        expect(find.byKey(drawingTrayKey), findsNothing);
+        expect(tester.getRect(find.byKey(drawingCanvasKey)), canvas);
 
         // The drawing takes the canvas's shape and draws where touched.
         final controller = h.container.read(
           drawingControllerProvider(newDrawing).notifier,
         );
+        expect(controller.session.brush, BrushType.stamp);
+        expect(controller.session.shape, 'heart');
+        await tester.tap(find.byKey(const Key('dock_brush')));
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('brush_crayon')));
+        await tester.pump();
         expect(
           controller.session.aspect,
           closeTo(canvas.width / canvas.height, 0.01),
@@ -325,21 +402,104 @@ void main() {
         final pts = controller.session.strokes.single.points;
         expect(pts.first.dx, closeTo(0.1, 0.01));
         expect(pts.first.dy * canvas.width, closeTo(canvas.height * 0.9, 2));
-
-        // The stamp shapes appear without resizing the canvas.
-        // The brush row may scroll sideways on a phone.
-        await tester.ensureVisible(find.byKey(const Key('brush_stamp')));
-        await tester.pump();
-        await tester.tap(find.byKey(const Key('brush_stamp')));
-        await tester.pump();
-        expect(controller.session.brush, BrushType.stamp);
-        expect(tester.takeException(), isNull);
-        expect(tester.getRect(find.byKey(drawingCanvasKey)), canvas);
-        expectTargets(tester, [for (final s in stampShapes) 'shape_$s']);
       });
     }
 
-    testWidgets('landscape: tool panel left, actions right', (tester) async {
+    testWidgets('2-3 year olds get 6 colours and 4 brushes (ADR-071)', (
+      tester,
+    ) async {
+      const size = Size(360, 640);
+      await openPad(tester, size: size, ageBand: AgeBand.toddler);
+      final screen = Offset.zero & size;
+      for (final (dock, keys) in trays(AgeBand.toddler)) {
+        await tester.tap(find.byKey(Key(dock)));
+        await tester.pump();
+        final tray = tester.getRect(find.byKey(drawingTrayKey));
+        expect(_inside(screen, tray), isTrue, reason: dock);
+        expectTargets(tester, tray, keys, 72);
+        await tester.tap(find.byKey(Key(dock)));
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const Key('dock_color')));
+      await tester.pump();
+      expect(find.byKey(const Key('color_6')), findsNothing);
+      await tester.tap(find.byKey(const Key('dock_brush')));
+      await tester.pump();
+      expect(find.byKey(const Key('brush_marker')), findsNothing);
+      expect(find.byKey(const Key('brush_stamp')), findsOneWidget);
+    });
+
+    testWidgets('a pick sets the tool, says it and closes the tray', (
+      tester,
+    ) async {
+      final h = await openPad(tester, size: const Size(412, 915));
+      final controller = h.container.read(
+        drawingControllerProvider(newDrawing).notifier,
+      );
+      Future<void> pick(String dock, String key) async {
+        await tester.tap(find.byKey(Key(dock)));
+        await tester.pump();
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pump();
+        expect(find.byKey(drawingTrayKey), findsNothing, reason: key);
+      }
+
+      // Right-handed, the dock runs left to right, colour first.
+      double x(String k) => tester.getCenter(find.byKey(Key(k))).dx;
+      expect(x('dock_color'), lessThan(x('dock_more')));
+
+      await pick('dock_color', 'color_4');
+      await pick('dock_brush', 'brush_marker');
+      await pick('dock_size', 'size_2');
+      await pick('dock_more', 'bg_night');
+      await pick('dock_more', 'mirror_button');
+      final s = controller.session;
+      expect(s.color, kidPalette[4].color.toARGB32());
+      expect(s.brush, BrushType.marker);
+      expect(s.width, drawingSizes[2]);
+      expect(s.background, 'night');
+      expect(s.mirror, isTrue);
+      expect(
+        h.audio.spoken,
+        containsAll(['Blue', 'Marker', 'Big', 'Night', 'Mirror on!']),
+      );
+
+      // The shade closes a tray without drawing.
+      await tester.tap(find.byKey(const Key('dock_color')));
+      await tester.pump();
+      final canvas = tester.getRect(find.byKey(drawingCanvasKey));
+      await tester.tapAt(canvas.topCenter + const Offset(0, 40));
+      await tester.pump();
+      expect(find.byKey(drawingTrayKey), findsNothing);
+      expect(s.strokes, isEmpty);
+
+      // A replay closes the tray and locks the dock.
+      await stroke(tester, canvas.center, canvas.center + const Offset(60, 0));
+      await tester.tap(find.byKey(const Key('dock_size')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('replay_button')));
+      await tester.pump();
+      expect(find.byKey(drawingTrayKey), findsNothing);
+      await tester.tap(find.byKey(const Key('dock_size')), warnIfMissed: false);
+      await tester.pump();
+      expect(find.byKey(drawingTrayKey), findsNothing);
+      await tester.tap(find.byKey(const Key('replay_button')));
+      await tester.pump();
+    });
+
+    testWidgets('a short landscape phone keeps the dock in one column', (
+      tester,
+    ) async {
+      // A phone landscape less its status and navigation bars: the gaps
+      // shrink before the column wraps.
+      await openPad(tester, size: const Size(915, 370));
+      expect(tester.takeException(), isNull);
+      double x(String k) => tester.getCenter(find.byKey(Key(k))).dx;
+      expect(x('dock_more'), closeTo(x('home_button'), 0.5));
+      expect(x('clear_button'), closeTo(x('undo_button'), 0.5));
+    });
+
+    testWidgets('landscape: dock left, actions right', (tester) async {
       await openPad(tester, size: const Size(915, 412));
       final canvas = tester.getRect(find.byKey(drawingCanvasKey));
       expect(
@@ -350,9 +510,15 @@ void main() {
         tester.getCenter(find.byKey(const Key('undo_button'))).dx,
         greaterThan(canvas.right),
       );
+      await tester.tap(find.byKey(const Key('dock_color')));
+      await tester.pump();
+      expect(
+        tester.getCenter(find.byKey(drawingTrayKey)).dx,
+        lessThan(canvas.center.dx),
+      );
     });
 
-    testWidgets('landscape, left-handed: tool panel on the right', (
+    testWidgets('landscape, left-handed: dock and trays on the right', (
       tester,
     ) async {
       await openPad(tester, size: const Size(915, 412), leftHanded: true);
@@ -366,6 +532,21 @@ void main() {
       final home = tester.getRect(find.byKey(const Key('home_button')));
       expect(home.right, lessThanOrEqualTo(canvas.left));
       expect(home.top, lessThan(80));
+      await tester.tap(find.byKey(const Key('dock_color')));
+      await tester.pump();
+      expect(
+        tester.getCenter(find.byKey(drawingTrayKey)).dx,
+        greaterThan(canvas.center.dx),
+      );
+    });
+
+    testWidgets('portrait, left-handed: the dock runs right to left', (
+      tester,
+    ) async {
+      double x(String k) => tester.getCenter(find.byKey(Key(k))).dx;
+      await openPad(tester, size: const Size(360, 640), leftHanded: true);
+      expect(tester.takeException(), isNull);
+      expect(x('dock_color'), greaterThan(x('dock_more')));
     });
 
     testWidgets('an old square drawing opens square and centred', (
@@ -406,7 +587,7 @@ void main() {
       expect(controller.session.aspect, 1);
       final canvas = tester.getRect(find.byKey(drawingCanvasKey));
       expect(canvas.width, closeTo(canvas.height, 0.5));
-      // Centred in the space between the top bar and the tool rows.
+      // Centred in the space between the top bar and the dock.
       expect(canvas.center.dx, closeTo(206, 0.5));
       // Drawing on it keeps the square shape.
       await stroke(tester, canvas.center, canvas.center + const Offset(40, 0));
@@ -414,3 +595,9 @@ void main() {
     });
   });
 }
+
+bool _inside(Rect outer, Rect inner) =>
+    inner.left >= outer.left - 0.01 &&
+    inner.top >= outer.top - 0.01 &&
+    inner.right <= outer.right + 0.01 &&
+    inner.bottom <= outer.bottom + 0.01;
