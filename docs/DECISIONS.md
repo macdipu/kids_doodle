@@ -452,3 +452,18 @@ Record each significant decision. Newest at the bottom. Format: context → deci
     - an idle re-prompt in games;
     - varied praise.
   - Whether the lines are understood is a playtest question (ROADMAP, 2027-01-31).
+
+## ADR-072 — A 220 ms page transition everywhere; Meet and Watch show a tick, not stars (2026-12-12)
+
+- **Context:**
+  - NFR-03 asks for route transitions under 300 ms. The emulator run of 2026-12-11 (`TESTING.md`, route transitions) found every transition settled at 487–530 ms: the app used Flutter's default Android transition (`FadeForwardsPageTransitionsBuilder`, 450 ms), and iOS and the web used their own defaults.
+  - The kid UX audit (`UX_AUDIT_2026-12.md`, minor 12) found that Meet and Watch save 1 star, so the hub showed 1 of 3 stars after a step that cannot be done better or worse. That reads as a poor result.
+- **Decision:**
+  - **Transitions:** one `KidPageTransitionsBuilder` (`lib/app/kid_page_transitions.dart`) for every `TargetPlatform`, set in the app theme's `pageTransitionsTheme`. The new screen fades in (ease-out) while it grows from 96 % to full size (ease-out cubic), 220 ms forward and 180 ms back. No sideways slide, which a child could take for a swipe, and the same look on Android, iOS and the web. go_router builds `MaterialPage`s from `builder:` routes, which take their duration and animation from the theme, so no route needs a custom page.
+  - **Unscored steps:** `StepType.isScored` is false for Meet and Watch. `StepMeter` (`lib/core/widgets/step_meter.dart`) draws a green tick once such a step is done (an empty ring before) and the 3-star meter for every other step. The hub and the activity picker use it.
+  - The data does not change: `recordStepDone` still saves 1 star through `ProgressService.recordResult`, so `card_progress`, `activity_log`, the star total, unlocks and `saveCompletion` behave as before. Giving these steps 3 stars was rejected: it would add 3 spendable stars for a tap on Next, and `starsByCard` (a card's best step) would show a card as fully done after Meet alone.
+- **Consequences:**
+  - A transition finishes in about 220 ms plus the first frame; see `TESTING.md` for the measured numbers.
+  - A widget test that waits for a transition can pump 250 ms instead of 500 ms; existing tests that pump longer are unaffected.
+  - The home map's card stars still count Meet's 1 star as the card's best until another step scores higher. A card with only Meet done shows 1 star there; that is "started", not a score, and was left as it is.
+  - Whether children read the tick as "done" is a playtest question (ROADMAP, 2027-01-31).
