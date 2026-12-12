@@ -194,7 +194,12 @@ void main() {
     );
     final host = container.read(game.notifier);
     expect(host.gameId, 'letter_picture');
-    while (!container.read(game).done) {
+    // The reward replaces the game screen and disposes its provider, so
+    // `done` can read false again: the reward on screen ends the game too.
+    bool over() =>
+        find.byKey(const Key('reward_star_on')).evaluate().isNotEmpty ||
+        container.read(game).done;
+    while (!over()) {
       await pumpUntil(
         tester,
         () =>
@@ -202,7 +207,7 @@ void main() {
             (host.wordPicture != null && !host.wordPicture!.isComplete),
         reason: 'next round',
       );
-      if (container.read(game).done) break;
+      if (over()) break;
       await tapKey('word_choice_${host.wordPicture!.answerIndex}');
       await pumpFor(tester, const Duration(milliseconds: 300));
     }

@@ -248,8 +248,7 @@ void main() {
     final strokes = trace.session!.strokes;
     for (final (i, g) in strokes.indexed) {
       final gesture = await tester.startGesture(traceOrigin + g.start);
-      // The end point too: an 8 px walk can stop short of a stroke's end.
-      for (final p in [...walk(g), g.pointAt(g.length)]) {
+      for (final p in walk(g)) {
         await gesture.moveTo(traceOrigin + p);
       }
       if (i == strokes.length - 1) probe.begin('trace done -> reward', reward);
@@ -297,15 +296,18 @@ void main() {
     final game = gameHostControllerProvider(card);
     final host = container.read(game.notifier);
     probe.begin('game done -> reward', reward);
-    while (!container.read(game).done) {
+    // The reward replaces the game screen and disposes its provider, so
+    // `done` can read false again: the reward on screen ends the game too.
+    bool over() => reward.evaluate().isNotEmpty || container.read(game).done;
+    while (!over()) {
       await pumpUntil(
         tester,
         () =>
-            container.read(game).done ||
+            over() ||
             (host.wordPicture != null && !host.wordPicture!.isComplete),
         reason: 'next round',
       );
-      if (container.read(game).done) break;
+      if (over()) break;
       probe.retap();
       await tester.tap(
         find.byKey(Key('word_choice_${host.wordPicture!.answerIndex}')),
