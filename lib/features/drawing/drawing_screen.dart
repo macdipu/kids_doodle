@@ -201,7 +201,9 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
                 dpr,
                 tray == _Tray.none ? null : choices.of(tray),
                 portrait: portrait,
-                leftHanded: leftHanded,
+                // In landscape "more" stands with the actions, on the right
+                // for a right-handed child.
+                trayRight: leftHanded || (!portrait && tray == _Tray.more),
                 bottomGap: portrait ? _boardGap + 4 : _boardGap,
               );
               if (portrait) {
@@ -280,14 +282,15 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
   }
 
   /// The canvas board, and over it the open tray (if any) with a shade
-  /// that closes it on a tap. The tray sits by the dock: above it in
-  /// portrait, beside it in landscape.
+  /// that closes it on a tap. The tray sits by its dock button: above the
+  /// dock in portrait, beside it in landscape (on the right if
+  /// [trayRight]).
   Widget _canvasArea(
     DrawingController controller,
     double dpr,
     List<Widget>? tray, {
     required bool portrait,
-    required bool leftHanded,
+    required bool trayRight,
     required double bottomGap,
   }) => Stack(
     fit: StackFit.expand,
@@ -308,7 +311,7 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
           child: Align(
             alignment: portrait
                 ? Alignment.bottomCenter
-                : leftHanded
+                : trayRight
                 ? Alignment.centerRight
                 : Alignment.centerLeft,
             child: _TrayPanel(items: tray, tall: !portrait),
@@ -321,8 +324,11 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
   /// The dock in a side column, the actions in the other, the canvas
   /// between them at full height. Home is always top-left: above the dock
   /// for right-handed children, above the actions for left-handed ones.
-  /// The gaps in a column shrink (to none) before it wraps; a column still
-  /// too short for its buttons wraps into a second one.
+  /// For right-handed children "more" (paper and mirror, the least used)
+  /// joins the actions, so neither column needs more than four 72 dp
+  /// buttons and Home and both fit a phone's landscape height less its
+  /// status bars. The gaps in a column shrink (to none) before it wraps; a
+  /// column still too short for its buttons wraps into a second one.
   Widget _landscape(
     DrawingViewState state,
     DrawingController controller,
@@ -361,12 +367,13 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
       ], home + actions.length * _small);
       right = rail(dock, dock.length * _big, key: drawingToolPanelKey);
     } else {
+      final main = dock.take(dock.length - 1).toList();
       left = rail(
-        [const HomeButton(), ...dock],
-        home + dock.length * _big,
+        [const HomeButton(), ...main],
+        home + main.length * _big,
         key: drawingToolPanelKey,
       );
-      right = rail(actions, actions.length * _small);
+      right = rail([...actions, dock.last], actions.length * _small + _big);
     }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: gap, vertical: 4),

@@ -487,17 +487,21 @@ void main() {
       await tester.pump();
     });
 
-    testWidgets('a short landscape phone keeps the dock in one column', (
-      tester,
-    ) async {
-      // A phone landscape less its status and navigation bars: the gaps
-      // shrink before the column wraps.
-      await openPad(tester, size: const Size(915, 370));
-      expect(tester.takeException(), isNull);
-      double x(String k) => tester.getCenter(find.byKey(Key(k))).dx;
-      expect(x('dock_more'), closeTo(x('home_button'), 0.5));
-      expect(x('clear_button'), closeTo(x('undo_button'), 0.5));
-    });
+    for (final size in const [Size(915, 340), Size(640, 360)]) {
+      testWidgets('a short landscape phone keeps one column a side $size', (
+        tester,
+      ) async {
+        // A phone landscape less its status and navigation bars. "More"
+        // stands with the actions, so neither column wraps.
+        await openPad(tester, size: size);
+        expect(tester.takeException(), isNull);
+        double x(String k) => tester.getCenter(find.byKey(Key(k))).dx;
+        expect(x('dock_size'), closeTo(x('home_button'), 0.5));
+        expect(x('dock_color'), closeTo(x('home_button'), 0.5));
+        expect(x('dock_more'), closeTo(x('undo_button'), 0.5));
+        expect(x('clear_button'), closeTo(x('undo_button'), 0.5));
+      });
+    }
 
     testWidgets('landscape: dock left, actions right', (tester) async {
       await openPad(tester, size: const Size(915, 412));
@@ -515,6 +519,17 @@ void main() {
       expect(
         tester.getCenter(find.byKey(drawingTrayKey)).dx,
         lessThan(canvas.center.dx),
+      );
+      // "More" stands with the actions, and its tray opens on that side.
+      await tester.tap(find.byKey(const Key('dock_more')));
+      await tester.pump();
+      expect(
+        tester.getCenter(find.byKey(const Key('dock_more'))).dx,
+        greaterThan(canvas.right),
+      );
+      expect(
+        tester.getCenter(find.byKey(drawingTrayKey)).dx,
+        greaterThan(canvas.center.dx),
       );
     });
 
