@@ -139,7 +139,27 @@ Other findings from these runs:
 
 - **Shown** (tap → first frame of the new screen): p95 183 ms, max 231 ms (Meet → hub, which first saves the Meet step). Pass on the emulator.
 - **Settled** (tap → transition finished): every transition 487–530 ms. **Miss.** The time is almost all the page animation: the app uses Flutter's default Android page transition (`PredictiveBackPageTransitionsBuilder` → `FadeForwardsPageTransitionsBuilder`, **450 ms**), plus 40–80 ms to the first frame. No screen is slow to build; a faster phone would not change this. If NFR-03 means "the new screen has finished arriving", it needs a shorter transition (e.g. a `pageTransitionsTheme` with a ≤ 250 ms fade or slide); that is a UX decision and was not made here.
-- **Fix (ADR-072, 2026-12-12):** every platform now uses `KidPageTransitionsBuilder`, a fade-and-grow of 220 ms (180 ms back). By the same method, settled should be about 220 ms plus the 40–80 ms to the first frame, so roughly 260–300 ms. `test/app/kid_page_transitions_test.dart` checks the theme and that a pushed page has finished within 250 ms of fake time. **Not re-measured on the emulator yet:** on 2026-12-12 the emulator started for it (UxAudit_Pixel, beside two others on the host) never answered `adb shell` in 20 minutes, so nothing was run. Rerun `integration_test/transition_test.dart` in profile and replace this note with the numbers.
+- **Fix (ADR-072, 2026-12-12):** every platform now uses `KidPageTransitionsBuilder`, a fade-and-grow of 220 ms (180 ms back). `test/app/kid_page_transitions_test.dart` checks the theme and that a pushed page has finished within 250 ms of fake time.
+- **Re-measured after ADR-072 (2026-12-12, same emulator, profile, one run, 23 transitions):**
+
+  | Transition | Shown (ms) | Settled (ms) |
+  | --- | --- | --- |
+  | splash → profiles | 103 | 349 |
+  | profiles → home | 75 | 266 |
+  | home → world items | 120 | 267 |
+  | world items → hub | 62 | 294 |
+  | hub → Meet / Meet → hub | 60 / 70 | 292 / 308 |
+  | hub → Watch / Watch → hub | 57 / 37 | 280 / 232 |
+  | hub → trace / trace done → reward / reward → hub | 62 / 58 / 67 | 283 / 289 / 283 |
+  | hub → coloring / coloring done → reward / reward → hub | 66 / 136 / 67 | 280 / 323 / 275 |
+  | hub → game / game done → reward / reward → hub | 64 / 67 / 61 | 264 / 274 / 276 |
+  | hub → home | 64 | 267 |
+  | home → drawing / drawing → home | 80 / 35 | 275 / 232 |
+  | home → parent gate / gate → Parent Zone / Parent Zone → profiles | 90 / 48 / 39 | 254 / 266 / 256 |
+  | **p50 / p95 (max)** | **64 / 120** (136) | **275 / 323** (349) |
+
+  Settled dropped from 487–530 ms to 232–349 ms; 21 of 23 transitions are under 300 ms. The two over are splash → profiles (349, first frame after startup) and coloring done → reward (323, the coloring screen's last fill and save run first). **Emulator, indicative only:** NFR-03 stays Partial until it is measured on the reference phone.
+
 
 **Web load (NFR-02: first load < 6 s, repeat < 2 s).** `dart run tool/build_web.dart --wasm` and the plain JS build, each served by `tool/serve_web.dart` (gzip, `no-cache` + ETag). Headless Chrome 158 (`--headless=new`, a fresh profile per run, every host but localhost unresolvable) driven over the DevTools protocol: `Network.emulateNetworkConditions` with DevTools' presets, a script added with `Page.addScriptToEvaluateOnNewDocument` records `performance.now()` at the engine's `flutter-first-frame` event, `Page.navigate` to the app (cold: empty cache), then `about:blank` and the app again (repeat: warm HTTP cache, every file revalidated with a 304). Time = navigation start → first Flutter frame (the splash). 3 runs each, median (range):
 
