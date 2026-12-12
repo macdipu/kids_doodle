@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:smart_kids_doodle/core/games/color_sort.dart';
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
+import 'package:smart_kids_doodle/core/games/game_demo.dart';
 
 /// What a touch on the dot board did.
 enum DotTap {
@@ -21,7 +22,7 @@ enum DotTap {
 /// them in order (1, 2, 3...) and a line joins each to the last; the last
 /// closes the shape and it fills with colour. Pure Dart; the host speaks
 /// and paints.
-class DotToDotRound implements GameRound {
+class DotToDotRound extends GameRound {
   DotToDotRound({
     required this.name,
     required this.color,
@@ -58,6 +59,10 @@ class DotToDotRound implements GameRound {
   int joined = 0;
 
   bool get isComplete => joined == dots.length;
+
+  /// A tap on the next dot (its number is on the board already).
+  @override
+  GameDemo? answerDemo() => isComplete ? null : TapDemo(dots[joined]);
 
   /// The dot to touch next, or -1 when done.
   int get next => isComplete ? -1 : joined;

@@ -16,11 +16,14 @@ import 'package:smart_kids_doodle/core/games/balloon_pop.dart';
 import 'package:smart_kids_doodle/core/games/bubble_count.dart';
 import 'package:smart_kids_doodle/core/games/dot_to_dot.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
+import 'package:smart_kids_doodle/core/games/game_demo.dart';
 import 'package:smart_kids_doodle/core/games/game_registry.dart';
 import 'package:smart_kids_doodle/core/games/game_session.dart';
+import 'package:smart_kids_doodle/core/games/idle_prompter.dart';
 import 'package:smart_kids_doodle/core/games/memory_cards.dart';
 import 'package:smart_kids_doodle/core/games/sound_safari.dart';
 import 'package:smart_kids_doodle/core/games/word_picture.dart';
+import 'package:smart_kids_doodle/core/progress/age_rules.dart';
 import 'package:smart_kids_doodle/core/progress/progress_providers.dart';
 import 'package:smart_kids_doodle/core/widgets/card_face.dart';
 import 'package:smart_kids_doodle/features/game_host/game_state.dart';
@@ -47,6 +50,15 @@ class DropEvent {
   final String? targetId;
 }
 
+/// A showing of the demo hand. [seq] changes with every showing, so the same
+/// move shown again (an idle re-prompt) starts the animation over.
+class DemoRun {
+  const DemoRun(this.seq, this.move);
+
+  final int seq;
+  final GameDemo move;
+}
+
 /// Runs one play session of a card's game: builds rounds, feeds pointer
 /// events to the [DragBoard], adapts difficulty and saves the result
 /// (FR-DRG-01..04, FR-GAM-02..04). Failures are silent for the child.
@@ -68,6 +80,26 @@ class GameHostController extends _$GameHostController {
 
   /// Last drop, for the return-home / shake animation.
   final lastDrop = ValueNotifier<DropEvent?>(null);
+
+  /// The demo hand now showing, or null (ADR-070). `GameDemoOverlay`
+  /// animates it and clears it when it is done.
+  final demo = ValueNotifier<DemoRun?>(null);
+
+  /// Where the demo hand is right now, written by `GameDemoOverlay` as it
+  /// animates; the drag painter draws the carried piece from it.
+  final demoFrame = ValueNotifier<DemoFrame?>(null);
+
+  /// Says the instruction again and replays the demo when the child has
+  /// done nothing for a while, backing off (ADR-070).
+  late final IdlePrompter _idle = IdlePrompter(onIdle: _onIdle);
+
+  /// 2–3 year olds see the demo every round, others on the first only.
+  bool _demoEveryRound = false;
+  int _demoSeq = 0;
+
+  /// The provider is gone; the overlay may still tick once before it is.
+  bool _disposed = false;
+  bool get disposed => _disposed;
 
   /// The drag round, or null in a tap game.
   RoundSpec? get round => switch (_round) {
@@ -115,7 +147,11 @@ class GameHostController extends _$GameHostController {
       _flipBack?.cancel();
       _dotsDone?.cancel();
       repaint.dispose();
+      _disposed = true;
       lastDrop.dispose();
+      _idle.dispose();
+      demo.dispose();
+      demoFrame.dispose();
     });
     return const GameViewState();
   }
@@ -181,6 +217,7 @@ class GameHostController extends _$GameHostController {
     }
     if (!ref.mounted) return;
     _size = size;
+    _demoEveryRound = AgeRules(band).gameDemoEveryRound;
     _session = GameSession(
       definition: definition,
       data: data,
@@ -205,13 +242,87 @@ class GameHostController extends _$GameHostController {
     };
     lastDrop.value = null;
     repaint.value++;
-    // The game's instruction leads the round's first words, or is said on
-    // its own when the round says nothing (a drag game).
+    _sayInstruction();
+    // The hand shows the gesture on the first round, and on every round
+    // for 2–3 (ADR-070); then the idle prompt takes over.
+    if (s.roundIndex == 0 || _demoEveryRound) {
+      _showDemo();
+    } else {
+      _stopDemo();
+    }
+    _idle.start();
+  }
+
+  /// The round's opening words: the game's instruction leads the round's
+  /// first words, or is said on its own when the round says nothing (a
+  /// drag game). Said again by the idle prompt.
+  void _sayInstruction() {
     _leadIn = true;
     final prompt = round?.prompt;
     if (prompt != null) _say(prompt);
     sayWord();
     if (_leadIn) unawaited(ref.read(voiceProvider).say(_withLeadIn(null)));
+  }
+
+  // ---- Demo hand and idle prompt (ADR-070) -------------------------------
+
+  /// Shows the demo hand for the round as it stands now.
+  void _showDemo() {
+    final s = _session;
+    final r = _round;
+    final size = _size;
+    if (s == null || r == null || size == null || state.done) return;
+    final move = s.demoFor(r, size: size, board: _board);
+    if (move == null) return _stopDemo();
+    demo.value = DemoRun(++_demoSeq, move);
+  }
+
+  void _stopDemo() {
+    demo.value = null;
+    demoFrame.value = null;
+  }
+
+  /// The overlay finished showing [run]: the hand goes away.
+  void demoDone(DemoRun run) {
+    if (!_disposed && identical(demo.value, run)) _stopDemo();
+  }
+
+  /// The child has been quiet: say the instruction again and show the
+  /// hand, unless a piece is being held or the game is over.
+  void _onIdle(int count) {
+    if (!ref.mounted || state.done || _round == null) return;
+    if (_board?.held != null) return;
+    _sayInstruction();
+    _showDemo();
+  }
+
+  /// Any touch on the screen: the hand stops at once and the quiet spell
+  /// starts again.
+  void touched() {
+    if (_disposed) return;
+    if (demo.value != null) _stopDemo();
+    _idle.touch();
+  }
+
+  /// The screen is in view ([active]) or not (the app is in the background,
+  /// or a dialog or another screen is on top): no prompt, no hand, while
+  /// it is not.
+  void setActive({required bool active}) {
+    if (_disposed) return;
+    if (active) {
+      _idle.resume();
+    } else {
+      _idle.pause();
+      if (demo.value != null) _stopDemo();
+    }
+  }
+
+  /// The piece the demo hand is carrying and where, or null (drag games).
+  ({String pieceId, Offset at})? get demoCarry {
+    final at = demoFrame.value?.carry;
+    final move = demo.value?.move;
+    if (at == null || move is! DragDemo) return null;
+    return (pieceId: move.pieceId, at: at);
   }
 
   /// Whether the next thing said should start with the game's instruction.
@@ -536,6 +647,8 @@ class GameHostController extends _$GameHostController {
   }
 
   void _roundDone() {
+    _idle.stop();
+    _stopDemo();
     final s = _session!..roundComplete();
     if (s.isFinished) {
       _clock.stop();

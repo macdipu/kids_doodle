@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:smart_kids_doodle/core/games/game_data.dart';
 import 'package:smart_kids_doodle/core/games/game_definition.dart';
+import 'package:smart_kids_doodle/core/games/game_demo.dart';
 import 'package:smart_kids_doodle/core/games/word_picture.dart';
 
 /// What a tap on a bubble did.
@@ -18,7 +19,7 @@ enum BubbleTap {
 /// them one by one (each pop says the count so far), then taps how many
 /// there were among two or three numbers. Pure Dart; the host speaks and
 /// animates.
-class BubbleCountRound implements GameRound {
+class BubbleCountRound extends GameRound {
   BubbleCountRound({
     required this.answer,
     required this.bubbles,
@@ -54,6 +55,26 @@ class BubbleCountRound implements GameRound {
   /// Every bubble has popped: the numbers can be chosen.
   bool get counted => popped.length == bubbles.length;
   bool get isComplete => _done;
+
+  /// A tap on the first bubble still up; once all have popped there is no
+  /// move to show that does not give the count away.
+  @override
+  GameDemo? answerDemo() {
+    for (var i = 0; i < bubbles.length; i++) {
+      if (!popped.contains(i)) return TapDemo(bubbles[i]);
+    }
+    return null;
+  }
+
+  /// While counting, a tap between the first two numbers; before, the
+  /// first bubble.
+  @override
+  GameDemo neutralDemo(Size board) {
+    if (!counted || choices.length < 2) {
+      return answerDemo() ?? super.neutralDemo(board);
+    }
+    return TapDemo((choices[0].center + choices[1].center) / 2);
+  }
 
   int get answerIndex => choices.indexWhere((c) => c.cardId == answer);
 

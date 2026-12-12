@@ -2,6 +2,7 @@
   "id": "word_picture",
   "skill": "reading",
   "roundsPerSession": 3,
+  "demo": "neutral",
   "levels": [
     {
       "level": 1,

@@ -2,6 +2,7 @@
   "id": "missing_number",
   "skill": "number order",
   "roundsPerSession": 3,
+  "demo": "neutral",
   "sequence": [
     "latin_0", "latin_1", "latin_2", "latin_3", "latin_4", "latin_5",
     "latin_6", "latin_7", "latin_8", "latin_9", "latin_10", "latin_11",

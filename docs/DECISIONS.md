@@ -448,7 +448,33 @@ Record each significant decision. Newest at the bottom. Format: context → deci
   - Tests that checked the exact first spoken word were updated.
   - Another language needs these keys in its voice pack; a missing key is silent (`Phrasebook.line` returns null), never an error.
   - Not decided here, and listed in the audit as recommendations:
-    - a ghost hand that demonstrates a drag;
-    - an idle re-prompt in games;
+    - a ghost hand that demonstrates a drag (decided in ADR-070);
+    - an idle re-prompt in games (decided in ADR-070);
     - varied praise.
   - Whether the lines are understood is a playtest question (ROADMAP, 2027-01-31).
+
+## ADR-070 — A demo hand and a backing-off idle re-prompt in every game (2026-12-12)
+
+- **Context:** The kid UX audit (`UX_AUDIT_2026-12.md`, Major 9) found that no game showed a child how to drag or tap, and games had no idle re-prompt. A 2–3 year old who hears "drag" may not know the gesture. ADR-069 left both open.
+- **Decision:**
+  - **One shared overlay in the game host** (`GameDemoOverlay` over every board), not a per-game widget. It uses the same hand as the hub's "tap here" hand (`PointingHand`, with its own tapping off), so a child meets one hand everywhere.
+  - **Each game declares its demo as data.** `DemoStyle` is `answer`, `neutral` or `none`:
+    - set in `games/<id>.json` (`"demo"`), else the `GameDefinition.demo` default (`answer`);
+    - the round computes the move as it stands now (pure Dart, `lib/core/games/game_demo.dart`): `GameRound.answerDemo()` and `neutralDemo(board)`, and for drag rounds `DragBoard.answerDemo()` and `neutralDemo()`; `GameSession.demoFor` picks one and falls back to neutral when no answer move fits.
+  - **What the hand shows:**
+    - drag games (`answer`): presses on the first piece still at home and carries it 65 % of the way to a target it fits, then lets go so it goes home; the move is never made;
+    - drag games (`neutral`, feed the monster): a piece is lifted toward the middle of the targets, so the hand never picks the right cookie;
+    - memory cards: a press on the first card face down (no card turns);
+    - dot-to-dot: a press on the next dot (its number is already on the board);
+    - bubble count: a press on a bubble still up; once counted, between two numbers;
+    - balloon pop: a tap in the middle of the sky (balloons fly, so the hand does not chase one);
+    - letter to picture, word to picture, odd one out, sound safari, missing letter and number (`neutral` in their files): a tap between the first two pictures, on none of them, because pressing the right one would answer the question.
+  - **When:** the first round of a session for everyone; every round for 2–3 (`AgeRules.gameDemoEveryRound`). A toddler forgets the gesture between rounds and each round lays out new pieces; the demo is short (1.8 s tap, 2.4 s drag) and stops on any touch, so it does not slow an older child down, who sees it once.
+  - **Idle re-prompt** (`IdlePrompter`, pure Dart, injectable timer): with no touch, the round's opening words are said again (`prompt.game.<id>` with the round's words, exactly as at round start, ADR-069) and the hand shows again. Waits: 5 s (the trace idle hint, FR-TRC-04), then 8 s, then 15 s, then nothing until the next touch. Any pointer down or up on the screen resets it to 5 s and stops the hand at once. Not while a piece is held, between rounds or after the last round.
+  - **Paused** while the game is not in view: the app in the background (`AppLifecycleListener`) or a dialog or another screen on top (`ModalRoute.isCurrentOf`). Back in view, the wait in progress starts over at its full length (the back-off step is kept); the hand stops when the game leaves view.
+  - The drag board draws the piece the hand carries from `GameHostController.demoFrame`, which the overlay writes as it animates; the board's state is never touched.
+- **Consequences:**
+  - The engines stay pure Dart; timers live in the controller (`IdlePrompter`) and the animation in the overlay. Widget tests use the fake clock; the scheduler's unit tests inject their own timers.
+  - A new game gets a hand with no work: a drag game gets the answer demo from its board, a tap game a tap in the middle until it overrides `answerDemo` or `neutralDemo`. A game whose answer is the single pick sets `"demo": "neutral"` in its file (checked by the validator).
+  - Up to three extra spoken prompts per quiet spell. Whether 5/8/15 s and the neutral tap read well to a 2–3 year old is a playtest question (ROADMAP, 2027-01-31).
+  - With ambient motion off the demo still plays: it is an instruction, not decoration.

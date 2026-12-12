@@ -2,6 +2,7 @@
   "id": "feed_monster",
   "skill": "recognition",
   "roundsPerSession": 3,
+  "demo": "neutral",
   "pools": {
     "letters": [
       "latin_A",

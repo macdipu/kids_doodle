@@ -22,9 +22,16 @@ class DragBoardPainter extends CustomPainter {
     required this.anim,
     required Listenable repaint,
     this.pictureOf = _noPicture,
+    this.demoCarry = _noCarry,
   }) : super(repaint: Listenable.merge([repaint, anim]));
 
   static CardPicture? _noPicture(String cardId) => null;
+
+  static ({String pieceId, Offset at})? _noCarry() => null;
+
+  /// The piece the demo hand is carrying and where its fingertip is
+  /// (ADR-070), or null. Drawn lifted, like a held piece.
+  final ({String pieceId, Offset at})? Function() demoCarry;
 
   /// The picture for an [ItemLook.picture] card id (picture sort).
   final CardPicture? Function(String cardId) pictureOf;
@@ -119,7 +126,17 @@ class DragBoardPainter extends CustomPainter {
     // Placed first, then resting, then the held piece on top.
     final ordered = [...b.spec.pieces]
       ..sort((a, c) => _rank(b, a).compareTo(_rank(b, c)));
+    final carry = demoCarry();
+    Piece? carried;
     for (final p in ordered) {
+      // The demo hand's piece is drawn last, on top.
+      if (carry != null &&
+          carry.pieceId == p.id &&
+          !b.isPlaced(p) &&
+          b.held == null) {
+        carried = p;
+        continue;
+      }
       final look = r.looks[p.id];
       var center = b.centerOf(p);
       var size = p.size * (look?.scale ?? 1);
@@ -162,6 +179,18 @@ class DragBoardPainter extends CustomPainter {
         rotation: rotation,
         held: held,
         glow: p.id == hint,
+      );
+    }
+    if (carried != null && carry != null) {
+      // Lifted above the fingertip, as a piece the child holds.
+      final look = r.looks[carried.id];
+      _paintItem(
+        canvas,
+        look?.shape ?? carried.payload as String? ?? '',
+        look,
+        carry.at - const Offset(0, DragBoard.liftOffset),
+        carried.size * (look?.scale ?? 1) * DragBoard.liftScale,
+        held: true,
       );
     }
   }

@@ -2,6 +2,7 @@
   "id": "letter_picture",
   "skill": "letter sounds",
   "roundsPerSession": 3,
+  "demo": "neutral",
   "levels": [
     {
       "level": 1,

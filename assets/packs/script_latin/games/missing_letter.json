@@ -2,6 +2,7 @@
   "id": "missing_letter",
   "skill": "sequence",
   "roundsPerSession": 3,
+  "demo": "neutral",
   "sequences": {
     "upper": [
       "latin_A",
