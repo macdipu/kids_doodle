@@ -10,6 +10,7 @@ import 'package:smart_kids_doodle/core/widgets/bobbing.dart';
 import 'package:smart_kids_doodle/core/widgets/game_button.dart';
 import 'package:smart_kids_doodle/core/widgets/game_colors.dart';
 import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
+import 'package:smart_kids_doodle/core/widgets/grown_ups_icon.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/features/profile_select/start_play.dart';
 
@@ -101,7 +102,7 @@ class ProfileSelectScreen extends ConsumerWidget {
                 child: GameButton(
                   key: const Key('grownups_button'),
                   color: GameColors.grey,
-                  icon: Icons.lock_rounded,
+                  icon: grownUpsIcon,
                   iconSize: 34,
                   onPressed: () => context.go('/gate?next=%2Fparent'),
                 ),
