@@ -28,19 +28,12 @@
       "path": "M90 700 L140 800 L40 800 Z",
       "targetColor": 3,
       "label": "wave"
-    },
-    {
-      "id": "r5",
-      "path": "M120 940 L904 940 L904 1000 L120 1000 Z",
-      "targetColor": 4,
-      "label": "ground"
     }
   ],
   "palette": [
     "#E53935",
     "#FB8C00",
     "#1E88E5",
-    "#8E24AA",
-    "#43A047"
+    "#8E24AA"
   ]
 }

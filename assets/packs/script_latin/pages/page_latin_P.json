@@ -28,12 +28,6 @@
    "path": "M110 140 L125 180 L167 181 L134 208 L145 249 L110 225 L75 249 L86 208 L53 181 L95 180 Z",
    "targetColor": 2,
    "label": "star"
-  },
-  {
-   "id": "r5",
-   "path": "M100 940 L924 940 L924 1000 L100 1000 Z",
-   "targetColor": 1,
-   "label": "ground"
   }
  ],
  "palette": [

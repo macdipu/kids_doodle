@@ -240,7 +240,7 @@ Map<String, dynamic> strokeSet(String l) => {
 /// Half the width of a letter's line on its coloring page, in page pixels.
 const halfPx = 52.0;
 
-/// Colours the letters take in turn; the ground is green.
+/// Colours the letters take in turn.
 const colors = [
   '#E53935',
   '#FB8C00',
@@ -252,9 +252,9 @@ const colors = [
   '#3949AB',
 ];
 
-/// Coloring-page JSON for letter [l] (the [i]th letter): the letter as
-/// large as fits above the ground, so small letters are not lost on the
-/// page, then the ground.
+/// Coloring-page JSON for letter [l] (the [i]th letter): the letter alone,
+/// as large as fits (40–900 px), so small letters are not lost on the page.
+/// There is no ground bar: it meant nothing to a child (ADR-073).
 Map<String, dynamic> page(String l, int i) {
   final pts = letters[l]!.expand((s) => s).toList();
   final minX = pts.map((p) => p.$1).reduce(min);
@@ -282,14 +282,8 @@ Map<String, dynamic> page(String l, int i) {
     'outlinePath': shape,
     'regions': [
       {'id': 'r1', 'path': shape, 'targetColor': 0, 'label': 'letter'},
-      {
-        'id': 'r2',
-        'path': 'M120 940 L904 940 L904 1000 L120 1000 Z',
-        'targetColor': 1,
-        'label': 'ground',
-      },
     ],
-    'palette': [colors[i % colors.length], '#43A047'],
+    'palette': [colors[i % colors.length]],
   };
 }
 

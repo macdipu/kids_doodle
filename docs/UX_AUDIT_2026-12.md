@@ -96,7 +96,7 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
   - Test: `test/features/trace/trace_prompt_test.dart`.
 - Fine as is: wrong-stroke feedback (ring on the right start plus a soft nudge) and the off-path warm band.
 
-### Coloring: Major, fixed in part
+### Coloring: Major, fixed
 
 - Screenshots: 17, 18, 28–34.
 - Evidence:
@@ -116,11 +116,10 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
   - The done tick sits next to the trash can, so a child aiming for "finished" can hit clear (clear does ask for a confirm, so nothing is lost).
   - The tick does not pulse when the page could be finished.
   - Suggestions: hide the specials (rainbow, glitter, patterns, pot) for 2–3 year olds, move the tick to the bottom right, and pulse it.
-- Content (Major 8, not fixed):
+- Content (Major 8, fixed, ADR-073):
   - The A page outline (`page_latin_A.json`) has no crossbar, so the coloured letter looks like "Λ" (17, 44).
   - Every letter page carries an empty "ground" rectangle (r2) that a child must fill to finish.
-  - Fix in the page generator, then rerun `tool/gen_uppercase_fit.dart`. The capital stroke sets are fitted to the page glyph (ADR-058), so they must be refitted and the tracing fixtures rerun.
-  - Shapes cards have the same green ground bar (35, Minor 14).
+  - Fixed: the A page is redrawn with a crossbar and a triangular hole (it also gets an apple, a leaf and a star like the other capitals); the ground bar is removed from all capital, small-letter and digit pages (the 10 colour pages keep theirs, it is part of their scene). Strokes of A refitted; the other 25 stroke sets did not move.
 
 ### Play / games: Major, fixed
 
@@ -185,12 +184,12 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
 Branch `fix/ux-minor-and-transitions`. Checked by widget tests, not on a device.
 
 - Minor 10 (coloring, 22 choices): 2–3 year olds get fill, free paint, magic reveal and stickers, 8 colours, and no rainbow, glitter, pattern or pot: 12 choices (`AgeRules.simpleColoring`, ADR-029). 3–4 and 4–6 keep everything; their tools are not regrouped, because a separate tool row would take a palette row from the picture on a phone.
-- Minor 15 (coloring, done tick): the tick moved to the top centre, away from undo and the red trash can, and breathes while the page can be finished. Not changed: the A page still finishes after one fill (Major 8, page content).
+- Minor 15 (coloring, done tick): the tick moved to the top centre, away from undo and the red trash can, and breathes while the page can be finished. The A page no longer finishes after one fill: it has four regions (Major 8, ADR-073). Small letters and digits are one region each (the digit pages with two digits, two), so one fill finishes them.
 - Minor 11 (activity picker): the menu says "What shall we do? Pick one!" and the picker "Which one? Tap it to start!" on entry (`prompt.activities`, `prompt.pick_item`). The colours group shows a rainbow palette, not the red card's apple. Not changed: the number of group buttons and cards, and the selected group's look (bigger, with a gold ring).
 - Minor 18 (Meet): on entry a card with picture words says "A! A is for Apple. Tap the pictures!" (`prompt.meet`, the first picture word from the card's data). Other cards say their name as before.
 - Minor 12 (Meet and Watch stars): the hub and the activity picker show a green tick for these steps, not a star meter. They still save 1 star (ADR-072).
 - Minor 13 (praise): five `praise.*` lines; the reward and a tap on Doodle say one other than the last.
-- Minor 14 (shape ground bar): removed from the 12 shape pages (`tool/gen_shapes.dart`). The letter and number pages keep theirs (Major 8).
+- Minor 14 (shape ground bar): removed from the 12 shape pages (`tool/gen_shapes.dart`). The letter and number pages lost theirs in Major 8 (ADR-073).
 - Minor 16 (padlock): grown-ups buttons (home map, profile select, time's up) show a gear; the padlock means only "locked".
 - Not done: Minor 17 needs a release-build check, not a code change.
 

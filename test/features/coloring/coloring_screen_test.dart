@@ -77,9 +77,16 @@ void main() {
     expect(session.document.fills, isEmpty);
 
     // Fill every region: the page completes and the child is rewarded.
+    // (The A page has the letter, an apple, its leaf and a star: one fill
+    // does not finish it, UX audit Minor 15.)
     await tester.tapAt(pointIn('r1'));
     await tester.tap(find.byKey(const Key('swatch_4')));
-    await tester.tapAt(pointIn('r2'));
+    for (final id in ['r2', 'r3']) {
+      await tester.tapAt(pointIn(id));
+      await tester.pump();
+      expect(session.isComplete, isFalse, reason: 'before $id is done');
+    }
+    await tester.tapAt(pointIn('r4'));
     await settle(tester, rounds: 8);
     expect(session.isComplete, isTrue);
     expect(find.byKey(const Key('reward_stub')), findsOneWidget);
@@ -205,12 +212,14 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tool_numbers')));
     await tester.pump();
-    // Page A's own palette: 1 red, 2 green; the 12 kid colours are hidden.
+    // Page A's own palette: 1 red, 2 green, 3 yellow; the 12 kid colours
+    // are hidden.
     expect(find.byKey(const Key('number_swatch_0')), findsOneWidget);
     expect(find.byKey(const Key('number_swatch_1')), findsOneWidget);
-    expect(find.byKey(const Key('number_swatch_2')), findsNothing);
+    expect(find.byKey(const Key('number_swatch_2')), findsOneWidget);
+    expect(find.byKey(const Key('number_swatch_3')), findsNothing);
     expect(find.byKey(const Key('swatch_0')), findsNothing);
-    expect(ctrl.targets, {'r1': 0, 'r2': 1});
+    expect(ctrl.targets, {'r1': 0, 'r2': 0, 'r3': 1, 'r4': 2});
 
     // Green on the letter (number 1, red): nothing fills, the right number
     // glows and its colour is spoken.
@@ -235,8 +244,11 @@ void main() {
     await tester.pump();
     expect(ctrl.isNumberDone('r1'), isTrue);
     expect(ctrl.isNumberDone('r2'), isFalse);
+    await tester.tapAt(pointIn('r2')); // the apple is red too
     await tester.tap(find.byKey(const Key('number_swatch_1')));
-    await tester.tapAt(pointIn('r2'));
+    await tester.tapAt(pointIn('r3'));
+    await tester.tap(find.byKey(const Key('number_swatch_2')));
+    await tester.tapAt(pointIn('r4'));
     await settle(tester, rounds: 8);
     expect(session.isComplete, isTrue);
     expect(find.byKey(const Key('reward_stub')), findsOneWidget);

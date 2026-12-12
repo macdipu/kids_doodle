@@ -6,8 +6,7 @@
     {"id": "r2", "path": "M410 270 L470 270 C550 270 590 370 590 520 C590 670 550 770 470 770 L410 770 Z", "targetColor": 2, "label": "counter"},
     {"id": "r3", "path": "M60 420 L240 420 L240 570 L60 570 Z", "targetColor": 3, "label": "drum"},
     {"id": "r4", "path": "M240 420 C240 437 200 450 150 450 C100 450 60 437 60 420 C60 403 100 390 150 390 C200 390 240 403 240 420 Z", "targetColor": 4, "label": "drum_top"},
-    {"id": "r5", "path": "M790 300 L940 300 L940 560 L790 560 Z", "targetColor": 5, "label": "door"},
-    {"id": "r6", "path": "M120 940 L904 940 L904 1000 L120 1000 Z", "targetColor": 1, "label": "ground"}
+    {"id": "r5", "path": "M790 300 L940 300 L940 560 L790 560 Z", "targetColor": 5, "label": "door"}
   ],
   "palette": ["#8E24AA", "#43A047", "#FFFFFF", "#E53935", "#FDD835", "#1E88E5"]
 }

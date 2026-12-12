@@ -40,19 +40,12 @@
    "path": "M870 380 L960 380 L960 430 L870 430 Z",
    "targetColor": 3,
    "label": "bow"
-  },
-  {
-   "id": "r7",
-   "path": "M120 940 L904 940 L904 1000 L120 1000 Z",
-   "targetColor": 4,
-   "label": "ground"
   }
  ],
  "palette": [
   "#43A047",
   "#8E24AA",
   "#FB8C00",
-  "#FFD54F",
-  "#8D6E63"
+  "#FFD54F"
  ]
 }
