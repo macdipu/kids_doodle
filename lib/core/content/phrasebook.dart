@@ -68,6 +68,20 @@ class Phrasebook {
     return Phrase(text, p.language);
   }
 
+  /// The keys starting with [prefix] (e.g. `praise.`), sorted: the child's
+  /// locale's when it has any, else English's. Lets a voice pack add or
+  /// drop variants of a line without a code change.
+  List<String> keysWithPrefix(String prefix) {
+    final repo = _repo;
+    if (repo == null) return const [];
+    List<String> of(String l) => [
+      for (final k in repo.strings(l).keys)
+        if (k.startsWith(prefix)) k,
+    ]..sort();
+    final own = of(locale);
+    return own.isNotEmpty ? own : of(fallbackLocale);
+  }
+
   /// The spoken name of card [cardId]; null for an unknown card.
   Phrase? card(String cardId) {
     final found = _lookup('card.$cardId');

@@ -20,6 +20,7 @@ import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
 import 'package:smart_kids_doodle/core/widgets/sticker_badge.dart';
 import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
+import 'package:smart_kids_doodle/features/reward/praise_chooser.dart';
 import 'package:smart_kids_doodle/features/reward/reward_providers.dart';
 
 /// Celebrates a finished activity: 1-3 stars (always at least one) and, the
@@ -36,7 +37,17 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
   void initState() {
     super.initState();
     ref.read(sfxProvider).play(Sfx.cheer);
-    unawaited(ref.read(voiceProvider).line('praise.great_job'));
+    _praise();
+  }
+
+  /// Says one of the voice pack's praise lines, not the last one said
+  /// (UX audit minor 13).
+  void _praise() {
+    final voice = ref.read(voiceProvider);
+    final key = ref
+        .read(praiseChooserProvider)
+        .next(voice.book.keysWithPrefix('praise.'));
+    if (key != null) unawaited(voice.line(key));
   }
 
   @override
@@ -126,9 +137,7 @@ class _RewardScreenState extends ConsumerState<RewardScreen> {
                     key: const Key('mascot'),
                     size: 150,
                     mood: MascotMood.cheer,
-                    onTap: () => unawaited(
-                      ref.read(voiceProvider).line('praise.great_job'),
-                    ),
+                    onTap: _praise,
                   ),
                 ),
               ),
