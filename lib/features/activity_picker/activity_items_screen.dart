@@ -15,7 +15,7 @@ import 'package:smart_kids_doodle/core/widgets/game_scene.dart';
 import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/pointing_hand.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
-import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
+import 'package:smart_kids_doodle/core/widgets/step_meter.dart';
 import 'package:smart_kids_doodle/features/activity_picker/activity_journey.dart';
 import 'package:smart_kids_doodle/features/item_hub/item_hub_screen.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
@@ -151,6 +151,7 @@ class _ActivityItemsScreenState extends ConsumerState<ActivityItemsScreen> {
                                 card: card,
                                 color: GameColors
                                     .cycle[i % GameColors.cycle.length],
+                                step: step,
                                 stars: stars[card.id] ?? 0,
                                 isNext: i == next,
                                 onTap: () async {
@@ -278,6 +279,7 @@ class _GroupButton extends StatelessWidget {
 class _Tile extends StatelessWidget {
   const _Tile({
     required this.card,
+    required this.step,
     required this.color,
     required this.stars,
     required this.isNext,
@@ -285,6 +287,7 @@ class _Tile extends StatelessWidget {
   });
 
   final ContentCard card;
+  final StepType step;
   final Color color;
   final int stars;
   final bool isNext;
@@ -340,7 +343,7 @@ class _Tile extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: StarMeter(stars: stars, size: 22),
+              child: StepMeter(step: step, stars: stars, size: 22),
             ),
           ),
         ],

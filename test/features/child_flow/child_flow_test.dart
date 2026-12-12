@@ -118,6 +118,9 @@ void main() {
     await settle(tester);
     expect(isEnabled(tester, 'step_dotTrace'), isTrue);
     expect(find.byKey(const Key('step_freeTrace')), findsNothing);
+    // Meet and Watch cannot go better or worse: the hub shows them done
+    // with a tick, not 1 of 3 stars (ADR-072).
+    expect(find.byKey(const Key('step_meter_done')), findsNWidgets(2));
 
     final rows = (await tester.runAsync(
       () => db.select(db.cardProgress).get(),

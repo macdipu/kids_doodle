@@ -19,7 +19,7 @@ import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/core/widgets/next_button.dart';
 import 'package:smart_kids_doodle/core/widgets/pointing_hand.dart';
 import 'package:smart_kids_doodle/core/widgets/pop_in.dart';
-import 'package:smart_kids_doodle/core/widgets/star_meter.dart';
+import 'package:smart_kids_doodle/core/widgets/step_meter.dart';
 import 'package:smart_kids_doodle/features/item_picker/item_providers.dart';
 
 /// Icon and colour of each step, shared by the hub and the activity menu.
@@ -282,7 +282,7 @@ class _StepButton extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: StarMeter(stars: stars ?? 0, size: 24),
+                child: StepMeter(step: step, stars: stars ?? 0),
               ),
             ),
           ],
