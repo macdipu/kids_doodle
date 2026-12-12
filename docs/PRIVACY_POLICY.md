@@ -24,7 +24,7 @@ This information never leaves your device unless a parent chooses to export it (
 - It does not collect or send any personal information or usage data to us or to anyone else.
 - It does not need an account or sign-in.
 - It does not use the internet. The Android app does not even ask for permission to use the internet. (The web version is loaded once from its website, which only serves the app's own files.)
-- It contains no advertising.
+- It contains no advertising at the moment (see "Advertising" below).
 - It contains no analytics, tracking, crash-reporting or advertising tools from us or from third parties.
 - It does not use the camera, microphone, location, contacts or photos.
 - It has no chat and no way for a child to share anything with other people.
@@ -44,6 +44,18 @@ In the grown-ups area (the Parent Zone, which is protected by a parent check tha
 - Make printable tracing sheets, which may show the child's nickname.
 
 These files are made on the device. The app hands them to your device's own share or save screen, and you choose where they go. The app does not upload them anywhere. Backup files are not encrypted, so keep them somewhere private.
+
+## Advertising
+
+The current version of the app shows no advertising. Should we ever add advertising, these rules would apply from the first day, and this section is the policy for it:
+
+- Ads would only come from advertising networks that Google Play certifies for apps made for children, and only ads suitable for young children.
+- Ads would never be personalized or based on behavior. We would not use any advertising ID, and we would not track a child across apps or websites.
+- We would not collect or share a child's personal information for advertising. The data described in this policy would never be used to choose or target ads.
+- Ads would never appear in the middle of an activity, and a child could never tap through to a website, a store or another app. Anything that leads outside the app would stay behind the parent check.
+- The app's Google Play page would say that the app contains ads.
+
+Any change that goes beyond these rules, such as a different kind of tool or data, would need an update to this policy first (see "Changes to this policy").
 
 ## Children's privacy
 
