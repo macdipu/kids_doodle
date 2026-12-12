@@ -1,8 +1,8 @@
 # Smart Kids Doodle Privacy Policy
 
-Effective date: [EFFECTIVE DATE]
+Effective date: December 12, 2026
 
-Smart Kids Doodle is a learning app for children aged 2 to 6. It is made by [DEVELOPER NAME] ("we", "us"). This policy explains what the app keeps and what it does not.
+Smart Kids Doodle is a learning app for children aged 2 to 6. It is made by Chowdhury eLab ("we", "us"). This policy explains what the app keeps and what it does not.
 
 In short: the app does not collect, send or share any personal information. Everything it keeps stays on your device.
 
@@ -66,4 +66,4 @@ If we change this policy, we will update it in the app and change the effective 
 
 ## Contact us
 
-If you have questions about this policy or about your child's privacy, contact [DEVELOPER NAME] at [CONTACT EMAIL].
+If you have questions about this policy or about your child's privacy, contact Chowdhury eLab at c.dipu0@gmail.com.
