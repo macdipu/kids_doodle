@@ -98,19 +98,20 @@ void main() {
     expect(tester.getCenter(tool).dx, greaterThan(1200));
   });
 
-  testWidgets('left-handed puts the drawing tool rows on the right', (
+  testWidgets('left-handed puts the drawing tool dock on the right', (
     tester,
   ) async {
-    // Wide enough that every row fits without scrolling.
+    // Landscape, so the dock stands in a side column (ADR-071).
     useSize(tester, const Size(1400, 1000));
     await open(tester, '/draw/new');
-    final firstBrush = find.byKey(const Key('brush_crayon'));
-    final before = tester.getCenter(firstBrush).dx;
+    final colourButton = find.byKey(const Key('dock_color'));
+    final before = tester.getCenter(colourButton).dx;
 
     await change(tester, (s) => s.copyWith(leftHanded: true));
     await tester.pump();
-    final after = tester.getCenter(firstBrush).dx;
-    expect(after, greaterThan(before));
+    final after = tester.getCenter(colourButton).dx;
+    expect(before, lessThan(400));
+    expect(after, greaterThan(1000));
   });
 
   testWidgets('reduce motion disables animations for child screens', (

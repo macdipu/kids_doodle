@@ -28,7 +28,7 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
 | 4 | Major | Coloring | Silent on entry. The magic wand shows a purple cover with no hint to rub it. Stickers and 123 have no instruction. | **Fixed** (b72febc) |
 | 5 | Major | Hub | A locked step is dead on tap. With every step done the hub is a dead end. | **Fixed** (3242f3a) |
 | 6 | Major | Drawing pad | Silent on entry. | **Fixed** (b72febc) |
-| 7 | Major | Drawing pad | Tool rows scroll sideways and are cut off in portrait. In landscape the colours sit below the brushes in a half-visible scrolling panel. | Recommendation |
+| 7 | Major | Drawing pad | Tool rows scroll sideways and are cut off in portrait. In landscape the colours sit below the brushes in a half-visible scrolling panel. | **Fixed** (ADR-071) |
 | 8 | Major | Content: letter coloring pages | The A page has no crossbar (it reads as "Λ"). Every letter page has an empty "ground" rectangle. | Recommendation |
 | 9 | Major | Games (drag) | No hand demonstrates the drag, and games have no idle re-prompt. | **Fixed** (ADR-070) |
 | 10 | Minor | Coloring | 22 choices on one screen (6 tools, 12 colours, 4 specials) is a lot for a 2–3 year old. | **Fixed** (2be8746) |
@@ -158,17 +158,16 @@ Text-to-speech output could not be heard (the emulator ran with `-no-audio`). Sp
   - a ring or glow on the selected group;
   - a different face for the colours group (for example a paint drop).
 
-### Drawing pad: Major, fixed in part
+### Drawing pad: Major, fixed
 
 - Screenshots: 39–41.
 - Fixed: a new pad says "Draw anything you like with your finger!".
-- Not fixed (Major 7):
+- Fixed later (Major 7, ADR-071): the tools are a dock of four buttons (current colour, brush, size, paper) that open trays of choices closing on a pick, so nothing scrolls on a 360×640 phone or larger in either orientation; 2–3 year olds get 4 brushes and 6 colours; every pick is spoken. The canvas grew on every tested size. As found before the fix:
   - Portrait (39): the tool, colour and size rows scroll sideways and are cut off at the right edge. A child cannot see that more is there, and a sideways swipe is a hidden gesture (hard rule 4).
   - Landscape (41): the colours are below the brush grid in a scrolling side panel and are only half visible.
   - Suggestions:
     - in portrait, show fewer brushes (4) and the 8 kid colours on a row that fits without scrolling, with more behind a "more" button;
     - in landscape, put colours first.
-  - This is a layout change to the ADR-066 screen, so it is left to the owner.
 - The pad's Home button sits slightly lower than on other screens (minor).
 
 ### Gallery, sticker book, wardrobe: OK

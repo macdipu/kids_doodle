@@ -215,10 +215,15 @@ void main() {
       drawingControllerProvider(newDrawing).notifier,
     );
     for (final brush in drawingBrushes) {
-      // The brush row scrolls sideways on a phone (ADR-066).
-      await tester.ensureVisible(find.byKey(Key('brush_${brush.name}')));
+      // Brushes sit in the tray the dock's brush button opens (ADR-071);
+      // the stamp brush then offers its shapes, and a shape closes it.
+      await tester.tap(find.byKey(const Key('dock_brush')));
       await tester.pump();
       await tester.tap(find.byKey(Key('brush_${brush.name}')));
+      await tester.pump();
+      if (brush == BrushType.stamp) {
+        await tester.tap(find.byKey(const Key('shape_star')));
+      }
       await pumpFor(tester, const Duration(milliseconds: 300));
       await measure('drawing_${brush.name}', (probe) async {
         for (var i = 0; i < perBrush; i++) {

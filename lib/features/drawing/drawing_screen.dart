@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_kids_doodle/core/coloring/palette.dart';
 import 'package:smart_kids_doodle/core/domain/enums.dart';
 import 'package:smart_kids_doodle/core/drawing/draw_stroke.dart';
+import 'package:smart_kids_doodle/core/progress/age_providers.dart';
 import 'package:smart_kids_doodle/core/progress/handedness.dart';
 import 'package:smart_kids_doodle/core/shapes/shape_paths.dart';
 import 'package:smart_kids_doodle/core/widgets/game_board.dart';
@@ -17,12 +18,19 @@ import 'package:smart_kids_doodle/core/widgets/home_button.dart';
 import 'package:smart_kids_doodle/features/coloring/widgets/confirm_picture_dialog.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_controller.dart';
 import 'package:smart_kids_doodle/features/drawing/drawing_state.dart';
+import 'package:smart_kids_doodle/features/drawing/drawing_tool_set.dart';
 import 'package:smart_kids_doodle/features/drawing/widgets/drawing_painter.dart';
 
 const drawingCanvasKey = Key('draw_canvas');
 
-/// The landscape tool panel (ADR-066).
+/// The tool dock: the colour, brush, size and "more" buttons (ADR-071).
 const drawingToolPanelKey = Key('draw_tool_panel');
+
+/// The open tray of choices (ADR-071).
+const drawingTrayKey = Key('draw_tray');
+
+/// The shade over the canvas while a tray is open; a tap closes the tray.
+const drawingTrayScrimKey = Key('draw_tray_scrim');
 
 const _brushIcons = <BrushType, IconData>{
   BrushType.crayon: Icons.edit_rounded,
@@ -53,29 +61,43 @@ const _backgroundColors = <String, Color>{
   'sand': Color(0xFFFFE0B2),
 };
 
-/// One grid cell of the landscape tool panel: every tool is at least 64 dp.
-const _cell = 72.0;
+const _brown = Color(0xFF5D4037);
 
-/// Gap between tool groups in the landscape panel.
-const _groupGap = 8.0;
+/// A dock button and a tray choice: a primary target (72 dp).
+const _big = 72.0;
 
-/// The tool panel's padding and border on each side.
-const double _panelInset = 9; // padding 6 + border 3
+/// An action button (undo, redo, replay, clear): 64 dp.
+const _small = 64.0;
 
-/// Gap kept around the canvas board (its drop edge needs a little more
-/// below).
+/// One cell of a tray: a 72 dp choice and a little air around it.
+const _trayCell = 80.0;
+
+/// The tray's padding and border on each side.
+const _trayInset = 9.0; // padding 6 + border 3
+
+/// Gap kept around the canvas board.
 const _boardGap = 6.0;
+
+/// The trays the dock opens (ADR-071).
+enum _Tray { none, colour, brush, shape, size, more }
 
 /// The drawing pad: a canvas filling the space the tools leave, with
 /// brushes, colours, sizes, shape stamps, backgrounds, mirror mode,
-/// undo/redo, replay and autosave. Icons only (no text for children); colour
-/// and shape names are spoken.
+/// undo/redo, replay and autosave. Icons only (no text for children); the
+/// name of every choice is spoken as it is picked.
 ///
-/// Portrait: actions on top, canvas, three scrolling tool rows below.
-/// Landscape (wider than tall): the tools stand in side columns so the canvas
-/// gets the full height; left-handed children get the tool panel on the
-/// right (ADR-053, ADR-066). A drawing keeps the shape it was started in and
-/// is fitted, never stretched or cropped, on any other screen.
+/// The tools are on two levels (ADR-071): a dock of four big buttons that
+/// show the current colour (a big blob), brush, size and paper, each
+/// opening a tray of choices over the canvas that closes on a pick. Every
+/// choice is visible without scrolling on a 360×640 phone and up, and the
+/// canvas never changes size when a tray opens.
+///
+/// Portrait: Home and the actions on top, the canvas, the dock below.
+/// Landscape (wider than tall): the dock stands in a side column under
+/// Home and the actions on the other side, so the canvas gets the full
+/// height. Left-handed children get the dock on the right in landscape and
+/// in reverse order in portrait (ADR-053). A drawing keeps the shape it was
+/// started in and is fitted, never stretched or cropped (ADR-066).
 class DrawingScreen extends ConsumerStatefulWidget {
   const DrawingScreen({this.artworkId = newDrawing, super.key});
 
@@ -89,6 +111,7 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
     with WidgetsBindingObserver {
   final _cache = StrokeCache();
   DrawingController? _controller;
+  _Tray _tray = _Tray.none;
 
   @override
   void initState() {
@@ -133,6 +156,15 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
     return (e.pressure - e.pressureMin) / (e.pressureMax - e.pressureMin);
   }
 
+  void _show(_Tray tray) => setState(() => _tray = tray);
+
+  /// A dock button opens its tray, or closes it if it is open. The brush
+  /// button also closes the stamp shapes it led to.
+  void _toggle(_Tray tray) {
+    final open = _tray == tray || (tray == _Tray.brush && _tray == _Tray.shape);
+    _show(open ? _Tray.none : tray);
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = drawingControllerProvider(widget.artworkId);
@@ -142,8 +174,19 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
     _controller = controller;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final leftHanded = watchLeftHanded(ref);
-    final tools = _ToolGroups(state: state, controller: controller);
-    final canvas = _canvas(controller, dpr);
+    final toolSet = DrawingToolSet.forBand(ref.watch(ageRulesProvider).band);
+    // Replay locks the tools, so no tray stays open over it.
+    final tray = state.replaying ? _Tray.none : _tray;
+    final choices = _Choices(
+      state: state,
+      controller: controller,
+      toolSet: toolSet,
+      show: _show,
+    );
+    final dock = [
+      for (final b in _dockButtons(state, tray))
+        _Lock(locked: state.replaying, child: b),
+    ];
 
     return Scaffold(
       body: GameScene(
@@ -152,34 +195,33 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, box) {
-              if (box.maxWidth <= box.maxHeight) {
+              final portrait = box.maxWidth <= box.maxHeight;
+              final area = _canvasArea(
+                controller,
+                dpr,
+                tray == _Tray.none ? null : choices.of(tray),
+                portrait: portrait,
+                // In landscape "more" stands with the actions, on the right
+                // for a right-handed child.
+                trayRight: leftHanded || (!portrait && tray == _Tray.more),
+                bottomGap: portrait ? _boardGap + 4 : _boardGap,
+              );
+              if (portrait) {
                 return Column(
                   children: [
                     _TopBar(state: state, controller: controller),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          _boardGap,
-                          0,
-                          _boardGap,
-                          _boardGap + 4,
-                        ),
-                        child: canvas,
-                      ),
-                    ),
-                    _Lock(
-                      locked: state.replaying,
-                      child: _ToolRows(tools: tools, leftHanded: leftHanded),
+                    Expanded(child: area),
+                    _DockRow(
+                      buttons: leftHanded ? dock.reversed.toList() : dock,
                     ),
                   ],
                 );
               }
               return _landscape(
-                box.biggest,
                 state,
                 controller,
-                tools,
-                canvas,
+                dock,
+                area,
                 leftHanded: leftHanded,
               );
             },
@@ -189,93 +231,161 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
     );
   }
 
-  /// Tools in side columns, the canvas between them at full height. Home is
-  /// always top-left; the tool panel is on the left for right-handed
-  /// children and on the right for left-handed ones, the actions opposite.
+  /// The dock: colour (a big blob of it), brush (the stamp's shape while
+  /// stamping), size (a dot that big) and more (the paper colour, with the
+  /// mirror sign while mirror is on). The button of the open tray is
+  /// orange.
+  List<Widget> _dockButtons(DrawingViewState state, _Tray tray) {
+    final brushOpen = tray == _Tray.brush || tray == _Tray.shape;
+    Widget button(String key, _Tray t, bool open, Widget child) => GameButton(
+      key: Key(key),
+      color: open ? GameColors.orange : GameColors.white,
+      onPressed: () => _toggle(t),
+      child: child,
+    );
+    final stamping = state.brush == BrushType.stamp;
+    return [
+      button(
+        'dock_color',
+        _Tray.colour,
+        tray == _Tray.colour,
+        _Blob(color: Color(state.color), diameter: 46),
+      ),
+      button(
+        'dock_brush',
+        _Tray.brush,
+        brushOpen,
+        Icon(
+          stamping
+              ? _shapeIcons[state.shape] ?? _brushIcons[BrushType.stamp]
+              : _brushIcons[state.brush] ?? Icons.edit_rounded,
+          size: 40,
+          color: brushOpen ? GameColors.white : _brown,
+        ),
+      ),
+      button(
+        'dock_size',
+        _Tray.size,
+        tray == _Tray.size,
+        _Dot(diameter: _dotDiameter(state.sizeIndex)),
+      ),
+      button(
+        'dock_more',
+        _Tray.more,
+        tray == _Tray.more,
+        _Paper(
+          color: _backgroundColors[state.background] ?? GameColors.white,
+          mirror: state.mirror,
+        ),
+      ),
+    ];
+  }
+
+  /// The canvas board, and over it the open tray (if any) with a shade
+  /// that closes it on a tap. The tray sits by its dock button: above the
+  /// dock in portrait, beside it in landscape (on the right if
+  /// [trayRight]).
+  Widget _canvasArea(
+    DrawingController controller,
+    double dpr,
+    List<Widget>? tray, {
+    required bool portrait,
+    required bool trayRight,
+    required double bottomGap,
+  }) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Padding(
+        padding: EdgeInsets.fromLTRB(_boardGap, 0, _boardGap, bottomGap),
+        child: _canvas(controller, dpr),
+      ),
+      if (tray != null) ...[
+        GestureDetector(
+          key: drawingTrayScrimKey,
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _show(_Tray.none),
+          child: const ColoredBox(color: Color(0x33000000)),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(_boardGap),
+          child: Align(
+            alignment: portrait
+                ? Alignment.bottomCenter
+                : trayRight
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
+            child: _TrayPanel(items: tray, tall: !portrait),
+          ),
+        ),
+      ],
+    ],
+  );
+
+  /// The dock in a side column, the actions in the other, the canvas
+  /// between them at full height. Home is always top-left: above the dock
+  /// for right-handed children, above the actions for left-handed ones.
+  /// For right-handed children "more" (paper and mirror, the least used)
+  /// joins the actions, so neither column needs more than four 72 dp
+  /// buttons and Home and both fit a phone's landscape height less its
+  /// status bars. The gaps in a column shrink (to none) before it wraps; a
+  /// column still too short for its buttons wraps into a second one.
   Widget _landscape(
-    Size box,
     DrawingViewState state,
     DrawingController controller,
-    _ToolGroups tools,
-    Widget canvas, {
+    List<Widget> dock,
+    Widget area, {
     required bool leftHanded,
   }) {
     const gap = 8.0;
-    final columns = _panelColumns(box);
-    final panel = _Lock(
-      locked: state.replaying,
-      child: _ToolPanel(tools: tools, columns: columns),
-    );
     final actions = _actionButtons(context, state, controller);
-    Widget rail(List<Widget> children) => Wrap(
-      direction: Axis.vertical,
-      spacing: gap,
-      runSpacing: gap,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: children,
-    );
+    // [length] is the buttons' heights added up.
+    Widget rail(List<Widget> children, double length, {Key? key}) =>
+        LayoutBuilder(
+          builder: (context, box) {
+            final spare = box.maxHeight - length;
+            // Half a dp kept back, so rounding never wraps the last one.
+            final fits = spare >= 0.5;
+            return Wrap(
+              key: key,
+              direction: Axis.vertical,
+              spacing: fits
+                  ? ((spare - 0.5) / (children.length - 1)).clamp(0.0, gap)
+                  : gap,
+              runSpacing: gap,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: children,
+            );
+          },
+        );
+    const home = _big; // Home is a 72 dp button too.
     final Widget left;
     final Widget right;
     if (leftHanded) {
-      left = rail([const HomeButton(), ...actions]);
-      right = panel;
+      left = rail([
+        const HomeButton(),
+        ...actions,
+      ], home + actions.length * _small);
+      right = rail(dock, dock.length * _big, key: drawingToolPanelKey);
     } else {
-      left = Column(
-        children: [
-          const HomeButton(),
-          const SizedBox(height: gap),
-          Expanded(child: panel),
-        ],
+      final main = dock.take(dock.length - 1).toList();
+      left = rail(
+        [const HomeButton(), ...main],
+        home + main.length * _big,
+        key: drawingToolPanelKey,
       );
-      right = rail(actions);
+      right = rail([...actions, dock.last], actions.length * _small + _big);
     }
     return Padding(
-      padding: const EdgeInsets.all(gap),
+      padding: const EdgeInsets.symmetric(horizontal: gap, vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           left,
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                _boardGap,
-                0,
-                _boardGap,
-                _boardGap,
-              ),
-              child: canvas,
-            ),
-          ),
+          Expanded(child: area),
           right,
         ],
       ),
     );
-  }
-
-  /// Columns of the landscape tool panel: the fewest (2 to 4) that show
-  /// every tool without scrolling, stamp shapes included so the canvas never
-  /// changes size with the brush. If none fits, 3 when the canvas still gets
-  /// at least a square, else 2; the panel then scrolls.
-  int _panelColumns(Size box) {
-    final groups = [
-      drawingBrushes.length,
-      stampShapes.length,
-      kidPalette.length,
-      drawingSizes.length + 1, // with mirror
-      drawingBackgrounds.length,
-    ];
-    final height = box.height - 16 - _cell - 8; // padding, Home, gap
-    double needs(int columns) =>
-        groups.fold<double>(0, (h, n) => h + (n / columns).ceil() * _cell) +
-        (groups.length - 1) * _groupGap +
-        2 * _panelInset;
-    for (var c = 2; c <= 4; c++) {
-      if (needs(c) <= height) return c;
-    }
-    // Outer padding, a 3-column panel, the actions rail, gaps and the rim.
-    const chrome = 16 + 3 * _cell + 2 * _panelInset + _cell + 2 * 8.0 + 12;
-    final canvasWidth = box.width - chrome - 2 * _boardGap;
-    return canvasWidth >= box.height ? 3 : 2;
   }
 
   /// The canvas board: the drawing's aspect fitted into the space it is
@@ -326,8 +436,9 @@ class _DrawingScreenState extends ConsumerState<DrawingScreen>
   );
 }
 
-/// Undo, redo, replay and clear. (Mirror is a drawing tool and sits with
-/// the sizes, so the actions fit beside Home on a phone.)
+double _dotDiameter(int sizeIndex) => 16.0 + sizeIndex * 12;
+
+/// Undo, redo, replay and clear.
 List<Widget> _actionButtons(
   BuildContext context,
   DrawingViewState state,
@@ -338,16 +449,19 @@ List<Widget> _actionButtons(
     _Tool(
       key: const Key('undo_button'),
       icon: Icons.undo_rounded,
+      size: _small,
       onPressed: state.canUndo && !locked ? controller.undo : null,
     ),
     _Tool(
       key: const Key('redo_button'),
       icon: Icons.redo_rounded,
+      size: _small,
       onPressed: state.canRedo && !locked ? controller.redo : null,
     ),
     _Tool(
       key: const Key('replay_button'),
       icon: locked ? Icons.stop_rounded : Icons.play_arrow_rounded,
+      size: _small,
       onPressed: locked
           ? controller.stopReplay
           : state.isEmpty
@@ -357,6 +471,7 @@ List<Widget> _actionButtons(
     _Tool(
       key: const Key('clear_button'),
       icon: Icons.delete_outline_rounded,
+      size: _small,
       onPressed: state.isEmpty || locked
           ? null
           : () async {
@@ -370,6 +485,8 @@ List<Widget> _actionButtons(
   ];
 }
 
+/// Portrait: Home and the four actions on one row, without scrolling on a
+/// 360 dp phone (the gaps shrink to fit).
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.state, required this.controller});
 
@@ -378,26 +495,24 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final actions = _actionButtons(context, state, controller);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
       child: Row(
         children: [
           const HomeButton(),
           const SizedBox(width: 8),
-          // Against the right edge; scrolls only on a screen too narrow
-          // for all of them.
           Expanded(
             child: LayoutBuilder(
-              builder: (context, box) => SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: box.maxWidth),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: _actionButtons(context, state, controller),
-                  ),
-                ),
-              ),
+              builder: (context, box) {
+                final spare = box.maxWidth - actions.length * _small;
+                final gap = (spare / (actions.length - 1)).clamp(0.0, 8.0);
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  spacing: gap,
+                  children: actions,
+                );
+              },
             ),
           ),
         ],
@@ -406,37 +521,60 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// A 64 dp touch target with an icon (the minimum for child screens).
+/// Portrait: the dock centred under the canvas, on a white panel.
+class _DockRow extends StatelessWidget {
+  const _DockRow({required this.buttons});
+
+  final List<Widget> buttons;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: drawingToolPanelKey,
+      margin: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+      padding: const EdgeInsets.all(6),
+      decoration: _panelDecoration,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final spare = box.maxWidth - buttons.length * _big;
+          final gap = (spare / (buttons.length - 1)).clamp(0.0, 20.0);
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: gap,
+            children: buttons,
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// An icon button; 72 dp for a choice, 64 dp for an action.
 class _Tool extends StatelessWidget {
   const _Tool({
     required this.icon,
     required this.onPressed,
+    this.size = _big,
     this.selected = false,
     super.key,
   });
 
   final IconData icon;
   final VoidCallback? onPressed;
+  final double size;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: GameButton(
-        width: 64,
-        height: 64,
-        color: selected ? GameColors.orange : GameColors.white,
-        onPressed: onPressed,
-        child: Icon(
-          icon,
-          size: 34,
-          color: onPressed == null
-              ? GameColors.white
-              : selected
-              ? GameColors.white
-              : const Color(0xFF5D4037),
-        ),
+    return GameButton(
+      width: size,
+      height: size,
+      color: selected ? GameColors.orange : GameColors.white,
+      onPressed: onPressed,
+      child: Icon(
+        icon,
+        size: size * 0.53,
+        color: onPressed == null || selected ? GameColors.white : _brown,
       ),
     );
   }
@@ -456,158 +594,141 @@ class _Lock extends StatelessWidget {
   );
 }
 
-/// The tool buttons, by group, shared by the portrait rows and the
-/// landscape panel.
-class _ToolGroups {
-  _ToolGroups({required this.state, required this.controller});
+/// The choices of each tray. A pick sets the tool (the controller says its
+/// name) and closes the tray, except the stamp brush, which turns the
+/// brush tray into the stamp shapes (FR-DRW-03).
+class _Choices {
+  _Choices({
+    required this.state,
+    required this.controller,
+    required this.toolSet,
+    required this.show,
+  });
 
   final DrawingViewState state;
   final DrawingController controller;
+  final DrawingToolSet toolSet;
+  final void Function(_Tray) show;
 
-  bool get stamp => state.brush == BrushType.stamp;
+  VoidCallback _pick(VoidCallback set, [_Tray next = _Tray.none]) => () {
+    set();
+    show(next);
+  };
 
-  List<Widget> get brushes => [
-    for (final b in drawingBrushes)
-      _Tool(
-        key: Key('brush_${b.name}'),
-        icon: _brushIcons[b]!,
-        selected: state.brush == b,
-        onPressed: () => controller.setBrush(b),
-      ),
-  ];
+  List<Widget> of(_Tray tray) => switch (tray) {
+    _Tray.colour => colours,
+    _Tray.brush => brushes,
+    _Tray.shape => shapes,
+    _Tray.size => sizes,
+    _Tray.more => more,
+    _Tray.none => const [],
+  };
 
   List<Widget> get colours => [
-    for (var i = 0; i < kidPalette.length; i++)
+    for (final i in toolSet.colors)
       _Swatch(
         key: Key('color_$i'),
         color: kidPalette[i].color,
         selected: state.color == kidPalette[i].color.toARGB32(),
-        onTap: () => controller.setColor(i),
+        onTap: _pick(() => controller.setColor(i)),
       ),
   ];
 
-  /// Mirror mode (FR-DRW-02), then the brush sizes.
+  List<Widget> get brushes => [
+    for (final b in toolSet.brushes)
+      _Tool(
+        key: Key('brush_${b.name}'),
+        icon: _brushIcons[b]!,
+        selected: state.brush == b,
+        onPressed: _pick(
+          () => controller.setBrush(b),
+          b == BrushType.stamp ? _Tray.shape : _Tray.none,
+        ),
+      ),
+  ];
+
+  List<Widget> get shapes => [
+    for (final name in stampShapes)
+      _Tool(
+        key: Key('shape_$name'),
+        icon: _shapeIcons[name]!,
+        selected: state.brush == BrushType.stamp && state.shape == name,
+        onPressed: _pick(() => controller.setShape(name)),
+      ),
+  ];
+
   List<Widget> get sizes => [
+    for (var i = 0; i < drawingSizes.length; i++)
+      _SizeDot(
+        key: Key('size_$i'),
+        diameter: _dotDiameter(i),
+        selected: state.sizeIndex == i,
+        onTap: _pick(() => controller.setSize(i)),
+      ),
+  ];
+
+  /// Mirror mode (FR-DRW-02), then the backgrounds (FR-DRW-04).
+  List<Widget> get more => [
     _Tool(
       key: const Key('mirror_button'),
       icon: Icons.flip_rounded,
       selected: state.mirror,
-      onPressed: controller.toggleMirror,
+      onPressed: _pick(controller.toggleMirror),
     ),
-    for (var i = 0; i < drawingSizes.length; i++)
-      _SizeDot(
-        key: Key('size_$i'),
-        diameter: 16.0 + i * 12,
-        selected: state.sizeIndex == i,
-        onTap: () => controller.setSize(i),
-      ),
-  ];
-
-  List<Widget> get backgrounds => [
     for (final id in drawingBackgrounds)
       _Swatch(
         key: Key('bg_$id'),
         color: _backgroundColors[id]!,
         selected: state.background == id,
-        onTap: () => controller.setBackground(id),
+        onTap: _pick(() => controller.setBackground(id)),
       ),
-  ];
-
-  /// Only while the stamp brush is chosen (FR-DRW-03).
-  List<Widget> get shapes => [
-    if (stamp)
-      for (final name in stampShapes)
-        _Tool(
-          key: Key('shape_$name'),
-          icon: _shapeIcons[name]!,
-          selected: state.shape == name,
-          onPressed: () => controller.setShape(name),
-        ),
   ];
 }
 
-/// Portrait: three rows under the canvas, each scrolling sideways. The stamp
-/// shapes join the third row (before the backgrounds) rather than adding a
-/// fourth, so the canvas does not change size when the brush does.
-class _ToolRows extends StatelessWidget {
-  const _ToolRows({required this.tools, required this.leftHanded});
+/// A tray of choices in a grid of 80 dp cells. Portrait ([tall] false):
+/// as many columns as the width takes, the rows balanced. Landscape: as
+/// many rows as the height takes, the columns balanced. Either way it never
+/// scrolls; every tray fits a 360×640 phone.
+class _TrayPanel extends StatelessWidget {
+  const _TrayPanel({required this.items, required this.tall});
 
-  final _ToolGroups tools;
-
-  /// Left-handed children get the tool rows against the right edge
-  /// (ADR-053).
-  final bool leftHanded;
+  final List<Widget> items;
+  final bool tall;
 
   @override
-  Widget build(BuildContext context) {
-    const gap = SizedBox(width: 12);
-    final shapes = tools.shapes;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(6, 0, 6, 6),
-      padding: const EdgeInsets.all(6),
-      decoration: _panelDecoration,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _Row(end: leftHanded, children: tools.brushes),
-          _Row(end: leftHanded, children: tools.colours),
-          _Row(
-            end: leftHanded,
-            children: [
-              ...tools.sizes,
-              gap,
-              if (shapes.isNotEmpty) ...[...shapes, gap],
-              ...tools.backgrounds,
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Landscape: the tool groups in a grid [columns] cells wide, scrolling up
-/// and down if the screen is too short for all of them.
-class _ToolPanel extends StatelessWidget {
-  const _ToolPanel({required this.tools, required this.columns});
-
-  final _ToolGroups tools;
-  final int columns;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget group(List<Widget> items) => SizedBox(
-      width: columns * _cell,
-      child: Wrap(
-        children: [
-          for (final item in items)
-            SizedBox.square(
-              dimension: _cell,
-              child: Center(child: item),
-            ),
-        ],
-      ),
-    );
-    final shapes = tools.shapes;
-    return Container(
-      key: drawingToolPanelKey,
-      width: columns * _cell + 2 * _panelInset,
-      padding: const EdgeInsets.all(6),
-      decoration: _panelDecoration,
-      child: SingleChildScrollView(
-        child: Column(
-          spacing: _groupGap,
-          children: [
-            group(tools.brushes),
-            if (shapes.isNotEmpty) group(shapes),
-            group(tools.colours),
-            group(tools.sizes),
-            group(tools.backgrounds),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final n = items.length;
+      int fit(double space) =>
+          math.max(1, ((space - 2 * _trayInset) / _trayCell).floor());
+      var columns = tall
+          ? (n / fit(box.maxHeight)).ceil()
+          : math.min(n, fit(box.maxWidth));
+      columns = (n / (n / columns).ceil()).ceil();
+      return Container(
+        key: drawingTrayKey,
+        padding: const EdgeInsets.all(6),
+        decoration: _panelDecoration.copyWith(
+          color: const Color(0xF2FFFFFF),
+          boxShadow: const [
+            BoxShadow(color: Color(0x40000000), blurRadius: 12),
           ],
         ),
-      ),
-    );
-  }
+        child: SizedBox(
+          width: columns * _trayCell,
+          child: Wrap(
+            children: [
+              for (final item in items)
+                SizedBox.square(
+                  dimension: _trayCell,
+                  child: Center(child: item),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
 
 final _panelDecoration = BoxDecoration(
@@ -616,28 +737,66 @@ final _panelDecoration = BoxDecoration(
   border: Border.all(color: Colors.white, width: 3),
 );
 
-/// A row of tools that scrolls sideways when it is wider than the screen.
-/// With [end] it starts from the right edge; the tools keep their order.
-class _Row extends StatelessWidget {
-  const _Row({required this.children, this.end = false});
+/// A colour disc with a dark rim (the dock's current colour; the rim keeps
+/// white visible).
+class _Blob extends StatelessWidget {
+  const _Blob({required this.color, required this.diameter});
 
-  final List<Widget> children;
-  final bool end;
+  final Color color;
+  final double diameter;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 68,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        reverse: end,
-        children: [Row(children: children)],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: diameter,
+    height: diameter,
+    decoration: BoxDecoration(
+      color: color,
+      shape: BoxShape.circle,
+      border: Border.all(color: GameColors.ink, width: 3),
+    ),
+  );
 }
 
-/// A round colour button; the touch area is the full 64 dp cell.
+/// A black dot as big as a brush size.
+class _Dot extends StatelessWidget {
+  const _Dot({required this.diameter});
+
+  final double diameter;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: diameter,
+    height: diameter,
+    decoration: const BoxDecoration(
+      color: Color(0xFF212121),
+      shape: BoxShape.circle,
+    ),
+  );
+}
+
+/// A sheet of the current paper, with the mirror sign while mirror is on.
+class _Paper extends StatelessWidget {
+  const _Paper({required this.color, required this.mirror});
+
+  final Color color;
+  final bool mirror;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 46,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(6),
+      border: Border.all(color: GameColors.ink, width: 3),
+    ),
+    child: mirror
+        ? const Icon(Icons.flip_rounded, size: 28, color: GameColors.orange)
+        : null,
+  );
+}
+
+/// A round colour choice; the touch area is the whole 72 dp cell.
 class _Swatch extends StatelessWidget {
   const _Swatch({
     required this.color,
@@ -658,13 +817,18 @@ class _Swatch extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(4),
         child: Container(
-          width: 56,
-          height: 56,
+          width: _big - 8,
+          height: _big - 8,
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.circle,
             border: Border.all(
-              color: selected ? GameColors.ink : GameColors.white,
+              // A light colour gets a grey rim so it shows on the tray.
+              color: selected
+                  ? GameColors.ink
+                  : color.computeLuminance() > 0.8
+                  ? GameColors.grey
+                  : GameColors.white,
               width: selected ? 5 : 3,
             ),
             boxShadow: [
@@ -680,7 +844,7 @@ class _Swatch extends StatelessWidget {
   }
 }
 
-/// A brush size choice; the touch area is the full 64 dp cell.
+/// A brush size choice; the touch area is the whole 72 dp cell.
 class _SizeDot extends StatelessWidget {
   const _SizeDot({
     required this.diameter,
@@ -701,22 +865,16 @@ class _SizeDot extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(4),
         child: Container(
-          width: 56,
-          height: 56,
+          width: _big - 8,
+          height: _big - 8,
           decoration: BoxDecoration(
             color: selected ? const Color(0xFFFFE0B2) : const Color(0xFFECEFF1),
             shape: BoxShape.circle,
+            border: selected
+                ? Border.all(color: GameColors.ink, width: 4)
+                : null,
           ),
-          child: Center(
-            child: Container(
-              width: diameter,
-              height: diameter,
-              decoration: const BoxDecoration(
-                color: Color(0xFF212121),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
+          child: Center(child: _Dot(diameter: diameter)),
         ),
       ),
     );
