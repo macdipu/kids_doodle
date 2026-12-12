@@ -99,6 +99,8 @@ Content: 26 uppercase Latin letters (A–Z) with cards, stroke sets and coloring
 
 Suggested order for the next sessions. Keep this list current: remove items when done, and add the requirement IDs you touch to the commit message.
 
+Store graphics (512 px icon, feature graphic, 8 phone and 8 tablet screenshots) are in `store/` with captions and an upload checklist (`store/README.md`); taken on the emulator, not a real device.
+
 1. ~~Artwork saving and the gallery~~ — done for coloring pages and drawings (ADR-016) with parent-side export and delete.
 2. ~~Play step and the first drag game~~ — done (ADR-017). Six more drag games added (ADR-020), and the first mini-game, Memory cards. Letter to picture is the letter-specific Play game for 25 letters (ADR-031), and Play takes turns through each card's games (ADR-032). All eight mini-games are built (FR-GAM-01: ADR-033, ADR-034, ADR-037 to ADR-040 and ADR-059; sound safari uses text-to-speech until letter sounds are recorded, then the clips drop into the pack). Left over: a picture for Q (no Q word fits young children without a person; Q plays missing letter, balloon pop, feed the monster and memory cards, ADR-062) (each child's game level is stored).
 3. **Picture categories, part 3** (FR-CNT). Done (ADR-023, ADR-024): picture cards, nature world, category row, 50 pictures (vegetables and vehicles added), 15 words, picture memory, Watch for words (ADR-025), word to picture as the words' Play step (ADR-028). Next:
